@@ -1,0 +1,74 @@
+import { BUSINESS, phoneHref } from "@/data/business";
+
+// Unlisted until launch: while LAUNCHED is false every page is noindex and
+// robots.txt turns crawlers away. Flip it only at launch.
+export const LAUNCHED = false;
+
+// Noaheye's own address isn't known yet (ask Tigran). On Vercel the preview
+// address stands in, so a shared link's preview image comes from there.
+const SITE_URL = null;
+const PREVIEW_HOST = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+export const BASE_URL = SITE_URL || (PREVIEW_HOST ? `https://${PREVIEW_HOST}` : "http://localhost:3003");
+
+const OG_IMAGE = "/images/designer/3d.png";
+
+// Next.js metadata doesn't deep-merge openGraph between the layout and a
+// page, so every page builds its own here, with its own path.
+export function buildPageMetadata({ title, description, path = "", image = OG_IMAGE }) {
+  const url = `${BASE_URL}${path}`;
+  const ogTitle = title ? `${title} | ${BUSINESS.name}` : BUSINESS.name;
+  return {
+    // the layout's "%s | Noaheye Woodworking" template skips the root page,
+    // so the homepage spells its title out
+    ...(title && { title: path === "" ? { absolute: ogTitle } : title }),
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title: ogTitle,
+      description,
+      url,
+      siteName: BUSINESS.name,
+      locale: "en_US",
+      type: "website",
+      images: [{ url: image, alt: ogTitle }],
+    },
+    twitter: { card: "summary_large_image", title: ogTitle, description, images: [image] },
+  };
+}
+
+// Only confirmed facts (data/business.js): no phone, address or area until
+// Tigran confirms them.
+export function buildBusinessSchema() {
+  const tel = phoneHref();
+  return {
+    "@context": "https://schema.org",
+    "@type": "HomeAndConstructionBusiness",
+    "@id": `${BASE_URL}/#business`,
+    name: BUSINESS.name,
+    description: BUSINESS.description,
+    url: BASE_URL,
+    image: `${BASE_URL}${OG_IMAGE}`,
+    ...(tel && { telephone: tel.replace("tel:", "") }),
+    ...(BUSINESS.email && { email: BUSINESS.email }),
+    sameAs: [BUSINESS.instagram],
+  };
+}
+
+// "… {{book a free measure}} …" -> "… book a free measure …" for the schema
+export const plainAnswer = (a) => a.replace(/\{\{(.+?)\}\}/g, "$1");
+
+export function buildFaqSchema(faqs) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: plainAnswer(f.a) },
+    })),
+  };
+}
+
+export function JsonLd({ data }) {
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />;
+}

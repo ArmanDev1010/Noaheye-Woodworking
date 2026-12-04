@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- A stand-in until Tigran's logo file comes: an N on the designer's red. -->
+  <rect width="64" height="64" rx="14" fill="#c8282e"/>
+  <path d="M18 48V16h6.5L40 37.5V16h6v32h-6.5L24 26.5V48z" fill="#fff"/>
+</svg>

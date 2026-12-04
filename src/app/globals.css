@@ -1,0 +1,463 @@
+@import "tailwindcss";
+
+/* Windows under 760px tall (the dialogs tighten up) */
+@custom-variant short (@media (max-height: 759px));
+
+@theme {
+  /* Breakpoints: the same named scale as LeTara, HB Links and Vista (only
+     these, never arbitrary ones). */
+  --breakpoint-1920: 1920px;
+  --breakpoint-1600: 1600px;
+  --breakpoint-1440: 1440px;
+  --breakpoint-1280: 1280px;
+  --breakpoint-1080: 1080px;
+  --breakpoint-900: 900px;
+  --breakpoint-800: 800px;
+  --breakpoint-700: 700px;
+  --breakpoint-550: 550px;
+  --breakpoint-400: 400px;
+  --breakpoint-360: 360px;
+
+  /* Noaheye's own colors, from Tigran's designer: its red, near-black
+     screens, and the warm paper, sand and hairlines of its "calm look";
+     plus its 3D floor's wood for the shop's drawings. */
+  --color-red: #c8282e;
+  --color-red-deep: #a51f24;
+  --color-red-bright: #ff5b61; /* red text on the dark: 6.4:1 */
+  --color-red-hot: #e5262e; /* the designer's dark-mode red: big words on the dark, 4.3:1 */
+  --color-red-soft: #f6dcdd;
+  --color-ink: #141414;
+  --color-coal: #0e0e0e;
+  --color-char: #1a1a1a;
+  --color-paper: #f6f3ee;
+  --color-sand: #ece7df;
+  --color-hair: #d9d2c6;
+  --color-soft: #6e6960;
+  --color-wood: #c9a477;
+  --color-wood-soft: #e8d8bf;
+
+  /* the designer's faces: Montserrat (the wordmark, headings), Barlow
+     (text), Barlow Condensed (labels, numbers, measurements) */
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
+  --font-head: var(--font-montserrat), system-ui, sans-serif;
+  --font-cond: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* One vh and one svh, held steady (UI/StableViewport pins them in px), so
+   iPhone browsers other than Safari can't resize the hero as their bottom
+   bar slides in and out. */
+:root {
+  --vh: 1vh;
+  --svh: 1svh;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-red);
+  color: #fff;
+}
+
+@layer base {
+  /* every enabled button is something to press */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-red);
+    outline-offset: 2px;
+  }
+}
+
+/* ───────────── Buttons ─────────────
+   The designer's big rounded buttons: red for the main thing, an outline
+   for the other. */
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 50px;
+    padding: 0 24px;
+    border-radius: 12px;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s,
+      transform 0.2s;
+  }
+
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn-sm {
+    min-height: 42px;
+    padding: 0 16px;
+    border-radius: 10px;
+    font-size: 15px;
+  }
+
+  .btn-red {
+    background: var(--color-red);
+    color: #fff;
+  }
+
+  .btn-red:hover {
+    background: var(--color-red-deep);
+  }
+
+  .btn-line {
+    border: 1px solid var(--color-ink);
+    color: var(--color-ink);
+  }
+
+  .btn-line:hover {
+    background: var(--color-ink);
+    color: #fff;
+  }
+
+  .btn-line-dark {
+    border: 1px solid rgb(255 255 255 / 0.3);
+    color: #fff;
+  }
+
+  .btn-line-dark:hover {
+    border-color: #fff;
+    background: rgb(255 255 255 / 0.07);
+  }
+
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+/* ───────────── The dimension line ─────────────
+   Noaheye's mark on the page: a cabinet drawing's dimension, a hairline
+   between two end ticks. `.dim` across, `.dim-v` down. */
+.dim {
+  background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+  border-inline: 1px solid currentColor;
+}
+
+.dim-v {
+  background: linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
+  border-block: 1px solid currentColor;
+}
+
+/* the two halves of a dimension with its number in the middle */
+.dim-start {
+  background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+  border-left: 1px solid currentColor;
+}
+
+.dim-end {
+  background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+  border-right: 1px solid currentColor;
+}
+
+/* ───────────── Rising in ─────────────
+   Each block rises once as it scrolls into view (UI/Reveal marks it), on
+   the compositor. Reduce Motion: a third as far, the same fade. */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.9s var(--ease-out-soft) var(--d, 0ms),
+    transform 0.9s var(--ease-out-soft) var(--d, 0ms);
+}
+
+[data-reveal="in"] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    transform: translateY(8px);
+  }
+}
+
+/* the hero's words, as the page opens */
+.rise {
+  opacity: 0;
+  transform: translateY(18px);
+  animation: rise 0.9s var(--ease-out-soft) var(--d, 0ms) forwards;
+}
+
+@keyframes rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    transform: translateY(6px);
+  }
+}
+
+/* No script, no reveal: everything shows. */
+.no-js [data-reveal],
+.no-js .rise {
+  opacity: 1;
+  transform: none;
+  animation: none;
+}
+
+/* ───────────── The hero's screen (Home/Hero) ─────────────
+   Tigran's designer, three views of one kitchen: the 3D render, the plan,
+   a wall, each held for a while, then a crossfade to the next. Each picture
+   and its caption run the same loop, a third of it apart; the first is on
+   top, so the start is clean. Reduce Motion: the same, slower. */
+.view-cycle {
+  --cycle: 13.5s;
+  --step: 4.5s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-cycle {
+    --cycle: 21s;
+    --step: 7s;
+  }
+}
+
+.view-cycle .view {
+  opacity: 0;
+  animation: view var(--cycle) linear infinite;
+  animation-delay: calc(var(--i) * var(--step) - var(--cycle));
+}
+
+/* held, then out over the last part of its third, while the next comes in
+   over the last part of its loop: at each third's end one is fully in */
+@keyframes view {
+  0%,
+  28% {
+    opacity: 1;
+  }
+  33.333%,
+  95% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* the dimension above the screen draws itself once */
+.hero-dim {
+  transform: scaleX(0);
+  animation: grow-x 1.1s var(--ease-out-soft) 0.5s forwards;
+}
+
+@keyframes grow-x {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.no-js .view-cycle .view:not(:last-child) {
+  display: none;
+}
+
+.no-js .hero-dim {
+  transform: none;
+  animation: none;
+}
+
+/* ───────────── How it works: one dimension string ─────────────
+   The five steps are the parts of one long dimension: its line draws on
+   (scaleX across, scaleY down on a phone), the ticks after it. */
+.chain-line {
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 1.4s var(--ease-out-soft) 0.15s;
+}
+
+.chain-tick {
+  opacity: 0;
+  transition: opacity 0.5s ease calc(0.3s + var(--i, 0) * 0.2s);
+}
+
+@media (max-width: 1079px) {
+  .chain-line {
+    transform-origin: center top;
+    transform: scaleY(0);
+  }
+}
+
+[data-reveal="in"] .chain-line {
+  transform: none;
+}
+
+[data-reveal="in"] .chain-tick {
+  opacity: 1;
+}
+
+.no-js .chain-line {
+  transform: none;
+}
+
+.no-js .chain-tick {
+  opacity: 1;
+}
+
+/* ───────────── The shop: a sheet cut on the CNC (Home/Shop) ─────────────
+   A 4×8 sheet with a cabinet's parts nested on it: the router traces each
+   part in turn (each path is pathLength=1), then the parts fill with wood.
+   Reduce Motion: the parts come in one by one, faded, no tracing. */
+.cut {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.02;
+}
+
+.part {
+  opacity: 0;
+}
+
+[data-reveal="in"] .cut {
+  animation: cut 0.7s cubic-bezier(0.45, 0.05, 0.3, 1) calc(0.3s + var(--i) * 0.22s) forwards;
+}
+
+[data-reveal="in"] .part {
+  animation: fade-in 0.6s ease calc(0.75s + var(--i) * 0.22s) forwards;
+}
+
+@keyframes cut {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fade-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cut {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+
+  [data-reveal="in"] .cut {
+    animation: fade-in 0.5s ease calc(0.2s + var(--i) * 0.25s) forwards;
+  }
+
+  [data-reveal="in"] .part {
+    animation: fade-in 0.5s ease calc(0.35s + var(--i) * 0.25s) forwards;
+  }
+}
+
+.no-js .cut,
+.no-js .part {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+/* ───────────── Dialogs and the phone menu ───────────── */
+.dialog-backdrop {
+  animation: fade-in 0.25s ease both;
+}
+
+.dialog-panel {
+  animation: panel-in 0.4s var(--ease-out-soft) both;
+}
+
+[data-state="closing"] .dialog-backdrop {
+  animation: fade-out 0.24s ease both;
+}
+
+[data-state="closing"] .dialog-panel {
+  animation: panel-out 0.24s ease both;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes panel-out {
+  to {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}
+
+.menu-panel {
+  animation: fade-in 0.25s ease both;
+}
+
+.menu-panel li {
+  opacity: 0;
+  transform: translateY(14px);
+  animation: rise 0.5s var(--ease-out-soft) calc(0.05s + var(--i, 0) * 0.05s) forwards;
+}
+
+/* the FAQ's answers open by height */
+.faq-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s var(--ease-out-soft);
+}
+
+.faq-body[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+/* the phone's bottom bar slides up once the hero has scrolled past */
+.mobile-bar {
+  transform: translateY(calc(100% + 24px));
+  transition: transform 0.45s var(--ease-out-soft);
+}
+
+.mobile-bar[data-show="true"] {
+  transform: none;
+}

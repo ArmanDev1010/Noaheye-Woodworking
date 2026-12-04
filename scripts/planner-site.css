@@ -1,0 +1,6 @@
+/* Put in the designer by scripts/import-planner.mjs. The website's own bar
+   sits above the designer (app/design), with the way back to the site,
+   "Start over" and "Send my design", so the designer's black bar (its logo,
+   which isn't in the file, and its Start over) is hidden. */
+.bar{display:none!important}
+.mark{background-image:none!important}
