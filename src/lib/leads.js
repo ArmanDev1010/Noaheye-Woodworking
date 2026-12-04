@@ -1,27 +1,70 @@
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { BEST_TIMES, formatPhone } from "@/lib/fields";
 
 // Whether requests are emailed (lib/mail). Off until Tigran says where they
 // should go and the email account is set: with DELIVER off, a request is
-// checked as usual and written to the server's log, and the visitor sees
-// the thank-you. Turn it on only when the user asks.
+// checked as usual and written to the server's log, and the visitor goes
+// on as if sent. Turn it on only when the user asks.
 export const DELIVER = false;
+
+// The request comes first (the form's fifth step), so it's in even if they
+// stop there; a design drawn after it joins it. The first reply carries
+// this reference and the planner's "Send" brings it back: it names the
+// request, is signed with a key only the server has, and lasts a day, so a
+// design joins only a request the form itself made. (LeTara's and Vista's.)
+const LIFETIME_MS = 24 * 60 * 60 * 1000;
+
+const key = () =>
+  createHash("sha256")
+    .update(`noaheye-lead-ref:${process.env.EMAIL_PASS || "not-delivering"}`)
+    .digest();
+
+const sign = (body) => createHmac("sha256", key()).update(body).digest("base64url");
+
+export function createLeadRef(lead) {
+  const body = Buffer.from(JSON.stringify({ ...lead, at: Date.now() })).toString("base64url");
+  return `${body}.${sign(body)}`;
+}
+
+// The request a reference names, or null if it's forged, mangled or too old.
+export function readLeadRef(ref) {
+  if (typeof ref !== "string" || ref.length > 3000) return null;
+  const [body, signature] = ref.split(".");
+  if (!body || !signature) return null;
+  const expected = Buffer.from(sign(body));
+  const given = Buffer.from(signature);
+  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
+  try {
+    const lead = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
+    return Date.now() - lead.at < LIFETIME_MS ? lead : null;
+  } catch {
+    return null;
+  }
+}
 
 const line = (label, value) => (value ? `${label}: ${value}` : null);
 
-// The request in words: the email's body (and the log line while DELIVER
-// is off). `design` is the designer's summary (its bridge), cleaned by the
-// API route; `files` are the attachments' names.
+// The request in words: the email's body (and the log while DELIVER is
+// off). `design` is the planner's summary (its bridge), cleaned by the API
+// route; `files` are the attachments' names.
 export function leadText(lead, design, files = []) {
-  const best = BEST_TIMES.find((t) => t.value === lead.best)?.label;
+  const best = BEST_TIMES.find((t) => t.value === lead.best);
   const lines = [
-    lead.kind === "design" ? "A design sent from the website's 3D designer" : "A free measure request from the website",
+    lead.kind === "design"
+      ? lead.joined
+        ? "A design from the 3D planner, for this request (sent earlier from the website)"
+        : "A design sent from the website's 3D planner"
+      : "A project request from the website",
     "",
     line("Name", lead.name),
     line("Phone", formatPhone(lead.phone)),
     line("Email", lead.email),
-    line("ZIP code", lead.zip),
+    line("Best time to call", best && `${best.label} (${best.hint})`),
     line("Project", lead.project),
-    line("Best time to call", best),
+    line("Door style", lead.style),
+    line("Finish", lead.finish),
+    line("Where", [lead.city, lead.zip].filter(Boolean).join(", ")),
+    line("When", lead.when),
     line("Notes", lead.notes),
   ];
 
@@ -41,7 +84,7 @@ export function leadText(lead, design, files = []) {
 
   if (files.length) lines.push("", `Attached: ${files.join(", ")}`);
   if (files.includes("design.json")) {
-    lines.push("design.json opens this exact design in the designer: go to /design?import=1 and choose the file.");
+    lines.push("design.json opens this exact design in the planner: go to /design?import=1 and choose the file.");
   }
   lines.push("", `Sent ${lead.at} (Los Angeles time)`);
   return lines.filter((l) => l !== null).join("\n");

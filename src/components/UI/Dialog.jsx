@@ -10,8 +10,10 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
 // designer's own sheets), a card in the middle from 550px. Focus goes in,
 // stays in (Tab) and goes back where it was; Escape and the dimmed page
 // close it. It doesn't lock the page's scroll: on the site RequestContext
-// does (one lock, LeTara's rule), and the designer's page doesn't scroll.
-export default function Dialog({ open, onClose, labelId, children, wide = false }) {
+// does (one lock, LeTara's rule), and the planner's page doesn't scroll.
+const SIZES = { md: "max-w-[680px]", lg: "max-w-[880px]", xl: "max-w-[1120px]" };
+
+export default function Dialog({ open, onClose, labelId, children, size = "md" }) {
   const [mounted, setMounted] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const panelRef = useRef(null);
@@ -104,7 +106,7 @@ export default function Dialog({ open, onClose, labelId, children, wide = false 
     <div className="fixed inset-0 z-[200]" data-state={leaving ? "closing" : "open"}>
       {/* the dimmed page reaches a screen past the top and the bottom (an
           iPhone's see-through keyboard showed the page undimmed: LeTara) */}
-      <div aria-hidden="true" onClick={onClose} className="dialog-backdrop fixed inset-x-0 -bottom-[100vh] -top-[100vh] bg-black/70 backdrop-blur-[3px]" />
+      <div aria-hidden="true" onClick={onClose} className="dialog-backdrop fixed inset-x-0 -bottom-[100vh] -top-[100vh] bg-ink/60 backdrop-blur-[3px]" />
       <div className="pointer-events-none relative flex h-full items-end justify-center 550:items-center 550:p-4 900:p-6">
         <div
           ref={panelRef}
@@ -112,9 +114,7 @@ export default function Dialog({ open, onClose, labelId, children, wide = false 
           aria-modal="true"
           aria-labelledby={labelId}
           tabIndex={-1}
-          className={`dialog-panel pointer-events-auto relative flex max-h-[calc(100%-12px)] w-full flex-col overflow-hidden rounded-t-[24px] bg-paper shadow-[0_40px_120px_-30px_rgb(0_0_0/0.65)] outline-none 550:max-h-full 550:rounded-[24px] ${
-            wide ? "max-w-[880px]" : "max-w-[680px]"
-          }`}
+          className={`dialog-panel pointer-events-auto relative flex max-h-[calc(100%-12px)] w-full flex-col overflow-hidden rounded-t-[22px] bg-paper text-ink shadow-[0_40px_120px_-30px_rgb(42_33_27/0.7)] outline-none 550:max-h-full 550:rounded-[26px] ${SIZES[size]}`}
         >
           <div ref={bodyRef} className="min-h-0 overflow-y-auto overscroll-contain">
             {children}
@@ -123,7 +123,7 @@ export default function Dialog({ open, onClose, labelId, children, wide = false 
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full border border-ink/15 bg-paper/90 text-ink backdrop-blur transition-colors hover:border-ink hover:bg-ink hover:text-white 550:right-4 550:top-4"
+            className="absolute right-3 top-3 grid h-11 w-11 place-items-center z-20 rounded-full border border-bark/15 bg-paper/90 text-ink backdrop-blur transition-colors hover:border-bark hover:bg-bark hover:text-cream 550:right-4 550:top-4"
           >
             <HiXMark className="h-5 w-5" aria-hidden="true" />
           </button>

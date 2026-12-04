@@ -1,21 +1,18 @@
 import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import MobileBar from "@/components/MobileBar";
-import RequestDialog from "@/components/Request/RequestDialog";
-import { RequestProvider } from "@/context/RequestContext";
+import StartDialog from "@/components/Start/StartDialog";
+import { StartProvider } from "@/context/StartContext";
 import { JsonLd, buildBusinessSchema } from "@/lib/seo";
 
-// Every page of the site: the navbar, the footer, the phone's bottom bar
-// and the free measure dialog (mounted once, here).
+// Every page of the site: the navbar and the "Start your project" dialog
+// (mounted once, here). No footer for now (round 3, the user: wipe the
+// rest and keep only what's important while the design is settled).
 export default function SiteLayout({ children }) {
   return (
-    <RequestProvider>
+    <StartProvider>
       <Navbar />
       <main>{children}</main>
-      <Footer />
-      <MobileBar />
-      <RequestDialog />
+      <StartDialog />
       <JsonLd data={buildBusinessSchema()} />
-    </RequestProvider>
+    </StartProvider>
   );
 }

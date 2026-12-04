@@ -1,25 +1,22 @@
 // Noaheye's facts, in one place. `null` means not confirmed yet: it stays
 // off the page and out of the schema, never guessed (LeTara's rule).
 export const BUSINESS = {
-  // His emails sign "Noaheye Woodworking"; his own page writes the name
-  // "NoahEye" over "WOODWORKING" (the wordmark here).
+  // his Instagram's name: "Noaheye woodworking"; his logo: NOAHEYE over
+  // WOODWORKING (data/logo.json)
   name: "Noaheye Woodworking",
-  wordmark: "NoahEye",
-  wordmarkSub: "Woodworking",
   // Instagram's handle is noaheyecorp ("Noaheye Corp"?): ask
   legalName: null,
   description:
-    "Custom cabinets for kitchens, vanities, closets, laundry rooms, TV walls and offices. Design yours in 3D, then we measure for free and build it in our own CNC shop.",
+    "Custom cabinets for kitchens, closets, vanities, laundry rooms, TV walls and home offices, cut on our CNC and built in our Los Angeles shop. Free in-home measure.",
   // his own welcome page: "12 years experience"
   yearsExperience: 12,
-  // ten digits, e.g. "6263793238" (his cell texted Arman from that number;
-  // confirm it's the one for customers before it goes on the page)
-  phone: null,
+  // the user, 12-04 (round 3): "(626) 379-3238"
+  phone: "6263793238",
   email: null,
-  // where he works (Los Angeles?): ask
-  area: null,
+  // the user, 12-04: "we serve Los Angeles and surrounding places" (the
+  // shop's own address isn't known yet)
+  area: "Los Angeles",
   instagram: "https://www.instagram.com/noaheyecorp",
-  instagramHandle: "@noaheyecorp",
 };
 
 export const phoneDisplay = () => {

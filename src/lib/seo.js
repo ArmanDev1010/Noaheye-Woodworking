@@ -10,7 +10,8 @@ const SITE_URL = null;
 const PREVIEW_HOST = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 export const BASE_URL = SITE_URL || (PREVIEW_HOST ? `https://${PREVIEW_HOST}` : "http://localhost:3003");
 
-const OG_IMAGE = "/images/designer/3d.png";
+// until a photo of his work stands in (his Instagram's)
+const OG_IMAGE = "/images/designer/3d-room.png";
 
 // Next.js metadata doesn't deep-merge openGraph between the layout and a
 // page, so every page builds its own here, with its own path.
@@ -50,7 +51,18 @@ export function buildBusinessSchema() {
     image: `${BASE_URL}${OG_IMAGE}`,
     ...(tel && { telephone: tel.replace("tel:", "") }),
     ...(BUSINESS.email && { email: BUSINESS.email }),
+    areaServed: { "@type": "City", name: `${BUSINESS.area}, CA` },
+    knowsAbout: ["Custom cabinets", "Kitchen cabinets", "Custom closets", "Bathroom vanities", "Built-in cabinets", "CNC cabinetry"],
     sameAs: [BUSINESS.instagram],
+  };
+}
+
+// [{ name, path }] from the homepage down
+export function buildBreadcrumbSchema(items) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: `${BASE_URL}${it.path || "/"}` })),
   };
 }
 

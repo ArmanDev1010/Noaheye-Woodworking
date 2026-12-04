@@ -1,13 +1,19 @@
 import { NextResponse } from "next/server";
-import { BEST_TIMES, PROJECTS, check, digitsOf } from "@/lib/fields";
-import { DELIVER, leadText } from "@/lib/leads";
+import { FINISHES, ROOMS, STYLES, WHEN, titleOf } from "@/data/start";
+import { BEST_TIMES, checkContact, checkPlace, digitsOf } from "@/lib/fields";
+import { DELIVER, createLeadRef, leadText, readLeadRef } from "@/lib/leads";
 import { emailConfigured, sendShopEmail } from "@/lib/mail";
 
-// A free measure request (the dialog and the homepage's form), or a design
-// sent from the 3D designer (app/design): the same contact fields, plus the
-// design's summary, its data (design.json, which opens it again in the
-// designer) and its pictures (the plan, the walls, the 3D view). Checked
-// here as the form checks it; while DELIVER is off (lib/leads), written to
+// Two kinds of request:
+//   "project"  the "Start your project" form (Start/*): the answers and how
+//              to reach them; the reply carries a reference (lib/leads).
+//   "design"   a design sent from the 3D planner (app/design): its summary,
+//              its data (design.json, which opens it again in the planner)
+//              and its pictures (the plan, the walls, the 3D view), with
+//              its own name, phone, email, city and ZIP (always asked); with
+//              the reference of a request made a moment ago, the email says
+//              it belongs to that request.
+// Checked here as the forms check them; while DELIVER is off, written to
 // the server's log instead of emailed.
 
 const cut = (v, n) => String(v ?? "").trim().slice(0, n);
@@ -15,7 +21,6 @@ const MAX_IMAGES = 8;
 const MAX_IMAGE_BYTES = 1_500_000;
 const MAX_DESIGN_CHARS = 400_000;
 
-// the pictures: JPEG or PNG data URLs only, each a sane size
 function readImages(list) {
   if (!Array.isArray(list)) return [];
   return list.slice(0, MAX_IMAGES).flatMap((img, i) => {
@@ -28,7 +33,6 @@ function readImages(list) {
   });
 }
 
-// the designer's summary, as plain short strings
 function readSummary(s) {
   if (!s || typeof s !== "object") return null;
   const list = (v, max) => (Array.isArray(v) ? v.slice(0, max) : []);
@@ -50,6 +54,9 @@ function readSummary(s) {
   };
 }
 
+const known = (list, slug) => (list.some((o) => o.slug === slug) ? slug : null);
+const at = () => new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles" });
+
 export async function POST(req) {
   let body;
   try {
@@ -59,24 +66,46 @@ export async function POST(req) {
   }
 
   // the honeypot: only bots fill it; answer as if it went through
-  if (body.website) return NextResponse.json({ ok: true });
+  if (body.website) return NextResponse.json({ ok: true, ref: null });
 
-  const errors = check(body);
-  if (Object.keys(errors).length) {
-    return NextResponse.json({ error: "Please check the highlighted fields.", errors }, { status: 400 });
+  let lead;
+  if (body.kind === "design") {
+    const errors = { ...checkContact(body), ...checkPlace(body) };
+    if (Object.keys(errors).length) return NextResponse.json({ error: "Please check the highlighted fields.", errors }, { status: 400 });
+    // a request's reference: the design belongs to that request
+    const earlier = readLeadRef(body.ref);
+    lead = {
+      kind: "design",
+      joined: Boolean(earlier),
+      project: earlier?.project ?? null,
+      name: cut(body.name, 120),
+      phone: digitsOf(body.phone),
+      email: cut(body.email, 160),
+      city: cut(body.city, 80),
+      zip: cut(body.zip, 10),
+      best: BEST_TIMES.some((t) => t.value === body.best) ? body.best : null,
+      notes: cut(body.notes, 2000),
+      at: at(),
+    };
+  } else {
+    const errors = { ...checkPlace(body), ...checkContact(body) };
+    if (Object.keys(errors).length) return NextResponse.json({ error: "Please check the highlighted fields.", errors }, { status: 400 });
+    lead = {
+      kind: "project",
+      name: cut(body.name, 120),
+      phone: digitsOf(body.phone),
+      email: cut(body.email, 160),
+      best: BEST_TIMES.some((t) => t.value === body.best) ? body.best : null,
+      project: titleOf(ROOMS, known(ROOMS, body.room)),
+      style: titleOf(STYLES, known(STYLES, body.style)),
+      finish: titleOf(FINISHES, known(FINISHES, body.finish)),
+      city: cut(body.city, 80),
+      zip: cut(body.zip, 10),
+      when: titleOf(WHEN, known(WHEN, body.when)),
+      notes: cut(body.notes, 2000),
+      at: at(),
+    };
   }
-
-  const lead = {
-    kind: body.kind === "design" ? "design" : "measure",
-    name: cut(body.name, 120),
-    phone: digitsOf(body.phone),
-    email: cut(body.email, 160),
-    zip: cut(body.zip, 10),
-    project: PROJECTS.includes(body.project) ? body.project : null,
-    best: BEST_TIMES.some((t) => t.value === body.best) ? body.best : null,
-    notes: cut(body.notes, 2000),
-    at: new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles" }),
-  };
 
   let design = null;
   const attachments = [];
@@ -89,22 +118,27 @@ export async function POST(req) {
 
   const text = leadText(lead, design, attachments.map((a) => a.filename));
   const who = `${lead.name}${lead.project ? ` · ${lead.project}` : ""}`;
-  const subject = lead.kind === "design" ? `New design: ${who}` : `Free measure request: ${who}`;
+  const subject = lead.kind === "design" ? `New design: ${who}` : `New project: ${who}`;
+  // the reference names the request for the design that may follow it
+  const ref =
+    lead.kind === "project"
+      ? createLeadRef({ name: lead.name, phone: lead.phone, email: lead.email, best: lead.best, project: lead.project })
+      : null;
 
   if (!DELIVER) {
     console.log(`[request] delivery off; this would be emailed:\n${subject}\n\n${text}\n`);
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, ref });
   }
 
   if (!emailConfigured()) {
     console.error("[request] DELIVER is on but the email isn't set up (EMAIL_USER, EMAIL_PASS, RECEIVER_EMAIL)");
-    return NextResponse.json({ error: "We couldn't send it right now. Please try again later." }, { status: 503 });
+    return NextResponse.json({ error: "We couldn't send it right now. Please call us instead." }, { status: 503 });
   }
 
   try {
     await sendShopEmail({
       subject,
-      heading: lead.kind === "design" ? "A design from the website" : "A free measure request",
+      heading: lead.kind === "design" ? "A design from the website" : "A project request from the website",
       text,
       replyTo: lead.email,
       attachments,
@@ -113,5 +147,5 @@ export async function POST(req) {
     console.error("[request] email failed:", error);
     return NextResponse.json({ error: "We couldn't send it right now. Please try again." }, { status: 502 });
   }
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, ref });
 }

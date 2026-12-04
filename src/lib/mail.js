@@ -36,11 +36,11 @@ export async function sendShopEmail({ subject, heading, text, replyTo, attachmen
     text,
     attachments,
     html: `
-  <div style="font-family: Arial, sans-serif; background-color: #f6f3ee; padding: 32px; border-radius: 12px; max-width: 640px; margin: auto; color: #141414;">
-    <p style="margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: #c8282e; text-align: center;">${escapeHtml(BUSINESS.name)} · Website</p>
-    <h1 style="margin: 8px 0 24px; font-size: 24px; font-weight: 700; color: #141414; text-align: center;">${escapeHtml(heading)}</h1>
-    <div style="background-color: #fff; padding: 24px; border-radius: 8px; border: 1px solid #e3ddd2; font-size: 15px; line-height: 1.7; white-space: pre-wrap;">${escapeHtml(text)}</div>
-    <p style="margin-top: 28px; text-align: center; font-size: 12px; color: #6e6960;">Sent from the ${escapeHtml(BUSINESS.name)} website</p>
+  <div style="font-family: Arial, sans-serif; background-color: #f1ebe2; padding: 32px; border-radius: 12px; max-width: 640px; margin: auto; color: #2a211b;">
+    <p style="margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: #8a6236; text-align: center;">${escapeHtml(BUSINESS.name)} · Website</p>
+    <h1 style="margin: 8px 0 24px; font-size: 24px; font-weight: 700; color: #2a211b; text-align: center;">${escapeHtml(heading)}</h1>
+    <div style="background-color: #fff; padding: 24px; border-radius: 8px; border: 1px solid #ddd2c3; font-size: 15px; line-height: 1.7; white-space: pre-wrap;">${escapeHtml(text)}</div>
+    <p style="margin-top: 28px; text-align: center; font-size: 12px; color: #6e6256;">Sent from the ${escapeHtml(BUSINESS.name)} website</p>
   </div>`,
   });
 }

@@ -2,27 +2,28 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
-const RequestContext = createContext(null);
+const StartContext = createContext(null);
 
-// The free measure dialog and the phone menu: whether each is open, and the
-// one place that locks the page's scroll while either is (LeTara's rule: a
-// second lock elsewhere fights this one). `openRequest({ project })` opens
-// the dialog with that project picked.
+// The "Start your project" dialog and the phone menu: whether each is
+// open, and the one place that locks the page's scroll while either is
+// (LeTara's rule: a second lock elsewhere fights this one).
+// `openStart({ room })` opens the dialog with that room picked (the
+// navbar's Services).
 //
 // Even locked, an iPhone scrolls the page under the dialog to bring a field
 // above its keyboard and leaves it there; once no field has focus, the page
 // goes back to where it was (LeTara's fix).
-export function RequestProvider({ children }) {
-  const [request, setRequest] = useState(null); // null, or { project }
+export function StartProvider({ children }) {
+  const [start, setStart] = useState(null); // null, or { room, at }
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const openRequest = useCallback((preset = {}) => {
+  const openStart = useCallback((preset = {}) => {
     setMenuOpen(false);
-    setRequest({ project: preset.project ?? null });
+    setStart({ room: preset.room ?? null, at: Date.now() });
   }, []);
-  const closeRequest = useCallback(() => setRequest(null), []);
+  const closeStart = useCallback(() => setStart(null), []);
 
-  const locked = request !== null || menuOpen;
+  const locked = start !== null || menuOpen;
   useEffect(() => {
     if (!locked) return;
     const y = window.scrollY;
@@ -43,15 +44,12 @@ export function RequestProvider({ children }) {
     };
   }, [locked]);
 
-  const value = useMemo(
-    () => ({ request, openRequest, closeRequest, menuOpen, setMenuOpen }),
-    [request, openRequest, closeRequest, menuOpen],
-  );
-  return <RequestContext.Provider value={value}>{children}</RequestContext.Provider>;
+  const value = useMemo(() => ({ start, openStart, closeStart, menuOpen, setMenuOpen }), [start, openStart, closeStart, menuOpen]);
+  return <StartContext.Provider value={value}>{children}</StartContext.Provider>;
 }
 
-export function useRequest() {
-  const ctx = useContext(RequestContext);
-  if (!ctx) throw new Error("useRequest must be used inside RequestProvider");
+export function useStartDialog() {
+  const ctx = useContext(StartContext);
+  if (!ctx) throw new Error("useStartDialog must be used inside StartProvider");
   return ctx;
 }

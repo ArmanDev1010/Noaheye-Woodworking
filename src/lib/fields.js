@@ -1,5 +1,5 @@
-// The request form's rules, shared by the form and the API route (so the
-// server turns away exactly what the form does).
+// The forms' rules, shared by the forms and the API route (so the server
+// turns away exactly what the forms do).
 
 export const digitsOf = (v) => String(v ?? "").replace(/\D/g, "");
 
@@ -16,28 +16,36 @@ export function shapePhone(raw) {
 export const formatPhone = (digits) => shapePhone(digits);
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const ZIP = /^\d{5}(-\d{4})?$/;
 
-// What are we building (optional): the six builds, then "Other".
-export const PROJECTS = ["Kitchen", "Vanity", "Closet", "Laundry", "TV wall", "Office", "Other"];
+// a California ZIP code (90001 to 96162)
+export function isCaZip(v) {
+  const m = /^(\d{5})(-\d{4})?$/.exec(String(v ?? "").trim());
+  if (!m) return false;
+  const n = Number(m[1]);
+  return n >= 90001 && n <= 96162;
+}
 
 export const BEST_TIMES = [
-  { value: "morning", label: "Morning" },
-  { value: "afternoon", label: "Afternoon" },
-  { value: "evening", label: "Evening" },
-  { value: "anytime", label: "Anytime" },
+  { value: "morning", label: "Morning", hint: "9 to noon" },
+  { value: "afternoon", label: "Afternoon", hint: "noon to 5" },
+  { value: "evening", label: "Evening", hint: "5 to 8 p.m." },
+  { value: "anytime", label: "Anytime", hint: "during the day" },
 ];
 
-// The fields' problems, by field (empty when all's well).
-export function check(values) {
+// Where the project is: a city and a California ZIP.
+export function checkPlace(values) {
+  const errors = {};
+  if (!String(values.city ?? "").trim()) errors.city = "Please enter your city.";
+  if (!isCaZip(values.zip)) errors.zip = "Please enter a California ZIP code.";
+  return errors;
+}
+
+// How to reach them: a name, a 10-digit phone, an email.
+export function checkContact(values) {
   const errors = {};
   if (!String(values.name ?? "").trim()) errors.name = "Please enter your name.";
   const d = digitsOf(values.phone);
   if (d.length !== 10 || /^[01]/.test(d)) errors.phone = "Please enter a 10-digit phone number.";
   if (!EMAIL.test(String(values.email ?? "").trim())) errors.email = "Please enter a valid email.";
-  if (!ZIP.test(String(values.zip ?? "").trim())) errors.zip = "Please enter your 5-digit ZIP code.";
   return errors;
 }
-
-// the order the form's fields come in, to find the first one to fix
-export const FIELD_ORDER = ["name", "phone", "email", "zip"];
