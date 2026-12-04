@@ -102,7 +102,7 @@ export default function DesignApp() {
           aria-label="Back to the Noaheye website"
         >
           <PiArrowLeft className="h-5 w-5 text-cream/70" aria-hidden="true" />
-          <Logo className="h-[34px] w-auto 700:h-[40px]" />
+          <Logo className="h-[40px] w-auto 700:h-[46px]" />
         </Link>
         <span className="pointer-events-none ml-2 hidden border-l border-cream/15 pl-4 font-display text-[12px] font-semibold uppercase tracking-[0.22em] text-cream/60 900:block">
           3D planner
