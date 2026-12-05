@@ -1,23 +1,22 @@
-import Logo from "@/components/UI/Logo";
+import Hero from "@/components/Home/Hero";
 import { buildPageMetadata } from "@/lib/seo";
 
-// Round 4 (the user, 12-04): the form's section is gone too; for now the
-// homepage is only its background and the faint saw at the top right,
-// while the logo, the navbar and the "Free measure" dialog are settled.
-// Its sections come next. It keeps its search title and an H1 for screen
-// readers.
+// The homepage (12-05): the hero first, alone (the user: "lets only start
+// from Hero section"). The sections under it come next.
+// Search (12-05, Google's suggestions for Los Angeles): the most asked are
+// "custom cabinets los angeles", "kitchen cabinets los angeles", "custom
+// kitchen cabinets los angeles", "custom closets los angeles" and "(custom)
+// cabinet maker los angeles". The title takes kitchen cabinets and closets,
+// the H1 (Home/Hero) custom cabinets and closets, the words under it the
+// rest. 58 characters: Google shows it whole. "Noaheye" alone: Google
+// names the site above the title anyway (its siteName).
 export const metadata = buildPageMetadata({
-  title: "Custom Cabinets in Los Angeles",
+  title: "Custom Kitchen Cabinets & Closets in Los Angeles | Noaheye",
   description:
-    "Custom kitchen cabinets, closets, vanities and built-ins, built in our Los Angeles shop. Draw your room in 3D for a price, or book a free in-home measure.",
+    "Custom kitchen cabinets, closets, vanities and built-ins, made to measure in our Los Angeles shop. Book a free in-home measure or design your room in 3D.",
   path: "",
 });
 
 export default function Home() {
-  return (
-    <section id="start" className="relative min-h-[calc(100*var(--svh))] overflow-hidden">
-      <h1 className="sr-only">Custom cabinets, built in our Los Angeles shop</h1>
-      <Logo mark className="pointer-events-none absolute -right-40 -top-24 h-[560px] w-auto text-bark opacity-[0.035]" />
-    </section>
-  );
+  return <Hero />;
 }

@@ -8,18 +8,20 @@ const StartContext = createContext(null);
 // open, and the one place that locks the page's scroll while either is
 // (LeTara's rule: a second lock elsewhere fights this one).
 // `openStart({ room })` opens the dialog with that room picked (the
-// navbar's Services).
+// navbar's Services); `{ path: "questions" }` opens it on the questions
+// instead of the choice (the hero's "Plan my cabinets", the planner being
+// the hero's other button).
 //
 // Even locked, an iPhone scrolls the page under the dialog to bring a field
 // above its keyboard and leaves it there; once no field has focus, the page
 // goes back to where it was (LeTara's fix).
 export function StartProvider({ children }) {
-  const [start, setStart] = useState(null); // null, or { room, at }
+  const [start, setStart] = useState(null); // null, or { room, path, at }
   const [menuOpen, setMenuOpen] = useState(false);
 
   const openStart = useCallback((preset = {}) => {
     setMenuOpen(false);
-    setStart({ room: preset.room ?? null, at: Date.now() });
+    setStart({ room: preset.room ?? null, path: preset.path ?? null, at: Date.now() });
   }, []);
   const closeStart = useCallback(() => setStart(null), []);
 

@@ -2,6 +2,8 @@
 
 /* Windows under 760px tall (the dialogs tighten up) */
 @custom-variant short (@media (max-height: 759px));
+/* a window wide enough for the hero's picture beside its words */
+@custom-variant beside (@media (min-width: 1080px) and (min-aspect-ratio: 5/4));
 
 @theme {
   /* Breakpoints: the same named scale as LeTara, HB Links and Vista (only
@@ -68,11 +70,6 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-}
-
-::selection {
-  background: var(--color-oak-soft);
-  color: var(--color-ink);
 }
 
 @layer base {
@@ -356,7 +353,8 @@ body {
 
 /* ───────────── A band of light across a button (Vista's) ─────────────
    Every few seconds, slowly enough to follow; slower under Reduce Motion
-   (UI/PillButton `shine`: the navbar's "Free measure"). */
+   (UI/PillButton `shine`: the navbar's "Book my free measure", the hero's
+   "Plan my cabinets"). */
 .shine::after {
   content: "";
   position: absolute;
@@ -380,5 +378,103 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .shine::after {
     animation-duration: 12s;
+  }
+}
+
+/* ───────────── The hero (Home/Hero, 12-05, round 4) ─────────────
+   The picture (Home/scene: the kitchen made on canvases, then his photo
+   under them) fades into the dark at its edge: its foot over the words on
+   a phone, its left beside them on a wide window. Over it: the words'
+   shade; the headline's lines rising from behind their own edge, the
+   words under them after, while the kitchen is made; the steps it goes
+   through, each lit as it comes, its line filling (--k, set as it plays). */
+.hero-stage {
+  mask-image: linear-gradient(to bottom, #000 56%, transparent 98%);
+}
+
+.hero-shade {
+  background: linear-gradient(to top, rgb(16 12 9 / 0.97) 0%, rgb(16 12 9 / 0.88) 34%, rgb(16 12 9 / 0.35) 52%, rgb(16 12 9 / 0) 64%);
+}
+
+@media (min-width: 1080px) and (min-aspect-ratio: 5/4) {
+  .hero-stage {
+    mask-image: linear-gradient(to right, transparent 0%, #000 24%);
+  }
+  .hero-shade {
+    background:
+      linear-gradient(90deg, rgb(16 12 9 / 0.6) 0%, rgb(16 12 9 / 0.3) 36%, rgb(16 12 9 / 0) 52%),
+      linear-gradient(to top, rgb(16 12 9 / 0.85) 0%, rgb(16 12 9 / 0) 24%);
+  }
+}
+
+.hero-step {
+  position: relative;
+  padding-bottom: 9px;
+  color: rgb(247 242 234 / 0.4);
+  transition: color 0.4s;
+}
+
+.hero-step[data-on] {
+  color: var(--color-cream);
+}
+
+.hero-step::before,
+.hero-step::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: rgb(247 242 234 / 0.18);
+}
+
+.hero-step::after {
+  background: var(--color-oak);
+  transform-origin: left;
+  transform: scaleX(var(--k, 0));
+}
+
+.hero-mask {
+  display: block;
+  overflow: hidden;
+  /* room for the descenders (the g of Angeles) inside the mask */
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.hero-line {
+  display: block;
+  animation: hero-line 1.2s var(--ease-out-soft) var(--d, 0ms) both;
+}
+
+@keyframes hero-line {
+  from {
+    transform: translateY(108%);
+  }
+}
+
+.hero-rise {
+  animation: hero-rise 1.1s var(--ease-out-soft) var(--d, 0ms) both;
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* Reduce Motion: the lines and words fade up a little */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes hero-line {
+    from {
+      opacity: 0;
+      transform: translateY(10%);
+    }
+  }
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
   }
 }

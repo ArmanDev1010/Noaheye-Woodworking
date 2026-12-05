@@ -4,9 +4,9 @@ import StableViewport from "@/components/UI/StableViewport";
 import { BUSINESS } from "@/data/business";
 import { BASE_URL, LAUNCHED } from "@/lib/seo";
 
-// Montserrat, the lettering of his logo, for headings and labels; Hanken
-// Grotesk for reading.
-const montserrat = Montserrat({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-montserrat", display: "swap" });
+// Montserrat, the lettering of his logo, for headings and labels (its italic
+// for the hero's "Los Angeles"); Hanken Grotesk for reading.
+const montserrat = Montserrat({ subsets: ["latin"], weight: ["300", "400", "500", "600", "700"], style: ["normal", "italic"], variable: "--font-montserrat", display: "swap" });
 const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", display: "swap" });
 
 export const metadata = {

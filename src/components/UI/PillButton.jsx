@@ -1,32 +1,32 @@
+import Link from "next/link";
 import { HiArrowUpRight } from "react-icons/hi2";
 
 // The main button (round 4, the user: the navbar's "Free measure" looked
 // insignificant, "make it look like the one we have in Vista or LeTara"):
 // Vista's pill, its words and an arrow in a circle that turns on hover, in
 // Noaheye's oak with the brown circle (`oak`, on the brown) or the brown
-// with an oak circle (`bark`, on light). `shine`: Vista's band of light
-// sweeping across it now and then (globals.css .shine). `center` puts the
-// words in the middle of a full-width button.
+// with an oak circle (`bark`, on light); `ghost`, an outline on the dark
+// (the hero's second button). `shine`: Vista's band of light sweeping across
+// it now and then (globals.css .shine). `center` puts the words in the
+// middle of a full-width button. With `href` it's a link.
 const LOOKS = {
   oak: { button: "bg-oak text-ink hover:bg-oak-soft", dot: "bg-bark text-oak" },
   bark: { button: "bg-bark text-cream hover:bg-bark-deep", dot: "bg-oak text-ink" },
+  ghost: { button: "border border-cream/40 text-cream hover:border-cream hover:bg-cream/10", dot: "bg-cream text-ink" },
 };
 const SIZES = {
   sm: { button: "h-12 pl-5 pr-1.5 text-[14.5px]", center: "h-12 px-1.5 text-[14.5px]", dot: "h-9 w-9" },
   md: { button: "h-14 pl-7 pr-2 text-[15.5px]", center: "h-14 px-2 text-[15.5px]", dot: "h-10 w-10" },
 };
 
-export default function PillButton({ children, look = "oak", size = "md", shine = false, center = false, className = "", type = "button", ...rest }) {
+export default function PillButton({ children, look = "oak", size = "md", shine = false, center = false, href, className = "", type = "button", ...rest }) {
   const l = LOOKS[look];
   const z = SIZES[size];
-  return (
-    <button
-      type={type}
-      className={`group relative inline-flex items-center gap-3 overflow-hidden rounded-full font-display font-semibold tracking-[0.01em] transition-[background-color,color,box-shadow] duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oak/45 ${
-        shine ? "shine" : ""
-      } ${center ? z.center : z.button} ${l.button} ${className}`}
-      {...rest}
-    >
+  const cls = `group relative inline-flex items-center gap-3 overflow-hidden rounded-full font-display font-semibold tracking-[0.01em] transition-[background-color,border-color,color,box-shadow] duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oak/45 ${
+    shine ? "shine" : ""
+  } ${center ? z.center : z.button} ${l.button} ${className}`;
+  const inside = (
+    <>
       {center && <span aria-hidden="true" className={`shrink-0 ${z.dot}`} />}
       <span className={`relative z-[1] whitespace-nowrap ${center ? "flex-1 text-center" : ""}`}>{children}</span>
       <span
@@ -35,6 +35,18 @@ export default function PillButton({ children, look = "oak", size = "md", shine 
       >
         <HiArrowUpRight className="h-4 w-4" />
       </span>
+    </>
+  );
+  if (href) {
+    return (
+      <Link href={href} className={cls} {...rest}>
+        {inside}
+      </Link>
+    );
+  }
+  return (
+    <button type={type} className={cls} {...rest}>
+      {inside}
     </button>
   );
 }

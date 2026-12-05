@@ -13,8 +13,9 @@ import { useStartDialog } from "@/context/StartContext";
 import { phoneDisplay, phoneHref } from "@/data/business";
 import { roomOf } from "@/data/start";
 
-// "Start your project" (the navbar's "Free measure", the Services panel's
-// rooms). Round 4, the user: first the choice, draw it or answer a few
+// "Start your project" (the navbar's "Book my free measure", the Services
+// panel's rooms). Round 4, the user: first the choice, draw it or answer a
+// few questions; the hero's "Plan my cabinets" opens straight on the
 // questions. Drawing opens Tigran's 3D planner (/design), whose "Send"
 // asks for their details once they're done. The questions show the build
 // beside them from 1080px (a short strip of it above them under that).
@@ -23,12 +24,13 @@ import { roomOf } from "@/data/start";
 export default function StartDialog() {
   const { start, closeStart } = useStartDialog();
   const flow = useStart({ idPrefix: "sd" });
-  const { done, reset, presetRoom } = flow;
+  const { done, reset, presetRoom, begin, path } = flow;
 
   useEffect(() => {
     if (!start) return;
     if (done) reset();
     if (start.room) presetRoom(start.room);
+    if (start.path === "questions" && (done || path === null)) begin();
     // only when it opens
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [start]);

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { HiArrowRight, HiArrowUpRight, HiChevronDown, HiOutlinePhone } from "react-icons/hi2";
 import Logo from "@/components/UI/Logo";
 import PillButton from "@/components/UI/PillButton";
+import { EDGE, FRAME } from "@/components/UI/wrap";
 import { useStartDialog } from "@/context/StartContext";
 import { AREAS_SUMMARY, SERVICE_AREAS } from "@/data/areas";
 import { BUSINESS, phoneDisplay, phoneHref } from "@/data/business";
@@ -17,10 +18,14 @@ const RING = "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring
 // The navbar (round 3, the user: "like we did for Vista Pergolas, so you
 // can copy the design"): Vista's capsule floating just below the top of
 // the page, in the brown (`bark`) instead of Vista's dark glass, firmer
-// once scrolled. The logo (a bit bigger, the user asked), the links in the
-// middle with Vista's pill gliding under the one the pointer is on, the
-// phone and "Free measure" on the right (Vista's pill with its arrow and
-// band of light, round 4). Services and Service Areas open
+// once scrolled. The logo, the links in the middle with Vista's pill
+// gliding under the one the pointer is on, the phone and "Book my free
+// measure" on the right (Vista's pill with its arrow and band of light,
+// round 4; "Free measure", then "Start my project" until 12-05, the user:
+// personal, and not the hero's words; its dialog offers the questions or
+// the 3D planner, both ending in the free measure). Since 12-05 Vista's height (60 / 64 / 68px, it was 64 / 70 /
+// 76), the logo smaller to fit, and nearer the window's sides (UI/wrap:
+// the sections share its edges). Services and Service Areas open
 // white panels (hover, click or the keyboard; Escape and a click elsewhere
 // close them). Under 1080px the links fold into the phone menu. No
 // Instagram (the user).
@@ -97,8 +102,8 @@ export default function Navbar() {
   const link = `relative flex items-center gap-1.5 rounded-full px-[18px] py-2.5 font-display text-[14.5px] font-medium text-cream/85 transition-colors duration-300 hover:text-cream ${RING}`;
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-2 550:px-5 700:pt-2.5 1080:px-8 1080:pt-3">
-      <nav aria-label="Main" className="pointer-events-auto relative mx-auto max-w-[1296px]">
+    <header className={`pointer-events-none fixed inset-x-0 top-0 z-50 pt-2 700:pt-2.5 1080:pt-3 ${EDGE}`}>
+      <nav aria-label="Main" className={`pointer-events-auto relative ${FRAME}`}>
         <div
           aria-hidden="true"
           className={`absolute inset-0 rounded-full border backdrop-blur-xl backdrop-saturate-150 transition-[background-color,border-color,box-shadow] duration-500 ${
@@ -108,9 +113,9 @@ export default function Navbar() {
           }`}
         />
 
-        <div className="relative flex h-[64px] items-center justify-between gap-4 pl-5 pr-2 text-cream 700:h-[70px] 700:pl-7 1080:h-[76px] 1080:pr-2.5">
+        <div className="relative flex h-[60px] items-center justify-between gap-4 pl-4 pr-2 text-cream 700:h-16 700:pl-6 1080:h-[68px] 1080:pr-2.5">
           <Link href="/" aria-label={`${BUSINESS.name}, home`} className={`logo-link relative z-10 shrink-0 rounded-lg ${RING}`}>
-            <Logo className="h-[51px] w-auto 700:h-[58px] 1080:h-[63px]" />
+            <Logo className="h-[42px] w-auto 700:h-[46px] 1080:h-[50px]" />
           </Link>
 
           <div
@@ -188,7 +193,7 @@ export default function Navbar() {
               </a>
             )}
             <PillButton size="sm" shine onClick={() => openStart()} aria-haspopup="dialog" className="max-550:hidden">
-              Free measure
+              Book my free measure
             </PillButton>
             <button
               type="button"
@@ -293,7 +298,7 @@ function AreasPanel({ open, onStart }) {
 }
 
 // ── The phone menu (Vista's): white rows turning into place on the deep
-// brown, the saw faint behind them, the phone and "Free measure" at the foot.
+// brown, the saw faint behind them, the phone and "Book my free measure" at the foot.
 function PhoneMenu({ open, onNavigate, list, setList, onStart }) {
   const row = `flex h-[58px] w-full items-center gap-4 rounded-[18px] bg-paper px-5 text-left font-display text-[18px] font-semibold text-ink transition-colors ${RING}`;
   const number = "w-6 shrink-0 font-display text-[12px] font-semibold tabular-nums tracking-[0.12em] text-muted";
@@ -382,7 +387,7 @@ function PhoneMenu({ open, onNavigate, list, setList, onStart }) {
           )}
           <div className="menu-slat" style={{ "--i": NAV_LINKS.length + 1 }}>
             <PillButton center onClick={() => onStart(null)} aria-haspopup="dialog" className="w-full">
-              Free measure
+              Book my free measure
             </PillButton>
           </div>
         </div>
