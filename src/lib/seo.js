@@ -17,11 +17,13 @@ const OG_IMAGE = "/images/designer/3d-room.png";
 // page, so every page builds its own here, with its own path.
 export function buildPageMetadata({ title, description, path = "", image = OG_IMAGE }) {
   const url = `${BASE_URL}${path}`;
-  const ogTitle = title ? `${title} | ${BUSINESS.name}` : BUSINESS.name;
+  // The homepage's title is written whole, its brand included ("… |
+  // Noaheye", to stay under 60 characters), so nothing is added to it;
+  // every other page gets the layout's "%s | Noaheye Woodworking".
+  const home = path === "";
+  const ogTitle = !title ? BUSINESS.name : home ? title : `${title} | ${BUSINESS.name}`;
   return {
-    // the layout's "%s | Noaheye Woodworking" template skips the root page,
-    // so the homepage spells its title out
-    ...(title && { title: path === "" ? { absolute: ogTitle } : title }),
+    ...(title && { title: home ? { absolute: title } : title }),
     description,
     alternates: { canonical: url },
     openGraph: {
