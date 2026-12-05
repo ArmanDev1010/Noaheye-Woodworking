@@ -27,13 +27,19 @@
 import { CABINETS, CEILING, COUNTER, FRONTS, LEDS, RUN_END, SIZE, SPLASH, TRIM, box } from "./kitchen";
 
 // ---- the photo and its camera ---------------------------------------------------
+// `src` is his Instagram photo (1080 x 1920, 90 KB), soft on a big screen:
+// the user is asking Tigran for his original files (12-05). The same photo
+// at a higher resolution only needs `width`/`height` here (the numbers below
+// are in this one's px: scale them); a different photo needs the camera and
+// kitchen.js solved again.
 export const PHOTO = {
   src: "/images/jobs/walnut-chevron-kitchen.jpg",
   width: 1080,
   height: 1920,
-  // what a cropped frame keeps in view (photo px): the doors' foot, the
-  // stone and the lit channels
-  focus: [560, 1000],
+  // what a cropped frame keeps in view (photo px): beside the words, the
+  // doors' foot, the stone and the lit channels; behind them (a phone, a
+  // tablet), the right of it, with the tall's edge
+  focus: { beside: [540, 1030], behind: [610, 900] },
   // the camera (scene inches, degrees) and its lens (photo px: the focal
   // length and where the lens's axis meets the photo; it was cropped)
   pos: [21.54, 70.34, 68.78],
@@ -44,15 +50,15 @@ export const PHOTO = {
   oy: 702.1,
 };
 
-// How the photo covers a box of `w` x `h` (CSS px), kept on its focus:
-// the scale and the offset from photo px to the box's px, and the CSS
+// How the photo covers a box of `w` x `h` (CSS px), kept on `focus`: the
+// scale and the offset from photo px to the box's px, and the CSS
 // object-position that puts an <img> (object-fit: cover) the same way.
-export function cover(w, h) {
+export function cover(w, h, focus) {
   const s = Math.max(w / PHOTO.width, h / PHOTO.height);
   const spareX = w - PHOTO.width * s;
   const spareY = h - PHOTO.height * s;
-  const x = clamp(w / 2 - PHOTO.focus[0] * s, spareX, 0);
-  const y = clamp(h / 2 - PHOTO.focus[1] * s, spareY, 0);
+  const x = clamp(w / 2 - focus[0] * s, spareX, 0);
+  const y = clamp(h / 2 - focus[1] * s, spareY, 0);
   return { s, x, y, position: `${spareX ? (x / spareX) * 100 : 50}% ${spareY ? (y / spareY) * 100 : 50}%` };
 }
 
@@ -124,9 +130,6 @@ const MOVE_END = 0.62;
 export const PHOTO_AT = 0.6;
 const PHOTO_IN = [PHOTO_AT, 0.8];
 
-// Where the steps the caption names (Hero's: drawn, cut, built, installed)
-// start, and where the last one ends.
-export const STEP_BOUNDS = [0, CUT_AT, FRONTS_AT, PHOTO_AT, PHOTO_IN[1]];
 // how much of the photo shows over the kitchen
 export const photoAt = (t) => smooth(span(t, PHOTO_IN[0], PHOTO_IN[1]));
 // the picture's zoom, settling as the photo comes (both canvases and the
@@ -135,8 +138,8 @@ export const zoomAt = (t, calm) => 1 + (calm ? 0.02 : 0.05) * (1 - out3(span(t, 
 
 // ---- the camera --------------------------------------------------------------------
 // It starts back, up and to the right of the photo's place and comes in,
-// keeping the kitchen's middle (MIDDLE) where the picture's middle is, then
-// where the photo has it.
+// keeping the kitchen's middle (MIDDLE) at `place.aim` (fractions of the
+// picture: clear of the words), then where the photo has it.
 const MIDDLE = [40, 52, 12];
 const FROM = [18, 12, 46];
 
@@ -182,9 +185,9 @@ function poseAt(t, place, view, calm) {
   if (k >= 1) return PHOTO;
   const reach = calm ? 0.3 : 1;
   const pos = PHOTO.pos.map((v, i) => v + FROM[i] * reach * (1 - k));
-  // the picture's middle, in photo px
-  const cu = (view.width / 2 - place.x) / place.s;
-  const cv = (view.height * 0.48 - place.y) / place.s;
+  // where it starts, in photo px
+  const cu = (view.width * place.aim[0] - place.x) / place.s;
+  const cv = (view.height * place.aim[1] - place.y) / place.s;
   const su = lerp(cu, MIDDLE_IN_PHOTO[0], k);
   const sv = lerp(cv, MIDDLE_IN_PHOTO[1], k);
   const [yaw, pitch] = aim(pos, MIDDLE, su - PHOTO.ox, sv - PHOTO.oy);

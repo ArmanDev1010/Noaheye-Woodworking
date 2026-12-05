@@ -192,7 +192,7 @@ export default function Navbar() {
                 {phoneDisplay()}
               </a>
             )}
-            <PillButton size="sm" shine onClick={() => openStart()} aria-haspopup="dialog" className="max-550:hidden">
+            <PillButton size="sm" onClick={() => openStart()} aria-haspopup="dialog" className="max-550:hidden">
               Book my free measure
             </PillButton>
             <button

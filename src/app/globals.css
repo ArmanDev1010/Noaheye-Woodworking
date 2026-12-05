@@ -353,8 +353,8 @@ body {
 
 /* ───────────── A band of light across a button (Vista's) ─────────────
    Every few seconds, slowly enough to follow; slower under Reduce Motion
-   (UI/PillButton `shine`: the navbar's "Book my free measure", the hero's
-   "Plan my cabinets"). */
+   (UI/PillButton `shine`: the hero's "Plan my cabinets"; not the navbar's,
+   the user, 12-05). */
 .shine::after {
   content: "";
   position: absolute;
@@ -381,56 +381,77 @@ body {
   }
 }
 
-/* ───────────── The hero (Home/Hero, 12-05, round 4) ─────────────
+/* ───────────── The hero (Home/Hero, 12-05, rounds 4-5) ─────────────
    The picture (Home/scene: the kitchen made on canvases, then his photo
-   under them) fades into the dark at its edge: its foot over the words on
-   a phone, its left beside them on a wide window. Over it: the words'
-   shade; the headline's lines rising from behind their own edge, the
-   words under them after, while the kitchen is made; the steps it goes
-   through, each lit as it comes, its line filling (--k, set as it plays). */
-.hero-stage {
-  mask-image: linear-gradient(to bottom, #000 56%, transparent 98%);
-}
-
+   under them), as Vista's: the whole hero on a phone or a tablet; beside
+   the words on a wide window, its left fading gradually into the dark.
+   The headline's lines rise from behind their own edge, the words under
+   them after, once the play nears its end (below). */
+/* the shade: behind the words (a phone, a tablet), Vista's, up from the foot
+   and in from the left; beside them, kept to the words' side and foot and a
+   little under the navbar, so the photo's right shows as it is */
 .hero-shade {
-  background: linear-gradient(to top, rgb(16 12 9 / 0.97) 0%, rgb(16 12 9 / 0.88) 34%, rgb(16 12 9 / 0.35) 52%, rgb(16 12 9 / 0) 64%);
+  background:
+    linear-gradient(to top, rgb(16 12 9 / 0.95) 0%, rgb(16 12 9 / 0.3) 50%, rgb(16 12 9 / 0.4) 100%),
+    linear-gradient(to right, rgb(16 12 9 / 0.8) 0%, rgb(16 12 9 / 0.35) 50%, rgb(16 12 9 / 0) 100%);
 }
 
+/* beside the words (12-05, round 7, the user: "too strong… not like in one
+   spot it happens… gradually"): the picture comes out of the dark over the
+   first 42% of its width on an eased curve (smootherstep: no slope where it
+   starts or ends, so no line shows), and only a light veil stays under the
+   words' right ends, eased the same way */
 @media (min-width: 1080px) and (min-aspect-ratio: 5/4) {
   .hero-stage {
-    mask-image: linear-gradient(to right, transparent 0%, #000 24%);
+    mask-image: linear-gradient(
+      to right,
+      rgb(0 0 0 / 0) 0%,
+      rgb(0 0 0 / 0.009) 4.2%,
+      rgb(0 0 0 / 0.058) 8.4%,
+      rgb(0 0 0 / 0.163) 12.6%,
+      rgb(0 0 0 / 0.317) 16.8%,
+      rgb(0 0 0 / 0.5) 21%,
+      rgb(0 0 0 / 0.683) 25.2%,
+      rgb(0 0 0 / 0.837) 29.4%,
+      rgb(0 0 0 / 0.942) 33.6%,
+      rgb(0 0 0 / 0.991) 37.8%,
+      #000 42%
+    );
   }
   .hero-shade {
     background:
-      linear-gradient(90deg, rgb(16 12 9 / 0.6) 0%, rgb(16 12 9 / 0.3) 36%, rgb(16 12 9 / 0) 52%),
-      linear-gradient(to top, rgb(16 12 9 / 0.85) 0%, rgb(16 12 9 / 0) 24%);
+      linear-gradient(to bottom, rgb(16 12 9 / 0.5) 0%, rgb(16 12 9 / 0) 16%),
+      linear-gradient(to top, rgb(16 12 9 / 0.85) 0%, rgb(16 12 9 / 0.3) 18%, rgb(16 12 9 / 0) 36%),
+      linear-gradient(
+        to right,
+        rgb(16 12 9 / 0.35) 18%,
+        rgb(16 12 9 / 0.347) 22.2%,
+        rgb(16 12 9 / 0.293) 30.6%,
+        rgb(16 12 9 / 0.175) 39%,
+        rgb(16 12 9 / 0.057) 47.4%,
+        rgb(16 12 9 / 0.003) 55.8%,
+        rgb(16 12 9 / 0) 60%
+      );
   }
 }
 
-.hero-step {
-  position: relative;
-  padding-bottom: 9px;
-  color: rgb(247 242 234 / 0.4);
-  transition: color 0.4s;
+/* the words wait for the play, on every screen (the user, 12-05: "let the
+   animation play then at the end… the content appear"): held on their first
+   frame until useKitchenScene sets data-words on the hero as the play nears
+   its end (or at once for a phone held sideways, or when the photo is slow).
+   Tabbing into them brings them at once; until then they aren't clickable. */
+.hero-copy .hero-line,
+.hero-copy .hero-rise {
+  animation-play-state: paused;
 }
-
-.hero-step[data-on] {
-  color: var(--color-cream);
+[data-words] .hero-copy .hero-line,
+[data-words] .hero-copy .hero-rise,
+.hero-copy:focus-within .hero-line,
+.hero-copy:focus-within .hero-rise {
+  animation-play-state: running;
 }
-
-.hero-step::before,
-.hero-step::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 1px;
-  background: rgb(247 242 234 / 0.18);
-}
-
-.hero-step::after {
-  background: var(--color-oak);
-  transform-origin: left;
-  transform: scaleX(var(--k, 0));
+#hero:not([data-words]) .hero-copy:not(:focus-within) {
+  pointer-events: none;
 }
 
 .hero-mask {

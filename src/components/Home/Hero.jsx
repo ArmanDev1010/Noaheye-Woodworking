@@ -36,22 +36,7 @@ const FACTS = [
   },
 ];
 
-// what the picture shows, step by step, as it plays (scene.js STEP_BOUNDS)
-const STEPS = ["Drawn", "Cut", "Built", "Installed"];
-const JOB = JOBS.find((j) => j.src === PHOTO.src);
-
-function Steps({ className = "" }) {
-  return (
-    <ol data-steps aria-hidden="true" className={`pointer-events-none gap-x-5 font-display text-[11px] font-semibold uppercase tracking-[0.16em] 1440:text-[12px] ${className}`}>
-      {STEPS.map((step, i) => (
-        <li key={step} className="hero-step">
-          <span className="mr-1.5 text-oak">{String(i + 1).padStart(2, "0")}</span>
-          {step}
-        </li>
-      ))}
-    </ol>
-  );
-}
+const JOB = JOBS.find((j) => j.id === "walnut-chevron");
 
 // The homepage's opening (12-05, round 4; the user: the framed photos were
 // "again some gimmicky AI thing… a full background with animations"; then
@@ -59,10 +44,12 @@ function Steps({ className = "" }) {
 // into a real image from our projects", short as LeTara's and Vista's, and
 // "people can see the progress"). One of his kitchens is made in front of
 // you, drawn, cut and built (scene/scene.js), and then it's his photo of
-// it, from the same place. The steps under it say where it's got to. The
-// picture is the right of the hero on a wide window (from 1080px and 5:4,
-// the `beside` variant), the top of it otherwise; the words are the ones
-// the user kept from round 3.
+// it, from the same place. Laid out as Vista's hero (round 5, the user):
+// on a wide window (from 1080px and 5:4, the `beside` variant) the picture
+// takes the right of the hero, up to 1320px (his photo is only so sharp),
+// its edge fading into the dark over a short way, the words over its left;
+// otherwise it's the whole hero. The words wait for the play to near its end
+// (useKitchenScene, globals.css). The words are the ones the user kept.
 export default function Hero() {
   const { openStart } = useStartDialog();
   const sectionRef = useRef(null);
@@ -78,8 +65,8 @@ export default function Hero() {
       id="hero"
       className="relative isolate flex min-h-[calc(100*var(--svh))] flex-col overflow-hidden bg-[#100c09] text-cream beside:h-[calc(100*var(--svh))] beside:min-h-[620px]"
     >
-      {/* the picture, its edge fading into the dark */}
-      <div className="hero-stage pointer-events-none absolute inset-x-0 top-0 h-[max(360px,calc(58*var(--svh)))] 700:h-[max(440px,calc(60*var(--svh)))] beside:left-[42%] beside:h-full">
+      {/* the picture, its edge fading into the dark beside the words */}
+      <div className="hero-stage pointer-events-none absolute inset-0 beside:left-auto beside:w-[min(80%,1320px)]">
         <div ref={zoomRef} className="absolute inset-0 will-change-transform">
           <Image
             ref={photoRef}
@@ -87,7 +74,8 @@ export default function Hero() {
             alt={JOB?.alt ?? ""}
             fill
             priority
-            sizes="(min-width: 1080px) 58vw, 100vw"
+            quality={90}
+            sizes="(min-width: 1080px) min(80vw, 1320px), 100vw"
             className="hero-photo object-cover"
             style={{ opacity: 0, objectPosition: "50% 50%" }}
           />
@@ -95,18 +83,17 @@ export default function Hero() {
           <canvas ref={linesRef} aria-hidden="true" className="absolute inset-0 h-full w-full" />
         </div>
       </div>
-      <noscript dangerouslySetInnerHTML={{ __html: "<style>.hero-photo{opacity:1!important}</style>" }} />
-      {/* shade for the words: across their foot, and beside the picture from the left */}
+      <noscript dangerouslySetInnerHTML={{ __html: "<style>.hero-photo{opacity:1!important}.hero-copy .hero-line,.hero-copy .hero-rise{animation-play-state:running!important}.hero-copy{pointer-events:auto!important}</style>" }} />
+      {/* shade for the words, as Vista's: up from their foot, in from the left */}
       <div aria-hidden="true" className="hero-shade pointer-events-none absolute inset-0" />
 
-      <div className="relative z-10 mt-auto pt-[max(300px,calc(46*var(--svh)))] 700:pt-[max(380px,calc(50*var(--svh)))] beside:pt-[120px]">
+      <div className="hero-copy relative z-10 mt-auto pt-[120px]">
         <div className={EDGE}>
           <div className={WRAP}>
             {/* the headline sized to its column: two lines from 700px, "in
                 Los Angeles" the second; three on a phone */}
             <div className="@container 1080:max-w-[min(860px,52vw)]">
-              <Steps className="mb-6 flex beside:hidden" />
-              <h1 className="font-display text-[length:min(12.4cqi,60px)] font-light leading-[0.98] tracking-[-0.035em] 700:text-[length:clamp(40px,min(7.9cqi,calc(10*var(--vh))),88px)]">
+              <h1 className="font-display text-[length:min(10.4cqi,46px)] font-light leading-[0.98] tracking-[-0.035em] 700:text-[length:clamp(36px,min(7.1cqi,calc(9*var(--vh))),78px)]">
                 <span className="hero-mask">
                   <span className="hero-line" style={{ "--d": "200ms" }}>
                     Custom cabinets
@@ -120,13 +107,13 @@ export default function Hero() {
                 </span>
               </h1>
               <p
-                className="hero-rise pointer-events-none mt-6 max-w-[34em] text-[17px] leading-relaxed text-cream/80 700:mt-7 1440:text-[19px]"
+                className="hero-rise pointer-events-none mt-4 max-w-[34em] text-[15.5px] leading-[1.6] text-cream/80 700:mt-7 700:text-[17px] 1440:text-[19px]"
                 style={{ "--d": "480ms" }}
               >
                 Kitchen cabinets, closets, vanities and built-ins, made to measure. We draw them for your room, cut them on our own CNC
                 and build them in our shop.
               </p>
-              <div className="hero-rise mt-8 flex flex-wrap gap-3 max-550:flex-col 700:mt-10" style={{ "--d": "600ms" }}>
+              <div className="hero-rise mt-6 flex flex-wrap gap-3 max-550:flex-col 700:mt-10" style={{ "--d": "600ms" }}>
                 <PillButton shine onClick={() => openStart({ path: "questions" })} aria-haspopup="dialog" className="max-550:justify-between">
                   Plan my cabinets
                 </PillButton>
@@ -138,22 +125,19 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className={`${EDGE} mt-10 700:mt-14`}>
+        <div className={`${EDGE} mt-7 700:mt-14`}>
           <div className={WRAP}>
-            <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4 border-t border-cream/15 py-6">
-              <ul
-                className="hero-rise pointer-events-none flex flex-wrap gap-x-10 gap-y-3 text-[15px] text-cream/70 700:text-[16px] 1440:text-[17px] [&_strong]:font-semibold [&_strong]:text-cream"
-                style={{ "--d": "720ms" }}
-              >
-                {FACTS.map((f) => (
-                  <li key={f.id} className="flex items-center gap-3">
-                    <span aria-hidden="true" className="h-2 w-2 shrink-0 rotate-45 bg-oak" />
-                    <span>{f.text}</span>
-                  </li>
-                ))}
-              </ul>
-              <Steps className="hidden beside:flex" />
-            </div>
+            <ul
+              className="hero-rise pointer-events-none flex flex-wrap gap-x-5 gap-y-2 border-t border-cream/15 pb-5 pt-4 text-[13.5px] text-cream/75 max-700:justify-center 700:gap-x-8 700:pb-6 700:pt-5 1440:text-[14px] [&_strong]:font-semibold [&_strong]:text-cream"
+              style={{ "--d": "720ms" }}
+            >
+              {FACTS.map((f) => (
+                <li key={f.id} className="flex items-center gap-2">
+                  <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rotate-45 bg-oak" />
+                  <span>{f.text}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>

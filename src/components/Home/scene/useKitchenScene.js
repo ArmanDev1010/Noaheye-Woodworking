@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { PHOTO, PHOTO_AT, STEP_BOUNDS, cover, drawLines, drawScene, photoAt, zoomAt } from "./scene";
+import { PHOTO, PHOTO_AT, cover, drawLines, drawScene, photoAt, zoomAt } from "./scene";
 
 // How long it plays as the page opens (s), as LeTara's and Vista's heroes
 // do; Reduce Motion plays it slower (calmer, never skipped).
@@ -19,14 +19,27 @@ const CALM_QUERY = "(prefers-reduced-motion: reduce)";
 const STILL_QUERY = "(max-height: 500px) and (orientation: landscape)";
 // the picture drifts down a little as the hero scrolls away
 const PARALLAX = 0.16;
+// the picture beside the words (Hero's `beside` variant); otherwise it's
+// behind them, the whole hero
+const BESIDE_QUERY = "(min-width: 1080px) and (min-aspect-ratio: 5/4)";
+// where the kitchen's middle is while it's made (fractions of the picture):
+// beside, right of the middle, clear of the headline; behind, in the top
+// half, where the photo will be clear of the words
+const AIM = { beside: [0.6, 0.46], behind: [0.5, 0.4] };
+// the words come as the play nears its end (the photo in, its outlines
+// going), the user's "let the animation play then at the end… the content
+// appear"; Reduce Motion's longer play a little sooner
+const WORDS_AT = 0.8;
+const CALM_WORDS_AT = 0.72;
+// if the photo is slow and the play holds, the words come over the built,
+// lit kitchen after this long (ms)
+const HOLD_WORDS = 1500;
 
 // Plays the hero's scene (scene.js) once as the page opens, only while the
 // hero is on screen: the kitchen made on one canvas, the lines on the
 // other, then the photo under them coming through as the kitchen canvas
 // fades. If the photo hasn't loaded by then, it holds there, built and lit.
 // After that nothing draws: the photo stays, and scrolling only moves it.
-// It moves the steps' caption along too ([data-steps]: each step's
-// `data-on` and its line's fill, --k).
 export function useKitchenScene({ sectionRef, zoomRef, photoRef, renderRef, linesRef }) {
   useEffect(() => {
     const calmQ = matchMedia(CALM_QUERY);
@@ -63,7 +76,6 @@ function play({ section, zoom, photo, render, lines, calm, still, played }) {
   const lite = matchMedia(LITE_QUERY).matches;
   const duration = calm ? CALM_PLAY : PLAY;
   const fonts = { display: fontOf("--font-montserrat", "system-ui, sans-serif") };
-  const steps = [...section.querySelectorAll("[data-steps] > li")];
   if (still) played.set(1);
 
   let size = null; // { width, height, dpr, place }
@@ -72,6 +84,9 @@ function play({ section, zoom, photo, render, lines, calm, still, played }) {
   let raf = 0;
   let last = 0;
   let stopped = false;
+  let holdTimer = 0;
+  const wordsAt = calm ? CALM_WORDS_AT : WORDS_AT;
+  const showWords = () => section.setAttribute("data-words", "");
 
   const inView = () => {
     const { top, bottom } = section.getBoundingClientRect();
@@ -99,26 +114,15 @@ function play({ section, zoom, photo, render, lines, calm, still, played }) {
     // the photo waits under the kitchen from its first frame
     photo.style.opacity = "1";
     place();
-    showSteps(t);
     if (done()) finish();
   };
 
-  const showSteps = (t) =>
-    steps.forEach((li, i) => {
-      const n = i % (STEP_BOUNDS.length - 1);
-      const f = Math.min(1, Math.max(0, (t - STEP_BOUNDS[n]) / (STEP_BOUNDS[n + 1] - STEP_BOUNDS[n])));
-      li.style.setProperty("--k", f.toFixed(3));
-      li.toggleAttribute("data-on", t >= STEP_BOUNDS[n]);
-    });
-
-  // over: the photo alone, every step on, and the canvases let go of their
-  // pixels
+  // over: the photo alone, and the canvases let go of their pixels
   const finish = () => {
     size = null;
     photo.style.opacity = "1";
     render.style.opacity = "0";
     for (const c of [render, lines]) c.width = c.height = 1;
-    showSteps(1);
     place();
   };
 
@@ -129,8 +133,12 @@ function play({ section, zoom, photo, render, lines, calm, still, played }) {
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
     last = now;
     let t = Math.min(1, played.get() + dt / duration);
-    if (!ready && t > PHOTO_AT) t = PHOTO_AT;
+    if (!ready && t > PHOTO_AT) {
+      t = PHOTO_AT;
+      holdTimer ||= setTimeout(showWords, HOLD_WORDS);
+    }
     played.set(t);
+    if (t >= wordsAt) showWords();
     draw();
     if (!done() && (ready || t < PHOTO_AT)) raf = requestAnimationFrame(tick);
   };
@@ -146,9 +154,11 @@ function play({ section, zoom, photo, render, lines, calm, still, played }) {
     const width = zoom.clientWidth;
     const height = zoom.clientHeight;
     if (!width || !height) return;
-    const fit = cover(width, height);
+    const layout = matchMedia(BESIDE_QUERY).matches ? "beside" : "behind";
+    const focus = PHOTO.focus[layout];
+    const fit = { ...cover(width, height, focus), aim: AIM[layout] };
     photo.style.objectPosition = fit.position;
-    zoom.style.transformOrigin = `${(fit.x + PHOTO.focus[0] * fit.s).toFixed(1)}px ${(fit.y + PHOTO.focus[1] * fit.s).toFixed(1)}px`;
+    zoom.style.transformOrigin = `${(fit.x + focus[0] * fit.s).toFixed(1)}px ${(fit.y + focus[1] * fit.s).toFixed(1)}px`;
     if (done()) return finish();
     const dpr = Math.min(window.devicePixelRatio || 1, lite ? LITE_DPR : 2, Math.sqrt(PIXEL_BUDGET / (width * height)));
     for (const c of [render, lines]) {
@@ -163,6 +173,8 @@ function play({ section, zoom, photo, render, lines, calm, still, played }) {
     ready = true;
     kick();
   };
+  // a photo that never comes: the play holds on the built, lit kitchen
+  const onError = () => showWords();
   const onScroll = () => {
     if (calm || !inView()) return;
     drift = Math.max(0, -section.getBoundingClientRect().top) * PARALLAX;
@@ -174,15 +186,19 @@ function play({ section, zoom, photo, render, lines, calm, still, played }) {
   observer.observe(zoom);
   document.fonts?.ready.then(() => !stopped && !done() && resize());
   photo.addEventListener("load", onLoad);
+  photo.addEventListener("error", onError);
   window.addEventListener("scroll", onScroll, { passive: true });
+  if (done()) showWords();
   onScroll();
   kick();
 
   return () => {
     stopped = true;
     cancelAnimationFrame(raf);
+    clearTimeout(holdTimer);
     observer.disconnect();
     photo.removeEventListener("load", onLoad);
+    photo.removeEventListener("error", onError);
     window.removeEventListener("scroll", onScroll);
   };
 }
