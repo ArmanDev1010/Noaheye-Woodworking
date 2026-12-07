@@ -59,6 +59,8 @@ html .nstyle .stylerow button{flex:1 1 0;min-height:38px;width:40px;border:0;bor
 html .nstyle .stylerow button + button{border-left:1px solid var(--tile-line)}
 html .nstyle .stylerow button svg{width:20px;height:20px;flex:none}
 html .nstyle .stylerow button.on{background:var(--bark);color:var(--cream)}
+/* the materials (the bridge's price part): in the sidebar on a wide screen; on a phone the website's price has them */
+html .nmat{display:none}
 html .nstyle .stylerow .nl{display:none}
 /* the kinds of cabinet */
 html .qtabs{background:none;border:0;border-radius:0;padding:0;gap:6px;box-shadow:none}
@@ -189,6 +191,16 @@ html .inline-dim input,html .inline-dim span{font-family:var(--font-display)}
   html .nstyle .stylerow{background:var(--tile)}
   html .nstyle .stylerow button{min-height:44px;width:auto}
   html .nstyle .stylerow .nl{display:inline}
+  html .nmat{display:block;flex:none;margin-top:14px}
+  html .nmat .nkick{margin-bottom:8px}
+  html .nmat-row + .nmat-row{margin-top:10px}
+  html .nmat-l{display:block;margin-bottom:6px;font-size:12.5px;font-weight:600;color:var(--muted)}
+  html .nmat-opts{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--tile-line);border-radius:12px;overflow:hidden;background:var(--tile)}
+  html .nmat-opts button{min-height:38px;margin:0;border:0;border-radius:0;background:none;padding:0 6px;color:var(--muted);font-family:var(--font-body);font-weight:600;font-size:13px;box-shadow:none;cursor:pointer}
+  html .nmat-opts button:hover{color:var(--ink)}
+  html .nmat-opts button.on{background:var(--bark);color:var(--cream)}
+  html .nmat-opts button:nth-child(even){border-left:1px solid var(--tile-line)}
+  html .nmat-opts button:nth-child(n+3){border-top:1px solid var(--tile-line)}
   html .qtabs{flex-wrap:wrap;overflow:visible;flex-basis:auto}
   html .qtabs button{background:var(--tile)}
   html .qtabs button.on{background:var(--bark)}
@@ -226,7 +238,9 @@ html .inline-dim input,html .inline-dim span{font-family:var(--font-display)}
 @media (min-width:900px) and (max-height:760px){
   html .nnote{display:none}
   html .sub .gut{gap:10px;padding-top:16px}
-  html .nhead + .nhead,html .nstyle,html .nhead.nadd{margin-top:8px}
+  html .nhead + .nhead,html .nstyle,html .nhead.nadd,html .nmat{margin-top:8px}
+  html .nmat-opts button{min-height:34px}
+  html .nmat-row + .nmat-row{margin-top:6px}
   html .wsrow button,html .nstyle .stylerow button{min-height:40px}
   html .approw button,html .approw.cabs button{min-height:86px;padding:10px 6px 8px;gap:6px}
   html .approw button svg{width:34px;height:34px}

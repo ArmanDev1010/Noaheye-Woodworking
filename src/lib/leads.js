@@ -70,6 +70,7 @@ export function leadText(lead, design, files = []) {
 
   if (design) {
     lines.push("", `Design: ${[design.type, design.style, design.ceiling && `${design.ceiling} ceiling`].filter(Boolean).join(" · ")}`);
+    if (design.estimate) lines.push(`Estimate shown in the planner: ${design.estimate}`);
     if (design.walls.length) {
       lines.push(`Walls: ${design.walls.map((w) => `${w.name} ${w.length}${w.open ? " (open)" : ""}`).join(", ")}`);
     }

@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { PiArrowCounterClockwise, PiArrowLeft, PiCheckBold, PiPaperPlaneTilt } from "react-icons/pi";
+import { PiArrowCounterClockwise, PiArrowLeft, PiCaretRight, PiCheckBold, PiPaperPlaneTilt } from "react-icons/pi";
 import Dialog from "@/components/UI/Dialog";
 import Logo from "@/components/UI/Logo";
 import { LEAD_KEY } from "@/components/Start/useStart";
 import { phoneDisplay, phoneHref } from "@/data/business";
+import { BOX_CHOICES, DOOR_CHOICES, labelOf } from "@/data/materials";
 import { BEST_TIMES, checkContact, checkPlace, shapePhone } from "@/lib/fields";
 
 // Tigran's 3D planner (public/planner, made from his file by
@@ -27,6 +28,12 @@ import { BEST_TIMES, checkContact, checkPlace, shapePhone } from "@/lib/fields";
 // ZIP (the user, round 5: it must always ask, never just know them; from
 // the thank-you they're filled in, to check). With a request's reference
 // the email says the design belongs to it.
+//
+// The price (Tigran's email, points 5 and 17) moves as they design: the
+// planner tells of each change, its cabinets go to /api/price as parts, and
+// the range comes back (the rates stay on the server, lib/pricing: our
+// estimates until his list). It's over the drawing, in the bar from 700px
+// and in a strip under it on a phone; a tap opens the materials.
 export default function DesignApp() {
   const frameRef = useRef(null);
   const started = useRef(false);
@@ -36,6 +43,8 @@ export default function DesignApp() {
   const [shot, setShot] = useState(null);
   const [open, setOpen] = useState(false);
   const [problem, setProblem] = useState("");
+  const [priceOpen, setPriceOpen] = useState(false);
+  const [price, setMaterial] = usePrice(frameRef, ready);
 
   const bridge = () => frameRef.current?.contentWindow?.noaheyeBridge ?? null;
 
@@ -72,14 +81,26 @@ export default function DesignApp() {
   const send = () => {
     const b = bridge();
     if (!b) return;
+    let next;
     try {
-      setShot(b.snapshot());
+      next = b.snapshot();
     } catch {
       // pictures failed: still send the design itself
-      setShot({ summary: b.summary(), room: null, images: [] });
+      next = { summary: b.summary(), room: null, images: [] };
     }
+    // what the price went by: the server works the estimate out again for the email
+    try {
+      next.price = b.priceInput?.() ?? null;
+    } catch {
+      next.price = null;
+    }
+    setShot(next);
+    setPriceOpen(false);
     setOpen(true);
   };
+
+  const priceText = price?.count ? `${money(price.low)} – ${money(price.high)}` : "Add cabinets";
+  const matText = price ? `${labelOf(BOX_CHOICES, price.box)} · ${labelOf(DOOR_CHOICES, price.doors)}` : "";
 
   const openFile = async (event) => {
     const file = event.target.files?.[0];
@@ -110,6 +131,16 @@ export default function DesignApp() {
 
         <div className="ml-auto flex items-center gap-2">
           {problem && <span className="hidden text-[14px] font-medium text-[#f0a39b] 700:block">{problem}</span>}
+          <button
+            type="button"
+            onClick={() => setPriceOpen(true)}
+            disabled={!ready}
+            className={`mr-1 hidden h-11 flex-col items-start justify-center rounded-[14px] border border-cream/20 px-3.5 text-left leading-none transition-[background-color,opacity] hover:bg-cream/[0.08] 700:flex ${price?.busy ? "opacity-75" : ""}`}
+            aria-label={`Estimate: ${priceText}. ${matText}. See what's in it and change the materials`}
+          >
+            <span className="font-display text-[10px] font-semibold uppercase tracking-[0.2em] text-oak">Estimate</span>
+            <span className="mt-1 text-[15px] font-semibold tabular-nums text-cream">{priceText}</span>
+          </button>
           {importing && (
             <label className="btn btn-sm cursor-pointer border border-cream/25 text-cream hover:bg-cream/10">
               Open a design file
@@ -124,17 +155,40 @@ export default function DesignApp() {
             aria-label="Start over (Undo brings it back)"
           >
             <PiArrowCounterClockwise className="h-[18px] w-[18px]" aria-hidden="true" />
-            <span className="hidden 550:inline">Start over</span>
+            <span className="hidden 550:inline 700:hidden 1080:inline">Start over</span>
           </button>
           <button type="button" onClick={send} disabled={!ready} className="btn btn-sm btn-oak">
             <PiPaperPlaneTilt className="h-[18px] w-[18px]" aria-hidden="true" />
             <span className="400:hidden">Send</span>
-            <span className="hidden 400:inline">Done? Send for a price</span>
+            <span className="hidden 400:inline">Done? Send my design</span>
           </button>
         </div>
       </header>
 
+      {/* the price on a phone: a strip under the bar */}
+      <button
+        type="button"
+        onClick={() => setPriceOpen(true)}
+        disabled={!ready}
+        className="flex h-11 shrink-0 items-center justify-between gap-3 border-b border-cream/10 bg-bark-deep px-4 text-left text-cream 700:hidden"
+        aria-label={`Estimate: ${priceText}. ${matText}. See what's in it and change the materials`}
+      >
+        <span className={`flex items-baseline gap-2.5 transition-opacity ${price?.busy ? "opacity-75" : ""}`}>
+          <span className="font-display text-[10.5px] font-semibold uppercase tracking-[0.2em] text-oak">Estimate</span>
+          <span className="text-[15px] font-semibold tabular-nums">{priceText}</span>
+        </span>
+        <span className="flex items-center gap-1 text-[13px] text-cream/70">
+          <span className="hidden 400:inline">{matText}</span>
+          <span className="400:hidden">Materials</span>
+          <PiCaretRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </span>
+      </button>
+
       <iframe ref={frameRef} src="/planner/index.html" title="3D room planner" className="block min-h-0 w-full flex-1 border-0 bg-[#e9e9eb]" />
+
+      <Dialog open={priceOpen} onClose={() => setPriceOpen(false)} labelId="price-title">
+        <PriceDetails price={price} priceText={priceText} onPick={setMaterial} onSend={send} onClose={() => setPriceOpen(false)} />
+      </Dialog>
 
       <Dialog open={open} onClose={() => setOpen(false)} labelId="send-title" size="lg">
         {shot && (
@@ -142,6 +196,7 @@ export default function DesignApp() {
             key={shot.summary?.items?.length ?? 0}
             shot={shot}
             lead={lead}
+            price={price}
             onClose={() => setOpen(false)}
             onFix={() => {
               setOpen(false);
@@ -154,6 +209,127 @@ export default function DesignApp() {
   );
 }
 
+// ── The price ──────────────────────────────────────────────────────────
+const money = (n) => `$${Math.round(n).toLocaleString("en-US")}`;
+
+// The live estimate: { low, high, count, box, doors, busy }, and a way to
+// pick a material. Each change in the planner (its bridge's onChange) asks
+// the server again, a moment after the last one; the last range stays on
+// screen meanwhile.
+function usePrice(frameRef, ready) {
+  const [price, setPrice] = useState(null);
+  useEffect(() => {
+    const b = frameRef.current?.contentWindow?.noaheyeBridge;
+    if (!ready || !b?.priceInput || !b?.onChange) return;
+    let timer = 0;
+    let ctrl = null;
+    let alive = true;
+    const run = () => {
+      clearTimeout(timer);
+      timer = setTimeout(async () => {
+        const input = b.priceInput();
+        setPrice((p) => ({ ...p, box: input.box, doors: input.doors, busy: true }));
+        ctrl?.abort();
+        ctrl = new AbortController();
+        try {
+          const res = await fetch("/api/price", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(input),
+            signal: ctrl.signal,
+          });
+          const data = await res.json();
+          if (alive && res.ok) setPrice({ low: data.low, high: data.high, count: data.count, box: input.box, doors: input.doors, busy: false });
+        } catch (error) {
+          // a newer one is on its way, or no connection: the last range stays
+          if (alive && error?.name !== "AbortError") setPrice((p) => ({ ...p, busy: false }));
+        }
+      }, 200);
+    };
+    run();
+    const off = b.onChange(run);
+    return () => {
+      alive = false;
+      off?.();
+      clearTimeout(timer);
+      ctrl?.abort();
+    };
+  }, [frameRef, ready]);
+
+  const pick = useCallback(
+    (key, value) => {
+      setPrice((p) => ({ ...p, [key]: value }));
+      frameRef.current?.contentWindow?.noaheyeBridge?.setMaterials?.({ [key]: value });
+    },
+    [frameRef],
+  );
+  return [price, pick];
+}
+
+// what the estimate is, the materials it goes by, and what isn't in it
+function PriceDetails({ price, priceText, onPick, onSend, onClose }) {
+  const count = price?.count ?? 0;
+  return (
+    <div className="px-5 pb-8 pt-8 550:px-10 550:pb-10 550:pt-10">
+      <p className="pointer-events-none pr-12 font-display text-[11.5px] font-semibold uppercase tracking-[0.22em] text-oak-deep">Your estimate</p>
+      <h2
+        id="price-title"
+        className={`pointer-events-none mt-2 pr-12 font-display text-[32px] font-bold leading-[1.1] tabular-nums text-ink transition-opacity 550:text-[38px] ${price?.busy ? "opacity-60" : ""}`}
+      >
+        {count ? priceText : "Add cabinets to see a price"}
+      </h2>
+      <p className="pointer-events-none mt-3 max-w-[36em] text-[16px] leading-relaxed text-muted">
+        {count
+          ? `For the ${count} ${count === 1 ? "cabinet" : "cabinets and panels"} in your design, made in our shop, delivered and installed. It moves as you design.`
+          : "Put cabinets in your room and the price comes up here, and moves as you design."}
+      </p>
+
+      <Choices title="Cabinet boxes" name="box" list={BOX_CHOICES} value={price?.box ?? "plywood"} onPick={onPick} cols="550:grid-cols-2" />
+      <Choices title="Doors and drawer fronts" name="doors" list={DOOR_CHOICES} value={price?.doors ?? "painted"} onPick={onPick} cols="grid-cols-2" />
+
+      <p className="pointer-events-none mt-7 rounded-[14px] bg-stone/70 px-4 py-3 text-[14.5px] leading-relaxed text-muted">
+        <span className="font-semibold text-ink">Not in it:</span> countertops, appliances, sinks and faucets. This is an estimate before we
+        measure: after a free measure at your home we confirm your exact price.
+      </p>
+
+      <div className="mt-7 flex flex-wrap items-center gap-3">
+        <button type="button" onClick={onSend} className="btn btn-bark">
+          <PiPaperPlaneTilt className="h-[18px] w-[18px]" aria-hidden="true" />
+          Send my design
+        </button>
+        <button type="button" onClick={onClose} className="btn btn-line">
+          Keep designing
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Choices({ title, name, list, value, onPick, cols }) {
+  return (
+    <fieldset className="mt-7">
+      <legend className="font-display text-[13px] font-semibold text-ink">{title}</legend>
+      <div className={`mt-2.5 grid gap-2.5 ${cols}`}>
+        {list.map((c) => {
+          const on = c.value === value;
+          return (
+            <button
+              key={c.value}
+              type="button"
+              onClick={() => onPick(name, c.value)}
+              aria-pressed={on}
+              className={`rounded-[14px] border px-4 py-3 text-left transition-colors ${on ? "border-bark bg-bark text-cream" : "border-line bg-white text-ink hover:border-bark/40"}`}
+            >
+              <span className="block font-display text-[15px] font-semibold">{c.label}</span>
+              <span className={`mt-0.5 block text-[13.5px] leading-snug ${on ? "text-cream/75" : "text-muted"}`}>{c.hint}</span>
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
 // ── Sending the design ─────────────────────────────────────────────────
 const INPUT =
   "mt-1.5 block w-full rounded-[14px] border bg-white px-4 py-3 text-[16px] text-ink outline-none transition-[border-color,box-shadow] focus:border-bark focus:shadow-[0_0_0_3px_rgb(75_60_48/0.15)]";
@@ -162,7 +338,7 @@ const INPUT =
 const SELECT =
   "appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22><path d=%22M5 8l5 5 5-5%22 fill=%22none%22 stroke=%22%234b3c30%22 stroke-width=%221.8%22/></svg>')] bg-[length:18px] bg-[position:right_14px_center] bg-no-repeat pr-11";
 
-function SendDesign({ shot, lead, onClose, onFix }) {
+function SendDesign({ shot, lead, price, onClose, onFix }) {
   const [values, setValues] = useState(() => ({
     name: lead?.name ?? "",
     phone: lead?.phone ?? "",
@@ -246,11 +422,11 @@ function SendDesign({ shot, lead, onClose, onFix }) {
         {lead ? "Joins your request" : "Send your design"}
       </p>
       <h2 id="send-title" className="pointer-events-none mt-2 pr-12 font-display text-[28px] font-bold leading-[1.1] text-ink 550:text-[32px]">
-        Almost done. Where do we send your price?
+        Almost done. Where do we send your exact price?
       </h2>
       <p className="pointer-events-none mt-3 max-w-[38em] text-[16px] leading-relaxed text-muted">
         We get your layout with every cabinet and its size, and pictures of it.
-        {lead ? " Your details from the request you just sent are filled in: check them and send." : " Leave your details and we'll call you with a price."}
+        {lead ? " Your details from the request you just sent are filled in: check them and send." : " Leave your details and we'll call you with your exact price."}
       </p>
 
       <div className="mt-7 grid gap-5 rounded-[18px] border border-line bg-stone/60 p-4 550:grid-cols-[220px_1fr] 550:items-center 550:p-5">
@@ -266,6 +442,16 @@ function SendDesign({ shot, lead, onClose, onFix }) {
           <p className="mt-1.5 text-[14.5px] text-muted">
             {summary.walls.length} walls · {summary.style} · {summary.ceiling} ceiling
           </p>
+          {price?.count > 0 && (
+            <p className="mt-3 text-[14.5px] text-muted">
+              Estimate{" "}
+              <span className="font-semibold tabular-nums text-ink">
+                {money(price.low)} – {money(price.high)}
+              </span>
+              <br />
+              {labelOf(BOX_CHOICES, price.box)} boxes · {labelOf(DOOR_CHOICES, price.doors).toLowerCase()} doors
+            </p>
+          )}
           {cabinets === 0 && (
             <p className="mt-3 rounded-[10px] bg-oak-soft px-3 py-2 text-[14px] font-medium text-ink">
               No cabinets yet. You can still send the room, or close this and keep going.
@@ -323,7 +509,7 @@ function SendDesign({ shot, lead, onClose, onFix }) {
       <div className="mt-7 flex flex-wrap items-center gap-4">
         <button type="button" onClick={submit} disabled={status === "sending"} className="btn btn-bark">
           <PiPaperPlaneTilt className="h-[18px] w-[18px]" aria-hidden="true" />
-          {status === "sending" ? "Sending…" : "Send for my price"}
+          {status === "sending" ? "Sending…" : "Send for my exact price"}
         </button>
         {phoneHref() && (
           <p className="text-[14px] text-muted">
