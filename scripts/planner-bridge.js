@@ -125,4 +125,113 @@ window.noaheyeBridge = (function () {
     hasWork: () => !blank(room()),
   };
 })();
+
+/* ===== the website's layout (12-07) =====
+   His icon buttons get their names written on them, his Plan / Front / 3D
+   buttons become a labeled switch at the top left of the drawing, and the
+   strip of tools gets headings, so a customer can tell what each thing is
+   (the user: "for the user to be able to understand and navigate").
+   Nothing is rebuilt: his own buttons are moved and labeled, so his code
+   still finds them by id and their handlers stay. The look itself is
+   scripts/planner-site.css. If his page changes, whatever isn't found is
+   left as he made it. */
+(function dress() {
+  const make = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  };
+  const name = (b, text, aria) => {
+    if (!b) return;
+    b.appendChild(make("span", "nl", text));
+    if (aria) b.setAttribute("aria-label", aria);
+  };
+  try {
+    // Plan, Walls, 3D (and Render, beside them in 3D)
+    const stage = $("stage");
+    const views = [["tabTop", "Plan", "The room from above"], ["tabFront", "Walls", "Each wall from the front"], ["tab3d", "3D", "Turn the room around"]];
+    if (stage && views.every(([id]) => $(id))) {
+      const bar = make("div", "nview");
+      const group = make("div", "nview-tabs");
+      group.setAttribute("role", "tablist");
+      group.setAttribute("aria-label", "View");
+      views.forEach(([id, text, tip]) => {
+        const b = $(id);
+        b.type = "button";
+        b.removeAttribute("aria-label");
+        b.title = tip;
+        b.appendChild(make("span", null, text));
+        group.appendChild(b);
+      });
+      bar.appendChild(group);
+      if ($("zRender")) bar.appendChild($("zRender"));
+      stage.appendChild(bar);
+    }
+    // the tools down the right, named
+    name($("doorsBtn"), "Doors off");
+    name($("undoBtn"), "Undo");
+    name($("trashBtn"), "Delete");
+    name($("zFit"), "Fit");
+
+    // the strip of tools: the room, the style, the cabinets
+    const ws = $("wsBtn");
+    const row = ws && ws.closest(".wsrow");
+    const gut = row && row.parentElement;
+    if (ws) {
+      [...ws.childNodes].forEach((n) => { if (n.nodeType === 3) n.remove(); });
+      ws.append(make("span", "nlong", "Wall settings"), make("span", "nshort", "Settings"));
+    }
+    const head = (title, note, cls) => {
+      const h = make("div", "nhead" + (cls ? " " + cls : ""));
+      h.append(make("p", "nkick", title), make("p", "nnote", note));
+      return h;
+    };
+    if (row && gut) {
+      gut.insertBefore(head("Your room", "Drag the walls and corners to your room's shape, and tap a size to type it exactly."), row);
+      const styles = $("styleRow");
+      if (styles) {
+        const box = make("div", "nstyle");
+        box.appendChild(make("p", "nkick", "Cabinet style"));
+        box.appendChild(styles);
+        row.after(box);
+        const look = { regular: ["With pulls", "With pulls (regular frameless)"], gola: ["Handleless", "Handleless (Gola channel)"] };
+        [...styles.children].forEach((b) => {
+          const l = look[b.dataset.s];
+          if (!l) return;
+          name(b, l[0], l[1]);
+          b.title = l[1];
+        });
+      }
+      const tabs = $("qTabs");
+      if (tabs) gut.insertBefore(head("Add cabinets", "Pick a wall in the drawing (or it goes on wall A), then tap a cabinet to put it in the first open space.", "nadd"), tabs);
+    }
+
+    // On a wide screen his hint (what to do next) leaves the drawing for a
+    // line under it, with his wall caption in the wall view: over the
+    // drawing it covered the room's corner dots and measurements. On a phone
+    // it stays at the foot of the drawing, where the room leaves space.
+    const hint = $("hint");
+    const caption = $("caption");
+    const actbar = document.querySelector(".actbar");
+    if (hint && stage && actbar) {
+      const status = make("div", "nstatus");
+      actbar.after(status);
+      const homes = [[hint, hint.parentNode, hint.nextSibling], [caption, caption && caption.parentNode, caption && caption.nextSibling]];
+      const wide = window.matchMedia("(min-width: 900px)");
+      const place = () => {
+        homes.forEach(([node, home, next]) => {
+          if (!node || !home) return;
+          if (wide.matches) status.appendChild(node);
+          else if (node.parentNode !== home) home.insertBefore(node, next && next.parentNode === home ? next : null);
+        });
+      };
+      place();
+      if (wide.addEventListener) wide.addEventListener("change", place);
+    }
+  } catch (e) {
+    // his page changed: it stays as he made it
+  }
+  try { placeUndo(); resize(); } catch (e) {}
+})();
 /* ===== end of the website bridge ===== */

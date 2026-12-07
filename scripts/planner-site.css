@@ -1,6 +1,242 @@
-/* Put in the designer by scripts/import-planner.mjs. The website's own bar
-   sits above the designer (app/design), with the way back to the site,
-   "Start over" and "Send my design", so the designer's black bar (its logo,
-   which isn't in the file, and its Start over) is hidden. */
+@import url("https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Montserrat:wght@500;600;700&display=swap");
+/* Put in the designer by scripts/import-planner.mjs, at the top of its page.
+   The website's own bar sits above the designer (app/design), with the way
+   back to the site, "Start over" and "Send my design", so the designer's
+   black bar (its logo, which isn't in the file, and its Start over) is
+   hidden. */
 .bar{display:none!important}
 .mark{background-image:none!important}
+
+/* ── The website's look (12-07, the user: "a UI that better… the colors…
+   match the website… see what fits best and also for the user to be able
+   to understand and navigate") ────────────────────────────────────────────
+   His designer takes every color from these variables, its drawing too (his
+   readColors()), so nothing of his drawing code changes. The controls get
+   the website's stone, paper and brown; the drawing's own highlight (the
+   strips along the walls, the corner dots, the numbers to tap, what's
+   selected, overlaps) is a warm terracotta instead of his signal red: brown
+   would sink into the wood cabinets, and his hints still call it red. The
+   cabinets, the walls and floor in 3D and the render keep his colors: they
+   show the product. `html:root[data-theme]` outranks his `:root[data-theme]`,
+   and every rule below starts with `html`, so they win over his wherever
+   this sheet sits (it's the first in the page, so his canvas reads these
+   colors from its first frame). The layout (a sidebar on a wide screen,
+   the view switch, labels on his icon buttons) needs the few elements the
+   bridge adds (scripts/planner-bridge.js, dress()). */
+html:root[data-theme]{
+  --bg:#f1ebe2; --surface:#fcfaf6; --ink:#2a211b; --muted:#6e6256; --line:#e0d5c6;
+  --accent:#b5492c; --accent-ink:#fcfaf6; --accent-soft:#f5e3da;
+  --brass:#b5492c; --brass-ink:#fcfaf6; --danger:#a3301c;
+  --field:#fcfaf6; --field-line:#e0d5c6;
+  --canvas:#faf7f2; --grid:#efe8de; --grid-major:#e1d7c9; --floor:#f4eee5; --wall:#2a211b;
+  --font-display:"Montserrat",system-ui,sans-serif;
+  --font-body:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --bark:#4b3c30; --bark-deep:#3a2e25; --cream:#f7f2ea; --oak:#cba571; --oak-deep:#8a6236;
+  --tile:#f6f1e9; --tile-line:#e3d9cb; --lift:0 1px 2px rgb(42 33 27 / .06),0 4px 14px rgb(42 33 27 / .07);
+  color-scheme:light;
+}
+html body{font-family:var(--font-body);color:var(--ink);background:var(--bg)}
+html :focus-visible{outline:3px solid rgb(75 60 48 / .45);outline-offset:2px}
+
+/* ---- the strip of tools (a sidebar from 900px) ---- */
+html .sub{background:var(--bg);border-bottom:1px solid var(--line)}
+html .sub .gut{gap:8px;padding-block:8px}
+html .nhead,html .nstyle .nkick{display:none}
+html .nkick{margin:0;font-family:var(--font-display);font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--oak-deep)}
+html .nnote{margin:4px 0 0;font-size:13.5px;line-height:1.45;color:var(--muted)}
+
+/* the room's buttons: wall settings, island, window, door */
+html .wsrow{gap:6px}
+html .wsrow button{min-height:38px;border-radius:12px;border:1px solid var(--tile-line);background:var(--surface);color:var(--ink);font-family:var(--font-body);font-weight:600;font-size:13.5px;box-shadow:none;gap:6px}
+html .wsrow button:hover{border-color:rgb(75 60 48 / .45)}
+html .wsrow button svg{width:16px;height:16px;flex:none;color:var(--bark);stroke-width:1.8}
+html .wsrow button:active{transform:translateY(1px);box-shadow:none}
+html .nlong{display:none}
+/* the cabinet style: with pulls or handleless */
+html .nstyle{flex:none}
+html .nstyle .stylerow{display:flex;border:1px solid var(--tile-line);border-radius:12px;overflow:hidden;background:var(--surface);box-shadow:none}
+html .nstyle .stylerow button{flex:1 1 0;min-height:38px;width:40px;border:0;border-radius:0;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;color:var(--muted);font-family:var(--font-body);font-weight:600;font-size:13.5px;box-shadow:none}
+html .nstyle .stylerow button + button{border-left:1px solid var(--tile-line)}
+html .nstyle .stylerow button svg{width:20px;height:20px;flex:none}
+html .nstyle .stylerow button.on{background:var(--bark);color:var(--cream)}
+html .nstyle .stylerow .nl{display:none}
+/* the kinds of cabinet */
+html .qtabs{background:none;border:0;border-radius:0;padding:0;gap:6px;box-shadow:none}
+html .qtabs button{min-height:32px;border:1px solid var(--tile-line);border-radius:999px;background:var(--surface);padding:0 13px;font-family:var(--font-body);font-weight:600;font-size:13px;color:var(--ink)}
+html .qtabs button:hover{border-color:rgb(75 60 48 / .45)}
+html .qtabs button.on{background:var(--bark);border-color:var(--bark);color:var(--cream)}
+/* the cabinets themselves */
+html .approw{gap:6px;padding-bottom:2px}
+html .approw button,html .approw.cabs button{width:68px;min-height:74px;border:1px solid var(--tile-line);border-radius:14px;background:var(--surface);color:var(--ink);padding:6px 3px 7px;gap:4px;font-family:var(--font-body);font-weight:600;font-size:11px;line-height:1.15;box-shadow:none}
+html .approw.cabs button{width:74px}
+html .approw button:hover{border-color:rgb(75 60 48 / .45)}
+html .approw button:active{transform:translateY(1px);box-shadow:none}
+html .approw button svg{width:30px;height:30px}
+html .approw.cabs button span{min-height:25px}
+
+/* ---- the drawing ---- */
+/* Plan, Walls, 3D: a labeled switch at the top left (it held icons on the right) */
+html .nview{position:absolute;top:10px;left:max(10px,env(safe-area-inset-left,0px));z-index:4;display:flex;align-items:center;gap:8px;pointer-events:none}
+html .nview-tabs{display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface);box-shadow:var(--lift);pointer-events:auto}
+html .nview-tabs button{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:0;border-radius:999px;background:none;color:var(--muted);font-family:var(--font-body);font-weight:600;font-size:13.5px;white-space:nowrap}
+html .nview-tabs button:hover{color:var(--ink)}
+html .nview-tabs button svg{width:18px;height:18px;flex:none}
+html .nview-tabs button.on{background:var(--bark);color:var(--cream)}
+html .nview #zRender{position:static;height:40px;width:auto;padding:0 15px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-family:var(--font-display);font-weight:600;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;box-shadow:var(--lift);pointer-events:auto}
+html .nview #zRender[aria-pressed="true"]{background:var(--bark);border-color:var(--bark);color:var(--cream)}
+html .vcol .v3{display:none}
+/* Doors off, Undo, Delete, Fit: labeled, down the right */
+html .vcol{gap:6px}
+html .vcol .vsep{display:none}
+html .vcol button,html .vcol button:not(:disabled){width:58px;height:54px;min-height:54px;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:var(--lift)}
+html .vcol button svg{width:20px;height:20px;flex:none;stroke-width:1.8}
+html .vcol .nl{font-family:var(--font-body);font-weight:600;font-size:11px;line-height:1;white-space:nowrap}
+html .vcol button:hover:not(:disabled){border-color:rgb(75 60 48 / .45)}
+html .vcol button:disabled{color:var(--ink);opacity:.38;box-shadow:none}
+html .vcol button[aria-pressed="true"]{background:var(--bark);border-color:var(--bark);color:var(--cream)}
+html .vcol #trashBtn:not(:disabled){background:var(--surface);border-color:rgb(181 73 44 / .5);color:var(--accent)}
+html .vcol button:active{transform:translateY(1px)}
+/* what to do next: under the drawing on a phone, at its top on a wide screen */
+html .hint{top:auto;bottom:10px;left:max(10px,env(safe-area-inset-left,0px));right:calc(max(10px,env(safe-area-inset-right,0px)) + 66px)}
+html .stage:has(#zRender:not([hidden])) .hint{right:calc(max(10px,env(safe-area-inset-right,0px)) + 66px)}
+html .hint span{border:1px solid var(--line);border-radius:12px;background:rgb(252 250 246 / .94);padding:7px 12px;font-size:13px;line-height:1.4;color:var(--muted);box-shadow:var(--lift)}
+html .readout{background:var(--bark);color:var(--cream);font-family:var(--font-body);font-weight:600;font-size:13.5px;padding:7px 15px;box-shadow:0 6px 18px rgb(42 33 27 / .22)}
+/* a wall seen from the front: its picker under the switch */
+html .frontbar{background:var(--bg);border-bottom:1px solid var(--line)}
+html .frontbar .gut{padding-top:58px;padding-bottom:8px}
+html .wnav,html .wall-sel{border:1px solid var(--tile-line);border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:none}
+html .wall-sel{font-family:var(--font-body);font-weight:600;font-size:15.5px}
+html .wselrow .wall-sel{font-size:15.5px}
+html .wnav{font-size:24px;color:var(--bark)}
+
+/* ---- what's selected: the bar under the drawing ---- */
+html .actbar{background:var(--surface);border-top:1px solid var(--line)}
+html .btn{border-radius:999px;border:1px solid var(--tile-line);background:var(--surface);color:var(--ink);font-family:var(--font-body);font-weight:600;font-size:14px}
+html .btn:hover:not(:disabled){border-color:rgb(75 60 48 / .45)}
+html .btn.primary{background:var(--bark);border-color:var(--bark);color:var(--cream)}
+html .btn.primary:hover:not(:disabled){background:var(--bark-deep);border-color:var(--bark-deep)}
+html .btn.danger{color:var(--danger)}
+html .btn.danger.armed{background:var(--danger);border-color:var(--danger);color:#fff}
+html .actbar .btn{min-height:40px;padding:0 16px}
+html .cp-top b{font-family:var(--font-display);font-size:16px}
+html .cp-v,html .cp-wall,html .cp-row .cp-b button{border:1px solid var(--tile-line);background:var(--surface);color:var(--ink);box-shadow:none}
+html .cp-v{border-radius:999px;font-family:var(--font-body);font-weight:600}
+html .cp-wall{border-radius:999px;font-family:var(--font-body)}
+html .cp-row .cp-b button{border-radius:10px}
+html .cp-v:active{background:var(--accent-soft)}
+html .cp-row .cp-b button:active{background:var(--bark);color:var(--cream)}
+html .cp-size .cp-v small,html .cp-f small{font-family:var(--font-display);font-size:10.5px;letter-spacing:.08em;color:var(--oak-deep)}
+html .cp-row .cp-b button svg{stroke-width:1.8}
+
+/* ---- the panels that come up (sizes, adding, wall settings…) ---- */
+html .sheet{background:var(--surface);border-top:1px solid var(--line);border-radius:24px 24px 0 0;box-shadow:0 -12px 40px rgb(42 33 27 / .18)}
+html .sheet-title{font-family:var(--font-display);font-weight:700;font-size:20px;letter-spacing:-.01em}
+html .sheet-sub{font-size:13.5px;color:var(--muted)}
+html .tag{background:var(--bark);color:var(--cream);font-family:var(--font-display);font-size:19px}
+html .close{border:1px solid var(--tile-line);background:var(--surface);color:var(--ink)}
+html .group > label,html .group > .glabel{font-family:var(--font-display);font-size:11px;font-weight:600;letter-spacing:.18em;color:var(--oak-deep)}
+html .field{border-color:var(--tile-line);background:#fff}
+html .field:focus-within{border-color:var(--bark)}
+html .field input{font-family:var(--font-display);font-size:20px}
+html .kp-display{border:2px solid var(--bark);background:#fff;font-family:var(--font-display);font-size:40px}
+html .kp-display .u{font-size:26px}
+html .kp-grid button{border:1px solid var(--tile-line);background:var(--tile);font-family:var(--font-display);font-weight:600;font-size:24px}
+html .kp-grid button:active{background:var(--line)}
+html .fracs button{border:1px solid var(--tile-line);background:var(--tile);font-family:var(--font-display);font-size:17px}
+html .fracs button.on,html .rtypes button.on{background:var(--bark);border-color:var(--bark);color:var(--cream)}
+html .kgseg{background:var(--bg)}
+html .kgseg button{color:var(--muted);font-family:var(--font-body)}
+html .kgseg button.on{background:var(--surface);color:var(--bark)}
+html .kgrow>span{color:var(--ink)}
+html .addtabs{border:1px solid var(--tile-line);background:var(--bg)}
+html .addtabs button.on{background:var(--bark);color:var(--cream)}
+html #addGrid button,html .addgrid button{border:1px solid var(--tile-line);border-radius:14px;background:var(--tile);color:var(--ink);font-family:var(--font-body);font-weight:600;box-shadow:none}
+html #addGrid button:hover{border-color:rgb(75 60 48 / .45)}
+html .ws-item,html .plist button,html .room-item{border:1px solid var(--tile-line);background:var(--tile)}
+html .ws-item .v{font-family:var(--font-display);font-size:19px;color:var(--bark)}
+html .ws-item.off .v{color:var(--muted)}
+html .inline-dim{border-color:var(--bark);border-radius:10px;background:#fff}
+html .inline-dim input,html .inline-dim span{font-family:var(--font-display)}
+
+/* ---- a wide screen: the tools in a sidebar, the drawing beside it ---- */
+@media (min-width:900px){
+  html .app{display:grid;grid-template-columns:clamp(272px,23vw,320px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto}
+  html .sub{grid-column:1;grid-row:1 / -1;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border-bottom:0;border-right:1px solid var(--line);scrollbar-width:thin}
+  html .stage{grid-column:2;grid-row:1}
+  html .actbar{grid-column:2;grid-row:2}
+  html .sub .gut{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:12px;padding:20px 20px 28px}
+  html .nhead{display:block}
+  html .nhead + .nhead,html .nstyle,html .nhead.nadd{margin-top:14px}
+  html .nstyle .nkick{display:block;margin-bottom:8px}
+  html .nlong{display:inline}
+  html .nshort{display:none}
+  html .wsrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex-basis:auto}
+  html .wsrow button{min-height:44px;justify-content:flex-start;padding:0 14px;font-size:14px;background:var(--tile)}
+  html .wsrow button svg{width:18px;height:18px}
+  html .nstyle .stylerow{background:var(--tile)}
+  html .nstyle .stylerow button{min-height:44px;width:auto}
+  html .nstyle .stylerow .nl{display:inline}
+  html .qtabs{flex-wrap:wrap;overflow:visible;flex-basis:auto}
+  html .qtabs button{background:var(--tile)}
+  html .qtabs button.on{background:var(--bark)}
+  html .approw,html .approw.cabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:visible;flex-basis:auto;padding:0}
+  html .approw button,html .approw.cabs button{width:auto;min-height:96px;padding:12px 6px 10px;gap:7px;font-size:12.5px;background:var(--tile)}
+  html .approw button svg{width:40px;height:40px}
+  html .approw.cabs button span{min-height:29px}
+  /* the hint: a line under the drawing (the bridge moves it there), never
+     over the room's corners and measurements; in the wall view his caption */
+  html .nstatus{grid-column:2;grid-row:3;display:flex;align-items:center;gap:10px;min-height:38px;padding:6px 18px;border-top:1px solid var(--line);background:var(--surface);font-size:13.5px;line-height:1.4;color:var(--muted)}
+  html .nstatus::before{content:"";flex:none;width:6px;height:6px;background:var(--oak);transform:rotate(45deg)}
+  html .nstatus .hint{position:static;display:block;max-width:none}
+  html .nstatus .hint span{display:inline;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:inherit;color:inherit;text-align:left;max-width:none}
+  html .nstatus #caption{display:none;font-size:inherit;color:inherit}
+  html .app:has(#frontbar:not([hidden])) .nstatus #caption{display:block}
+  html .nview{top:12px;left:14px}
+  html .vcol{right:14px}
+  /* the wall picker beside the switch */
+  html .frontbar .gut{padding-top:8px;padding-left:286px}
+  html .wselrow{max-width:560px}
+  /* a narrow sidebar (a laptop): "Settings", as on a phone */
+  html .sub{container-type:inline-size}
+  @container (max-width:300px){
+    html .nlong{display:none}
+    html .nshort{display:inline}
+  }
+  /* the panels: a card at the lower right of the drawing, not a sheet across the screen */
+  html .sheet{left:auto;right:16px;bottom:16px;width:min(420px,calc(100vw - 32px));max-height:calc(100% - 32px);border:1px solid var(--line);border-radius:22px;padding-bottom:16px;box-shadow:0 18px 50px rgb(42 33 27 / .24)}
+  html .sheet .gut{padding:18px 20px 0}
+}
+/* a short wide screen (a laptop at 125%): the sidebar's notes go, the line
+   under the drawing says the same, so the cabinets come up into view */
+@media (min-width:900px) and (max-height:760px){
+  html .nnote{display:none}
+  html .sub .gut{gap:10px;padding-top:16px}
+  html .nhead + .nhead,html .nstyle,html .nhead.nadd{margin-top:8px}
+  html .wsrow button,html .nstyle .stylerow button{min-height:40px}
+  html .approw button,html .approw.cabs button{min-height:86px;padding:10px 6px 8px;gap:6px}
+  html .approw button svg{width:34px;height:34px}
+}
+/* a phone: the room's buttons and the style on one line, words shortened */
+@media (max-width:899.98px){
+  html .nstatus{display:none}
+  html .wsrow{flex:1 1 0;min-width:0;flex-basis:0}
+  html .wsrow button{padding:0 4px}
+  html .nstyle .stylerow button{width:38px;flex:none}
+  /* Render under the switch, the tools narrower: clear of each other and of
+     a wall's height, which his drawing puts 92px from the right */
+  html .nview{flex-direction:column;align-items:flex-start;gap:6px}
+  html .nview #zRender{height:34px;padding:0 13px;font-size:11px}
+  html .vcol{right:max(8px,env(safe-area-inset-right,0px))}
+  html .vcol button,html .vcol button:not(:disabled){width:48px;height:50px;min-height:50px;border-radius:13px}
+  html .vcol .nl{font-size:10px;letter-spacing:-.01em}
+  html .hint,html .stage:has(#zRender:not([hidden])) .hint{right:calc(max(8px,env(safe-area-inset-right,0px)) + 56px)}
+}
+@media (max-width:440px){
+  html .wsrow button{font-size:12.5px;gap:4px}
+  html .wsrow button svg{width:15px;height:15px}
+  html .nview-tabs button{padding:0 10px;font-size:13px}
+}
+@media (max-width:380px){
+  html .wsrow button svg{display:none}
+  html .nview-tabs button svg{display:none}
+}
