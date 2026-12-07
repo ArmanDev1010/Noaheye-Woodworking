@@ -4637,7 +4637,7 @@ window.noaheyeBridge = (function () {
    it is; if one is missing, none of this is put in. */
 (function noOverlaps() {
   try {
-    const his = [clashIds, occupied, commit, pushUndo, draw, moveOne, askCenterSink, blindWarn, keyOk, alignHoods, wallFrame, cornerAtEnd, flash];
+    const his = [clashIds, occupied, commit, pushUndo, draw, moveOne, askCenterSink, blindWarn, keyOk, alignHoods, wallFrame, cornerAtEnd, flash, updateHint, s2w, addCabinet, newCab];
     if (!his.every((f) => typeof f === "function")) return;
   } catch (e) {
     return;
@@ -4985,16 +4985,88 @@ window.noaheyeBridge = (function () {
     tell(`#${cabNum(c)} added over the refrigerator`);
   };
 
-  // while dragging, the line at the top says what it's over
+  // ── dragging onto another wall (12-07, the user: "I want to be able to
+  // select and drag it where I want, currently I am limited to move it from a
+  // single wall"). His drag slides a thing along its own wall; here it moves
+  // to the wall or island side the pointer is clearly nearer to (a cabinet
+  // keeps the depth it was picked up at, a window or door goes on room walls
+  // only), and his drag goes on from there. Letting go settles it (above).
+  // where it was picked up: its wall and spot, and the point held, along it and into it
+  function grabOf(r, it, isOp, w, x0) {
+    const f = wallFrame(r, it.wall), u = (w.x - f.A.x) * f.d.x + (w.y - f.A.y) * f.d.y, v = (w.x - f.A.x) * f.n.x + (w.y - f.A.y) * f.n.y;
+    return { wall0: it.wall, x0, W0: it.W, frac: it.W ? clamp((u - x0) / it.W, 0, 1) : 0.5, depth: isOp ? 0 : clamp(v - (it.out || 0), 0, it.D) };
+  }
+  // the side a point (plan inches) is nearest to, for a thing picked up as grab says
+  function sideFor(r, it, isOp, w, grab) {
+    const sides = isOp ? wallsOf(r).map((_, i) => i).filter((i) => !isOpen(r, i)) : sidesOf(r).filter((i) => validWall(r, i));
+    const want = (isOp ? 0 : it.out || 0) + grab.depth;
+    let best = null, cur = Infinity;
+    sides.forEach((i) => {
+      const f = wallFrame(r, i), u = (w.x - f.A.x) * f.d.x + (w.y - f.A.y) * f.d.y, v = (w.x - f.A.x) * f.n.x + (w.y - f.A.y) * f.n.y;
+      const s = Math.abs(v - want) + Math.max(0, -u, u - f.L);
+      if (i === it.wall) cur = s;
+      if (!best || s < best.s) best = { i, u, s };
+    });
+    // its own wall wins unless another is clearly nearer
+    if (!best || best.i === it.wall || best.s > cur - 6 || best.s > 30 || it.W > wallLen(r, best.i) + EPS) return null;
+    return best;
+  }
+  function moveToSide(r, it, isOp, side, grab) {
+    it.wall = side.i;
+    const L = wallLen(r, side.i);
+    if (isOp) it.W = Math.min(grab.W0, L);
+    it.x = clamp(side.u - grab.frac * it.W, 0, Math.max(0, L - it.W));
+    sel = it.wall;
+    updateActions();
+  }
   const hisMove = moveOne;
-  moveOne = function () {
+  moveOne = function (sp) {
+    try {
+      if (g && (g.type === "cab" || g.type === "op") && tab === "top") {
+        const r = room(), op = g.type === "op", it = op ? opById(g.id) : cabById(g.id);
+        if (it && !g.grab) g.grab = grabOf(r, it, op, s2w(g.sp0), g.x0 != null ? g.x0 : it.x);
+        const side = it && g.moved ? sideFor(r, it, op, s2w(sp), g.grab) : null;
+        if (side) {
+          moveToSide(r, it, op, side, g.grab);
+          // his drag goes on along the new wall, from here
+          g.sp0 = sp;
+          g.x0 = it.x;
+        }
+      }
+    } catch (e) {}
     const out = hisMove.apply(this, arguments);
+    // the line at the top: the wall when it changed, and what it's over
     try {
       if (g && g.moved && /^(cab|fcab|op)$/.test(g.type)) {
         const r = room(), op = g.type === "op", it = op ? opById(g.id) : cabById(g.id), ro = $("readout");
+        if (it && g.grab && it.wall !== g.grab.wall0 && !ro.hidden) ro.textContent = `${sideName(it.wall, true)} · ${ro.textContent}`;
         const hit = it && blocked(r, it, op, others(r, it, op));
         if (hit && !ro.hidden) ro.textContent += hit.kind === "cab" ? ` · over #${cabNum(hit.it)}` : hit.kind === "op" ? ` · over ${opName(hit.it)}` : " · in the wall";
       }
+    } catch (e) {}
+    return out;
+  };
+  // a drag that's called off goes back to its own wall too
+  if (typeof cancelGesture === "function") {
+    const hisCancel = cancelGesture;
+    cancelGesture = function () {
+      try {
+        if (g && g.grab && g.moved) {
+          const it = g.type === "op" ? opById(g.id) : cabById(g.id);
+          if (it) { it.wall = g.grab.wall0; it.W = g.grab.W0; }
+          g.x0 = g.grab.x0;
+        }
+      } catch (e) {}
+      return hisCancel.apply(this, arguments);
+    };
+  }
+  // his hint for a selected cabinet says "along the wall"
+  const hisHint = updateHint;
+  updateHint = function () {
+    const out = hisHint.apply(this, arguments);
+    try {
+      const t = $("hintText");
+      if (t && tab === "top") t.textContent = t.textContent.replace(/^Drag (#\d+) along the wall\./, "Drag $1 along its wall or onto another one.").replace(/^Drag the (window|door) along the wall,/, "Drag the $1 along its wall or onto another one,");
     } catch (e) {}
     return out;
   };
