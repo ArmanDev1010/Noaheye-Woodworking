@@ -673,14 +673,79 @@ window.noaheyeBridge = (function () {
     else selectOp(k.op.id);
   }
   if (banner) banner.addEventListener("click", showFirst);
+  // a cabinet's box on the screen, in 3D: the outline of each of its pieces
+  function hulls3(r, c) {
+    const out = [];
+    for (const pc of pieces(r, c)) {
+      const pts = [];
+      for (const y of [c.elev || 0, (c.elev || 0) + c.H]) {
+        for (const q of pc) {
+          const p = proj3(q.x, y, q.y);
+          if (!p || !(p.w > 0)) return null;
+          pts.push(p);
+        }
+      }
+      out.push(hull(pts));
+    }
+    return out;
+  }
+  const trace = (h) => { ctx.beginPath(); h.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.closePath(); };
+  // What's selected in 3D (the user: "one side gets red so I can barely see
+  // that I selected it"): his thin edge lines, mostly under the fronts, get
+  // a tint over the whole box, a strong outline and its name above it.
+  const SEL = "#b5492c";
+  function paintSelected3(r) {
+    const c = cabById(selCab);
+    if (!c || !validWall(r, c.wall)) return;
+    const hs = hulls3(r, c);
+    if (!hs) return;
+    hs.forEach((h) => { trace(h); ctx.fillStyle = "rgba(181,73,44,.17)"; ctx.fill(); });
+    ctx.save();
+    ctx.shadowColor = "rgba(181,73,44,.55)";
+    ctx.shadowBlur = 10;
+    ctx.strokeStyle = SEL;
+    ctx.lineWidth = 3;
+    ctx.lineJoin = "round";
+    hs.forEach((h) => { trace(h); ctx.stroke(); });
+    ctx.restore();
+    // its name, just over it
+    let top = Infinity, sx = 0, n = 0;
+    hs.forEach((h) => h.forEach((p) => { top = Math.min(top, p.y); sx += p.x; n += 1; }));
+    const text = `#${cabNum(c)} ${TYPES[c.type].name} · ${fmt(c.W)}`;
+    ctx.save();
+    ctx.font = '600 13px "Hanken Grotesk", system-ui, sans-serif';
+    const tw = ctx.measureText(text).width + 22, th = 26;
+    const x = clamp(sx / n - tw / 2, 8, W - tw - 8), y = clamp(top - th - 10, 8, H - th - 8);
+    ctx.shadowColor = "rgba(42,33,27,.25)";
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 3;
+    ctx.fillStyle = "#4b3c30";
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, tw, th, th / 2); else ctx.rect(x, y, tw, th);
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.fillStyle = "#f7f2ea";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, x + tw / 2, y + th / 2 + 0.5);
+    ctx.restore();
+  }
   function paint() {
     const r = room(), list = clashesOf(r);
     name(list);
-    if (!list.length || !W) return;
-    const cabIds = new Set(), opIds = new Set();
-    list.forEach((k) => { if (k.a) cabIds.add(k.a.id); if (k.b) cabIds.add(k.b.id); if (k.op) opIds.add(k.op.id); if (k.op2) opIds.add(k.op2.id); });
+    if (!W) return;
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    try {
+      if (list.length) paintClashes(r, list);
+      if (tab === "3d" && proj3) paintSelected3(r);
+    } finally {
+      ctx.restore();
+    }
+  }
+  function paintClashes(r, list) {
+    const cabIds = new Set(), opIds = new Set();
+    list.forEach((k) => { if (k.a) cabIds.add(k.a.id); if (k.b) cabIds.add(k.b.id); if (k.op) opIds.add(k.op.id); if (k.op2) opIds.add(k.op2.id); });
     const mark = () => {
       ctx.fillStyle = "rgba(217,45,32,.16)";
       ctx.fill();
@@ -705,20 +770,9 @@ window.noaheyeBridge = (function () {
     } else if (tab === "3d" && proj3) {
       cabsOf(r).forEach((c) => {
         if (!cabIds.has(c.id) || !validWall(r, c.wall)) return;
-        pieces(r, c).forEach((pc) => {
-          const pts = [];
-          let ok = true;
-          [c.elev || 0, (c.elev || 0) + c.H].forEach((y) => pc.forEach((q) => { const p = proj3(q.x, y, q.y); if (!p || !(p.w > 0)) ok = false; else pts.push(p); }));
-          if (!ok) return;
-          const h = hull(pts);
-          ctx.beginPath();
-          h.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
-          ctx.closePath();
-          mark();
-        });
+        (hulls3(r, c) || []).forEach((h) => { trace(h); mark(); });
       });
     }
-    ctx.restore();
   }
   const hisDraw = draw;
   draw = function () {
