@@ -4619,6 +4619,199 @@ window.noaheyeBridge = (function () {
   try { placeUndo(); resize(); } catch (e) {}
 })();
 
+/* ===== the island (12-07) =====
+   The user: "I dont get the island thing. Should I be able to add stuff or
+   elements there". It is for that (a run standing free, cabinets on its
+   front and its back), but a new island was a dashed line with a + in the
+   plan, nothing in 3D, and its line said "tap the red strips", which don't
+   show. Here:
+     - its two sides are drawn where the cabinets will stand: a light block
+       under them in the plan, "Front" and "Back" on the empty ones, the
+       picked side tinted; on the 3D floor, the empty sides
+     - a selected island takes what's added on its front (as a picked wall
+       does), and the lines say so
+   His functions are wrapped through their names; his code stays as it is.
+   (Before the overlap part, so its marks are drawn over these.) */
+(function islands() {
+  if (typeof drawIslandsTop !== "function" || typeof addIsland !== "function" || typeof quickWall !== "function" || typeof draw !== "function" || typeof updateHint !== "function") return;
+  const D = 24; // his strip: where base cabinets stand
+  const sideOf = (s, back) => ISL + 2 * s.slot + (back ? 1 : 0);
+  const used = (r, i) => cabsOf(r).some((c) => c.wall === i);
+  const at = (f, u, v) => ({ x: f.A.x + f.d.x * u + f.n.x * v, y: f.A.y + f.d.y * u + f.n.y * v });
+  const half = (r, i) => { const f = wallFrame(r, i); return [at(f, 0, 0), at(f, f.L, 0), at(f, f.L, D), at(f, 0, D)]; };
+  const INK = "rgba(75,60,48,", ACC = "rgba(181,73,44,";
+  function word(x, text, p, ang, size) {
+    let a = ((ang % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    if (a > Math.PI / 2 && a <= (3 * Math.PI) / 2) a -= Math.PI;
+    x.save();
+    x.translate(p.x, p.y);
+    x.rotate(a);
+    x.font = `600 ${size}px Montserrat, system-ui, sans-serif`;
+    if ("letterSpacing" in x) x.letterSpacing = "0.14em";
+    x.textAlign = "center";
+    x.textBaseline = "middle";
+    x.fillStyle = INK + ".62)";
+    x.fillText(text, 0, 0);
+    x.restore();
+  }
+  // the plan: under his line and the cabinets
+  const hisTop = drawIslandsTop;
+  drawIslandsTop = function () {
+    try {
+      const r = room();
+      ctx.save();
+      islsOf(r).forEach((s) => {
+        const front = wallFrame(r, sideOf(s, false)), on = s.id === selIsl;
+        [false, true].forEach((back) => {
+          const i = sideOf(s, back), q = half(r, i), picked = sel === i && !selCab && !selOp;
+          tracePath(q, true);
+          ctx.fillStyle = picked ? ACC + ".14)" : INK + ".07)";
+          ctx.fill();
+          if (picked) { tracePath([q[3], q[2]], false); ctx.strokeStyle = C.accent; ctx.lineWidth = 3; ctx.stroke(); }
+          if (!used(r, i) && D * view.s > 22) {
+            const m = w2s(at(wallFrame(r, i), front.L / 2, D / 2));
+            word(ctx, back ? "BACK" : "FRONT", m, s.ang, D * view.s > 60 ? 11 : 9.5);
+          }
+        });
+        tracePath([at(front, 0, -D), at(front, front.L, -D), at(front, front.L, D), at(front, 0, D)], true);
+        ctx.setLineDash(on ? [] : [6, 5]);
+        ctx.lineWidth = on ? 2 : 1.25;
+        ctx.strokeStyle = on ? C.accent : INK + ".45)";
+        ctx.stroke();
+        ctx.setLineDash([]);
+      });
+      ctx.restore();
+    } catch (e) {}
+    return hisTop.apply(this, arguments);
+  };
+  // 3D: the empty sides on the floor (his 3D draws nothing for them)
+  const hisDraw = draw;
+  draw = function () {
+    const out = hisDraw.apply(this, arguments);
+    try { if (tab === "3d" && proj3 && W) floor3(); } catch (e) {}
+    return out;
+  };
+  // Drawn over his picture, so whatever stands nearer than a patch (the
+  // island's own cabinets on its other side, a run in front) is cut out of
+  // it: each patch goes on a sheet of its own, the nearer cabinets erased.
+  let sheet = null;
+  function hullOf(pts) {
+    const P = pts.slice().sort((a, b) => a.x - b.x || a.y - b.y), cr = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x), lo = [], up = [];
+    P.forEach((p) => { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); });
+    P.slice().reverse().forEach((p) => { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); });
+    return lo.slice(0, -1).concat(up.slice(0, -1));
+  }
+  const depth = (pts) => pts.reduce((a, p) => a + p.w, 0) / pts.length;
+  function floor3() {
+    const r = room(), items = [];
+    islsOf(r).forEach((s) => {
+      const empty = [false, true].map((back) => sideOf(s, back)).filter((i) => !used(r, i));
+      empty.forEach((i) => {
+        const pts = half(r, i).map((p) => proj3(p.x, 0.3, p.y));
+        if (pts.some((p) => !p || !(p.w > 0))) return;
+        items.push({ z: depth(pts), paint: (x) => {
+          x.beginPath();
+          pts.forEach((p, k) => (k ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y)));
+          x.closePath();
+          x.fillStyle = INK + ".12)";
+          x.fill();
+          x.setLineDash([6, 5]);
+          x.lineWidth = 1.5;
+          x.strokeStyle = INK + ".55)";
+          x.stroke();
+        } });
+      });
+      const c = empty.length === 2 && proj3(s.cx, 0.3, s.cy);
+      if (c && c.w > 0) items.push({ z: c.w, paint: (x) => word(x, "ISLAND", c, 0, 11) });
+    });
+    if (!items.length) return;
+    const boxes = [];
+    cabsOf(r).forEach((c) => {
+      if (!validWall(r, c.wall)) return;
+      const pts = [];
+      for (const y of [c.elev || 0, (c.elev || 0) + c.H]) for (const q of footprint(c)) pts.push(proj3(q.x, y, q.y));
+      if (pts.every((p) => p && p.w > 0)) boxes.push({ z: depth(pts), h: hullOf(pts) });
+    });
+    // a door or window in the wall you look through stands in front too
+    opsOf(r).forEach((o) => {
+      if (!validWall(r, o.wall) || isIsl(o.wall)) return;
+      const f = wallFrame(r, o.wall), pts = [];
+      for (const [u, y] of [[o.x, o.sill], [o.x + o.W, o.sill], [o.x + o.W, o.sill + o.H], [o.x, o.sill + o.H]]) pts.push(proj3(f.A.x + f.d.x * u, y, f.A.y + f.d.y * u));
+      if (pts.every((p) => p && p.w > 0)) boxes.push({ z: depth(pts), h: hullOf(pts) });
+    });
+    sheet = sheet || document.createElement("canvas");
+    if (sheet.width !== cv.width || sheet.height !== cv.height) { sheet.width = cv.width; sheet.height = cv.height; }
+    const x = sheet.getContext("2d");
+    items.forEach((it) => {
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      x.globalCompositeOperation = "source-over";
+      x.clearRect(0, 0, sheet.width, sheet.height);
+      x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      it.paint(x);
+      x.setLineDash([]);
+      x.globalCompositeOperation = "destination-out";
+      x.fillStyle = "#000";
+      boxes.forEach((b) => {
+        if (b.z >= it.z) return;
+        x.beginPath();
+        b.h.forEach((p, k) => (k ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y)));
+        x.closePath();
+        x.fill();
+      });
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(sheet, 0, 0);
+      ctx.restore();
+    });
+    x.globalCompositeOperation = "source-over";
+  }
+  // a selected island takes what's added on its front
+  const hisQuick = quickWall;
+  quickWall = function () {
+    const w = hisQuick.apply(this, arguments), s = sel < 0 && !selCab && !selOp && selIsl ? islById(selIsl) : null;
+    return w >= 0 && s ? sideOf(s, false) : w;
+  };
+  // its lines
+  const hisAdd = addIsland;
+  addIsland = function () {
+    const n = islsOf(room()).length, out = hisAdd.apply(this, arguments);
+    try {
+      const list = islsOf(room()), s = list[list.length - 1];
+      if (list.length > n && s) flash(`Island added, ${fmt(s.L)} long. Drag it into place; the cabinets you add now go on its front.`);
+    } catch (e) {}
+    return out;
+  };
+  const btn = $("islBtn");
+  if (btn && btn.onclick === hisAdd) btn.onclick = () => addIsland();
+  // now that it's drawn as a block, dragging the block moves it (his drag
+  // took only its middle line; the rest panned the drawing); a tap on a
+  // side still picks that side
+  if (typeof moveOne === "function") {
+    const hisMove = moveOne;
+    moveOne = function (sp) {
+      try {
+        if (g && g.type === "strip" && isIsl(g.i) && tab === "top" && Math.hypot(sp.x - g.sp0.x, sp.y - g.sp0.y) >= 8) {
+          const s = islOf(room(), g.i);
+          if (s) g = { type: "isl", id: s.id, sp0: g.sp0, moved: false, c0: { x: s.cx, y: s.cy } };
+        }
+      } catch (e) {}
+      return hisMove.apply(this, arguments);
+    };
+  }
+  const hisHint = updateHint;
+  updateHint = function () {
+    const out = hisHint.apply(this, arguments);
+    try {
+      const t = $("hintText"), r = room();
+      if (t && tab === "top" && design && !selCab && !selOp) {
+        if (selIsl && islById(selIsl)) t.textContent = "Drag the island to move it. The cabinets you add go on its front; tap its back to add there.";
+        else if (isIsl(sel) && validWall(r, sel)) t.textContent = `${sideName(sel, true)} is picked: the cabinets you add go there.`;
+      }
+    } catch (e) {}
+    return out;
+  };
+})();
+
 /* ===== nothing overlaps (12-07) =====
    The user found a fridge standing inside a 45° corner cabinet, and a window
    over the fridge, in a design sent from here ("bugs like these can throw
@@ -4628,8 +4821,8 @@ window.noaheyeBridge = (function () {
    and doors were never seen, and a cabinet over the fridge was marked though
    it fits. Here:
      - the check is real: each thing's footprint in the plan (corner shapes,
-       island sides, pulled-out ones) and its height; windows and doors keep
-       a foot in front of them clear at their height; nothing goes into a wall
+       island sides, pulled-out ones) and its height; windows keep a foot in
+       front of them clear at their height, a door its swing; nothing goes into a wall
      - his open stretches (occupied: what his adding, snapping, stretching
        and measuring go by) also count what comes into a wall's strip from
        another wall or an island, so a run's end takes the corner on both walls
@@ -4680,7 +4873,8 @@ window.noaheyeBridge = (function () {
     return { kind: "cab", it: c, top: !!TYPES[c.type].top, lo, hi: lo + c.H, pcs, box: boxOf(pcs) };
   }
   function opShape(r, o) {
-    const pcs = [strip(wallFrame(r, o.wall), o.x, o.x + o.W, -1, REACH)];
+    // a door swings into the room: its width in front of it stays clear
+    const pcs = [strip(wallFrame(r, o.wall), o.x, o.x + o.W, -1, o.kind === "door" ? Math.max(REACH, o.W) : REACH)];
     return { kind: "op", it: o, lo: o.sill, hi: o.sill + o.H, pcs, box: boxOf(pcs) };
   }
   function wallShape(r, j) {
@@ -4890,6 +5084,24 @@ window.noaheyeBridge = (function () {
       if (p && ["cx", "cy", "ang", "L"].every((k) => p[k] === s[k])) return;
       cabsOf(r).forEach((c) => { if ((c.wall === ISL + 2 * s.slot || c.wall === ISL + 2 * s.slot + 1) && !how.has(c.id)) how.set(c.id, "carried"); });
     });
+    // An island with nothing on it yet is drawn as the block its cabinets
+    // will stand in (the island part): added or moved, that block mustn't
+    // overlap a cabinet, cover a door or go into a wall either.
+    for (const s of islsOf(r)) {
+      const p = oldI.get(s.id), front = ISL + 2 * s.slot;
+      if ((p && ["cx", "cy", "ang", "L"].every((k) => p[k] === s[k])) || cabsOf(r).some((c) => c.wall === front || c.wall === front + 1)) continue;
+      const block = strip(wallFrame(r, front), 0, s.L, -24, 24), sh = shapes(r);
+      const me = { kind: "cab", it: s, top: false, lo: 0, hi: 34.5, pcs: [block], box: boxOf([block]) };
+      const hit = sh.cabs.concat(sh.ops, sh.walls).find((B) => touch(me, B));
+      if (!hit) continue;
+      r.islands = prev.islands || [];
+      if (undoStack[undoStack.length - 1] === before) undoStack.pop();
+      updateUndo();
+      if (selIsl && !islById(selIsl)) selIsl = null;
+      const why = hit.kind === "cab" ? "overlap " + cabName(hit.it) : hit.kind === "op" ? (hit.it.kind === "door" ? "block " : "cover ") + opName(hit.it) : "go into " + sideName(hit.it);
+      tell(p ? `No room for the island there: it would ${why}. It's back where it was.` : `No room for an island in the middle: it would ${why}. Make the room bigger first.`);
+      return;
+    }
     if (!how.size) return;
     const was = new Set(clashesOf(prev).map(keyOf));
     const fresh = () => clashesOf(r).filter((k) => !was.has(keyOf(k)));
@@ -5557,7 +5769,8 @@ window.noaheyeBridge = (function () {
     if (!b) return;
     b.onclick = () => {
       const w = hisQuick(), r = room();
-      if (w >= 0) addOpening(kind, sel >= 0 && sel < wallsOf(r).length && !isOpen(r, sel) ? sel : w);
+      // (an island side isn't a wall: then his wall A)
+      if (w >= 0) addOpening(kind, sel >= 0 && sel < wallsOf(r).length && !isOpen(r, sel) ? sel : w < wallsOf(r).length ? w : 0);
     };
   });
   const hisDraw = draw;
