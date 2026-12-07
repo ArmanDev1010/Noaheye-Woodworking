@@ -51,6 +51,8 @@ function readSummary(s) {
       d: cut(c?.d, 20),
     })),
     openings: list(s.openings, 40).map((o) => ({ kind: cut(o?.kind, 20), wall: cut(o?.wall, 40), w: cut(o?.w, 20), h: cut(o?.h, 20) })),
+    // what still overlaps in the drawing, in the planner's words
+    overlaps: list(s.overlaps, 20).map((t) => cut(t, 160)).filter(Boolean),
   };
 }
 

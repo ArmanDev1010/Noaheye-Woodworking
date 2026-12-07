@@ -101,6 +101,16 @@ html .hint{top:auto;bottom:10px;left:max(10px,env(safe-area-inset-left,0px));rig
 html .stage:has(#zRender:not([hidden])) .hint{right:calc(max(10px,env(safe-area-inset-right,0px)) + 66px)}
 html .hint span{border:1px solid var(--line);border-radius:12px;background:rgb(252 250 246 / .94);padding:7px 12px;font-size:13px;line-height:1.4;color:var(--muted);box-shadow:var(--lift)}
 html .readout{background:var(--bark);color:var(--cream);font-family:var(--font-body);font-weight:600;font-size:13.5px;padding:7px 15px;box-shadow:0 6px 18px rgb(42 33 27 / .22)}
+/* something overlaps (the bridge's overlap part): a red line naming it, a tap shows it */
+html .nclash{display:flex;align-items:center;gap:9px;margin:0;border:1px solid rgb(217 45 32 / .35);border-radius:12px;background:#fdf0ee;color:#8f1d14;font-family:var(--font-body);font-weight:600;font-size:13px;line-height:1.35;text-align:left;padding:6px 12px 6px 7px;box-shadow:var(--lift);cursor:pointer}
+html .nclash[hidden]{display:none}
+html .nclash:hover{background:#fbe3df}
+html .nclash-ic{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#d92d20;color:#fff;font-family:var(--font-display);font-weight:700;font-size:12px;line-height:1}
+html .nclash-t{min-width:0}
+html .nclash-go{flex:none;margin-left:auto;padding-left:4px;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+/* on a phone, at the foot of the drawing in the hint's place */
+html .stage > .nclash{position:absolute;z-index:4;left:max(10px,env(safe-area-inset-left,0px));right:calc(max(10px,env(safe-area-inset-right,0px)) + 66px);bottom:10px}
+html .stage:has(> .nclash:not([hidden])) .hint{display:none}
 /* a wall seen from the front: its picker under the switch */
 html .frontbar{background:var(--bg);border-bottom:1px solid var(--line)}
 html .frontbar .gut{padding-top:58px;padding-bottom:8px}
@@ -189,6 +199,7 @@ html .inline-dim input,html .inline-dim span{font-family:var(--font-display)}
   html .nstatus::before{content:"";flex:none;width:6px;height:6px;background:var(--oak);transform:rotate(45deg)}
   html .nstatus .hint{position:static;display:block;max-width:none}
   html .nstatus .hint span{display:inline;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:inherit;color:inherit;text-align:left;max-width:none}
+  html .nstatus .nclash{flex:0 1 auto;max-width:62%;box-shadow:none;padding:4px 11px 4px 5px}
   html .nstatus #caption{display:none;font-size:inherit;color:inherit}
   html .app:has(#frontbar:not([hidden])) .nstatus #caption{display:block}
   html .nview{top:12px;left:14px}
@@ -229,7 +240,7 @@ html .inline-dim input,html .inline-dim span{font-family:var(--font-display)}
   html .vcol{right:max(8px,env(safe-area-inset-right,0px))}
   html .vcol button,html .vcol button:not(:disabled){width:48px;height:50px;min-height:50px;border-radius:13px}
   html .vcol .nl{font-size:10px;letter-spacing:-.01em}
-  html .hint,html .stage:has(#zRender:not([hidden])) .hint{right:calc(max(8px,env(safe-area-inset-right,0px)) + 56px)}
+  html .hint,html .stage:has(#zRender:not([hidden])) .hint,html .stage > .nclash{right:calc(max(8px,env(safe-area-inset-right,0px)) + 56px)}
 }
 @media (max-width:440px){
   html .wsrow button{font-size:12.5px;gap:4px}

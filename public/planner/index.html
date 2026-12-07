@@ -104,6 +104,16 @@ html .hint{top:auto;bottom:10px;left:max(10px,env(safe-area-inset-left,0px));rig
 html .stage:has(#zRender:not([hidden])) .hint{right:calc(max(10px,env(safe-area-inset-right,0px)) + 66px)}
 html .hint span{border:1px solid var(--line);border-radius:12px;background:rgb(252 250 246 / .94);padding:7px 12px;font-size:13px;line-height:1.4;color:var(--muted);box-shadow:var(--lift)}
 html .readout{background:var(--bark);color:var(--cream);font-family:var(--font-body);font-weight:600;font-size:13.5px;padding:7px 15px;box-shadow:0 6px 18px rgb(42 33 27 / .22)}
+/* something overlaps (the bridge's overlap part): a red line naming it, a tap shows it */
+html .nclash{display:flex;align-items:center;gap:9px;margin:0;border:1px solid rgb(217 45 32 / .35);border-radius:12px;background:#fdf0ee;color:#8f1d14;font-family:var(--font-body);font-weight:600;font-size:13px;line-height:1.35;text-align:left;padding:6px 12px 6px 7px;box-shadow:var(--lift);cursor:pointer}
+html .nclash[hidden]{display:none}
+html .nclash:hover{background:#fbe3df}
+html .nclash-ic{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#d92d20;color:#fff;font-family:var(--font-display);font-weight:700;font-size:12px;line-height:1}
+html .nclash-t{min-width:0}
+html .nclash-go{flex:none;margin-left:auto;padding-left:4px;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+/* on a phone, at the foot of the drawing in the hint's place */
+html .stage > .nclash{position:absolute;z-index:4;left:max(10px,env(safe-area-inset-left,0px));right:calc(max(10px,env(safe-area-inset-right,0px)) + 66px);bottom:10px}
+html .stage:has(> .nclash:not([hidden])) .hint{display:none}
 /* a wall seen from the front: its picker under the switch */
 html .frontbar{background:var(--bg);border-bottom:1px solid var(--line)}
 html .frontbar .gut{padding-top:58px;padding-bottom:8px}
@@ -192,6 +202,7 @@ html .inline-dim input,html .inline-dim span{font-family:var(--font-display)}
   html .nstatus::before{content:"";flex:none;width:6px;height:6px;background:var(--oak);transform:rotate(45deg)}
   html .nstatus .hint{position:static;display:block;max-width:none}
   html .nstatus .hint span{display:inline;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:inherit;color:inherit;text-align:left;max-width:none}
+  html .nstatus .nclash{flex:0 1 auto;max-width:62%;box-shadow:none;padding:4px 11px 4px 5px}
   html .nstatus #caption{display:none;font-size:inherit;color:inherit}
   html .app:has(#frontbar:not([hidden])) .nstatus #caption{display:block}
   html .nview{top:12px;left:14px}
@@ -232,7 +243,7 @@ html .inline-dim input,html .inline-dim span{font-family:var(--font-display)}
   html .vcol{right:max(8px,env(safe-area-inset-right,0px))}
   html .vcol button,html .vcol button:not(:disabled){width:48px;height:50px;min-height:50px;border-radius:13px}
   html .vcol .nl{font-size:10px;letter-spacing:-.01em}
-  html .hint,html .stage:has(#zRender:not([hidden])) .hint{right:calc(max(8px,env(safe-area-inset-right,0px)) + 56px)}
+  html .hint,html .stage:has(#zRender:not([hidden])) .hint,html .stage > .nclash{right:calc(max(8px,env(safe-area-inset-right,0px)) + 56px)}
 }
 @media (max-width:440px){
   html .wsrow button{font-size:12.5px;gap:4px}
@@ -4403,6 +4414,8 @@ window.noaheyeBridge = (function () {
       islands: islsOf(r).map((s) => fmt(s.L)),
       items: numberedCabs().filter(ok).map((c) => ({ n: cabNum(c), name: TYPES[c.type].name, wall: sideName(c.wall, true), w: fmt(c.W), h: fmt(c.H), d: fmt(c.D) })),
       openings: opsOf(r).filter((o) => validWall(r, o.wall)).map((o) => ({ kind: OPDEF[o.kind].name, wall: sideName(o.wall, true), w: fmt(o.W), h: fmt(o.H) })),
+      // anything that still overlaps (the overlap part below), in words
+      overlaps: window.noaheyeBridge && window.noaheyeBridge.overlaps ? window.noaheyeBridge.overlaps() : [],
     };
   }
 
@@ -4564,6 +4577,14 @@ window.noaheyeBridge = (function () {
       if (tabs) gut.insertBefore(head("Add cabinets", "Pick a wall in the drawing (or it goes on wall A), then tap a cabinet to put it in the first open space.", "nadd"), tabs);
     }
 
+    // what overlaps, in red words (the overlap part below fills it in)
+    const clash = make("button", "nclash");
+    clash.id = "nclash";
+    clash.type = "button";
+    clash.hidden = true;
+    clash.append(make("span", "nclash-ic", "!"), make("span", "nclash-t"), make("span", "nclash-go", "Show me"));
+    if (stage) stage.appendChild(clash);
+
     // On a wide screen his hint (what to do next) leaves the drawing for a
     // line under it, with his wall caption in the wall view: over the
     // drawing it covered the room's corner dots and measurements. On a phone
@@ -4574,7 +4595,7 @@ window.noaheyeBridge = (function () {
     if (hint && stage && actbar) {
       const status = make("div", "nstatus");
       actbar.after(status);
-      const homes = [[hint, hint.parentNode, hint.nextSibling], [caption, caption && caption.parentNode, caption && caption.nextSibling]];
+      const homes = [[clash, stage, null], [hint, hint.parentNode, hint.nextSibling], [caption, caption && caption.parentNode, caption && caption.nextSibling]];
       const wide = window.matchMedia("(min-width: 900px)");
       const place = () => {
         homes.forEach(([node, home, next]) => {
@@ -4590,6 +4611,493 @@ window.noaheyeBridge = (function () {
     // his page changed: it stays as he made it
   }
   try { placeUndo(); resize(); } catch (e) {}
+})();
+
+/* ===== nothing overlaps (12-07) =====
+   The user found a fridge standing inside a 45° corner cabinet, and a window
+   over the fridge, in a design sent from here ("bugs like these can throw
+   away the customer"). His check (clashIds) only compares cabinets on the
+   same wall at the same level: a corner cabinet reaching round onto the next
+   wall, two runs meeting in a corner, an island pushed into a run, windows
+   and doors were never seen, and a cabinet over the fridge was marked though
+   it fits. Here:
+     - the check is real: each thing's footprint in the plan (corner shapes,
+       island sides, pulled-out ones) and its height; windows and doors keep
+       a foot in front of them clear at their height; nothing goes into a wall
+     - his open stretches (occupied: what his adding, snapping, stretching
+       and measuring go by) also count what comes into a wall's strip from
+       another wall or an island, so a run's end takes the corner on both walls
+     - after each change, whatever now overlaps something new is put right:
+       a thing added or dragged slides to the nearest spot where it fits (a
+       corner cabinet only into a corner); a new size, a typed number or a
+       centering, or no spot free, takes the change back, and a line says why
+     - what still overlaps (the room reshaped, an older design) is red and
+       striped in every view, with a red line naming it
+   His functions are replaced through their own names, so his code stays as
+   it is; if one is missing, none of this is put in. */
+(function noOverlaps() {
+  try {
+    const his = [clashIds, occupied, commit, pushUndo, draw, moveOne, askCenterSink, blindWarn, keyOk, alignHoods, wallFrame, cornerAtEnd, flash];
+    if (!his.every((f) => typeof f === "function")) return;
+  } catch (e) {
+    return;
+  }
+
+  const EPS = 1 / 16; // touching is fine, more than a sixteenth in is an overlap
+  const REACH = 12; // in front of a window or door, this far out, nothing goes
+  const RED = "#d92d20";
+
+  // ── shapes in the plan (inches): convex pieces, plus a height ──
+  function pieces(r, c) {
+    const f = wallFrame(r, c.wall), ov = c.out || 0, sh = shapeOf(c), x = c.x, W = c.W, D = c.D;
+    const P = (u, v) => ({ x: f.A.x + f.d.x * u + f.n.x * (v + ov), y: f.A.y + f.d.y * u + f.n.y * (v + ov) });
+    const rect = (u0, u1, v0, v1) => [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)];
+    if (sh === "L" || sh === "diag") {
+      const W2 = c.W2 || W;
+      if (!cornerAtEnd(c, f.L)) return sh === "L" ? [rect(x, x + W, 0, D), rect(x, x + D, 0, W2)] : [[P(x, 0), P(x + W, 0), P(x + W, D), P(x + D, W2), P(x, W2)]];
+      const e = x + W;
+      return sh === "L" ? [rect(x, e, 0, D), rect(e - D, e, 0, W2)] : [[P(e, 0), P(x, 0), P(x, D), P(e - D, W2), P(e, W2)]];
+    }
+    return [rect(x, x + W, 0, D)];
+  }
+  function boxOf(pcs) {
+    const b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+    pcs.forEach((pc) => pc.forEach((p) => { b.x0 = Math.min(b.x0, p.x); b.y0 = Math.min(b.y0, p.y); b.x1 = Math.max(b.x1, p.x); b.y1 = Math.max(b.y1, p.y); }));
+    return b;
+  }
+  const strip = (f, u0, u1, v0, v1) => {
+    const P = (u, v) => ({ x: f.A.x + f.d.x * u + f.n.x * v, y: f.A.y + f.d.y * u + f.n.y * v });
+    return [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)];
+  };
+  function cabShape(r, c) {
+    const pcs = pieces(r, c), lo = c.elev || 0;
+    return { kind: "cab", it: c, top: !!TYPES[c.type].top, lo, hi: lo + c.H, pcs, box: boxOf(pcs) };
+  }
+  function opShape(r, o) {
+    const pcs = [strip(wallFrame(r, o.wall), o.x, o.x + o.W, -1, REACH)];
+    return { kind: "op", it: o, lo: o.sill, hi: o.sill + o.H, pcs, box: boxOf(pcs) };
+  }
+  function wallShape(r, j) {
+    const f = wallFrame(r, j), pcs = [strip(f, 0, f.L, -(r.thick || 4.5), 0)];
+    return { kind: "wall", it: j, lo: -1e9, hi: 1e9, pcs, box: boxOf(pcs) };
+  }
+
+  // two convex pieces are apart if, across one of their edges, they overlap by a sixteenth or less
+  function apart(a, b) {
+    for (const poly of [a, b]) {
+      for (let i = 0; i < poly.length; i++) {
+        const p = poly[i], q = poly[(i + 1) % poly.length];
+        let nx = p.y - q.y, ny = q.x - p.x;
+        const l = Math.hypot(nx, ny);
+        if (l < 1e-9) continue;
+        nx /= l;
+        ny /= l;
+        let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+        for (const s of a) { const d = s.x * nx + s.y * ny; if (d < a0) a0 = d; if (d > a1) a1 = d; }
+        for (const s of b) { const d = s.x * nx + s.y * ny; if (d < b0) b0 = d; if (d > b1) b1 = d; }
+        if (Math.min(a1, b1) - Math.max(a0, b0) <= EPS) return true;
+      }
+    }
+    return false;
+  }
+  function touch(a, b) {
+    // a sink or cooktop on its own sits in the counter, over its cabinet
+    if (a.kind === "cab" && b.kind === "cab" && a.top !== b.top) return false;
+    if (a.kind === "op" && b.kind === "op" && a.it.wall !== b.it.wall) return false;
+    if (Math.min(a.hi, b.hi) - Math.max(a.lo, b.lo) <= EPS) return false;
+    const A = a.box, B = b.box;
+    if (Math.min(A.x1, B.x1) - Math.max(A.x0, B.x0) <= EPS || Math.min(A.y1, B.y1) - Math.max(A.y0, B.y0) <= EPS) return false;
+    return a.pcs.some((p) => b.pcs.some((q) => !apart(p, q)));
+  }
+
+  function shapes(r) {
+    const n = wallsOf(r).length;
+    return {
+      cabs: cabsOf(r).filter((c) => validWall(r, c.wall) && c.W > 0).map((c) => cabShape(r, c)),
+      ops: opsOf(r).filter((o) => o.wall >= 0 && o.wall < n && o.W > 0).map((o) => opShape(r, o)),
+      walls: wallsOf(r).map((_, j) => j).filter((j) => !isOpen(r, j)).map((j) => wallShape(r, j)),
+    };
+  }
+  // every overlap in a room: { a, b } two cabinets, { a, op } a cabinet
+  // over a window or door, { a, wall } a cabinet in a wall, { op, op2 }
+  function clashesOf(r) {
+    const s = shapes(r), out = [];
+    s.cabs.forEach((A, i) => {
+      for (let j = i + 1; j < s.cabs.length; j++) if (touch(A, s.cabs[j])) out.push({ a: A.it, b: s.cabs[j].it });
+      s.ops.forEach((O) => { if (touch(A, O)) out.push({ a: A.it, op: O.it }); });
+      s.walls.forEach((Wl) => { if (Wl.it !== A.it.wall && touch(A, Wl)) out.push({ a: A.it, wall: Wl.it }); });
+    });
+    s.ops.forEach((O, i) => { for (let j = i + 1; j < s.ops.length; j++) if (touch(O, s.ops[j])) out.push({ op: O.it, op2: s.ops[j].it }); });
+    return out;
+  }
+  const keyOf = (k) =>
+    k.b ? "c" + [k.a.id, k.b.id].sort().join("|") : k.a && k.op ? "o" + k.a.id + "|" + k.op.id : k.a ? "w" + k.a.id + "|" + k.wall : "p" + [k.op.id, k.op2.id].sort().join("|");
+
+  clashIds = function () {
+    const ids = new Set();
+    clashesOf(room()).forEach((k) => { if (k.a) ids.add(k.a.id); if (k.b) ids.add(k.b.id); });
+    return ids;
+  };
+
+  // ── his open stretches, with what comes into a wall's strip from elsewhere ──
+  const hisOccupied = occupied;
+  occupied = function (r, wi, level, skipId) {
+    const out = hisOccupied.apply(this, arguments);
+    if (level === "top" || !validWall(r, wi)) return out;
+    const f = wallFrame(r, wi), depth = level === "high" ? KINDS.wall.D : KINDS.base.D;
+    const seen = new Set(out.filter((o) => o[2]).map((o) => o[2].id));
+    cabsOf(r).forEach((k) => {
+      if (k.id === skipId || k.wall === wi || seen.has(k.id) || !validWall(r, k.wall) || !levelOf(k).includes(level)) return;
+      let u0 = Infinity, u1 = -Infinity;
+      pieces(r, k).forEach((pc) => {
+        // the piece in this wall's terms (along, out), cut to the strip in front of it
+        let poly = pc.map((p) => ({ u: (p.x - f.A.x) * f.d.x + (p.y - f.A.y) * f.d.y, v: (p.x - f.A.x) * f.n.x + (p.y - f.A.y) * f.n.y }));
+        [[0, 1], [depth, -1]].forEach(([edge, sign]) => {
+          const inside = (q) => sign * (q.v - edge) >= 0, next = [];
+          poly.forEach((q, i) => {
+            const p = poly[(i + poly.length - 1) % poly.length];
+            if (inside(q)) {
+              if (!inside(p)) next.push({ u: p.u + ((q.u - p.u) * (edge - p.v)) / (q.v - p.v), v: edge });
+              next.push(q);
+            } else if (inside(p)) next.push({ u: p.u + ((q.u - p.u) * (edge - p.v)) / (q.v - p.v), v: edge });
+          });
+          poly = next;
+        });
+        if (poly.length < 3) return;
+        const vs = poly.map((q) => q.v);
+        if (Math.max(...vs) - Math.min(...vs) <= EPS) return;
+        poly.forEach((q) => { u0 = Math.min(u0, q.u); u1 = Math.max(u1, q.u); });
+      });
+      u0 = Math.max(0, u0);
+      u1 = Math.min(f.L, u1);
+      // drawn hatched in the wall view ("#n corner"), once for a tall one
+      if (u1 - u0 > EPS) out.push([u0, u1, k, !(level === "high" && kindOf(k) === "tall")]);
+    });
+    return out.sort((a, b) => a[0] - b[0]);
+  };
+
+  // ── where a thing fits: the nearest spot along its wall clear of everything ──
+  function others(r, it, isOp) {
+    const s = shapes(r);
+    return isOp ? s.cabs.concat(s.ops.filter((O) => O.it !== it)) : s.cabs.filter((B) => B.it !== it).concat(s.ops, s.walls.filter((Wl) => Wl.it !== it.wall));
+  }
+  const blocked = (r, it, isOp, obs) => {
+    const me = isOp ? opShape(r, it) : cabShape(r, it);
+    return obs.find((B) => touch(me, B)) || null;
+  };
+  function nearestFree(r, it, isOp, target) {
+    const L = wallLen(r, it.wall);
+    if (it.W > L + EPS) return null;
+    const hi = Math.max(0, L - it.W), x0 = it.x, obs = others(r, it, isOp), sh = isOp ? null : shapeOf(it);
+    let cands;
+    // a corner cabinet only fits into a corner
+    if (sh === "L" || sh === "diag") cands = [0, hi];
+    else {
+      const set = new Set([0, hi, clamp(target, 0, hi)]);
+      const f = wallFrame(r, it.wall), along = (p) => (p.x - f.A.x) * f.d.x + (p.y - f.A.y) * f.d.y;
+      obs.forEach((B) => {
+        if (B.kind === "wall") return;
+        let u0 = Infinity, u1 = -Infinity;
+        B.pcs.forEach((pc) => pc.forEach((p) => { const u = along(p); u0 = Math.min(u0, u); u1 = Math.max(u1, u); }));
+        set.add(u0 - it.W);
+        set.add(u1);
+      });
+      for (let x = 0; x < hi; x += 0.5) set.add(x);
+      cands = [...set].map((x) => clamp(Math.round(x * 16) / 16, 0, hi));
+    }
+    cands.sort((a, b) => Math.abs(a - target) - Math.abs(b - target));
+    let best = null;
+    for (const x of cands) {
+      it.x = x;
+      if (!blocked(r, it, isOp, obs)) { best = x; break; }
+    }
+    it.x = x0;
+    return best;
+  }
+
+  // ── names, for the lines that say what happened ──
+  const cabName = (c) => `#${cabNum(c)} ${TYPES[c.type].name}`;
+  const opName = (o) => (o.kind === "door" ? "the door" : "the window");
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  function sentence(k) {
+    if (k.b) return `${cabName(k.a)} and ${cabName(k.b)} overlap`;
+    if (k.a && k.op) return `${cabName(k.a)} ${k.op.kind === "door" ? "blocks" : "covers"} ${opName(k.op)} on ${sideName(k.op.wall)}`;
+    if (k.a) return `${cabName(k.a)} goes into ${sideName(k.wall)}`;
+    return `${cap(opName(k.op))} and ${opName(k.op2)} overlap on ${sideName(k.op.wall)}`;
+  }
+  // what is in the way of it, in one overlap
+  function inWay(k, it) {
+    if (k.b) return "overlap " + cabName(k.a === it ? k.b : k.a);
+    if (k.a && k.op) return k.a === it ? (k.op.kind === "door" ? "block " : "cover ") + opName(k.op) : "be behind " + cabName(k.a);
+    if (k.a) return "go into " + sideName(k.wall);
+    return "overlap " + opName(k.op === it ? k.op2 : k.op);
+  }
+  function tell(text) {
+    // after his own line for the same change, and a little longer
+    setTimeout(() => {
+      showReadout(text);
+      clearTimeout(flash.tm);
+      flash.tm = setTimeout(() => { if (!g) showReadout(null); }, 4500);
+    }, 0);
+  }
+
+  // ── after each change: put right what it made overlap ──
+  let pushes = 0, settledAt = 0, before = null, mode = null;
+  const hisPush = pushUndo;
+  pushUndo = function () {
+    hisPush.apply(this, arguments);
+    pushes += 1;
+    before = undoStack[undoStack.length - 1];
+  };
+  const hisCommit = commit;
+  commit = function () {
+    // only a new change (Undo and a cancelled drag take their step off the stack)
+    if (pushes !== settledAt && before && undoStack[undoStack.length - 1] === before) {
+      settledAt = pushes;
+      try { settle(JSON.parse(before)); } catch (e) {}
+    }
+    return hisCommit.apply(this, arguments);
+  };
+  const SIZE = ["W", "H", "D", "elev", "out", "W2"];
+  const OSIZE = ["W", "H", "sill"];
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  function settle(prev) {
+    const r = room();
+    // the room itself changed shape: what overlaps is shown, not moved
+    if (!same(prev.points, r.points) || prev.closed !== r.closed || prev.ceiling !== r.ceiling || !same(prev.openW || [], r.openW || [])) return;
+    const how = new Map(); // id: added, moved, sized or carried (on an island that moved)
+    const oldC = new Map((prev.cabs || []).map((c) => [c.id, c]));
+    const oldO = new Map((prev.openings || []).map((o) => [o.id, o]));
+    cabsOf(r).forEach((c) => {
+      const o = oldC.get(c.id);
+      const k = !o ? "added" : SIZE.some((s) => (o[s] || 0) !== (c[s] || 0)) ? "sized" : o.wall !== c.wall || o.x !== c.x ? "moved" : null;
+      if (k) how.set(c.id, k);
+    });
+    opsOf(r).forEach((o) => {
+      const p = oldO.get(o.id);
+      const k = !p ? "added" : OSIZE.some((s) => p[s] !== o[s]) ? "sized" : p.wall !== o.wall || p.x !== o.x ? "moved" : null;
+      if (k) how.set(o.id, k);
+    });
+    const oldI = new Map((prev.islands || []).map((s) => [s.id, s]));
+    islsOf(r).forEach((s) => {
+      const p = oldI.get(s.id);
+      if (p && ["cx", "cy", "ang", "L"].every((k) => p[k] === s[k])) return;
+      cabsOf(r).forEach((c) => { if ((c.wall === ISL + 2 * s.slot || c.wall === ISL + 2 * s.slot + 1) && !how.has(c.id)) how.set(c.id, "carried"); });
+    });
+    if (!how.size) return;
+    const was = new Set(clashesOf(prev).map(keyOf));
+    const fresh = () => clashesOf(r).filter((k) => !was.has(keyOf(k)));
+    const news = fresh();
+    if (!news.length) return;
+    // what was acted on, in each new overlap
+    const acted = [];
+    news.forEach((k) => [k.a, k.b, k.op, k.op2].forEach((it) => { if (it && how.has(it.id) && !acted.includes(it)) acted.push(it); }));
+    if (!acted.length) return;
+    const isOp = (it) => opsOf(r).includes(it);
+    const lead = acted[0], kind = how.get(lead.id), first = news.find((k) => [k.a, k.b, k.op, k.op2].includes(lead));
+    // the words, while everything is still where it is
+    const name = isOp(lead) ? cap(opName(lead)) : cabName(lead), why = inWay(first, lead);
+    const what = isOp(lead) ? "a " + OPDEF[lead.kind].name.toLowerCase() : "the " + TYPES[lead.type].name;
+    const side = sideName(lead.wall), oldWall = (oldC.get(lead.id) || oldO.get(lead.id) || {}).wall;
+    // something added or dragged slides to the nearest spot where it fits
+    // (a hood stays over its range, so a range takes its hood along)
+    const slides = mode !== "exact" && acted.every((it) => /^(added|moved)$/.test(how.get(it.id)) && (isOp(it) || !isHoodish(it)));
+    if (slides) {
+      let ok = true;
+      for (const it of acted) {
+        const x = nearestFree(r, it, isOp(it), it.x);
+        if (x == null) { ok = false; break; }
+        it.x = x;
+      }
+      // (the nearest open space can be right where it started: then it went back)
+      const back = acted.every((it) => { const o = oldC.get(it.id) || oldO.get(it.id); return o && o.wall === it.wall && Math.abs(o.x - it.x) < 1e-9; });
+      if (ok && !back) {
+        alignHoods();
+        if (!fresh().length) {
+          tell(kind === "added" ? `${isOp(lead) ? cap(OPDEF[lead.kind].name) : name} added on ${side}, in the nearest open space` : `${name} moved to the nearest open space: it can't ${why}`);
+          return;
+        }
+      }
+    }
+    // otherwise the change is taken back
+    r.cabs = prev.cabs || [];
+    r.openings = prev.openings || [];
+    r.islands = prev.islands || [];
+    if (undoStack[undoStack.length - 1] === before) undoStack.pop();
+    updateUndo();
+    if (selCab && !cabById(selCab)) selCab = null;
+    if (selOp && !opById(selOp)) selOp = null;
+    if (selIsl && !islById(selIsl)) selIsl = null;
+    if (!validWall(r, sel)) sel = -1;
+    tell(
+      kind === "added" ? `No room on ${side} for ${what}: it would ${why}`
+        : kind === "carried" ? `No room for the island there: ${name} would ${why}`
+        : kind === "moved" && oldWall !== lead.wall ? `No room on ${side} for ${name}: it would ${why}`
+        : kind === "moved" ? `No room there: ${name} would ${why}. It's back where it was.`
+        : `No room for that: ${name} would ${why}. Nothing changed.`,
+    );
+  }
+
+  // a typed number, centering the sink and flipping the dishwasher mean that
+  // spot or nothing (sliding elsewhere would undo what was asked)
+  const exact = (fn) => function () {
+    mode = "exact";
+    try { return fn.apply(this, arguments); } finally { mode = null; }
+  };
+  keyOk = exact(keyOk);
+  ["cabWin", "askYes", "dwFlip"].forEach((id) => { const b = $(id); if (b && typeof b.onclick === "function") b.onclick = exact(b.onclick); });
+  // a cabinet taken back never asks about its window or its blind door
+  const hisAsk = askCenterSink;
+  askCenterSink = function (c) { if (c && !cabById(c.id)) return; return hisAsk.apply(this, arguments); };
+  const hisBlind = blindWarn;
+  blindWarn = function (c) { if (c && !cabById(c.id)) return false; return hisBlind.apply(this, arguments); };
+
+  // The Over-Fridge cabinet goes over the fridge. His open stretches go by
+  // levels, and the fridge is on the upper one too, so it was put beside it
+  // ("That spot is already taken" right over it); it clears the fridge's top.
+  const hisAdd = addCabinet;
+  addCabinet = function (type, wi, atX) {
+    const r = room();
+    const fridges = type === "wfridge" ? cabsOf(r).filter((k) => appOf(k) === "fridge" && validWall(r, k.wall)) : [];
+    const under = atX != null ? fridges.find((k) => k.wall === wi && atX >= k.x - 1e-6 && atX <= k.x + k.W + 1e-6) : fridges.find((k) => k.wall === wi) || fridges[0];
+    if (!under) return hisAdd.apply(this, arguments);
+    const n = cabsOf(r).length;
+    hisAdd.call(this, type, under.wall);
+    let c = cabsOf(r).length > n ? cabById(selCab) : null;
+    const fresh = !c;
+    if (fresh) c = newCab(type, under.W);
+    const keep = { wall: c.wall, x: c.x, W: c.W };
+    Object.assign(c, { wall: under.wall, W: under.W, x: under.x });
+    const obs = others(r, c, false);
+    if (blocked(r, c, false, obs.filter((B) => B.it !== c))) {
+      if (!fresh) Object.assign(c, keep);
+      return;
+    }
+    if (fresh) {
+      pushUndo();
+      cabsOf(r).push(c);
+      settledAt = pushes;
+      selCab = c.id; selOp = null; selIsl = null; selDot = -1; armed = null;
+      closeSheet();
+    }
+    sel = c.wall;
+    commit();
+    tell(`#${cabNum(c)} added over the refrigerator`);
+  };
+
+  // while dragging, the line at the top says what it's over
+  const hisMove = moveOne;
+  moveOne = function () {
+    const out = hisMove.apply(this, arguments);
+    try {
+      if (g && g.moved && /^(cab|fcab|op)$/.test(g.type)) {
+        const r = room(), op = g.type === "op", it = op ? opById(g.id) : cabById(g.id), ro = $("readout");
+        const hit = it && blocked(r, it, op, others(r, it, op));
+        if (hit && !ro.hidden) ro.textContent += hit.kind === "cab" ? ` · over #${cabNum(hit.it)}` : hit.kind === "op" ? ` · over ${opName(hit.it)}` : " · in the wall";
+      }
+    } catch (e) {}
+    return out;
+  };
+
+  // ── what still overlaps: red and striped in every view, and named ──
+  let stripes = null;
+  function stripe() {
+    if (stripes) return stripes;
+    const s = document.createElement("canvas");
+    s.width = s.height = 10;
+    const x = s.getContext("2d");
+    x.strokeStyle = "rgba(217,45,32,.6)";
+    x.lineWidth = 2;
+    x.beginPath();
+    x.moveTo(-2, 12); x.lineTo(12, -2);
+    x.moveTo(-2, 2); x.lineTo(2, -2);
+    x.moveTo(8, 12); x.lineTo(12, 8);
+    x.stroke();
+    stripes = ctx.createPattern(s, "repeat");
+    return stripes;
+  }
+  function hull(pts) {
+    const P = pts.slice().sort((a, b) => a.x - b.x || a.y - b.y), cr = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x), lo = [], up = [];
+    P.forEach((p) => { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); });
+    P.slice().reverse().forEach((p) => { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); });
+    return lo.slice(0, -1).concat(up.slice(0, -1));
+  }
+  const banner = $("nclash");
+  let said = null;
+  function name(list) {
+    if (!banner) return;
+    // not while something is being dragged: the line at the top says it, and letting go puts it right
+    const busy = g && g.moved && /^(cab|fcab|op|isl|edge)$/.test(g.type);
+    const text = list.length && !busy ? sentence(list[0]) + (list.length > 1 ? ` (and ${list.length - 1} more)` : "") : "";
+    if (text === said) return;
+    said = text;
+    banner.hidden = !text;
+    banner.querySelector(".nclash-t").textContent = text;
+  }
+  function showFirst() {
+    const k = clashesOf(room())[0];
+    if (!k) return;
+    if (k.a) selectCab(k.a.id);
+    else selectOp(k.op.id);
+  }
+  if (banner) banner.addEventListener("click", showFirst);
+  function paint() {
+    const r = room(), list = clashesOf(r);
+    name(list);
+    if (!list.length || !W) return;
+    const cabIds = new Set(), opIds = new Set();
+    list.forEach((k) => { if (k.a) cabIds.add(k.a.id); if (k.b) cabIds.add(k.b.id); if (k.op) opIds.add(k.op.id); if (k.op2) opIds.add(k.op2.id); });
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const mark = () => {
+      ctx.fillStyle = "rgba(217,45,32,.16)";
+      ctx.fill();
+      ctx.fillStyle = stripe();
+      ctx.fill();
+      ctx.strokeStyle = RED;
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = "round";
+      ctx.stroke();
+    };
+    if (tab === "top") {
+      cabsOf(r).forEach((c) => { if (cabIds.has(c.id) && validWall(r, c.wall)) pieces(r, c).forEach((pc) => { tracePath(pc, true); mark(); }); });
+      opsOf(r).forEach((o) => {
+        if (!opIds.has(o.id)) return;
+        const f = wallFrame(r, o.wall), a = w2s({ x: f.A.x + f.d.x * o.x, y: f.A.y + f.d.y * o.x }), b = w2s({ x: f.A.x + f.d.x * (o.x + o.W), y: f.A.y + f.d.y * (o.x + o.W) });
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = RED; ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.stroke();
+      });
+    } else if (tab === "front") {
+      frontRects.forEach((q) => { if (cabIds.has(q.id)) { ctx.beginPath(); ctx.rect(q.x, q.y, q.w, q.h); mark(); } });
+      (typeof opRects !== "undefined" ? opRects : []).forEach((q) => { if (opIds.has(q.id)) { ctx.beginPath(); ctx.rect(q.x, q.y, q.w, q.h); ctx.strokeStyle = RED; ctx.lineWidth = 3; ctx.stroke(); } });
+    } else if (tab === "3d" && proj3) {
+      cabsOf(r).forEach((c) => {
+        if (!cabIds.has(c.id) || !validWall(r, c.wall)) return;
+        pieces(r, c).forEach((pc) => {
+          const pts = [];
+          let ok = true;
+          [c.elev || 0, (c.elev || 0) + c.H].forEach((y) => pc.forEach((q) => { const p = proj3(q.x, y, q.y); if (!p || !(p.w > 0)) ok = false; else pts.push(p); }));
+          if (!ok) return;
+          const h = hull(pts);
+          ctx.beginPath();
+          h.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+          ctx.closePath();
+          mark();
+        });
+      });
+    }
+    ctx.restore();
+  }
+  const hisDraw = draw;
+  draw = function () {
+    const out = hisDraw.apply(this, arguments);
+    try { paint(); } catch (e) {}
+    return out;
+  };
+
+  window.noaheyeBridge.overlaps = () => clashesOf(room()).map(sentence);
+  window.noaheyeBridge.showOverlap = showFirst;
+  try { draw(); } catch (e) {}
 })();
 /* ===== end of the website bridge ===== */
 

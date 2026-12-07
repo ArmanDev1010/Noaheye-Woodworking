@@ -137,7 +137,18 @@ export default function DesignApp() {
       <iframe ref={frameRef} src="/planner/index.html" title="3D room planner" className="block min-h-0 w-full flex-1 border-0 bg-[#e9e9eb]" />
 
       <Dialog open={open} onClose={() => setOpen(false)} labelId="send-title" size="lg">
-        {shot && <SendDesign key={shot.summary?.items?.length ?? 0} shot={shot} lead={lead} onClose={() => setOpen(false)} />}
+        {shot && (
+          <SendDesign
+            key={shot.summary?.items?.length ?? 0}
+            shot={shot}
+            lead={lead}
+            onClose={() => setOpen(false)}
+            onFix={() => {
+              setOpen(false);
+              bridge()?.showOverlap?.();
+            }}
+          />
+        )}
       </Dialog>
     </div>
   );
@@ -151,7 +162,7 @@ const INPUT =
 const SELECT =
   "appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22><path d=%22M5 8l5 5 5-5%22 fill=%22none%22 stroke=%22%234b3c30%22 stroke-width=%221.8%22/></svg>')] bg-[length:18px] bg-[position:right_14px_center] bg-no-repeat pr-11";
 
-function SendDesign({ shot, lead, onClose }) {
+function SendDesign({ shot, lead, onClose, onFix }) {
   const [values, setValues] = useState(() => ({
     name: lead?.name ?? "",
     phone: lead?.phone ?? "",
@@ -168,6 +179,8 @@ function SendDesign({ shot, lead, onClose }) {
   const summary = shot.summary;
   const preview = shot.images?.find((i) => i.name === "3d") ?? shot.images?.[0];
   const cabinets = summary?.items?.length ?? 0;
+  // what still overlaps in the drawing (the planner puts right what it can)
+  const overlaps = summary?.overlaps ?? [];
 
   const set = (key) => (e) => {
     const value = key === "phone" ? shapePhone(e.target.value) : e.target.value;
@@ -260,6 +273,18 @@ function SendDesign({ shot, lead, onClose }) {
           )}
         </div>
       </div>
+      {overlaps.length > 0 && (
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[14px] border border-error/30 bg-error/[0.07] px-4 py-3">
+          <p className="pointer-events-none min-w-0 flex-1 basis-[16em] text-[14.5px] leading-snug text-ink">
+            <span className="font-semibold text-error">Something overlaps.</span> {overlaps[0]}
+            {overlaps.length > 1 ? ` (and ${overlaps.length - 1} more)` : ""}. Fix it first, or send it as it is and we&apos;ll sort it out
+            with you.
+          </p>
+          <button type="button" onClick={onFix} className="btn btn-sm btn-line shrink-0">
+            Show me
+          </button>
+        </div>
+      )}
 
       <div className="mt-7 grid gap-4 550:grid-cols-2">
         <>

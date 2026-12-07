@@ -80,6 +80,10 @@ export function leadText(lead, design, files = []) {
       lines.push("", "Windows and doors:");
       design.openings.forEach((o) => lines.push(`  ${o.kind} on ${o.wall}, ${o.w} × ${o.h}`));
     }
+    if (design.overlaps?.length) {
+      lines.push("", "Sent with these overlapping (shown in red in the pictures):");
+      design.overlaps.forEach((t) => lines.push(`  ${t}`));
+    }
   }
 
   if (files.length) lines.push("", `Attached: ${files.join(", ")}`);
