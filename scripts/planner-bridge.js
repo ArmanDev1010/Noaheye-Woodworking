@@ -527,9 +527,14 @@ window.noaheyeBridge = (function () {
     if (!acted.length) return;
     const isOp = (it) => opsOf(r).includes(it);
     const lead = acted[0], kind = how.get(lead.id), first = news.find((k) => [k.a, k.b, k.op, k.op2].includes(lead));
-    // the words, while everything is still where it is
-    const name = isOp(lead) ? cap(opName(lead)) : cabName(lead), why = inWay(first, lead);
-    const what = isOp(lead) ? "a " + OPDEF[lead.kind].name.toLowerCase() : "the " + TYPES[lead.type].name;
+    // The words: what it is now (once taken back it's no longer in the room);
+    // its number and its neighbor's once it has slid or gone back (numbers
+    // follow the run, so they changed while it sat in the wrong spot)
+    const leadOp = isOp(lead);
+    const what = leadOp ? "a " + OPDEF[lead.kind].name.toLowerCase() : "the " + TYPES[lead.type].name;
+    const fix = (it) => (it && (cabById(it.id) || opById(it.id))) || it;
+    const nameNow = () => (leadOp ? cap(opName(lead)) : cabName(fix(lead)));
+    const whyNow = () => inWay({ ...first, a: fix(first.a), b: fix(first.b), op: fix(first.op), op2: fix(first.op2) }, fix(lead));
     const side = sideName(lead.wall), oldWall = (oldC.get(lead.id) || oldO.get(lead.id) || {}).wall;
     // something added or dragged slides to the nearest spot where it fits
     // (a hood stays over its range, so a range takes its hood along)
@@ -546,7 +551,7 @@ window.noaheyeBridge = (function () {
       if (ok && !back) {
         alignHoods();
         if (!fresh().length) {
-          tell(kind === "added" ? `${isOp(lead) ? cap(OPDEF[lead.kind].name) : name} added on ${side}, in the nearest open space` : `${name} moved to the nearest open space: it can't ${why}`);
+          tell(kind === "added" ? `${leadOp ? cap(OPDEF[lead.kind].name) : nameNow()} added on ${side}, in the nearest open space` : `${nameNow()} moved to the nearest open space: it can't ${whyNow()}`);
           return;
         }
       }
@@ -561,6 +566,7 @@ window.noaheyeBridge = (function () {
     if (selOp && !opById(selOp)) selOp = null;
     if (selIsl && !islById(selIsl)) selIsl = null;
     if (!validWall(r, sel)) sel = -1;
+    const name = nameNow(), why = whyNow();
     tell(
       kind === "added" ? `No room on ${side} for ${what}: it would ${why}`
         : kind === "carried" ? `No room for the island there: ${name} would ${why}`
@@ -699,6 +705,14 @@ window.noaheyeBridge = (function () {
     try {
       const t = $("hintText");
       if (t && tab === "top") t.textContent = t.textContent.replace(/^Drag (#\d+) along the wall\./, "Drag $1 along its wall or onto another one.").replace(/^Drag the (window|door) along the wall,/, "Drag the $1 along its wall or onto another one,");
+      // in 3D, what can be done there now (point 3)
+      if (t && tab === "3d" && design) {
+        const r = room(), c = cabById(selCab), o = opById(selOp);
+        t.textContent = c ? `Drag #${cabNum(c)} to move it, along its wall or onto another. Delete removes it. Drag elsewhere to turn the room.`
+          : o ? `Drag the ${OPDEF[o.kind].name.toLowerCase()} along its wall or onto another. Delete removes it.`
+          : sel >= 0 && validWall(r, sel) ? `${sideName(sel, true)} is picked: what you add now goes there. Drag to turn the room.`
+          : "Tap a cabinet to change it, or a wall to add to it. Drag to turn the room.";
+      }
     } catch (e) {}
     return out;
   };
@@ -731,7 +745,7 @@ window.noaheyeBridge = (function () {
   function name(list) {
     if (!banner) return;
     // not while something is being dragged: the line at the top says it, and letting go puts it right
-    const busy = g && g.moved && /^(cab|fcab|op|isl|edge)$/.test(g.type);
+    const busy = (g && g.moved && /^(cab|fcab|op|isl|edge)$/.test(g.type)) || (m3 && m3.moved);
     const text = list.length && !busy ? sentence(list[0]) + (list.length > 1 ? ` (and ${list.length - 1} more)` : "") : "";
     if (text === said) return;
     said = text;
@@ -765,12 +779,28 @@ window.noaheyeBridge = (function () {
   // What's selected in 3D (the user: "one side gets red so I can barely see
   // that I selected it"): his thin edge lines, mostly under the fronts, get
   // a tint over the whole box, a strong outline and its name above it.
+  // Point 3 adds a window or door (its pane) and a picked wall (the floor
+  // strip along it, where base cabinets stand) the same way.
   const SEL = "#b5492c";
   function paintSelected3(r) {
-    const c = cabById(selCab);
-    if (!c || !validWall(r, c.wall)) return;
-    const hs = hulls3(r, c);
-    if (!hs) return;
+    const c = cabById(selCab), o = opById(selOp);
+    if (c) {
+      const hs = validWall(r, c.wall) && hulls3(r, c);
+      if (hs) mark3(hs, `#${cabNum(c)} ${TYPES[c.type].name} · ${fmt(c.W)}`);
+    } else if (o) {
+      const q = validWall(r, o.wall) && opQuad(r, o);
+      if (q) mark3([hull(q)], `${OPDEF[o.kind].name} · ${fmt(o.W)}`);
+    } else if (sel >= 0 && validWall(r, sel)) {
+      const f = wallFrame(r, sel), pts = [];
+      for (const [u, v] of [[0, 0], [f.L, 0], [f.L, 24], [0, 24]]) {
+        const p = proj3(f.A.x + f.d.x * u + f.n.x * v, 0.3, f.A.y + f.d.y * u + f.n.y * v);
+        if (!p || !(p.w > 0)) return;
+        pts.push(p);
+      }
+      mark3([pts], `${sideName(sel, true)} · ${fmt(f.L)}`);
+    }
+  }
+  function mark3(hs, text) {
     hs.forEach((h) => { trace(h); ctx.fillStyle = "rgba(181,73,44,.17)"; ctx.fill(); });
     ctx.save();
     ctx.shadowColor = "rgba(181,73,44,.55)";
@@ -783,7 +813,6 @@ window.noaheyeBridge = (function () {
     // its name, just over it
     let top = Infinity, sx = 0, n = 0;
     hs.forEach((h) => h.forEach((p) => { top = Math.min(top, p.y); sx += p.x; n += 1; }));
-    const text = `#${cabNum(c)} ${TYPES[c.type].name} · ${fmt(c.W)}`;
     ctx.save();
     ctx.font = '600 13px "Hanken Grotesk", system-ui, sans-serif';
     const tw = ctx.measureText(text).width + 22, th = 26;
@@ -844,8 +873,319 @@ window.noaheyeBridge = (function () {
         if (!cabIds.has(c.id) || !validWall(r, c.wall)) return;
         (hulls3(r, c) || []).forEach((h) => { trace(h); mark(); });
       });
+      opsOf(r).forEach((o) => {
+        const q = opIds.has(o.id) && validWall(r, o.wall) && opQuad(r, o);
+        if (q) { trace(hull(q)); mark(); }
+      });
     }
   }
+
+  // ── In 3D as in the plan (the user: "add move or delete element while in
+  // 3d form as well? Like we have in Plan") ──
+  // The selected cabinet, window or door is dragged right in the 3D view,
+  // along its wall or onto another (as point 4 in the plan); a tap on a
+  // window or door picks it; a tap on a wall, or on the floor along a wall
+  // or an island side, picks that side, so what's added goes there; Delete
+  // works as in the plan. His orbit stays: a drag anywhere else turns the
+  // room, and a cabinet that isn't selected is picked with a tap first.
+  let m3 = null;
+  // a square system, by elimination
+  function solve(A, b) {
+    const n = b.length, M = A.map((row, i) => row.concat(b[i]));
+    for (let c = 0; c < n; c++) {
+      let p = c;
+      for (let i = c + 1; i < n; i++) if (Math.abs(M[i][c]) > Math.abs(M[p][c])) p = i;
+      if (Math.abs(M[p][c]) < 1e-12) return null;
+      [M[c], M[p]] = [M[p], M[c]];
+      for (let i = 0; i < n; i++) {
+        if (i === c) continue;
+        const k = M[i][c] / M[c][c];
+        if (k) for (let j = c; j <= n; j++) M[i][j] -= k * M[c][j];
+      }
+    }
+    return M.map((row, i) => row[n] / row[i]);
+  }
+  function inv3(m) {
+    const [a, b, c, d, e, f, g3, h, i] = m;
+    const A = e * i - f * h, B = -(d * i - f * g3), C = d * h - e * g3, det = a * A + b * B + c * C;
+    if (Math.abs(det) < 1e-15) return null;
+    return [A / det, -(b * i - c * h) / det, (b * f - c * e) / det, B / det, (a * i - c * g3) / det, -(a * f - c * d) / det, C / det, -(a * h - b * g3) / det, (a * e - b * d) / det];
+  }
+  // The screen → a plane in the room. His proj3 is a perspective (in both
+  // of his 3D drawings), so on a plane it's a homography: fit it on four
+  // points of the plane, turn it round, and check each answer by projecting
+  // it back (a point behind the eye, or past the horizon, is no answer).
+  function planeMap(P0, eU, eV) {
+    if (!proj3) return null;
+    const A = [], b = [], size = 60;
+    for (const [s, t] of [[0, 0], [size, 0], [0, size], [size, size]]) {
+      const p = proj3(P0.x + eU.x * s + eV.x * t, P0.y + eU.y * s + eV.y * t, P0.z + eU.z * s + eV.z * t);
+      if (!p || !isFinite(p.x) || !isFinite(p.y)) return null;
+      A.push([s, t, 1, 0, 0, 0, -p.x * s, -p.x * t]); b.push(p.x);
+      A.push([0, 0, 0, s, t, 1, -p.y * s, -p.y * t]); b.push(p.y);
+    }
+    const h = solve(A, b), I = h && inv3(h.concat(1));
+    if (!I) return null;
+    return (sp) => {
+      const k = I[6] * sp.x + I[7] * sp.y + I[8];
+      if (!k) return null;
+      const s = (I[0] * sp.x + I[1] * sp.y + I[2]) / k, t = (I[3] * sp.x + I[4] * sp.y + I[5]) / k;
+      const P = { x: P0.x + eU.x * s + eV.x * t, y: P0.y + eU.y * s + eV.y * t, z: P0.z + eU.z * s + eV.z * t }, q = proj3(P.x, P.y, P.z);
+      if (!q || !(q.w > 0) || Math.hypot(q.x - sp.x, q.y - sp.y) > 2) return null;
+      return { s, t, x: P.x, y: P.z };
+    };
+  }
+  // level at height y (the answer's x, y are plan inches); upright along
+  // side f at v from it (s along the side, t up)
+  const flatAt = (y, at) => planeMap({ x: at.x, y, z: at.y }, { x: 1, y: 0, z: 0 }, { x: 0, y: 0, z: 1 });
+  const upright = (f, v) => planeMap({ x: f.A.x + f.n.x * v, y: 0, z: f.A.y + f.n.y * v }, { x: f.d.x, y: 0, z: f.d.y }, { x: 0, y: 1, z: 0 });
+  const along = (f, w) => (w.x - f.A.x) * f.d.x + (w.y - f.A.y) * f.d.y;
+  const across = (f, w) => (w.x - f.A.x) * f.n.x + (w.y - f.A.y) * f.n.y;
+  function eyeOf() {
+    const cm = cam3, cp = Math.cos(cm.pitch);
+    return { x: cm.tx + cm.dist * cp * Math.sin(cm.yaw), y: cm.ty + cm.dist * Math.sin(cm.pitch), z: cm.tz + cm.dist * cp * Math.cos(cm.yaw) };
+  }
+  // a room wall seen from inside (his 3D makes the ones you look through see-through)
+  function facing(r, i, eye) {
+    const f = wallFrame(r, i);
+    return (eye.x - f.A.x - f.d.x * f.L / 2) * f.n.x + (eye.z - f.A.y - f.d.y * f.L / 2) * f.n.y > 0;
+  }
+  function inside(h, q) {
+    if (h.length < 3) return false;
+    for (let k = 0; k < h.length; k++) {
+      const a = h[k], b = h[(k + 1) % h.length];
+      if ((b.x - a.x) * (q.y - a.y) - (b.y - a.y) * (q.x - a.x) < 0) return false;
+    }
+    return true;
+  }
+  // a window's or door's pane on the screen
+  function opQuad(r, o) {
+    const f = wallFrame(r, o.wall), pts = [];
+    for (const [u, y] of [[o.x, o.sill], [o.x + o.W, o.sill], [o.x + o.W, o.sill + o.H], [o.x, o.sill + o.H]]) {
+      const p = proj3(f.A.x + f.d.x * u + f.n.x * 0.5, y, f.A.y + f.d.y * u + f.n.y * 0.5);
+      if (!p || !(p.w > 0)) return null;
+      pts.push(p);
+    }
+    return pts;
+  }
+  function pickOp3(r, sp) {
+    let best = null;
+    opsOf(r).forEach((o) => {
+      if (!validWall(r, o.wall) || isIsl(o.wall)) return;
+      const q = opQuad(r, o);
+      if (!q || !inside(hull(q), sp)) return;
+      const z = q.reduce((a, p) => a + p.w, 0) / 4;
+      if (!best || z < best.z) best = { o, z };
+    });
+    return best && best.o;
+  }
+  // the side a tap picks: the floor along a wall or an island side (the
+  // strip base cabinets stand on), else a wall seen from inside
+  function pickSide3(r, sp) {
+    const fl = r.points.length ? flatAt(0, centroid(r.points)) : null, w = fl && fl(sp);
+    if (w) {
+      let best = null;
+      sidesOf(r).filter((i) => validWall(r, i)).forEach((i) => {
+        const f = wallFrame(r, i), u = along(f, w), v = across(f, w);
+        if (u < -3 || u > f.L + 3 || v < -1 || v > 30) return;
+        if (!best || v < best.v) best = { i, v };
+      });
+      if (best) return best.i;
+    }
+    const eye = eyeOf();
+    let face = null;
+    wallsOf(r).forEach((_, i) => {
+      if (isOpen(r, i) || !facing(r, i, eye)) return;
+      const f = wallFrame(r, i), pts = [];
+      for (const [u, y] of [[0, 0], [f.L, 0], [f.L, r.ceiling], [0, r.ceiling]]) {
+        const p = proj3(f.A.x + f.d.x * u, y, f.A.y + f.d.y * u);
+        if (!p || !(p.w > 0)) return;
+        pts.push(p);
+      }
+      if (!inside(hull(pts), sp)) return;
+      const z = pts.reduce((a, p) => a + p.w, 0) / 4;
+      if (!face || z < face.z) face = { i, z };
+    });
+    return face ? face.i : -1;
+  }
+  const itemOf = (k) => (k.op ? opById(k.id) : cabById(k.id));
+  // A drag starts where the pointer is on it: on its front (a window's or
+  // door's pane), else its top. Followed on a level plane at that height,
+  // it can change walls; seen nearly edge-on, a level plane jumps, so then
+  // it only slides along its own wall (on its front's plane).
+  function begin3(e, sp, it, op) {
+    const r = room(), f = wallFrame(r, it.wall), front = op ? 0.5 : (it.out || 0) + it.D;
+    const y0 = op ? it.sill : it.elev || 0, y1 = y0 + it.H;
+    const fm = upright(f, front), hit = fm && fm(sp);
+    let y = op ? y0 + it.H / 2 : y1;
+    if (hit && hit.s > it.x - 2 && hit.s < it.x + it.W + 2 && hit.t > y0 - 1 && hit.t < y1 + 1) y = clamp(hit.t, y0, y1);
+    const at = { x: f.A.x + f.d.x * (it.x + it.W / 2) + f.n.x * front, y: f.A.y + f.d.y * (it.x + it.W / 2) + f.n.y * front };
+    const lm = flatAt(y, at);
+    let w = lm && lm(sp);
+    if (w) {
+      const wx = lm({ x: sp.x + 1, y: sp.y }), wy = lm({ x: sp.x, y: sp.y + 1 });
+      if (!wx || !wy || Math.hypot(wx.x - w.x, wx.y - w.y) + Math.hypot(wy.x - w.x, wy.y - w.y) > 6) w = null;
+    }
+    if (!w && !hit) return false;
+    const u = w ? along(f, w) : hit.s, frac = it.W ? clamp((u - it.x) / it.W, 0, 1) : 0.5;
+    const grab = { wall0: it.wall, x0: it.x, W0: it.W, frac, depth: op ? 0 : it.D };
+    // the plane's point at the start, less the point it stands for on the item
+    const anchor = { x: f.A.x + f.d.x * (it.x + frac * it.W) + f.n.x * front, y: f.A.y + f.d.y * (it.x + frac * it.W) + f.n.y * front };
+    m3 = { pid: e.pointerId, id: it.id, op, sp0: sp, moved: false, grab, y, at, flat: !!w, off: w ? { x: w.x - anchor.x, y: w.y - anchor.y } : null, front, u0: w ? null : hit.s, auto: cam3.auto };
+    // the view holds still while dragging (his re-fits it when the bar under it changes)
+    cam3.auto = false;
+    return true;
+  }
+  function pxPerInch(r, it, op) {
+    const f = wallFrame(r, it.wall), v = op ? 0.5 : (it.out || 0) + it.D, y = op ? it.sill : it.elev || 0;
+    const a = proj3(f.A.x + f.d.x * it.x + f.n.x * v, y, f.A.y + f.d.y * it.x + f.n.y * v);
+    const b = proj3(f.A.x + f.d.x * (it.x + it.W) + f.n.x * v, y, f.A.y + f.d.y * (it.x + it.W) + f.n.y * v);
+    return a && b && a.w > 0 && b.w > 0 && it.W ? Math.hypot(b.x - a.x, b.y - a.y) / it.W : 1;
+  }
+  // along its wall, caught by the wall's ends and its neighbors' sides within
+  // 12 pixels (his plan drag's rule), else on a quarter inch (a half for a
+  // window or door)
+  function slide(r, it, op, nx) {
+    const L = wallLen(r, it.wall), cands = [0, L - it.W];
+    if (!op) ["low", "high"].forEach((lv) => { if (levelOf(it).includes(lv)) occupied(r, it.wall, lv, it.id).forEach(([a, b]) => cands.push(b, a - it.W)); });
+    let best = null, bd = Math.min(6, 12 / Math.max(0.2, pxPerInch(r, it, op)));
+    cands.forEach((v) => { const d = Math.abs(v - nx); if (d < bd) { bd = d; best = v; } });
+    const q = op ? 2 : 4;
+    it.x = clamp(best != null ? best : Math.round(nx * q) / q, 0, Math.max(0, L - it.W));
+  }
+  function move3(sp) {
+    const r = room(), it = itemOf(m3), op = m3.op;
+    if (!it) return;
+    if (!m3.moved) {
+      if (Math.hypot(sp.x - m3.sp0.x, sp.y - m3.sp0.y) < 6) return;
+      m3.moved = true;
+      pushUndo();
+    }
+    if (m3.flat) {
+      const lm = flatAt(m3.y, m3.at), h = lm && lm(sp);
+      if (!h) return;
+      const w = { x: h.x - m3.off.x, y: h.y - m3.off.y }, side = sideFor(r, it, op, w, m3.grab);
+      if (side) moveToSide(r, it, op, side, m3.grab);
+      else slide(r, it, op, along(wallFrame(r, it.wall), w) - m3.grab.frac * it.W);
+    } else {
+      const fm = upright(wallFrame(r, it.wall), m3.front), h = fm && fm(sp);
+      if (!h) return;
+      slide(r, it, op, m3.grab.x0 + h.s - m3.u0);
+    }
+    // the line at the top, as in the plan
+    const L = wallLen(r, it.wall);
+    let t = `${op ? "" : `#${cabNum(it)} · `}${fmt(it.x)} from the left · ${fmt(L - it.x - it.W)} from the right`;
+    if (it.wall !== m3.grab.wall0) t = `${sideName(it.wall, true)} · ${t}`;
+    const hit = blocked(r, it, op, others(r, it, op));
+    if (hit) t += hit.kind === "cab" ? ` · over #${cabNum(hit.it)}` : hit.kind === "op" ? ` · over ${opName(hit.it)}` : " · in the wall";
+    showReadout(t);
+    draw();
+  }
+  function end3(cancel) {
+    const k = m3;
+    m3 = null;
+    try { cv.releasePointerCapture(k.pid); } catch (e) {}
+    cv.style.cursor = "";
+    if (cam3) cam3.auto = k.auto;
+    if (!k.moved) { draw(); return; }
+    const it = itemOf(k);
+    showReadout(null);
+    if (cancel) {
+      if (it) { it.wall = k.grab.wall0; it.W = k.grab.W0; it.x = k.grab.x0; sel = it.wall; }
+      undoStack.pop();
+      updateUndo();
+    } else commit();
+    updateActions();
+    updateHint();
+    draw();
+  }
+  const stage = $("stage");
+  if (stage && cv) {
+    // before his handlers (they'd start turning the room)
+    stage.addEventListener("pointerdown", (e) => {
+      if (m3) {
+        // a second finger while dragging is left out
+        if (e.pointerId !== m3.pid) { e.preventDefault(); e.stopPropagation(); }
+        return;
+      }
+      if (tab !== "3d" || !design || e.target !== cv || ptrs.size || (e.pointerType === "mouse" && e.button !== 0)) return;
+      try {
+        const r = room(), sp = pos(e), c = cabById(selCab), o = opById(selOp);
+        let ok = false;
+        if (c && pick3(sp) === c.id) ok = begin3(e, sp, c, false);
+        else if (o && !pick3(sp) && pickOp3(r, sp) === o) ok = begin3(e, sp, o, true);
+        if (!ok) return;
+      } catch (err) {
+        m3 = null;
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      // his: keyboard shortcuts keep working after a tap on the drawing
+      try { if (document.activeElement && document.activeElement !== document.body && document.activeElement.blur) document.activeElement.blur(); window.focus(); } catch (err) {}
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+      cv.style.cursor = "grabbing";
+    }, true);
+    stage.addEventListener("pointermove", (e) => {
+      if (!m3 || e.pointerId !== m3.pid) return;
+      e.stopPropagation();
+      try { move3(pos(e)); } catch (err) {}
+    }, true);
+    let tapped = false;
+    const up3 = (e) => {
+      // his tap (a press that didn't turn the room): seen here, acted on after him
+      tapped = e.type === "pointerup" && tab === "3d" && design && !m3 && !!g && g.type === "orbit" && !g.moved && ptrs.size === 1 && ptrs.has(e.pointerId);
+      if (!m3 || e.pointerId !== m3.pid) return;
+      e.stopPropagation();
+      try { end3(e.type === "pointercancel"); } catch (err) { m3 = null; }
+    };
+    stage.addEventListener("pointerup", up3, true);
+    stage.addEventListener("pointercancel", up3, true);
+    // his tap picks a cabinet; one that didn't, picks a window or door, else a wall
+    stage.addEventListener("pointerup", (e) => {
+      if (!tapped) return;
+      tapped = false;
+      if (tab !== "3d" || selCab) return;
+      try {
+        const r = room(), sp = pos(e), o = pickOp3(r, sp);
+        if (o) { selectOp(o.id); return; }
+        const i = pickSide3(r, sp);
+        if (i >= 0) selectWall(i);
+        else deselect();
+      } catch (err) {}
+    });
+    // a hand over what can be dragged (after his, which clears the cursor)
+    stage.addEventListener("pointermove", (e) => {
+      if (m3 || tab !== "3d" || e.pointerType !== "mouse" || e.buttons || e.target !== cv) return;
+      try {
+        const sp = pos(e), id = pick3(sp);
+        let on = !!selCab && id === selCab;
+        if (!on && selOp && !id) { const o = pickOp3(room(), sp); on = !!o && o.id === selOp; }
+        cv.style.cursor = on ? "grab" : "";
+      } catch (err) {}
+    });
+    // Escape puts a drag back
+    document.addEventListener("keydown", (e) => {
+      if (!m3 || e.key !== "Escape") return;
+      e.stopPropagation();
+      try { end3(true); } catch (err) { m3 = null; }
+    }, true);
+  }
+  // what's added goes on the picked wall, as the sidebar says: his
+  // appliances, windows and doors always went on wall A
+  const hisQuick = quickWall;
+  quickWall = function () {
+    const w = hisQuick.apply(this, arguments), r = room();
+    return w >= 0 && sel >= 0 && validWall(r, sel) ? sel : w;
+  };
+  [["winBtn", "window"], ["doorBtn", "door"]].forEach(([id, kind]) => {
+    const b = $(id);
+    if (!b) return;
+    b.onclick = () => {
+      const w = hisQuick(), r = room();
+      if (w >= 0) addOpening(kind, sel >= 0 && sel < wallsOf(r).length && !isOpen(r, sel) ? sel : w);
+    };
+  });
   const hisDraw = draw;
   draw = function () {
     const out = hisDraw.apply(this, arguments);

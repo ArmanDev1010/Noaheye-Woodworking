@@ -101,6 +101,9 @@ html .hint{top:auto;bottom:10px;left:max(10px,env(safe-area-inset-left,0px));rig
 html .stage:has(#zRender:not([hidden])) .hint{right:calc(max(10px,env(safe-area-inset-right,0px)) + 66px)}
 html .hint span{border:1px solid var(--line);border-radius:12px;background:rgb(252 250 246 / .94);padding:7px 12px;font-size:13px;line-height:1.4;color:var(--muted);box-shadow:var(--lift)}
 html .readout{background:var(--bark);color:var(--cream);font-family:var(--font-body);font-weight:600;font-size:13.5px;padding:7px 15px;box-shadow:0 6px 18px rgb(42 33 27 / .22)}
+/* the line with sizes while dragging and what just happened: clear of the
+   view switch, under it on a wide screen, at the drawing's foot on a phone */
+html .readout{left:14px;right:84px;width:fit-content;max-width:none;margin-inline:auto;transform:none}
 /* something overlaps (the bridge's overlap part): a red line naming it, a tap shows it */
 html .nclash{display:flex;align-items:center;gap:9px;margin:0;border:1px solid rgb(217 45 32 / .35);border-radius:12px;background:#fdf0ee;color:#8f1d14;font-family:var(--font-body);font-weight:600;font-size:13px;line-height:1.35;text-align:left;padding:6px 12px 6px 7px;box-shadow:var(--lift);cursor:pointer}
 html .nclash[hidden]{display:none}
@@ -203,6 +206,7 @@ html .inline-dim input,html .inline-dim span{font-family:var(--font-display)}
   html .nstatus #caption{display:none;font-size:inherit;color:inherit}
   html .app:has(#frontbar:not([hidden])) .nstatus #caption{display:block}
   html .nview{top:12px;left:14px}
+  html .readout{top:62px}
   html .vcol{right:14px}
   /* the wall picker beside the switch */
   html .frontbar .gut{padding-top:8px;padding-left:286px}
@@ -241,6 +245,8 @@ html .inline-dim input,html .inline-dim span{font-family:var(--font-display)}
   html .vcol button,html .vcol button:not(:disabled){width:48px;height:50px;min-height:50px;border-radius:13px}
   html .vcol .nl{font-size:10px;letter-spacing:-.01em}
   html .hint,html .stage:has(#zRender:not([hidden])) .hint,html .stage > .nclash{right:calc(max(8px,env(safe-area-inset-right,0px)) + 56px)}
+  html .readout{top:auto;bottom:10px;left:max(10px,env(safe-area-inset-left,0px));right:calc(max(8px,env(safe-area-inset-right,0px)) + 56px);border-radius:16px}
+  html .stage:has(> .readout:not([hidden])) > .nclash{visibility:hidden}
 }
 @media (max-width:440px){
   html .wsrow button{font-size:12.5px;gap:4px}
