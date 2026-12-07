@@ -6,23 +6,26 @@ import { HiArrowUpRight } from "react-icons/hi2";
 // Vista's pill, its words and an arrow in a circle that turns on hover, in
 // Noaheye's oak with the brown circle (`oak`, on the brown) or the brown
 // with an oak circle (`bark`, on light); `ghost`, an outline on the dark
-// (the hero's second button). `shine`: Vista's band of light sweeping across
+// (the hero's call button). `shine`: Vista's band of light sweeping across
 // it now and then (globals.css .shine). `center` puts the words in the
-// middle of a full-width button. With `href` it's a link.
+// middle of a full-width button. `icon` takes the arrow's place (the phone
+// on a call button; only the arrow turns on hover). With `href` it's a
+// link: the site's own through Next's Link, tel: and the rest plain.
 const LOOKS = {
   oak: { button: "bg-oak text-ink hover:bg-oak-soft", dot: "bg-bark text-oak" },
   bark: { button: "bg-bark text-cream hover:bg-bark-deep", dot: "bg-oak text-ink" },
   ghost: { button: "border border-cream/40 text-cream hover:border-cream hover:bg-cream/10", dot: "bg-cream text-ink" },
 };
+// in capitals since 12-06 (the user), so a little smaller and spaced
 const SIZES = {
-  sm: { button: "h-12 pl-5 pr-1.5 text-[14.5px]", center: "h-12 px-1.5 text-[14.5px]", dot: "h-9 w-9" },
-  md: { button: "h-14 pl-7 pr-2 text-[15.5px]", center: "h-14 px-2 text-[15.5px]", dot: "h-10 w-10" },
+  sm: { button: "h-12 pl-5 pr-1.5 text-[12.5px]", center: "h-12 px-1.5 text-[12.5px]", dot: "h-9 w-9" },
+  md: { button: "h-14 pl-7 pr-2 text-[13.5px]", center: "h-14 px-2 text-[13.5px]", dot: "h-10 w-10" },
 };
 
-export default function PillButton({ children, look = "oak", size = "md", shine = false, center = false, href, className = "", type = "button", ...rest }) {
+export default function PillButton({ children, look = "oak", size = "md", shine = false, center = false, icon: Icon, href, className = "", type = "button", ...rest }) {
   const l = LOOKS[look];
   const z = SIZES[size];
-  const cls = `group relative inline-flex items-center gap-3 overflow-hidden rounded-full font-display font-semibold tracking-[0.01em] transition-[background-color,border-color,color,box-shadow] duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oak/45 ${
+  const cls = `group relative inline-flex items-center gap-3 overflow-hidden rounded-full font-display font-semibold uppercase tracking-[0.1em] transition-[background-color,border-color,color,box-shadow] duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oak/45 ${
     shine ? "shine" : ""
   } ${center ? z.center : z.button} ${l.button} ${className}`;
   const inside = (
@@ -31,12 +34,19 @@ export default function PillButton({ children, look = "oak", size = "md", shine 
       <span className={`relative z-[1] whitespace-nowrap ${center ? "flex-1 text-center" : ""}`}>{children}</span>
       <span
         aria-hidden="true"
-        className={`relative z-[1] grid shrink-0 place-items-center rounded-full transition-transform duration-500 ease-[var(--ease-out-soft)] group-hover:rotate-45 ${z.dot} ${l.dot}`}
+        className={`relative z-[1] grid shrink-0 place-items-center rounded-full transition-transform duration-500 ease-[var(--ease-out-soft)] ${Icon ? "" : "group-hover:rotate-45"} ${z.dot} ${l.dot}`}
       >
-        <HiArrowUpRight className="h-4 w-4" />
+        {Icon ? <Icon className="h-[17px] w-[17px]" /> : <HiArrowUpRight className="h-4 w-4" />}
       </span>
     </>
   );
+  if (href && !href.startsWith("/")) {
+    return (
+      <a href={href} className={cls} {...rest}>
+        {inside}
+      </a>
+    );
+  }
   if (href) {
     return (
       <Link href={href} className={cls} {...rest}>

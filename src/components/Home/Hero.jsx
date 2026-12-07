@@ -2,9 +2,11 @@
 
 import Image from "next/image";
 import { useRef } from "react";
+import { HiOutlinePhone } from "react-icons/hi2";
 import PillButton from "@/components/UI/PillButton";
 import { EDGE, WRAP } from "@/components/UI/wrap";
 import { useStartDialog } from "@/context/StartContext";
+import { phoneDisplay, phoneHref } from "@/data/business";
 import { JOBS } from "@/data/jobs";
 import { PHOTO } from "./scene/scene";
 import { useKitchenScene } from "./scene/useKitchenScene";
@@ -113,13 +115,17 @@ export default function Hero() {
                 Kitchen cabinets, closets, vanities and built-ins, made to measure. We draw them for your room, cut them on our own CNC
                 and build them in our shop.
               </p>
+              {/* the choice (questions or the 3D planner), then the phone, as
+                  LeTara's hero (the user, 12-06) */}
               <div className="hero-rise mt-6 flex flex-wrap gap-3 max-550:flex-col 700:mt-10" style={{ "--d": "600ms" }}>
-                <PillButton shine onClick={() => openStart({ path: "questions" })} aria-haspopup="dialog" className="max-550:justify-between">
+                <PillButton shine onClick={() => openStart()} aria-haspopup="dialog" className="max-550:justify-between">
                   Plan my cabinets
                 </PillButton>
-                <PillButton look="ghost" href="/design" className="max-550:justify-between">
-                  Design my room in 3D
-                </PillButton>
+                {phoneHref() && (
+                  <PillButton look="ghost" href={phoneHref()} icon={HiOutlinePhone} className="max-550:justify-between">
+                    Call <span className="tabular-nums">{phoneDisplay()}</span>
+                  </PillButton>
+                )}
               </div>
             </div>
           </div>
@@ -128,12 +134,12 @@ export default function Hero() {
         <div className={`${EDGE} mt-7 700:mt-14`}>
           <div className={WRAP}>
             <ul
-              className="hero-rise pointer-events-none flex flex-wrap gap-x-5 gap-y-2 border-t border-cream/15 pb-5 pt-4 text-[13.5px] text-cream/75 max-700:justify-center 700:gap-x-8 700:pb-6 700:pt-5 1440:text-[14px] [&_strong]:font-semibold [&_strong]:text-cream"
+              className="hero-rise pointer-events-none flex flex-wrap gap-x-5 gap-y-2 border-t border-cream/15 pb-5 pt-4 text-[14.5px] text-cream/75 max-700:justify-center 700:gap-x-9 700:pb-6 700:pt-5 700:text-[15.5px] 1440:gap-x-10 1440:text-[16.5px] [&_strong]:font-semibold [&_strong]:text-cream"
               style={{ "--d": "720ms" }}
             >
               {FACTS.map((f) => (
                 <li key={f.id} className="flex items-center gap-2">
-                  <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rotate-45 bg-oak" />
+                  <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rotate-45 bg-oak 1440:h-[7px] 1440:w-[7px]" />
                   <span>{f.text}</span>
                 </li>
               ))}

@@ -8,7 +8,6 @@ import Logo from "@/components/UI/Logo";
 import PillButton from "@/components/UI/PillButton";
 import { EDGE, FRAME } from "@/components/UI/wrap";
 import { useStartDialog } from "@/context/StartContext";
-import { AREAS_SUMMARY, SERVICE_AREAS } from "@/data/areas";
 import { BUSINESS, phoneDisplay, phoneHref } from "@/data/business";
 import { NAV_LINKS } from "@/data/navigation";
 import { ROOMS } from "@/data/start";
@@ -19,22 +18,24 @@ const RING = "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring
 // can copy the design"): Vista's capsule floating just below the top of
 // the page, in the brown (`bark`) instead of Vista's dark glass, firmer
 // once scrolled. The logo, the links in the middle with Vista's pill
-// gliding under the one the pointer is on, the phone and "Book my free
-// measure" on the right (Vista's pill with its arrow and band of light,
-// round 4; "Free measure", then "Start my project" until 12-05, the user:
-// personal, and not the hero's words; its dialog offers the questions or
-// the 3D planner, both ending in the free measure). Since 12-05 Vista's height (60 / 64 / 68px, it was 64 / 70 /
+// gliding under the one the pointer is on, the phone (an icon; its number
+// in a panel on hover since 12-06) and "Get my free quote" on the right
+// (Vista's pill with its arrow, round 4; "Free measure", "Start my
+// project", then "Book my free measure" until 12-06, the user: it "does not
+// make that much sense because what if he picks the 3d thing"; its dialog
+// offers the questions or the 3D planner, and both end in a price, and
+// not the hero's words). Since 12-05 Vista's height (60 / 64 / 68px, it was 64 / 70 /
 // 76), the logo smaller to fit, and nearer the window's sides (UI/wrap:
-// the sections share its edges). Services and Service Areas open
-// white panels (hover, click or the keyboard; Escape and a click elsewhere
-// close them). Under 1080px the links fold into the phone menu. No
-// Instagram (the user).
+// the sections share its edges). Services opens a white panel (hover,
+// click or the keyboard; Escape and a click elsewhere close it); Service
+// Areas and its panel were taken out 12-06 (the user). Under 1080px the
+// links fold into the phone menu. No Instagram (the user).
 export default function Navbar() {
   const pathname = usePathname();
   const { menuOpen: open, setMenuOpen: setOpen, openStart } = useStartDialog();
   const [scrolled, setScrolled] = useState(false);
   const [pill, setPill] = useState(null); // { x, w } under the hovered link
-  const [panel, setPanel] = useState(null); // "services" | "areas" | null
+  const [panel, setPanel] = useState(null); // "services" | null
   const [menuList, setMenuList] = useState(null); // the same, in the phone menu
   const linksRef = useRef(null);
   const panelRefs = useRef({});
@@ -115,7 +116,7 @@ export default function Navbar() {
 
         <div className="relative flex h-[60px] items-center justify-between gap-4 pl-4 pr-2 text-cream 700:h-16 700:pl-6 1080:h-[68px] 1080:pr-2.5">
           <Link href="/" aria-label={`${BUSINESS.name}, home`} className={`logo-link relative z-10 shrink-0 rounded-lg ${RING}`}>
-            <Logo className="h-[42px] w-auto 700:h-[46px] 1080:h-[50px]" />
+            <Logo className="h-[50px] w-auto 700:h-[54px] 1080:h-[58px]" />
           </Link>
 
           <div
@@ -154,11 +155,7 @@ export default function Navbar() {
                       {l.label}
                       <HiChevronDown className={`h-3.5 w-3.5 transition-transform duration-300 ${panel === l.menu ? "rotate-180" : ""}`} aria-hidden="true" />
                     </button>
-                    {l.menu === "services" ? (
-                      <ServicesPanel open={panel === "services"} onPick={startWith} />
-                    ) : (
-                      <AreasPanel open={panel === "areas"} onStart={() => startWith(null)} />
-                    )}
+                    <ServicesPanel open={panel === "services"} onPick={startWith} />
                   </li>
                 ) : (
                   <li key={l.label}>
@@ -172,28 +169,33 @@ export default function Navbar() {
           </div>
 
           <div className="relative z-10 flex items-center gap-2 700:gap-3">
+            {/* the phone: the icon calls; on a wide screen the pointer on it
+                (or the keyboard's focus) shows the number under it */}
             {phoneHref() && (
-              <a
-                href={phoneHref()}
-                aria-label={`Call us at ${phoneDisplay()}`}
-                className="grid h-11 w-11 place-items-center rounded-full border border-cream/25 transition-colors hover:border-oak hover:bg-oak hover:text-ink 700:h-12 700:w-12 1280:hidden"
+              <div
+                ref={(el) => {
+                  panelRefs.current.phone = el;
+                }}
+                className="relative"
+                onMouseEnter={() => hoverPanel("phone")}
+                onMouseLeave={leavePanel}
+                onFocus={(e) => e.target.matches(":focus-visible") && setPanel("phone")}
+                onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setPanel((p) => (p === "phone" ? null : p))}
               >
-                <HiOutlinePhone className="h-[18px] w-[18px]" aria-hidden="true" />
-              </a>
-            )}
-            {phoneHref() && (
-              <a
-                href={phoneHref()}
-                className="group hidden items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-3 font-display text-[14.5px] font-medium tabular-nums text-cream/90 transition-colors hover:text-cream 1280:flex"
-              >
-                <span className="grid h-9 w-9 place-items-center rounded-full border border-cream/20 transition-colors group-hover:border-oak group-hover:bg-oak group-hover:text-ink">
-                  <HiOutlinePhone className="h-[17px] w-[17px]" aria-hidden="true" />
-                </span>
-                {phoneDisplay()}
-              </a>
+                <a
+                  href={phoneHref()}
+                  aria-label={`Call us at ${phoneDisplay()}`}
+                  className={`grid h-11 w-11 place-items-center rounded-full border transition-colors hover:border-oak hover:bg-oak hover:text-ink 700:h-12 700:w-12 ${RING} ${
+                    panel === "phone" ? "border-oak bg-oak text-ink" : "border-cream/25"
+                  }`}
+                >
+                  <HiOutlinePhone className="h-[18px] w-[18px]" aria-hidden="true" />
+                </a>
+                <PhonePanel open={panel === "phone"} />
+              </div>
             )}
             <PillButton size="sm" onClick={() => openStart()} aria-haspopup="dialog" className="max-550:hidden">
-              Book my free measure
+              Get my free quote
             </PillButton>
             <button
               type="button"
@@ -219,12 +221,12 @@ export default function Navbar() {
 }
 
 // ── The panels, on a wide screen: white, under their link ─────────────
-function PanelShell({ id, open, width, children }) {
+function PanelShell({ id, open, width, className = "", children }) {
   return (
     <div
       id={id}
       inert={!open}
-      className={`absolute left-1/2 top-full -translate-x-1/2 pt-[24px] transition-[opacity,translate,visibility] duration-300 ease-[var(--ease-out-soft)] ${width} ${
+      className={`absolute left-1/2 top-full -translate-x-1/2 pt-[24px] transition-[opacity,translate,visibility] duration-300 ease-[var(--ease-out-soft)] ${width} ${className} ${
         open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1.5 opacity-0"
       }`}
     >
@@ -234,6 +236,28 @@ function PanelShell({ id, open, width, children }) {
 }
 
 const PANEL_LABEL = "pointer-events-none px-3 pb-3 pt-2 font-display text-[11px] font-semibold uppercase tracking-[0.22em] text-oak-deep";
+
+// The number under the phone icon (the user, 12-06: not written in the bar,
+// "when you hover over the icon you can see a dropdown with the phone").
+// Only from 1080px, where there's a pointer; a phone just calls. The icon's
+// label already reads the number out, so this is hidden from screen readers,
+// and its number is a second way to call, kept out of the Tab order.
+function PhonePanel({ open }) {
+  return (
+    <PanelShell open={open} width="w-max" className="hidden 1080:block">
+      <div aria-hidden="true" className="px-3 pb-2 pt-1">
+        <p className="pointer-events-none pb-1.5 font-display text-[11px] font-semibold uppercase tracking-[0.22em] text-oak-deep">Call us</p>
+        <a
+          href={phoneHref()}
+          tabIndex={-1}
+          className="block whitespace-nowrap font-display text-[17px] font-semibold tabular-nums leading-tight text-ink transition-colors hover:text-oak-deep"
+        >
+          {phoneDisplay()}
+        </a>
+      </div>
+    </PanelShell>
+  );
+}
 
 // Services: what we build. No service pages yet (the user: lock the design
 // first), so each opens the project form with that room picked.
@@ -270,35 +294,8 @@ function ServicesPanel({ open, onPick }) {
   );
 }
 
-function AreasPanel({ open, onStart }) {
-  return (
-    <PanelShell id="areas-panel" open={open} width="w-[480px]">
-      <p className={PANEL_LABEL}>Serving {AREAS_SUMMARY}</p>
-      <ul className="pointer-events-none grid grid-cols-2 gap-0.5">
-        {SERVICE_AREAS.map((a) => (
-          <li key={a.name} className="flex items-center gap-3 rounded-[14px] px-3 py-2">
-            <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-oak" />
-            <span>
-              <span className="block text-[14.5px] leading-tight text-ink">{a.name}</span>
-              <span className="block text-[12px] text-muted">{a.region}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-      <button
-        type="button"
-        onClick={onStart}
-        className={`group mt-2 flex w-full items-center justify-between rounded-[16px] bg-sand/70 px-4 py-3 text-left text-[14px] text-ink transition-colors hover:bg-sand ${RING}`}
-      >
-        Somewhere nearby? Ask us
-        <HiArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
-      </button>
-    </PanelShell>
-  );
-}
-
 // ── The phone menu (Vista's): white rows turning into place on the deep
-// brown, the saw faint behind them, the phone and "Book my free measure" at the foot.
+// brown, the saw faint behind them, the phone and "Get my free quote" at the foot.
 function PhoneMenu({ open, onNavigate, list, setList, onStart }) {
   const row = `flex h-[58px] w-full items-center gap-4 rounded-[18px] bg-paper px-5 text-left font-display text-[18px] font-semibold text-ink transition-colors ${RING}`;
   const number = "w-6 shrink-0 font-display text-[12px] font-semibold tabular-nums tracking-[0.12em] text-muted";
@@ -340,25 +337,18 @@ function PhoneMenu({ open, onNavigate, list, setList, onStart }) {
                   >
                     <div className="overflow-hidden">
                       <ul className="flex flex-wrap gap-2 px-4 pb-4 pt-1">
-                        {l.menu === "services"
-                          ? ROOMS.filter((r) => r.slug !== "other").map((r) => (
-                              <li key={r.slug}>
-                                <button
-                                  type="button"
-                                  onClick={() => onStart(r.slug)}
-                                  className="flex items-center gap-2 rounded-full border border-bark/15 px-3.5 py-2 text-[14.5px] text-ink transition-colors hover:border-bark hover:bg-sand/60"
-                                >
-                                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-oak-deep" />
-                                  {r.title}
-                                </button>
-                              </li>
-                            ))
-                          : SERVICE_AREAS.map((a) => (
-                              <li key={a.name} className="pointer-events-none flex items-center gap-2 rounded-full border border-bark/15 px-3.5 py-2 text-[14.5px] text-ink">
-                                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-oak" />
-                                {a.name}
-                              </li>
-                            ))}
+                        {ROOMS.filter((r) => r.slug !== "other").map((r) => (
+                          <li key={r.slug}>
+                            <button
+                              type="button"
+                              onClick={() => onStart(r.slug)}
+                              className="flex items-center gap-2 rounded-full border border-bark/15 px-3.5 py-2 text-[14.5px] text-ink transition-colors hover:border-bark hover:bg-sand/60"
+                            >
+                              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-oak-deep" />
+                              {r.title}
+                            </button>
+                          </li>
+                        ))}
                       </ul>
                     </div>
                   </div>
@@ -387,7 +377,7 @@ function PhoneMenu({ open, onNavigate, list, setList, onStart }) {
           )}
           <div className="menu-slat" style={{ "--i": NAV_LINKS.length + 1 }}>
             <PillButton center onClick={() => onStart(null)} aria-haspopup="dialog" className="w-full">
-              Book my free measure
+              Get my free quote
             </PillButton>
           </div>
         </div>

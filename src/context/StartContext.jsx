@@ -9,8 +9,8 @@ const StartContext = createContext(null);
 // (LeTara's rule: a second lock elsewhere fights this one).
 // `openStart({ room })` opens the dialog with that room picked (the
 // navbar's Services); `{ path: "questions" }` opens it on the questions
-// instead of the choice (the hero's "Plan my cabinets", the planner being
-// the hero's other button).
+// instead of the choice (the hero's "Plan my cabinets" did until 12-06; it
+// opens the choice now, the user: "it would open the 2 options").
 //
 // Even locked, an iPhone scrolls the page under the dialog to bring a field
 // above its keyboard and leaves it there; once no field has focus, the page

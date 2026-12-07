@@ -318,7 +318,7 @@ function You({ flow }) {
   return (
     <div className="grid gap-4 550:grid-cols-2">
       <Field flow={flow} name="name" label="Full name" autoComplete="name" className="550:col-span-2" />
-      <Field flow={flow} name="phone" label="Phone" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="(626) 555-0123" />
+      <Field flow={flow} name="phone" label="Phone" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="(747) 555-0123" />
       <Field flow={flow} name="email" label="Email" type="email" autoComplete="email" />
       <div className="550:col-span-2">
         <label htmlFor={best} className="flex items-baseline justify-between gap-2 font-display text-[13px] font-semibold text-ink">

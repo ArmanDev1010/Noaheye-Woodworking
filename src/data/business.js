@@ -10,8 +10,9 @@ export const BUSINESS = {
     "Custom cabinets for kitchens, closets, vanities, laundry rooms, TV walls and home offices, cut on our CNC and built in our Los Angeles shop. Free in-home measure.",
   // his own welcome page: "12 years experience"
   yearsExperience: 12,
-  // the user, 12-04 (round 3): "(626) 379-3238"
-  phone: "6263793238",
+  // Tigran's email, 12-05: "please use (747) 217-3060 everywhere on the
+  // site" (the user, 12-06: do it). It was (626) 379-3238.
+  phone: "7472173060",
   email: null,
   // the user, 12-04: "we serve Los Angeles and surrounding places" (the
   // shop's own address isn't known yet)

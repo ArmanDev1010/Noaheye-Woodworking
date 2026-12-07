@@ -1,7 +1,8 @@
 // Where Noaheye works: "Los Angeles and surrounding places" (the user,
 // 12-04). The list is ours until Tigran confirms it (his shop's address
-// isn't known yet; his number is a 626, the San Gabriel Valley). No area
+// isn't known yet; his number is a 747, the San Fernando Valley's). No area
 // pages yet: the user, round 2, "lets not start working on service areas".
+// Out of the navbar since 12-06 (the user); not shown anywhere for now.
 export const AREAS_SUMMARY = "Los Angeles & nearby";
 
 export const SERVICE_AREAS = [
