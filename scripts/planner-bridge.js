@@ -249,6 +249,167 @@ window.noaheyeBridge = (function () {
   try { placeUndo(); resize(); } catch (e) {}
 })();
 
+/* ===== what a side can hold (12-08) =====
+   The user found a wall cabinet floating in the air: added while the island
+   was picked, it went on the island's front and hung at 57″ with nothing
+   behind it (his code puts anything anywhere). What hangs (wall cabinets, a
+   microwave, a mirror) needs a real wall; an island holds what stands at
+   counter height, and a hood (island hoods are real), never a tall or a
+   corner cabinet; an open side (no wall there) holds anything but what
+   hangs. The parts below go by this: adding (here), moving, and what's
+   marked red (the overlap part). */
+const nbHangs = (c) => kindOf(c) === "wall" && appOf(c) !== "hood";
+function nbSideTakes(r, i, c) {
+  if (isIsl(i)) return (kindOf(c) === "base" && !shapeOf(c)) || appOf(c) === "hood";
+  if (isOpen(r, i)) return !nbHangs(c);
+  return true;
+}
+// why it can't go there, as "<name> <this>"
+const nbNeeds = (c) => (shapeOf(c) ? "goes where two walls meet" : kindOf(c) === "tall" ? "stands against a wall" : "hangs on a wall");
+
+(function sides() {
+  try {
+    if (![addCabinet, newCab, defaultWidth, gapsOn, levelOf, wipeCurrent, commit, flash, showReadout].every((f) => typeof f === "function")) return;
+  } catch (e) {
+    return;
+  }
+  // after his own line for the same change (and the overlap part's)
+  const tellLater = (text) => setTimeout(() => {
+    showReadout(text);
+    clearTimeout(flash.tm);
+    flash.tm = setTimeout(() => { if (!g) showReadout(null); }, 4500);
+  }, 0);
+
+  // the open stretches on a side for it, at its level(s), as his adding finds them
+  function gapsFor(r, i, c) {
+    const lv = levelOf(c);
+    let gaps = gapsOn(r, i, lv[0]);
+    if (lv.length > 1) {
+      const hi = gapsOn(r, i, "high");
+      gaps = gaps.map((gp) => { const h = hi.find((x) => x[1] > gp[0] && x[0] < gp[1]); return h ? [Math.max(gp[0], h[0]), Math.min(gp[1], h[1])] : null; }).filter(Boolean);
+    }
+    return gaps;
+  }
+  // the narrowest it can be (his size box's limits); a filler or panel fills anything
+  const minW = (c) => (TYPES[c.type].pan || TYPES[c.type].top ? 0 : shapeOf(c) === "blind" ? 12 : shapeOf(c) ? c.D + 6 : 6);
+  // the first real wall with room for it at its level(s)
+  function wallFor(r, c) {
+    const need = shapeOf(c) ? c.D + 6 : Math.max(minW(c), Math.min(c.W, 12));
+    let first = -1;
+    for (let i = 0; i < wallsOf(r).length; i++) {
+      if (!nbSideTakes(r, i, c)) continue;
+      if (first < 0) first = i;
+      if (gapsFor(r, i, c).some((gp) => gp[1] - gp[0] >= need - 1e-6)) return i;
+    }
+    return first;
+  }
+  // His adding fills an open space up to 30″ exactly, however narrow: the
+  // first space on the wall was taken even if it was a 4″ sliver (a 4″ tall
+  // cabinet). Too narrow for it, the next space wide enough is used instead.
+  function addTo(self, type, wi, atX, probe) {
+    // (a corner cabinet keeps his rule: into the first space, or "Not enough room for a corner there")
+    const r = room(), m = shapeOf(probe) ? 0 : minW(probe), gaps = gapsFor(r, wi, probe);
+    if (m && gaps.length) {
+      const gp = atX != null ? gaps.find((x) => atX >= x[0] - 1e-6 && atX <= x[1] + 1e-6) : gaps[0];
+      if (gp && gp[1] - gp[0] < m - 1e-6 && gp[1] - gp[0] < probe.W) {
+        const ok = atX == null && gaps.find((x) => x[1] - x[0] >= m - 1e-6);
+        if (ok) return hisAdd.call(self, type, wi, ok[0]);
+        closeSheet();
+        flash(atX != null ? `Only ${fmt(gp[1] - gp[0])} there: too narrow for a cabinet (a filler fits)` : `No room on ${sideName(wi)}: the spaces left are under ${fmt(m)} (a filler fits)`);
+        return;
+      }
+    }
+    return atX != null ? hisAdd.call(self, type, wi, atX) : hisAdd.call(self, type, wi);
+  }
+  // added to a side that can't hold it (the island picked, a tap on its
+  // strip, an open side): it goes on a wall instead, and a line says so
+  const hisAdd = addCabinet;
+  addCabinet = function (type, wi, atX) {
+    let probe = null;
+    try {
+      probe = validWall(room(), wi) && TYPES[type] ? newCab(type, defaultWidth(type)) : null;
+    } catch (e) {
+      probe = null;
+    }
+    if (!probe) return hisAdd.apply(this, arguments);
+    if (nbSideTakes(room(), wi, probe)) return addTo(this, type, wi, atX, probe);
+    const r = room(), w = wallFor(r, probe), name = TYPES[type].name;
+    if (w < 0) { closeSheet(); flash(`The ${name} ${nbNeeds(probe)}: draw a wall for it first`); return; }
+    const n = cabsOf(r).length, out = addTo(this, type, w, null, probe);
+    const c = cabsOf(r).length > n ? cabById(selCab) : null;
+    if (c) tellLater(`${name} ${nbNeeds(probe)}, so #${cabNum(c)} went on ${sideName(c.wall)}`);
+    return out;
+  };
+  // his "Move to which wall?" list: only the sides that can hold it
+  const mv = $("moveW");
+  if (mv && typeof mv.onclick === "function") {
+    const hisMove = mv.onclick;
+    mv.onclick = function () {
+      const out = hisMove.apply(this, arguments);
+      try {
+        const r = room(), c = cabById(selCab);
+        if (c && !opById(selOp)) $("moveList").querySelectorAll("button[data-w]").forEach((b) => { if (!nbSideTakes(r, +b.dataset.w, c)) b.remove(); });
+      } catch (e) {}
+      return out;
+    };
+  }
+  // Start over (the user: "the island remains in a weird place"): his clears
+  // the walls, cabinets, windows and doors, not the islands or a soffit.
+  // Undo still brings it all back (his undo keeps both).
+  const hisWipe = wipeCurrent;
+  wipeCurrent = function () {
+    const out = hisWipe.apply(this, arguments);
+    try {
+      const r = room();
+      selIsl = null;
+      if (islsOf(r).length || r.soffit) {
+        r.islands = [];
+        r.soffit = null;
+        commit();
+      }
+    } catch (e) {}
+    return out;
+  };
+  const cb = $("clearBtn");
+  if (cb && cb.onclick === hisWipe) cb.onclick = () => wipeCurrent();
+  // A new cabinet fits under the room's ceiling (his sizes are for a 96″
+  // one: a tall one went through an 84″ ceiling): shorter, or lower if it's
+  // already at its shortest
+  const hisNew = newCab;
+  newCab = function () {
+    const c = hisNew.apply(this, arguments);
+    try {
+      const top = room().ceiling || 96, lo = c.elev || 0;
+      if (lo + c.H > top) {
+        c.H = Math.max(10, Math.round((top - lo) * 16) / 16);
+        if (lo + c.H > top) c.elev = Math.max(0, top - c.H);
+        if (!rowHeights(c).every((h) => h >= MIN_FRONT)) c.rows.forEach((rw) => { rw.h = null; });
+      }
+    } catch (e) {}
+    return c;
+  };
+  // An island's length, typed: never shorter than its cabinets (his took
+  // any number, and they hung past its end)
+  if (typeof keyOk === "function" && typeof num === "function") {
+    const hisKey = keyOk;
+    keyOk = function () {
+      try {
+        const s = kp && kp.kind === "isl" ? islById(kp.i) : null;
+        if (s) {
+          const v = num(kp.str || "0") + (kp.frac || 0), on = [ISL + 2 * s.slot, ISL + 2 * s.slot + 1];
+          const need = cabsOf(room()).filter((c) => on.includes(c.wall)).reduce((m, c) => Math.max(m, c.x + c.W), 0);
+          if (isFinite(v) && v < need - 1e-6) {
+            $("kErr").textContent = `Its cabinets take ${fmt(need)}: move or remove some to make it shorter.`;
+            $("kErr").hidden = false;
+            return;
+          }
+        }
+      } catch (e) {}
+      return hisKey.apply(this, arguments);
+    };
+  }
+})();
+
 /* ===== the island (12-07) =====
    The user: "I dont get the island thing. Should I be able to add stuff or
    elements there". It is for that (a run standing free, cabinets on its
@@ -407,7 +568,7 @@ window.noaheyeBridge = (function () {
     const n = islsOf(room()).length, out = hisAdd.apply(this, arguments);
     try {
       const list = islsOf(room()), s = list[list.length - 1];
-      if (list.length > n && s) flash(`Island added, ${fmt(s.L)} long. Drag it into place; the cabinets you add now go on its front.`);
+      if (list.length > n && s) flash(`Island added, ${fmt(s.L)} long. Drag it into place; the base cabinets you add now go on its front.`);
     } catch (e) {}
     return out;
   };
@@ -434,8 +595,8 @@ window.noaheyeBridge = (function () {
     try {
       const t = $("hintText"), r = room();
       if (t && tab === "top" && design && !selCab && !selOp) {
-        if (selIsl && islById(selIsl)) t.textContent = "Drag the island to move it. The cabinets you add go on its front; tap its back to add there.";
-        else if (isIsl(sel) && validWall(r, sel)) t.textContent = `${sideName(sel, true)} is picked: the cabinets you add go there.`;
+        if (selIsl && islById(selIsl)) t.textContent = "Drag the island to move it. Base cabinets you add go on its front; tap its back to add there. Wall cabinets go on a wall.";
+        else if (isIsl(sel) && validWall(r, sel)) t.textContent = `${sideName(sel, true)} is picked: base cabinets you add go there.`;
       }
     } catch (e) {}
     return out;
@@ -549,9 +710,30 @@ window.noaheyeBridge = (function () {
     };
   }
   // every overlap in a room: { a, b } two cabinets, { a, op } a cabinet
-  // over a window or door, { a, wall } a cabinet in a wall, { op, op2 }
+  // over a window or door, { a, wall } a cabinet in a wall, { op, op2 };
+  // and { a, side } a cabinet on a side that can't hold it (the sides part),
+  // { a, fit } one past its side's end, the ceiling or into the soffit (his
+  // ceiling, soffit and wall lengths change without moving anything: once
+  // the real room's sizes are typed in, what no longer fits is shown)
+  function fitOf(r, c) {
+    const lo = c.elev || 0, so = r.soffit;
+    if (c.x < -EPS || c.x + c.W > wallLen(r, c.wall) + EPS) return "end";
+    if (lo + c.H > (r.ceiling || 96) + EPS) return "ceiling";
+    if (so && so.on && !isIsl(c.wall) && kindOf(c) === "wall" && !TYPES[c.type].app && lo < so.H - EPS && lo + c.H > so.H + EPS) return "soffit";
+    return null;
+  }
   function clashesOf(r) {
     const s = shapes(r), out = [];
+    s.cabs.forEach((A) => {
+      if (!nbSideTakes(r, A.it.wall, A.it)) out.push({ a: A.it, side: A.it.wall });
+      const fit = fitOf(r, A.it);
+      if (fit) out.push({ a: A.it, fit });
+    });
+    // a window or door past its wall's end or the ceiling (a wall shortened, the ceiling lowered)
+    s.ops.forEach((O) => {
+      const o = O.it, fit = o.x < -EPS || o.x + o.W > wallLen(r, o.wall) + EPS ? "end" : o.sill + o.H > (r.ceiling || 96) + EPS ? "ceiling" : null;
+      if (fit) out.push({ op: o, fit });
+    });
     s.cabs.forEach((A, i) => {
       for (let j = i + 1; j < s.cabs.length; j++) if (touch(A, s.cabs[j])) out.push({ a: A.it, b: s.cabs[j].it });
       s.ops.forEach((O) => { if (touch(A, O)) out.push({ a: A.it, op: O.it }); });
@@ -561,7 +743,9 @@ window.noaheyeBridge = (function () {
     return out;
   }
   const keyOf = (k) =>
-    k.b ? "c" + [k.a.id, k.b.id].sort().join("|") : k.a && k.op ? "o" + k.a.id + "|" + k.op.id : k.a ? "w" + k.a.id + "|" + k.wall : "p" + [k.op.id, k.op2.id].sort().join("|");
+    k.side != null ? "s" + k.a.id + "|" + k.side
+      : k.fit ? "f" + (k.a || k.op).id + "|" + k.fit
+      : k.b ? "c" + [k.a.id, k.b.id].sort().join("|") : k.a && k.op ? "o" + k.a.id + "|" + k.op.id : k.a ? "w" + k.a.id + "|" + k.wall : "p" + [k.op.id, k.op2.id].sort().join("|");
 
   clashIds = function () {
     const ids = new Set();
@@ -649,7 +833,11 @@ window.noaheyeBridge = (function () {
   const cabName = (c) => `#${cabNum(c)} ${TYPES[c.type].name}`;
   const opName = (o) => (o.kind === "door" ? "the door" : "the window");
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  // a side that can't hold it: the island, or an open side
+  const placeOf = (i) => (isIsl(i) ? "the island" : `${sideName(i)} (no wall there)`);
   function sentence(k) {
+    if (k.side != null) return `${cabName(k.a)} ${nbNeeds(k.a)}: it can't stay on ${placeOf(k.side)}`;
+    if (k.fit) return `${k.a ? cabName(k.a) : cap(opName(k.op))} ${inWay(k, k.a || k.op).replace(/^go/, "goes")}`;
     if (k.b) return `${cabName(k.a)} and ${cabName(k.b)} overlap`;
     if (k.a && k.op) return `${cabName(k.a)} ${k.op.kind === "door" ? "blocks" : "covers"} ${opName(k.op)} on ${sideName(k.op.wall)}`;
     if (k.a) return `${cabName(k.a)} goes into ${sideName(k.wall)}`;
@@ -657,6 +845,10 @@ window.noaheyeBridge = (function () {
   }
   // what is in the way of it, in one overlap
   function inWay(k, it) {
+    if (k.side != null) return "go on " + placeOf(k.side);
+    if (k.fit === "end") return "go past the end of " + sideName((k.a || k.op).wall);
+    if (k.fit === "ceiling") return `go past the ${fmt(room().ceiling)} ceiling`;
+    if (k.fit) return "go into the soffit";
     if (k.b) return "overlap " + cabName(k.a === it ? k.b : k.a);
     if (k.a && k.op) return k.a === it ? (k.op.kind === "door" ? "block " : "cover ") + opName(k.op) : "be behind " + cabName(k.a);
     if (k.a) return "go into " + sideName(k.wall);
@@ -695,6 +887,10 @@ window.noaheyeBridge = (function () {
     const r = room();
     // the room itself changed shape: what overlaps is shown, not moved
     if (!same(prev.points, r.points) || prev.closed !== r.closed || prev.ceiling !== r.ceiling || !same(prev.openW || [], r.openW || [])) return;
+    // his drawing centers each hood over its range or cooktop (alignHoods,
+    // every frame): judge them where they will be (a hood added beside a
+    // wall cabinet went over it once drawn)
+    try { alignHoods(); } catch (e) {}
     const how = new Map(); // id: added, moved, sized or carried (on an island that moved)
     const oldC = new Map((prev.cabs || []).map((c) => [c.id, c]));
     const oldO = new Map((prev.openings || []).map((o) => [o.id, o]));
@@ -752,6 +948,25 @@ window.noaheyeBridge = (function () {
     const nameNow = () => (leadOp ? cap(opName(lead)) : cabName(fix(lead)));
     const whyNow = () => inWay({ ...first, a: fix(first.a), b: fix(first.b), op: fix(first.op), op2: fix(first.op2) }, fix(lead));
     const side = sideName(lead.wall), oldWall = (oldC.get(lead.id) || oldO.get(lead.id) || {}).wall;
+    const takeBack = () => {
+      r.cabs = prev.cabs || [];
+      r.openings = prev.openings || [];
+      r.islands = prev.islands || [];
+      if (undoStack[undoStack.length - 1] === before) undoStack.pop();
+      updateUndo();
+      if (selCab && !cabById(selCab)) selCab = null;
+      if (selOp && !opById(selOp)) selOp = null;
+      if (selIsl && !islById(selIsl)) selIsl = null;
+      if (!validWall(r, sel)) sel = -1;
+    };
+    // what that side can't hold goes back, however much room there is
+    const bad = news.find((k) => k.side != null && how.has(k.a.id));
+    if (bad) {
+      const then = how.get(bad.a.id);
+      takeBack();
+      tell(`${TYPES[bad.a.type].name} ${nbNeeds(bad.a)}, so it can't go on ${placeOf(bad.side)}. ${then === "added" ? "Nothing was added." : "It's back where it was."}`);
+      return;
+    }
     // something added or dragged slides to the nearest spot where it fits
     // (a hood stays over its range, so a range takes its hood along)
     const slides = mode !== "exact" && acted.every((it) => /^(added|moved)$/.test(how.get(it.id)) && (isOp(it) || !isHoodish(it)));
@@ -773,15 +988,7 @@ window.noaheyeBridge = (function () {
       }
     }
     // otherwise the change is taken back
-    r.cabs = prev.cabs || [];
-    r.openings = prev.openings || [];
-    r.islands = prev.islands || [];
-    if (undoStack[undoStack.length - 1] === before) undoStack.pop();
-    updateUndo();
-    if (selCab && !cabById(selCab)) selCab = null;
-    if (selOp && !opById(selOp)) selOp = null;
-    if (selIsl && !islById(selIsl)) selIsl = null;
-    if (!validWall(r, sel)) sel = -1;
+    takeBack();
     const name = nameNow(), why = whyNow();
     tell(
       kind === "added" ? `No room on ${side} for ${what}: it would ${why}`
@@ -812,7 +1019,8 @@ window.noaheyeBridge = (function () {
   const hisAdd = addCabinet;
   addCabinet = function (type, wi, atX) {
     const r = room();
-    const fridges = type === "wfridge" ? cabsOf(r).filter((k) => appOf(k) === "fridge" && validWall(r, k.wall)) : [];
+    // (a fridge on an open side has no wall for it to hang on)
+    const fridges = type === "wfridge" ? cabsOf(r).filter((k) => appOf(k) === "fridge" && validWall(r, k.wall) && !isIsl(k.wall) && !isOpen(r, k.wall)) : [];
     const under = atX != null ? fridges.find((k) => k.wall === wi && atX >= k.x - 1e-6 && atX <= k.x + k.W + 1e-6) : fridges.find((k) => k.wall === wi) || fridges[0];
     if (!under) return hisAdd.apply(this, arguments);
     const n = cabsOf(r).length;
@@ -852,7 +1060,7 @@ window.noaheyeBridge = (function () {
   }
   // the side a point (plan inches) is nearest to, for a thing picked up as grab says
   function sideFor(r, it, isOp, w, grab) {
-    const sides = isOp ? wallsOf(r).map((_, i) => i).filter((i) => !isOpen(r, i)) : sidesOf(r).filter((i) => validWall(r, i));
+    const sides = isOp ? wallsOf(r).map((_, i) => i).filter((i) => !isOpen(r, i)) : sidesOf(r).filter((i) => validWall(r, i) && nbSideTakes(r, i, it));
     const want = (isOp ? 0 : it.out || 0) + grab.depth;
     let best = null, cur = Infinity;
     sides.forEach((i) => {
