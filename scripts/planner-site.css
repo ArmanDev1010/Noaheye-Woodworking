@@ -196,11 +196,13 @@ html .inline-dim input,html .inline-dim span{font-family:var(--font-display)}
   html .nmat-row + .nmat-row{margin-top:10px}
   html .nmat-l{display:block;margin-bottom:6px;font-size:12.5px;font-weight:600;color:var(--muted)}
   html .nmat-opts{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--tile-line);border-radius:12px;overflow:hidden;background:var(--tile)}
-  html .nmat-opts button{min-height:38px;margin:0;border:0;border-radius:0;background:none;padding:0 6px;color:var(--muted);font-family:var(--font-body);font-weight:600;font-size:13px;box-shadow:none;cursor:pointer}
+  html .nmat-opts button{min-height:38px;margin:0;border:0;border-radius:0;background:none;padding:5px 6px;line-height:1.2;color:var(--muted);font-family:var(--font-body);font-weight:600;font-size:13px;box-shadow:none;cursor:pointer}
   html .nmat-opts button:hover{color:var(--ink)}
   html .nmat-opts button.on{background:var(--bark);color:var(--cream)}
   html .nmat-opts button:nth-child(even){border-left:1px solid var(--tile-line)}
   html .nmat-opts button:nth-child(n+3){border-top:1px solid var(--tile-line)}
+  html .nmat-opts button:last-child:nth-child(odd){grid-column:1/-1}
+  html .nmat[hidden]{display:none}
   html .qtabs{flex-wrap:wrap;overflow:visible;flex-basis:auto}
   html .qtabs button{background:var(--tile)}
   html .qtabs button.on{background:var(--bark)}

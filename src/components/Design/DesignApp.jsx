@@ -7,7 +7,6 @@ import Dialog from "@/components/UI/Dialog";
 import Logo from "@/components/UI/Logo";
 import { LEAD_KEY } from "@/components/Start/useStart";
 import { phoneDisplay, phoneHref } from "@/data/business";
-import { BOX_CHOICES, DOOR_CHOICES, labelOf } from "@/data/materials";
 import { BEST_TIMES, checkContact, checkPlace, shapePhone } from "@/lib/fields";
 
 // Tigran's 3D planner (public/planner, made from his file by
@@ -31,9 +30,11 @@ import { BEST_TIMES, checkContact, checkPlace, shapePhone } from "@/lib/fields";
 //
 // The price (Tigran's email, points 5 and 17) moves as they design: the
 // planner tells of each change, its cabinets go to /api/price as parts, and
-// the range comes back (the rates stay on the server, lib/pricing: our
-// estimates until his list). It's over the drawing, in the bar from 700px
-// and in a strip under it on a phone; a tap opens the materials.
+// the range comes back (the rates stay on the server: the list Tigran saves
+// at /admin/prices, our estimates until he does). The materials offered
+// come from that list too (GET /api/price: names and lines only) and go to
+// the planner's sidebar. It's over the drawing, in the bar from 700px and
+// in a strip under it on a phone; a tap opens the materials.
 export default function DesignApp() {
   const frameRef = useRef(null);
   const started = useRef(false);
@@ -45,6 +46,7 @@ export default function DesignApp() {
   const [problem, setProblem] = useState("");
   const [priceOpen, setPriceOpen] = useState(false);
   const [price, setMaterial] = usePrice(frameRef, ready);
+  const choices = useChoices(frameRef, ready);
 
   const bridge = () => frameRef.current?.contentWindow?.noaheyeBridge ?? null;
 
@@ -100,7 +102,7 @@ export default function DesignApp() {
   };
 
   const priceText = price?.count ? `${money(price.low)} – ${money(price.high)}` : "Add cabinets";
-  const matText = price ? `${labelOf(BOX_CHOICES, price.box)} · ${labelOf(DOOR_CHOICES, price.doors)}` : "";
+  const matText = price && choices ? `${labelOf(choices.box, price.box)} · ${labelOf(choices.doors, price.doors)}` : "";
 
   const openFile = async (event) => {
     const file = event.target.files?.[0];
@@ -187,7 +189,7 @@ export default function DesignApp() {
       <iframe ref={frameRef} src="/planner/index.html" title="3D room planner" className="block min-h-0 w-full flex-1 border-0 bg-[#e9e9eb]" />
 
       <Dialog open={priceOpen} onClose={() => setPriceOpen(false)} labelId="price-title">
-        <PriceDetails price={price} priceText={priceText} onPick={setMaterial} onSend={send} onClose={() => setPriceOpen(false)} />
+        <PriceDetails price={price} priceText={priceText} choices={choices} onPick={setMaterial} onSend={send} onClose={() => setPriceOpen(false)} />
       </Dialog>
 
       <Dialog open={open} onClose={() => setOpen(false)} labelId="send-title" size="lg">
@@ -197,6 +199,7 @@ export default function DesignApp() {
             shot={shot}
             lead={lead}
             price={price}
+            choices={choices}
             onClose={() => setOpen(false)}
             onFix={() => {
               setOpen(false);
@@ -210,7 +213,32 @@ export default function DesignApp() {
 }
 
 // ── The price ──────────────────────────────────────────────────────────
-const money = (n) => `$${Math.round(n).toLocaleString("en-US")}`;
+const money = (n) => `${Math.round(n).toLocaleString("en-US")}`;
+const labelOf = (list, value) => list?.find((c) => c.value === value)?.label ?? "";
+
+// The materials offered (/api/price: { box, doors, defaults }, names and
+// lines only), given to the planner once it's ready; null until they come.
+function useChoices(frameRef, ready) {
+  const [choices, setChoices] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/price", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (alive && data?.box?.length && data?.doors?.length) setChoices(data);
+      })
+      .catch(() => {
+        // no list: the planner keeps its sidebar's materials hidden
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (ready && choices) frameRef.current?.contentWindow?.noaheyeBridge?.setChoices?.(choices);
+  }, [frameRef, ready, choices]);
+  return choices;
+}
 
 // The live estimate: { low, high, count, box, doors, busy }, and a way to
 // pick a material. Each change in the planner (its bridge's onChange) asks
@@ -239,7 +267,8 @@ function usePrice(frameRef, ready) {
             signal: ctrl.signal,
           });
           const data = await res.json();
-          if (alive && res.ok) setPrice({ low: data.low, high: data.high, count: data.count, box: input.box, doors: input.doors, busy: false });
+          // the materials it went by (the ones picked, or the defaults if those aren't offered now)
+          if (alive && res.ok) setPrice({ low: data.low, high: data.high, count: data.count, box: data.box ?? input.box, doors: data.doors ?? input.doors, busy: false });
         } catch (error) {
           // a newer one is on its way, or no connection: the last range stays
           if (alive && error?.name !== "AbortError") setPrice((p) => ({ ...p, busy: false }));
@@ -267,7 +296,7 @@ function usePrice(frameRef, ready) {
 }
 
 // what the estimate is, the materials it goes by, and what isn't in it
-function PriceDetails({ price, priceText, onPick, onSend, onClose }) {
+function PriceDetails({ price, priceText, choices, onPick, onSend, onClose }) {
   const count = price?.count ?? 0;
   return (
     <div className="px-5 pb-8 pt-8 550:px-10 550:pb-10 550:pt-10">
@@ -284,8 +313,12 @@ function PriceDetails({ price, priceText, onPick, onSend, onClose }) {
           : "Put cabinets in your room and the price comes up here, and moves as you design."}
       </p>
 
-      <Choices title="Cabinet boxes" name="box" list={BOX_CHOICES} value={price?.box ?? "plywood"} onPick={onPick} cols="550:grid-cols-2" />
-      <Choices title="Doors and drawer fronts" name="doors" list={DOOR_CHOICES} value={price?.doors ?? "painted"} onPick={onPick} cols="grid-cols-2" />
+      {choices && (
+        <>
+          <Choices title="Cabinet boxes" name="box" list={choices.box} value={price?.box ?? choices.defaults?.box} onPick={onPick} cols="550:grid-cols-2" />
+          <Choices title="Doors and drawer fronts" name="doors" list={choices.doors} value={price?.doors ?? choices.defaults?.doors} onPick={onPick} cols="grid-cols-2" />
+        </>
+      )}
 
       <p className="pointer-events-none mt-7 rounded-[14px] bg-stone/70 px-4 py-3 text-[14.5px] leading-relaxed text-muted">
         <span className="font-semibold text-ink">Not in it:</span> countertops, appliances, sinks and faucets. This is an estimate before we
@@ -334,11 +367,11 @@ function Choices({ title, name, list, value, onPick, cols }) {
 const INPUT =
   "mt-1.5 block w-full rounded-[14px] border bg-white px-4 py-3 text-[16px] text-ink outline-none transition-[border-color,box-shadow] focus:border-bark focus:shadow-[0_0_0_3px_rgb(75_60_48/0.15)]";
 
-// the questions' select, with their arrow
+// the questions' select, with their arrow (globals.css)
 const SELECT =
-  "appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22><path d=%22M5 8l5 5 5-5%22 fill=%22none%22 stroke=%22%234b3c30%22 stroke-width=%221.8%22/></svg>')] bg-[length:18px] bg-[position:right_14px_center] bg-no-repeat pr-11";
+  "select-arrow pr-11";
 
-function SendDesign({ shot, lead, price, onClose, onFix }) {
+function SendDesign({ shot, lead, price, choices, onClose, onFix }) {
   const [values, setValues] = useState(() => ({
     name: lead?.name ?? "",
     phone: lead?.phone ?? "",
@@ -448,8 +481,12 @@ function SendDesign({ shot, lead, price, onClose, onFix }) {
               <span className="font-semibold tabular-nums text-ink">
                 {money(price.low)} – {money(price.high)}
               </span>
-              <br />
-              {labelOf(BOX_CHOICES, price.box)} boxes · {labelOf(DOOR_CHOICES, price.doors).toLowerCase()} doors
+              {choices && (
+                <>
+                  <br />
+                  {labelOf(choices.box, price.box)} boxes · {labelOf(choices.doors, price.doors).toLowerCase()} doors
+                </>
+              )}
             </p>
           )}
           {cabinets === 0 && (

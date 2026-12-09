@@ -325,7 +325,7 @@ function You({ flow }) {
           Best time to call
           <span className="font-sans text-[12.5px] font-normal text-muted">optional</span>
         </label>
-        <select id={best} value={flow.answers.best} onChange={flow.set("best")} className={`${INPUT} border-line appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22><path d=%22M5 8l5 5 5-5%22 fill=%22none%22 stroke=%22%234b3c30%22 stroke-width=%221.8%22/></svg>')] bg-[length:18px] bg-[position:right_14px_center] bg-no-repeat pr-11`}>
+        <select id={best} value={flow.answers.best} onChange={flow.set("best")} className={`${INPUT} border-line select-arrow pr-11`}>
           <option value="">Any time</option>
           {BEST_TIMES.map((t) => (
             <option key={t.value} value={t.value}>

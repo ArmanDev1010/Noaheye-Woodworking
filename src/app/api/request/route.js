@@ -3,7 +3,9 @@ import { FINISHES, ROOMS, STYLES, WHEN, titleOf } from "@/data/start";
 import { BEST_TIMES, checkContact, checkPlace, digitsOf } from "@/lib/fields";
 import { DELIVER, createLeadRef, leadText, readLeadRef } from "@/lib/leads";
 import { emailConfigured, sendShopEmail } from "@/lib/mail";
-import { MATERIAL_NAMES, estimate, money } from "@/lib/pricing";
+import { getPrices } from "@/lib/prices";
+import { estimate, money } from "@/lib/pricing/estimate";
+import { materialWords } from "@/lib/pricing/fields";
 
 // Two kinds of request:
 //   "project"  the "Start your project" form (Start/*): the answers and how
@@ -115,8 +117,9 @@ export async function POST(req) {
   if (lead.kind === "design" && body.design) {
     design = readSummary(body.design.summary);
     // the estimate they saw, worked out again here from what it went by
-    const e = estimate(body.design.price);
-    if (design && e.count) design.estimate = `${money(e.low)} – ${money(e.high)} (${MATERIAL_NAMES[e.box]}, ${MATERIAL_NAMES.front[e.doors]})`;
+    const prices = await getPrices();
+    const e = estimate(body.design.price, prices);
+    if (design && e.count) design.estimate = `${money(e.low)} – ${money(e.high)} (${materialWords(prices, e.box, e.doors)})`;
     attachments.push(...readImages(body.design.images));
     const data = JSON.stringify(body.design.room ?? null);
     if (data !== "null" && data.length <= MAX_DESIGN_CHARS) attachments.push({ filename: "design.json", content: data });

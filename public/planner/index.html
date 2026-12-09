@@ -199,11 +199,13 @@ html .inline-dim input,html .inline-dim span{font-family:var(--font-display)}
   html .nmat-row + .nmat-row{margin-top:10px}
   html .nmat-l{display:block;margin-bottom:6px;font-size:12.5px;font-weight:600;color:var(--muted)}
   html .nmat-opts{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--tile-line);border-radius:12px;overflow:hidden;background:var(--tile)}
-  html .nmat-opts button{min-height:38px;margin:0;border:0;border-radius:0;background:none;padding:0 6px;color:var(--muted);font-family:var(--font-body);font-weight:600;font-size:13px;box-shadow:none;cursor:pointer}
+  html .nmat-opts button{min-height:38px;margin:0;border:0;border-radius:0;background:none;padding:5px 6px;line-height:1.2;color:var(--muted);font-family:var(--font-body);font-weight:600;font-size:13px;box-shadow:none;cursor:pointer}
   html .nmat-opts button:hover{color:var(--ink)}
   html .nmat-opts button.on{background:var(--bark);color:var(--cream)}
   html .nmat-opts button:nth-child(even){border-left:1px solid var(--tile-line)}
   html .nmat-opts button:nth-child(n+3){border-top:1px solid var(--tile-line)}
+  html .nmat-opts button:last-child:nth-child(odd){grid-column:1/-1}
+  html .nmat[hidden]{display:none}
   html .qtabs{flex-wrap:wrap;overflow:visible;flex-basis:auto}
   html .qtabs button{background:var(--tile)}
   html .qtabs button.on{background:var(--bark)}
@@ -6050,10 +6052,14 @@ const nbNeeds = (c) => (shapeOf(c) ? "goes where two walls meet" : kindOf(c) ===
    price, over the drawing, has them on every screen. */
 (function pricing() {
   if (typeof save !== "function" || typeof refresh !== "function" || typeof rowHeights !== "function" || !window.noaheyeBridge) return;
-  const BOX = [["plywood", "Plywood"], ["melamine", "Melamine"]];
-  const DOORS = [["melamine", "Melamine"], ["painted", "Painted"], ["oak", "White oak"], ["walnut", "Walnut"]];
+  // The materials offered come from the website (its admin's price list,
+  // through setChoices); these stand in until then, and the sidebar's block
+  // waits for them.
+  let BOX = [["plywood", "Plywood"], ["melamine", "Melamine"]];
+  let DOORS = [["melamine", "Melamine"], ["painted", "Painted"], ["oak", "White oak"], ["walnut", "Walnut"]];
+  let DEF = { box: "plywood", doors: "painted" };
   const pick = (list, v, d) => (list.some(([k]) => k === v) ? v : d);
-  const mats = (r) => ({ box: pick(BOX, r && r.mat && r.mat.box, "plywood"), doors: pick(DOORS, r && r.mat && r.mat.doors, "painted") });
+  const mats = (r) => ({ box: pick(BOX, r && r.mat && r.mat.box, DEF.box), doors: pick(DOORS, r && r.mat && r.mat.doors, DEF.doors) });
 
   // whoever listens (the website) hears of each change, once per burst
   const ears = new Set();
@@ -6114,41 +6120,63 @@ const nbNeeds = (c) => (shapeOf(c) ? "goes where two walls meet" : kindOf(c) ===
       b.setAttribute("aria-pressed", on);
     });
   }
+  const make = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  };
+  // its buttons, for the materials offered now
+  function fillMats() {
+    if (!block) return;
+    block.replaceChildren(make("p", "nkick", "Materials"));
+    [["box", "Cabinet boxes", BOX], ["doors", "Doors and drawer fronts", DOORS]].forEach(([k, label, list]) => {
+      const group = make("div", "nmat-row");
+      group.setAttribute("role", "group");
+      group.setAttribute("aria-label", label);
+      group.appendChild(make("span", "nmat-l", label));
+      const opts = make("div", "nmat-opts");
+      list.forEach(([v, name]) => {
+        const b = make("button", null, name);
+        b.type = "button";
+        b.dataset.k = k;
+        b.dataset.v = v;
+        opts.appendChild(b);
+      });
+      group.appendChild(opts);
+      block.appendChild(group);
+    });
+    paintMats();
+  }
   try {
     const style = document.querySelector(".nstyle");
     if (style) {
-      const make = (tag, cls, text) => {
-        const e = document.createElement(tag);
-        if (cls) e.className = cls;
-        if (text != null) e.textContent = text;
-        return e;
-      };
       block = make("div", "nmat");
-      block.appendChild(make("p", "nkick", "Materials"));
-      [["box", "Cabinet boxes", BOX], ["doors", "Doors and drawer fronts", DOORS]].forEach(([k, label, list]) => {
-        const group = make("div", "nmat-row");
-        group.setAttribute("role", "group");
-        group.setAttribute("aria-label", label);
-        group.appendChild(make("span", "nmat-l", label));
-        const opts = make("div", "nmat-opts" + (list.length > 2 ? " four" : ""));
-        list.forEach(([v, name]) => {
-          const b = make("button", null, name);
-          b.type = "button";
-          b.dataset.k = k;
-          b.dataset.v = v;
-          opts.appendChild(b);
-        });
-        group.appendChild(opts);
-        block.appendChild(group);
-      });
+      block.hidden = true;
       style.after(block);
       block.addEventListener("click", (e) => {
         const b = e.target.closest("button[data-k]");
         if (b) setMaterials({ [b.dataset.k]: b.dataset.v });
       });
-      paintMats();
+      fillMats();
     }
   } catch (e) {}
+
+  // the website's list: { box: [{ value, label }], doors: [...], defaults }
+  function setChoices(c) {
+    const list = (a) => (Array.isArray(a) ? a.filter((x) => x && typeof x.value === "string" && x.value).map((x) => [x.value, String(x.label || x.value)]) : []);
+    const box = list(c && c.box), doors = list(c && c.doors);
+    if (!box.length || !doors.length) return;
+    BOX = box;
+    DOORS = doors;
+    const d = (c && c.defaults) || {};
+    DEF = { box: pick(BOX, d.box, BOX[0][0]), doors: pick(DOORS, d.doors, DOORS[0][0]) };
+    try {
+      fillMats();
+      if (block) block.hidden = false;
+    } catch (e) {}
+    tellEars();
+  }
   // a room opened, switched or started over: its own materials
   const hisRefresh = refresh;
   refresh = function () {
@@ -6161,6 +6189,7 @@ const nbNeeds = (c) => (shapeOf(c) ? "goes where two walls meet" : kindOf(c) ===
     priceInput,
     materials: () => mats(room()),
     setMaterials,
+    setChoices,
     onChange(fn) {
       ears.add(fn);
       return () => ears.delete(fn);
