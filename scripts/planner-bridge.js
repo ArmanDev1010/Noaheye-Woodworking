@@ -791,18 +791,20 @@ const nbNeeds = (c) => (shapeOf(c) ? "goes where two walls meet" : kindOf(c) ===
   };
 
   // ── where a thing fits: the nearest spot along its wall clear of everything ──
-  function others(r, it, isOp) {
+  // (opsOnly: a window or door clear of the other windows and doors alone)
+  function others(r, it, isOp, opsOnly) {
     const s = shapes(r);
+    if (opsOnly) return s.ops.filter((O) => O.it !== it);
     return isOp ? s.cabs.concat(s.ops.filter((O) => O.it !== it)) : s.cabs.filter((B) => B.it !== it).concat(s.ops, s.walls.filter((Wl) => Wl.it !== it.wall));
   }
   const blocked = (r, it, isOp, obs) => {
     const me = isOp ? opShape(r, it) : cabShape(r, it);
     return obs.find((B) => touch(me, B)) || null;
   };
-  function nearestFree(r, it, isOp, target) {
+  function nearestFree(r, it, isOp, target, opsOnly) {
     const L = wallLen(r, it.wall);
     if (it.W > L + EPS) return null;
-    const hi = Math.max(0, L - it.W), x0 = it.x, obs = others(r, it, isOp), sh = isOp ? null : shapeOf(it);
+    const hi = Math.max(0, L - it.W), x0 = it.x, obs = others(r, it, isOp, opsOnly), sh = isOp ? null : shapeOf(it);
     let cands;
     // a corner cabinet only fits into a corner
     if (sh === "L" || sh === "diag") cands = [0, hi];
@@ -841,7 +843,7 @@ const nbNeeds = (c) => (shapeOf(c) ? "goes where two walls meet" : kindOf(c) ===
     if (k.b) return `${cabName(k.a)} and ${cabName(k.b)} overlap`;
     if (k.a && k.op) return `${cabName(k.a)} ${k.op.kind === "door" ? "blocks" : "covers"} ${opName(k.op)} on ${sideName(k.op.wall)}`;
     if (k.a) return `${cabName(k.a)} goes into ${sideName(k.wall)}`;
-    return `${cap(opName(k.op))} and ${opName(k.op2)} overlap on ${sideName(k.op.wall)}`;
+    return `${k.op.kind === k.op2.kind ? `Two ${k.op.kind}s` : `${cap(opName(k.op))} and ${opName(k.op2)}`} overlap on ${sideName(k.op.wall)}`;
   }
   // what is in the way of it, in one overlap
   function inWay(k, it) {
@@ -852,7 +854,7 @@ const nbNeeds = (c) => (shapeOf(c) ? "goes where two walls meet" : kindOf(c) ===
     if (k.b) return "overlap " + cabName(k.a === it ? k.b : k.a);
     if (k.a && k.op) return k.a === it ? (k.op.kind === "door" ? "block " : "cover ") + opName(k.op) : "be behind " + cabName(k.a);
     if (k.a) return "go into " + sideName(k.wall);
-    return "overlap " + opName(k.op === it ? k.op2 : k.op);
+    { const o = k.op === it ? k.op2 : k.op; return "overlap " + (o.kind === it.kind ? "the other " + o.kind : opName(o)); }
   }
   function tell(text) {
     // after his own line for the same change, and a little longer
@@ -967,9 +969,17 @@ const nbNeeds = (c) => (shapeOf(c) ? "goes where two walls meet" : kindOf(c) ===
       tell(`${TYPES[bad.a.type].name} ${nbNeeds(bad.a)}, so it can't go on ${placeOf(bad.side)}. ${then === "added" ? "Nothing was added." : "It's back where it was."}`);
       return;
     }
+    // A window or door is part of the customer's room, put where theirs is
+    // (12-09): moved or sized, it stays there and what's in front of it is
+    // shown in red (the cabinet is what has to change); a new one still goes
+    // to the nearest open space first, as its spot isn't chosen yet. One
+    // window or door over another can't be, so that goes back as before.
+    const inFront = (k) => k.a && k.op && !k.fit && k.side == null; // a cabinet in front of it
+    const opsOnly = acted.every(isOp) && news.every(inFront);
+    const put = acted.map((it) => [it, it.x]);
     // something added or dragged slides to the nearest spot where it fits
     // (a hood stays over its range, so a range takes its hood along)
-    const slides = mode !== "exact" && acted.every((it) => /^(added|moved)$/.test(how.get(it.id)) && (isOp(it) || !isHoodish(it)));
+    const slides = mode !== "exact" && (!opsOnly || kind === "added") && acted.every((it) => /^(added|moved)$/.test(how.get(it.id)) && (isOp(it) || !isHoodish(it)));
     if (slides) {
       let ok = true;
       for (const it of acted) {
@@ -987,9 +997,27 @@ const nbNeeds = (c) => (shapeOf(c) ? "goes where two walls meet" : kindOf(c) ===
         }
       }
     }
+    if (acted.every(isOp) && (opsOnly || kind === "added")) {
+      put.forEach(([it, x]) => { it.x = x; });
+      // a new one over another window or door: the nearest spot clear of those
+      let ok = true;
+      if (!opsOnly) {
+        for (const it of acted) {
+          const x = nearestFree(r, it, true, it.x, true);
+          if (x == null) { ok = false; break; }
+          it.x = x;
+        }
+      }
+      if (ok && fresh().every(inFront)) {
+        const k = fresh().find((c) => c.a && c.op);
+        if (k) tell(`${cap(OPDEF[k.op.kind].name)} ${{ added: "added", moved: "moved", sized: "resized" }[kind] || "placed"}. ${cabName(k.a)} ${k.op.kind === "door" ? "blocks" : "covers"} it, shown in red.`);
+        else if (!opsOnly) tell(`${cap(OPDEF[lead.kind].name)} added on ${side}, in the nearest open space`);
+        return;
+      }
+    }
     // otherwise the change is taken back
     takeBack();
-    const name = nameNow(), why = whyNow();
+    const name = leadOp ? opName(lead) : nameNow(), why = whyNow(); // after a colon
     tell(
       kind === "added" ? `No room on ${side} for ${what}: it would ${why}`
         : kind === "carried" ? `No room for the island there: ${name} would ${why}`
