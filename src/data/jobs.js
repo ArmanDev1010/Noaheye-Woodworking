@@ -6,8 +6,21 @@
 // `title` and `detail` are read from the photos: his to check.
 // `focus`: the object-position that keeps the cabinets in a cropped frame.
 // `hero`: big enough for the homepage's frame (the two 640px ones are soft
-// there; they wait for a smaller use).
+// there; they wait for a smaller use). The first is from the photos he sent
+// through Dropbox (12-10: IMG_1095, the homepage's hero since; colors turned
+// to sRGB, its location data taken out).
 export const JOBS = [
+  {
+    id: "white-charcoal",
+    src: "/images/jobs/white-charcoal-kitchen.jpg",
+    width: 4032,
+    height: 3024,
+    title: "White and charcoal kitchen",
+    detail: "Handleless charcoal drawers, white wall cabinets to the ceiling and a waterfall island",
+    alt: "A kitchen with white wall cabinets to the ceiling, charcoal handleless drawers, a white stone waterfall island under three crystal pendants, and a herringbone oak floor",
+    focus: "50% 50%",
+    hero: true,
+  },
   {
     id: "black-gloss",
     src: "/images/jobs/black-gloss-kitchen.jpg",

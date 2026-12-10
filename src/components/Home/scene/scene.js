@@ -2,52 +2,55 @@
 // with animations… very very creative", "we can do 3d but I also want to see
 // real images… from those it can turn into a real image from our projects",
 // "the animations dont make it take a while… like LeTara or Vista", "people
-// can see the progress"): one of his kitchens, the walnut chevron one, made
-// in front of you the way his shop makes it, and then it's his photo of it.
+// can see the progress"): one of his kitchens made in front of you the way
+// his shop makes it, and then it's his photo of it. Since 12-10 the white
+// and charcoal one with the island (the user: "Pick the best photo from
+// there and lets replace the Hero photo with that").
 //
 //   DRAWN      on the dark, a fine line drawing of it draws itself, box by
 //              box, with its dimensions as a shop drawing gives them
 //   CUT        a router's bright point runs round each part, the part is
 //              there behind it in birch plywood, and the parts close in
-//   BUILT      the fronts go on (walnut laid in a chevron, matte gray),
-//              the stone comes down, the lights come on in the channels
+//   BUILT      the fronts go on (white wall cabinets, charcoal drawers),
+//              the stone comes down, the pendants come on over the island
 //   INSTALLED  the photo comes up through it: the same kitchen, from the
 //              same place, as he photographed it in the client's home
 //
 // It lands on the photo because it's seen through the photo's own camera:
-// PHOTO's position, direction and lens were solved, with the kitchen's sizes
-// (kitchen.js), from points read off the photo (12-05: its doors' corners,
-// the lit channels, the seams, the floor line; 3.5 px rms over 1080 px).
-// While it's being made the camera comes in to that place from further
-// back, keeping the kitchen's middle in view, and it arrives as the photo
-// does. Two canvases: the kitchen (drawScene; the player fades it out over
-// the photo) and the lines over it (drawLines: the drawing, its dimensions,
-// the cuts), which stay a moment over the photo before they go.
+// PHOTO's position, direction, roll and lens were solved, with the kitchen's
+// sizes (kitchen.js), from edges and corners read off the photo (12-10: the
+// island, the counters, the wall cabinets' seams, the hood, the window, the
+// pendants; lines within 1-3 px of 4032). While it's being made the camera
+// comes in to that place from further back, keeping the kitchen's middle in
+// view, and it arrives as the photo does. Two canvases: the kitchen
+// (drawScene; the player fades it out over the photo) and the lines over it
+// (drawLines: the drawing, its dimensions, the cuts), the ones the photo
+// shows staying a moment over it before they go.
 
-import { CABINETS, CEILING, COUNTER, FRONTS, LEDS, RUN_END, SIZE, SPLASH, TRIM, box } from "./kitchen";
+import { BACK, CABINETS, CEILING, COUNTERS, FRONTS, ISLAND_STONE, OUT, PENDANTS, SIZE, SPLASHES, TRIM, WINDOW_PANE, box } from "./kitchen";
 
 // ---- the photo and its camera ---------------------------------------------------
-// `src` is his Instagram photo (1080 x 1920, 90 KB), soft on a big screen:
-// the user is asking Tigran for his original files (12-05). The same photo
-// at a higher resolution only needs `width`/`height` here (the numbers below
-// are in this one's px: scale them); a different photo needs the camera and
-// kitchen.js solved again.
+// `src` is his photo (an iPhone's main lens, 4032 x 3024), colors turned to
+// sRGB and its location data taken out (12-10). A different photo needs the
+// camera and kitchen.js solved again.
 export const PHOTO = {
-  src: "/images/jobs/walnut-chevron-kitchen.jpg",
-  width: 1080,
-  height: 1920,
+  src: "/images/jobs/white-charcoal-kitchen.jpg",
+  width: 4032,
+  height: 3024,
   // what a cropped frame keeps in view (photo px): beside the words, the
-  // doors' foot, the stone and the lit channels; behind them (a phone, a
-  // tablet), the right of it, with the tall's edge
-  focus: { beside: [540, 1030], behind: [610, 900] },
-  // the camera (scene inches, degrees) and its lens (photo px: the focal
-  // length and where the lens's axis meets the photo; it was cropped)
-  pos: [21.54, 70.34, 68.78],
-  yaw: -29.29,
-  pitch: 3.74,
-  f: 652.6,
-  ox: 849.1,
-  oy: 702.1,
+  // island and the wall behind it; behind them (a phone, a tablet), the
+  // island's end, the hood and the pendants
+  focus: { beside: [2150, 1450], behind: [2100, 1350] },
+  // the camera (scene inches, degrees; roll turns the picture about the
+  // lens's axis) and its lens (photo px: the focal length and where the
+  // lens's axis meets the photo)
+  pos: [-41.92, 50.89, 138.49],
+  yaw: -53.93,
+  pitch: 8.664,
+  roll: -3.988,
+  f: 2793.5,
+  ox: 1897.9,
+  oy: 1508.4,
 };
 
 // How the photo covers a box of `w` x `h` (CSS px), kept on `focus`: the
@@ -75,6 +78,7 @@ const inOut = (k) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
 const mix = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
 const rgba = (c, a = 1) => `rgba(${Math.round(clamp(c[0], 0, 255))},${Math.round(clamp(c[1], 0, 255))},${Math.round(clamp(c[2], 0, 255))},${clamp(a)})`;
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const scaled = (v, k) => v.map((x) => x * k);
 function rng(seed) {
   let s = seed >>> 0;
   return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
@@ -90,27 +94,36 @@ const C = {
   birch: [214, 186, 146],
   ply: [150, 116, 78], // a plywood edge's layers
   band: [40, 37, 36], // a box's edges once its fronts go on
-  matte: [95, 94, 93],
-  walnut: [127, 81, 60],
-  walnutDark: [74, 42, 27],
-  walnutLight: [184, 128, 92],
-  tall: [92, 87, 84],
-  soffit: [48, 45, 51],
-  marble: [28, 30, 35],
-  vein: [228, 226, 222],
-  channel: [20, 19, 19],
-  wall: [26, 22, 24],
-  floor: [172, 159, 152],
-  ceiling: [167, 172, 177],
-  led: [255, 214, 160],
+  white: [201, 199, 195],
+  charcoal: [52, 55, 59],
+  hood: [56, 57, 60],
+  liner: [92, 93, 94],
+  range: [30, 30, 33],
+  grate: [16, 16, 18],
+  fridge: [13, 14, 17],
+  marble: [180, 177, 172],
+  vein: [112, 113, 120],
+  channel: [14, 14, 16],
+  wall: [160, 162, 165],
+  floor: [140, 117, 96],
+  ceiling: [150, 151, 153],
+  glass: [214, 222, 226],
+  frame: [226, 226, 224],
+  crystal: [196, 199, 202],
+  glow: [255, 222, 176],
 };
 const LOOKS = {
-  matte: C.matte,
-  walnut: C.walnut,
-  tall: C.tall,
-  soffit: C.soffit,
-  channel: C.channel,
+  white: C.white,
+  charcoal: C.charcoal,
+  hood: C.hood,
+  liner: C.liner,
+  range: C.range,
+  grate: C.grate,
+  fridge: C.fridge,
   marble: C.marble,
+  channel: C.channel,
+  window: C.frame,
+  crystal: C.crystal,
 };
 
 // ---- the timeline (t, 0-1) --------------------------------------------------------
@@ -122,10 +135,10 @@ const ROOM = [0.34, 0.56];
 const SPLASH_IN = [0.38, 0.47];
 const TRIM_IN = [0.4, 0.48];
 const COUNTER_IN = [0.42, 0.5];
+const ISLAND_IN = [0.47, 0.55];
 const FRONTS_AT = 0.38;
 const FRONTS_SPREAD = 0.13;
 const LIGHTS = [0.5, 0.58];
-const SWEEP = [0.48, 0.58];
 const MOVE_END = 0.62;
 export const PHOTO_AT = 0.6;
 const PHOTO_IN = [PHOTO_AT, 0.8];
@@ -138,20 +151,29 @@ export const zoomAt = (t, calm) => 1 + (calm ? 0.02 : 0.05) * (1 - out3(span(t, 
 
 // ---- the camera --------------------------------------------------------------------
 // It starts back, up and to the right of the photo's place and comes in,
-// keeping the kitchen's middle (MIDDLE) at `place.aim` (fractions of the
-// picture: clear of the words), then where the photo has it.
-const MIDDLE = [40, 52, 12];
-const FROM = [18, 12, 46];
+// keeping the kitchen's middle (MIDDLE: over the island, toward the hood) at
+// `place.aim` (fractions of the picture: clear of the words), then where the
+// photo has it.
+const MIDDLE = [100, 46, 60];
+const FROM = (() => {
+  const sy = Math.sin(PHOTO.yaw * RAD);
+  const cy = Math.cos(PHOTO.yaw * RAD);
+  const back = [sy, 0, cy]; // level, away from where it looks
+  const right = [cy, 0, -sy];
+  return [0, 1, 2].map((i) => 46 * back[i] + 18 * right[i] + (i === 1 ? 12 : 0));
+})();
 
 function lens(place) {
   return { f: PHOTO.f * place.s, ox: place.x + PHOTO.ox * place.s, oy: place.y + PHOTO.oy * place.s };
 }
 
-function camera({ pos, yaw, pitch }, L) {
+function camera({ pos, yaw, pitch, roll }, L) {
   const cy = Math.cos(yaw * RAD);
   const sy = Math.sin(yaw * RAD);
   const cp = Math.cos(pitch * RAD);
   const sp = Math.sin(pitch * RAD);
+  const cr = Math.cos(roll * RAD);
+  const sr = Math.sin(roll * RAD);
   const fw = [-sy * cp, -sp, -cy * cp];
   const right = [cy, 0, -sy];
   const up = [-sy * sp, cp, -cy * sp];
@@ -161,15 +183,22 @@ function camera({ pos, yaw, pitch }, L) {
     const dz = z - pos[2];
     const depth = Math.max(1, dx * fw[0] + dy * fw[1] + dz * fw[2]);
     const k = L.f / depth;
-    return [L.ox + (dx * right[0] + dz * right[2]) * k, L.oy - (dx * up[0] + dy * up[1] + dz * up[2]) * k, depth];
+    const X = (dx * right[0] + dz * right[2]) * k;
+    const Y = (dx * up[0] + dy * up[1] + dz * up[2]) * k;
+    return [L.ox + X * cr + Y * sr, L.oy + X * sr - Y * cr, depth];
   };
-  return { pos, P };
+  return { pos, fw, P };
 }
 
 // the direction that shows `target` `du`, `dv` photo px from the lens's axis
+// (the offsets turned back by the roll first)
 function aim(pos, target, du, dv) {
+  const cr = Math.cos(PHOTO.roll * RAD);
+  const sr = Math.sin(PHOTO.roll * RAD);
+  const X = du * cr + dv * sr;
+  const Y = -du * sr + dv * cr;
   const d = [target[0] - pos[0], target[1] - pos[1], target[2] - pos[2]];
-  return [Math.atan2(-d[0], -d[2]) / RAD + Math.atan(du / PHOTO.f) / RAD, Math.atan2(-d[1], Math.hypot(d[0], d[2])) / RAD - Math.atan(dv / PHOTO.f) / RAD];
+  return [Math.atan2(-d[0], -d[2]) / RAD + Math.atan(X / PHOTO.f) / RAD, Math.atan2(-d[1], Math.hypot(d[0], d[2])) / RAD - Math.atan(Y / PHOTO.f) / RAD];
 }
 const PHOTO_CAM = camera(PHOTO, { f: PHOTO.f, ox: PHOTO.ox, oy: PHOTO.oy });
 const MIDDLE_IN_PHOTO = PHOTO_CAM.P(...MIDDLE);
@@ -191,7 +220,7 @@ function poseAt(t, place, view, calm) {
   const su = lerp(cu, MIDDLE_IN_PHOTO[0], k);
   const sv = lerp(cv, MIDDLE_IN_PHOTO[1], k);
   const [yaw, pitch] = aim(pos, MIDDLE, su - PHOTO.ox, sv - PHOTO.oy);
-  return { pos, yaw: yaw + AIM_FIX[0] * k, pitch: pitch + AIM_FIX[1] * k };
+  return { pos, yaw: yaw + AIM_FIX[0] * k, pitch: pitch + AIM_FIX[1] * k, roll: PHOTO.roll };
 }
 
 const cornersOf = (b) => [
@@ -204,6 +233,33 @@ const cornersOf = (b) => [
   [b.x1, b.y1, b.z1],
   [b.x0, b.y1, b.z1],
 ];
+// the same as seen from the box's own front (facing n): its back four, then
+// its front four, each from the bottom left
+function cornersFacing(b, n) {
+  if (n[0] < 0)
+    return [
+      [b.x1, b.y0, b.z0],
+      [b.x1, b.y0, b.z1],
+      [b.x1, b.y1, b.z1],
+      [b.x1, b.y1, b.z0],
+      [b.x0, b.y0, b.z0],
+      [b.x0, b.y0, b.z1],
+      [b.x0, b.y1, b.z1],
+      [b.x0, b.y1, b.z0],
+    ];
+  if (n[2] < 0)
+    return [
+      [b.x0, b.y0, b.z1],
+      [b.x1, b.y0, b.z1],
+      [b.x1, b.y1, b.z1],
+      [b.x0, b.y1, b.z1],
+      [b.x0, b.y0, b.z0],
+      [b.x1, b.y0, b.z0],
+      [b.x1, b.y1, b.z0],
+      [b.x0, b.y1, b.z0],
+    ];
+  return cornersOf(b);
+}
 
 // ---- faces and light ----------------------------------------------------------------
 // A box's faces: the outward normal, and the corners in order u0v0, u1v0,
@@ -216,13 +272,12 @@ const FACES = [
   [[0, -1, 0], (b) => [[b.x0, b.y0, b.z0], [b.x1, b.y0, b.z0], [b.x1, b.y0, b.z1], [b.x0, b.y0, b.z1]]],
   [[0, 0, -1], (b) => [[b.x1, b.y0, b.z0], [b.x0, b.y0, b.z0], [b.x0, b.y1, b.z0], [b.x1, b.y1, b.z0]]],
 ];
-const FRONT = FACES[0];
-const TOP = FACES[2];
-
-// the light as the photo has it: soft, from the room in front and to the
-// right, so the tall's side turned to the camera is the darker
+// the light as the photo has it: daylight and the ceiling's lights, from
+// above and from the window wall, so the tops are the brightest, the left
+// wall's fronts next, the faces turned to the camera from the back wall a
+// little darker
 const LIGHT = (() => {
-  const v = [0.3, 0.55, 0.78];
+  const v = [-0.35, 0.8, 0.5];
   const l = Math.hypot(...v);
   return v.map((x) => x / l);
 })();
@@ -230,10 +285,8 @@ const lit = (n) => 0.52 + 0.48 * Math.max(0, dot(n, LIGHT));
 const FRONT_LIT = lit([0, 0, 1]);
 const shade = (c, n) => c.map((v) => v * (lit(n) / FRONT_LIT));
 
-// the ceiling light the walnut reflects, above the camera and to its left
-const SOFTBOX = [0, 150, 120];
-
 const facing = (G, n, c) => dot(n, [G.pos[0] - c[0], G.pos[1] - c[1], G.pos[2] - c[2]]) > 0;
+const sameDir = (a, b) => a && b && a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
 // a point on a face, `a` of the way across it and `b` up it
 const at = (c, a, b) => [0, 1, 2].map((i) => c[0][i] + a * (c[1][i] - c[0][i]) + b * (c[3][i] - c[0][i]));
 const moved = (b, [dx, dy, dz]) => box(b.x0 + dx, b.x1 + dx, b.y0 + dy, b.y1 + dy, b.z0 + dz, b.z1 + dz);
@@ -242,9 +295,7 @@ const away = (G, b) => {
   const c = centre(b);
   return Math.hypot(c[0] - G.pos[0], c[1] - G.pos[1], c[2] - G.pos[2]);
 };
-// the tall stands at the far end from wherever the camera is: drawn first
-const isTall = (b) => b.x0 >= RUN_END - 0.01;
-const order = (G) => (a, b) => isTall(b.b) - isTall(a.b) || away(G, b.b) - away(G, a.b);
+const lengthOf = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
 
 function outline(ctx, pts) {
   ctx.beginPath();
@@ -257,9 +308,83 @@ const segment = (ctx, a, b) => {
   ctx.lineTo(b[0], b[1]);
 };
 
+// ---- what's in front of what ------------------------------------------------------
+// The painter's order for boxes in an L and an island: two boxes apart along
+// an axis, with the eye on one's side of the gap, that one can hide the
+// other and not the other way round, so the other is drawn first. Pairs
+// that overlap on screen are ordered so; the rest (and any pair that
+// touches nothing, a part still closing in) by distance, the farthest first.
+const AXES = [
+  ["x0", "x1"],
+  ["y0", "y1"],
+  ["z0", "z1"],
+];
+function nearer(A, B, eye) {
+  for (let i = 0; i < 3; i++) {
+    const [lo, hi] = AXES[i];
+    if (A[hi] <= B[lo] + 1e-6) {
+      if (eye[i] >= B[lo]) return 1;
+      if (eye[i] <= A[hi]) return -1;
+    } else if (B[hi] <= A[lo] + 1e-6) {
+      if (eye[i] >= A[lo]) return -1;
+      if (eye[i] <= B[hi]) return 1;
+    }
+  }
+  return 0;
+}
+
+function backToFront(G, items) {
+  const n = items.length;
+  for (const it of items) {
+    let x0 = Infinity;
+    let y0 = Infinity;
+    let x1 = -Infinity;
+    let y1 = -Infinity;
+    for (const q of cornersOf(it.b)) {
+      const [u, v] = G.P(...q);
+      if (u < x0) x0 = u;
+      if (u > x1) x1 = u;
+      if (v < y0) y0 = v;
+      if (v > y1) y1 = v;
+    }
+    it.sb = [x0, y0, x1, y1];
+    it.far = away(G, it.b);
+  }
+  const after = Array.from({ length: n }, () => []);
+  const need = new Int32Array(n);
+  for (let i = 0; i < n; i++) {
+    const A = items[i];
+    for (let j = i + 1; j < n; j++) {
+      const B = items[j];
+      if (A.sb[2] < B.sb[0] || B.sb[2] < A.sb[0] || A.sb[3] < B.sb[1] || B.sb[3] < A.sb[1]) continue;
+      const r = nearer(A.b, B.b, G.pos);
+      if (r > 0) {
+        after[i].push(j);
+        need[j]++;
+      } else if (r < 0) {
+        after[j].push(i);
+        need[i]++;
+      }
+    }
+  }
+  // the farthest of those with nothing left behind them; a loop (rare) is
+  // broken at its farthest
+  const done = new Uint8Array(n);
+  const order = [];
+  for (let k = 0; k < n; k++) {
+    let pick = -1;
+    for (let i = 0; i < n; i++) if (!done[i] && need[i] === 0 && (pick < 0 || items[i].far > items[pick].far)) pick = i;
+    if (pick < 0) for (let i = 0; i < n; i++) if (!done[i] && (pick < 0 || items[i].far > items[pick].far)) pick = i;
+    done[pick] = 1;
+    order.push(items[pick]);
+    for (const j of after[pick]) need[j]--;
+  }
+  return order;
+}
+
 // ---- a box, face by face --------------------------------------------------------------
 // `look` names its material; `color` overrides it (the plywood as it warms,
-// cools and darkens); `grain` (walnut) the way its grain runs.
+// cools and darkens); `n` is a front's face (where its finish shows).
 function drawBox(G, b, look, alpha, extra = {}) {
   if (alpha <= 0.002) return;
   for (const face of FACES) {
@@ -276,20 +401,20 @@ function drawBox(G, b, look, alpha, extra = {}) {
 }
 
 function paintDetail(G, face, c, pts, b, look, alpha, extra) {
-  const isFront = face === FRONT;
+  const [n] = face;
+  const isFront = sameDir(n, extra.n);
   if (look === "ply") plyEdge(G, c, pts, alpha, extra.edge ?? 1);
-  else if (look === "walnut" && isFront) {
-    grain(G, c, pts, b, alpha, extra.grain ?? 1);
-    sheen(G, face, c, pts, b, alpha, 0.1);
-  } else if ((look === "matte" || look === "tall") && isFront) soft(G, c, pts, alpha, 0.05);
-  else if (look === "marble" && (isFront || face === TOP)) veins(G, c, pts, b, alpha, face === TOP);
+  else if ((look === "white" || look === "charcoal") && isFront) soft(G, c, pts, alpha, look === "white" ? 0.06 : 0.05);
+  else if (look === "fridge" && isFront) gloss(G, c, pts, alpha);
+  else if (look === "marble") veins(G, face, c, pts, b, alpha);
+  else if (look === "window" && n[0] < 0) pane(G, alpha);
 }
 
 // a plywood edge: its layers, as fine lines along it, where it's wide
 // enough on screen to show them
 function plyEdge(G, c, pts, alpha, k) {
-  const lu = Math.hypot(...[0, 1, 2].map((i) => c[1][i] - c[0][i]));
-  const lv = Math.hypot(...[0, 1, 2].map((i) => c[3][i] - c[0][i]));
+  const lu = lengthOf(c[0], c[1]);
+  const lv = lengthOf(c[0], c[3]);
   const thinU = lu <= 1;
   if (!(thinU || lv <= 1) || Math.max(lu, lv) < 3) return;
   const across = thinU ? Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) : Math.hypot(pts[3][0] - pts[0][0], pts[3][1] - pts[0][1]);
@@ -318,106 +443,54 @@ function soft(G, c, pts, alpha, k) {
   ctx.fill();
 }
 
-// A lacquered front's sheen: the ceiling light's reflection, a soft band
-// where the face mirrors it back to the camera (so it slides across the
-// fronts as the camera comes in).
-function sheen(G, face, c, pts, b, alpha, k) {
+// the fridge's black glass: the room's light lying across it, brighter at
+// the top and toward the window
+function gloss(G, c, pts, alpha) {
   const { ctx } = G;
-  const [n] = face;
-  if (n[2] === 0) return;
-  const plane = n[2] > 0 ? b.z1 : b.z0;
-  const mirror = [SOFTBOX[0], SOFTBOX[1], 2 * plane - SOFTBOX[2]];
-  const s = (plane - G.pos[2]) / (mirror[2] - G.pos[2]);
-  const hit = G.pos.map((p, i) => p + s * (mirror[i] - p));
-  const along = (hit[0] - b.x0) / (b.x1 - b.x0);
-  const width = 30 / (b.x1 - b.x0);
-  if (along < -width || along > 1 + width) return;
-  const a = G.P(...at(c, 0, 0.5));
-  const z = G.P(...at(c, 1, 0.5));
+  const a = G.P(...at(c, 0, 1));
+  const z = G.P(...at(c, 1, 0));
   const g = ctx.createLinearGradient(a[0], a[1], z[0], z[1]);
-  const stop = (f, o) => g.addColorStop(clamp(f), `rgba(255,250,244,${o * alpha})`);
-  stop(along - width, 0);
-  stop(along - width * 0.35, k * 0.6);
-  stop(along, k);
-  stop(along + width * 0.35, k * 0.6);
-  stop(along + width, 0);
+  g.addColorStop(0, `rgba(190,200,214,${0.14 * alpha})`);
+  g.addColorStop(0.45, `rgba(190,200,214,${0.04 * alpha})`);
+  g.addColorStop(1, "rgba(190,200,214,0)");
   ctx.fillStyle = g;
   outline(ctx, pts);
   ctx.fill();
 }
 
-// Walnut, laid in a chevron: the grain runs at 45°, one way on a pair's
-// left door and the other on its right, so the pair meets in a V. Long fine
-// lines, darker and lighter, a little wavy.
-function grain(G, c, pts, b, alpha, dir) {
-  const { ctx } = G;
-  const w = b.x1 - b.x0;
-  const h = b.y1 - b.y0;
-  const scale = Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) / w; // px per inch
-  const rand = rng(Math.round(b.x0 * 13 + b.y0 * 7));
-  const local = (x, y) => G.P(...at(c, x / w, y / h));
-  ctx.save();
-  outline(ctx, pts);
-  ctx.clip();
-  // the figure: broad soft bands
-  for (let s = -h; s < w + h; s += 4.5) {
-    const k = rand();
-    if (k > 0.6) continue;
-    ctx.beginPath();
-    segment(ctx, local(s + dir * -2, -2), local(s + dir * (h + 2), h + 2));
-    ctx.strokeStyle = rgba(k < 0.32 ? C.walnutDark : C.walnutLight, (k < 0.32 ? 0.26 : 0.14) * alpha);
-    ctx.lineWidth = Math.max(1, 2.2 * scale);
-    ctx.stroke();
-  }
-  const dark = new Path2D();
-  const light = new Path2D();
-  for (let s = -h - 2; s < w + h + 2; s += 0.8) {
-    const k = rand();
-    if (k > 0.8) continue;
-    const bend = (rand() - 0.5) * 1.4;
-    const p0 = local(s + dir * -2, -2);
-    const pm = local(s + bend + dir * (h / 2), h / 2);
-    const p1 = local(s + dir * (h + 2), h + 2);
-    const path = k < 0.55 ? dark : light;
-    path.moveTo(p0[0], p0[1]);
-    path.quadraticCurveTo(2 * pm[0] - (p0[0] + p1[0]) / 2, 2 * pm[1] - (p0[1] + p1[1]) / 2, p1[0], p1[1]);
-  }
-  ctx.lineWidth = Math.max(0.5, 0.12 * scale);
-  ctx.strokeStyle = rgba(C.walnutDark, 0.42 * alpha);
-  ctx.stroke(dark);
-  ctx.strokeStyle = rgba(C.walnutLight, 0.22 * alpha);
-  ctx.stroke(light);
-  ctx.restore();
+// White stone with gray veins wandering across it: each face its own, the
+// same every frame (seeded by where the face is).
+const VEINS = new Map();
+function veinsOf(key, w, h) {
+  if (VEINS.has(key)) return VEINS.get(key);
+  let seed = 7;
+  for (let i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) >>> 0;
+  const rand = rng(seed);
+  const count = Math.round(clamp((w * h) / 420, 1, 10));
+  const set = Array.from({ length: count }, () => {
+    let x = rand() * w;
+    let y = rand() * h;
+    let angle = (rand() < 0.5 ? 1 : -1) * (0.5 + rand() * 0.8) + (rand() < 0.5 ? 0 : Math.PI);
+    const pts = [[x, y]];
+    const steps = 8 + Math.floor(rand() * 18);
+    for (let i = 0; i < steps; i++) {
+      angle += (rand() - 0.5) * 0.8;
+      x += Math.cos(angle) * 3;
+      y += Math.sin(angle) * 3;
+      pts.push([x, y]);
+    }
+    return { pts, w: 0.5 + rand() * 1.1, o: 0.3 + rand() * 0.5 };
+  });
+  VEINS.set(key, set);
+  return set;
 }
 
-// Black stone with white veins, wandering across it.
-const VEINS = (() => {
-  const make = (seed, w, h, count) => {
-    const rand = rng(seed);
-    return Array.from({ length: count }, () => {
-      let x = rand() * w;
-      let y = rand() < 0.5 ? 0 : h * rand();
-      let angle = (rand() < 0.5 ? 1 : -1) * (0.35 + rand() * 0.6) + (rand() < 0.5 ? 0 : Math.PI);
-      const pts = [[x, y]];
-      const steps = 10 + Math.floor(rand() * 16);
-      for (let i = 0; i < steps; i++) {
-        angle += (rand() - 0.5) * 0.7;
-        x += Math.cos(angle) * 3.2;
-        y += Math.sin(angle) * 3.2;
-        pts.push([x, y]);
-      }
-      return { pts, w: 0.6 + rand() * 0.9, o: 0.35 + rand() * 0.45 };
-    });
-  };
-  return { splash: make(7, RUN_END, 25, 9), top: make(19, RUN_END, 25, 7) };
-})();
-
-function veins(G, c, pts, b, alpha, isTop) {
+function veins(G, face, c, pts, b, alpha) {
+  const w = lengthOf(c[0], c[1]);
+  const h = lengthOf(c[0], c[3]);
+  if (w < 5 || h < 5) return;
   const { ctx } = G;
-  const w = b.x1 - b.x0;
-  const h = isTop ? b.z1 - b.z0 : b.y1 - b.y0;
-  if (!isTop && h < 5) return;
-  const set = isTop ? VEINS.top : VEINS.splash;
+  const set = veinsOf(`${face[0].join()}|${Math.round(b.x0)},${Math.round(b.y0)},${Math.round(b.z0)}`, w, h);
   const scale = Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) / w;
   ctx.save();
   outline(ctx, pts);
@@ -429,14 +502,45 @@ function veins(G, c, pts, b, alpha, isTop) {
       if (i) ctx.lineTo(p[0], p[1]);
       else ctx.moveTo(p[0], p[1]);
     });
-    ctx.strokeStyle = rgba(C.vein, 0.1 * v.o * alpha);
-    ctx.lineWidth = Math.max(1.2, 1.1 * v.w * scale);
+    ctx.strokeStyle = rgba(C.vein, 0.08 * v.o * alpha);
+    ctx.lineWidth = Math.max(1.2, 1.2 * v.w * scale);
     ctx.stroke();
-    ctx.strokeStyle = rgba(C.vein, 0.55 * v.o * alpha);
-    ctx.lineWidth = Math.max(0.5, 0.16 * v.w * scale);
+    ctx.strokeStyle = rgba(C.vein, 0.5 * v.o * alpha);
+    ctx.lineWidth = Math.max(0.5, 0.18 * v.w * scale);
     ctx.stroke();
   }
   ctx.restore();
+}
+
+// the window's glass, the slider's middle and the grilles, on its face
+function pane(G, alpha) {
+  const { ctx } = G;
+  const x = WINDOW_PANE.frame.x0;
+  const { glass, stiles, bars } = WINDOW_PANE;
+  const rect = (y0, y1, z0, z1) =>
+    outline(
+      ctx,
+      [
+        [x, y0, z0],
+        [x, y0, z1],
+        [x, y1, z1],
+        [x, y1, z0],
+      ].map((p) => G.P(...p)),
+    );
+  rect(glass.y[0], glass.y[1], glass.z[0], glass.z[1]);
+  ctx.fillStyle = rgba(C.glass, alpha);
+  ctx.fill();
+  ctx.fillStyle = rgba(C.frame, alpha);
+  for (const z of stiles) {
+    rect(glass.y[0], glass.y[1], z - 1.3, z + 1.3);
+    ctx.fill();
+  }
+  ctx.beginPath();
+  for (const y of bars.y) segment(ctx, G.P(x, y, glass.z[0]), G.P(x, y, glass.z[1]));
+  for (const z of bars.z) segment(ctx, G.P(x, glass.y[0], z), G.P(x, glass.y[1], z));
+  ctx.strokeStyle = rgba(C.frame, alpha);
+  ctx.lineWidth = Math.max(1, G.unit * 0.7);
+  ctx.stroke();
 }
 
 // ---- the passes -----------------------------------------------------------------------
@@ -449,10 +553,18 @@ function partAt(c, p, j, t, calm) {
   return { s, close, b: moved(p.box, p.from.map((v) => v * reach * (1 - close))) };
 }
 
+// A base cabinet's box, once its fronts and the stone are all on, doesn't
+// show at all (its fronts before it, the stone over it, its neighbours, the
+// waterfalls and the range at the ends): from then it isn't drawn.
+const HIDDEN_FROM = new Map(
+  CABINETS.filter((c) => c.kind === "base").map((c) => [c, Math.max(BAND[1], FRONTS_AT + (c.turn + 0.05) * FRONTS_SPREAD + 0.07, c.run === "island" ? ISLAND_IN[1] : COUNTER_IN[1])]),
+);
+
 function carcassParts(t, calm) {
   const parts = [];
   const band = smooth(span(t, BAND[0], BAND[1]));
   for (const c of CABINETS) {
+    if (t >= (HIDDEN_FROM.get(c) ?? 2)) continue;
     c.panels.forEach((p, j) => {
       const { s, b } = partAt(c, p, j, t, calm);
       if (t <= s) return;
@@ -476,7 +588,12 @@ function drawCuts(G, t, calm) {
       // its broad face, the one turned to the camera
       const dims = [b.x1 - b.x0, b.y1 - b.y0, b.z1 - b.z0];
       const thin = dims.indexOf(Math.min(...dims));
-      const face = thin === 0 ? FACES[3] : thin === 1 ? FACES[2] : FACES[0];
+      const [one, other] = [
+        [FACES[1], FACES[3]],
+        [FACES[2], FACES[4]],
+        [FACES[0], FACES[5]],
+      ][thin];
+      const face = facing(G, one[0], one[1](b)[0]) ? one : other;
       const corners = face[1](b).map((q) => G.P(...q));
       const lengths = corners.map((q, i) => Math.hypot(corners[(i + 1) % 4][0] - q[0], corners[(i + 1) % 4][1] - q[1]));
       let left = cut * lengths.reduce((a, v) => a + v, 0);
@@ -510,56 +627,177 @@ function drawCuts(G, t, calm) {
   }
 }
 
-// The drawing: each box's edges, growing out from its front corner, and
-// each front's outline; the counter and the band over the wall cabinets.
+// ---- the drawing ----------------------------------------------------------------------
+// Each box's edges, growing out from its front corner, and each front's
+// outline; the stone, the hood.
 const EDGES = [
   [[4, 5], [4, 7], [4, 0]],
   [[5, 6], [5, 1], [7, 6], [7, 3], [0, 1], [0, 3]],
   [[6, 2], [1, 2], [3, 2]],
 ];
+const HOOD = TRIM.find((p) => p.look === "hood").box;
 const WIRES = [
-  ...CABINETS.map((c) => ({ b: box(c.x0, c.x1, c.y0, c.y1, 0, c.d), at: c.turn * WIRES_SPREAD, hidden: true })),
-  { b: COUNTER, at: 0.08, hidden: true },
-  { b: TRIM[0].box, at: 0.1, hidden: true },
-  ...FRONTS.map((f) => ({ b: f.box, at: 0.05 + f.turn * WIRES_SPREAD, face: true })),
+  ...CABINETS.map((c) => ({ b: c.b, n: c.run === "island" ? [0, 0, 1] : OUT[c.run], at: c.turn * WIRES_SPREAD, hidden: true })),
+  ...COUNTERS.map((b, i) => ({ b, n: i === 2 ? OUT.back : OUT.left, at: 0.08 + i * 0.01, hidden: true })),
+  ...ISLAND_STONE.map((b, i) => ({ b, n: [0, 0, 1], at: 0.125 + i * 0.01, hidden: true })),
+  { b: HOOD, n: OUT.left, at: 0.1, hidden: true },
+  ...FRONTS.map((f) => ({ b: f.box, n: f.n, at: 0.05 + f.turn * WIRES_SPREAD })),
 ];
-// over the photo, only the edges it shows too: the fronts' outlines (above)
-// and the counter's front and top
-const SEEN = [FRONT, TOP].map(([, cornersFn]) => cornersFn(COUNTER));
+
+// The outlines the finished kitchen shows, as segments: the fronts' and the
+// stone's (the island's top and ends, the run's counter edge and its
+// waterfall), each cut where something stands in front of it from the
+// photo's place (worked out once). `sure`: read off the photo, so it stays
+// over it a moment.
+const ISL = SIZE.island;
+const STONE_EDGES = (() => {
+  const { x0, x1, z0, z1, top, slab } = ISL;
+  const under = top - slab;
+  const [r0] = SIZE.run;
+  const front = COUNTERS[0];
+  const p = (x, y, z) => [x, y, z];
+  return [
+    [p(x0, top, z0), p(x1, top, z0)],
+    [p(x1, top, z0), p(x1, top, z1)],
+    [p(x1, top, z1), p(x0, top, z1)],
+    [p(x0, top, z1), p(x0, top, z0)],
+    [p(x0, 0, z0), p(x0, top, z0)],
+    [p(x0, 0, z1), p(x0, top, z1)],
+    [p(x0, 0, z0), p(x0, 0, z1)],
+    [p(x0 + slab, 0, z1), p(x0 + slab, under, z1)],
+    [p(x0 + slab, under, z1), p(x1 - slab, under, z1)],
+    [p(x1 - slab, under, z1), p(x1 - slab, 0, z1)],
+    [p(x1, 0, z1), p(x1, top, z1)],
+    [p(r0, front.y1, front.z1), p(front.x1, front.y1, front.z1)],
+    [p(r0, front.y0, front.z1), p(front.x1, front.y0, front.z1)],
+    [p(r0, 0, front.z1), p(r0, front.y1, front.z1)],
+    [p(r0 + slab, 0, front.z1), p(r0 + slab, front.y0, front.z1)],
+  ];
+})();
+
+// what can stand in front of an edge: the boxes whole (a front lies on its
+// box), the stone, the hood, the range, the fridge, the pendants
+const BLOCKERS = [
+  ...CABINETS.map((c) => c.b),
+  ...TRIM.filter((p) => p.look !== "channel").map((p) => p.box),
+  ...COUNTERS,
+  ...ISLAND_STONE,
+  ...PENDANTS.map((p) => box(p.x - 1.2, p.x + 1.2, p.crystal[0], p.cap[1], p.z - 1.2, p.z + 1.2)),
+];
+// does the line from the eye to `q` pass through the box [x0, x1, y0, y1,
+// z0, z1] before it gets there (its last quarter inch aside: `q` is on a
+// box's face)
+const BLOCKING = BLOCKERS.map((b) => [b.x0, b.x1, b.y0, b.y1, b.z0, b.z1]);
+function slab(e, d, lo, hi, range) {
+  if (Math.abs(d) < 1e-9) return e >= lo && e <= hi;
+  let a = (lo - e) / d;
+  let z = (hi - e) / d;
+  if (a > z) [a, z] = [z, a];
+  if (a > range[0]) range[0] = a;
+  if (z < range[1]) range[1] = z;
+  return range[0] <= range[1];
+}
+function blocked(q) {
+  const [ex, ey, ez] = PHOTO.pos;
+  const dx = q[0] - ex;
+  const dy = q[1] - ey;
+  const dz = q[2] - ez;
+  const end = 1 - 0.25 / Math.hypot(dx, dy, dz);
+  const range = [0, 0];
+  for (const b of BLOCKING) {
+    range[0] = 0;
+    range[1] = end;
+    if (slab(ex, dx, b[0], b[1], range) && slab(ey, dy, b[2], b[3], range) && slab(ez, dz, b[4], b[5], range)) return true;
+  }
+  return false;
+}
+function visibleRuns([a, z]) {
+  const steps = Math.max(2, Math.ceil(lengthOf(a, z) / 2));
+  const runs = [];
+  let start = null;
+  let last = null;
+  for (let i = 0; i <= steps; i++) {
+    const q = [lerp(a[0], z[0], i / steps), lerp(a[1], z[1], i / steps), lerp(a[2], z[2], i / steps)];
+    const seen = !blocked(q);
+    if (seen) {
+      start ??= q;
+      last = q;
+    } else if (start) {
+      runs.push([start, last]);
+      start = null;
+    }
+  }
+  if (start && last !== start) runs.push([start, last]);
+  return runs;
+}
+const OUTLINES = [
+  ...FRONTS.flatMap((f) => {
+    const c = cornersFacing(f.box, f.n);
+    return [
+      [c[4], c[5]],
+      [c[5], c[6]],
+      [c[6], c[7]],
+      [c[7], c[4]],
+    ].map((s) => ({ s, sure: !!f.sure }));
+  }),
+  ...STONE_EDGES.map((s) => ({ s, sure: true })),
+];
+// worked out a few at a time on the drawing's first frames (all of it at
+// once is a moment's work: not for one frame), the rest at once if it's
+// wanted sooner
+const seen = [];
+let seenNext = 0;
+function see(count) {
+  for (const end = Math.min(OUTLINES.length, seenNext + count); seenNext < end; seenNext++) {
+    const { s, sure } = OUTLINES[seenNext];
+    for (const r of visibleRuns(s)) seen.push({ s: r, sure });
+  }
+}
+const SEEN = () => {
+  see(Infinity);
+  return seen;
+};
 
 // how strong the drawing is at `t`: drawn, quieter as the kitchen is built,
 // over the photo a moment as it comes, then gone; the boxes' edges (which
-// the finished kitchen hides) gone before the photo comes
+// the finished kitchen hides) gone before the photo comes, the outlines
+// from seen through to only what shows as the kitchen fills in
 const wiresAlpha = (t) => {
   if (t < PHOTO_AT) return lerp(0.9, 0.22, smooth(span(t, 0.36, 0.54)));
   return lerp(0.22, 0.6, smooth(span(t, PHOTO_AT, 0.68))) * (1 - smooth(span(t, 0.7, 0.9)));
 };
 const hiddenAlpha = (t) => 1 - smooth(span(t, 0.48, 0.58));
+const throughAlpha = (t) => 1 - smooth(span(t, 0.42, 0.52));
+const unsureAlpha = (t) => 1 - smooth(span(t, 0.56, 0.62));
 
 function drawWires(G, t) {
   const alpha = wiresAlpha(t);
   if (alpha <= 0) return;
   const { ctx } = G;
   const color = mix(C.line, C.paper, photoAt(t));
-  // the boxes, as a drawing has them, the edges behind too
-  const hidden = alpha * hiddenAlpha(t);
-  if (hidden > 0) {
+  const pass = (a, fn) => {
+    if (a <= 0.002) return;
     ctx.beginPath();
-    for (const w of WIRES) if (w.hidden) wire(G, w, t);
-    ctx.strokeStyle = rgba(color, hidden);
+    fn();
+    ctx.strokeStyle = rgba(color, a);
     ctx.lineWidth = 1;
     ctx.stroke();
-  }
-  ctx.beginPath();
-  for (const w of WIRES) if (!w.hidden) wire(G, w, t);
-  if (hidden < 1)
-    for (const face of SEEN) {
-      const pts = face.map((q) => G.P(...q));
-      for (let i = 0; i < 4; i++) segment(ctx, pts[i], pts[(i + 1) % 4]);
-    }
-  ctx.strokeStyle = rgba(color, alpha);
-  ctx.lineWidth = 1;
-  ctx.stroke();
+  };
+  // the boxes, as a drawing has them, the edges behind too
+  pass(alpha * hiddenAlpha(t), () => {
+    for (const w of WIRES) if (w.hidden) wire(G, w, t);
+  });
+  // the fronts' outlines, seen through, then only where they show
+  const through = throughAlpha(t);
+  pass(alpha * through, () => {
+    for (const w of WIRES) if (!w.hidden) wire(G, w, t);
+  });
+  if (through >= 1) return;
+  const draw = (sure) => () => {
+    for (const { s, sure: isSure } of SEEN()) if (isSure === sure) segment(ctx, G.P(...s[0]), G.P(...s[1]));
+  };
+  pass(alpha * (1 - through), draw(true));
+  pass(alpha * (1 - through) * unsureAlpha(t), draw(false));
 }
 
 // one wire, as far as it's drawn at `t`, added to the current path
@@ -567,8 +805,8 @@ function wire(G, w, t) {
   const { ctx } = G;
   const p = out3(span(t, w.at, w.at + 0.09));
   if (p <= 0) return;
-  const c = cornersOf(w.b).map((q) => G.P(...q));
-  if (w.face) {
+  const c = cornersFacing(w.b, w.n).map((q) => G.P(...q));
+  if (!w.hidden) {
     // its outline, from the bottom left both ways
     const k1 = clamp(p * 2);
     const k2 = clamp(p * 2 - 1);
@@ -588,13 +826,38 @@ function wire(G, w, t) {
   });
 }
 
-// The drawing's dimensions, as a shop drawing gives them: the wall
-// cabinets' width over them, the run's along the floor, the counter's height
-// at the tall.
+// The drawing's dimensions, as a shop drawing gives them: the island's
+// length along the floor past its overhang, its height at its near end, the
+// run along the left wall on the floor in front of it. `ext`: where each
+// extension line starts, at the work.
 const DIMS = [
-  { a: [0, 107, 13.75], b: [54, 107, 13.75], label: "4' 6\"", ext: [[0, 104.5], [54, 104.5]], axis: 1 },
-  { a: [0, 0, 31], b: [RUN_END, 0, 31], label: "5' 8¾\"", ext: [[0, 0], [RUN_END, 0]], axis: 2 },
-  { a: [RUN_END + 3, 0, 28], b: [RUN_END + 3, SIZE.counter, 28], label: "36¼\"", ext: [[RUN_END + 0.5, 0], [RUN_END + 0.5, SIZE.counter]], axis: 0 },
+  {
+    a: [ISL.x0, 0, ISL.z1 + 9],
+    b: [ISL.x1, 0, ISL.z1 + 9],
+    ext: [
+      [ISL.x0, 0, ISL.z1 + 1],
+      [ISL.x1, 0, ISL.z1 + 1],
+    ],
+    label: "9' 7½\"",
+  },
+  {
+    a: [ISL.x0 - 7, 0, ISL.z1],
+    b: [ISL.x0 - 7, ISL.top, ISL.z1],
+    ext: [
+      [ISL.x0 - 1, 0, ISL.z1],
+      [ISL.x0 - 1, ISL.top, ISL.z1],
+    ],
+    label: "36½\"",
+  },
+  {
+    a: [SIZE.run[0], 0, 34],
+    b: [SIZE.run[1], 0, 34],
+    ext: [
+      [SIZE.run[0], 0, 26.5],
+      [SIZE.run[1] - 25.5, 0, 26.5],
+    ],
+    label: "19' 1⅞\"",
+  },
 ];
 
 function drawDims(G, t) {
@@ -616,13 +879,11 @@ function drawDims(G, t) {
     segment(ctx, a, b);
     // the extension lines, from the work out to the dimension line
     for (const [i, end] of [
-      [0, d.a],
-      [1, d.b],
+      [0, A],
+      [1, B],
     ]) {
-      const e = d.ext[i];
-      const F = d.axis === 2 ? G.P(e[0], e[1], 25.5) : G.P(e[0], e[1], d.a[2]);
-      const E = G.P(...end);
-      segment(ctx, F, [lerp(F[0], E[0], p), lerp(F[1], E[1], p)]);
+      const F = G.P(...d.ext[i]);
+      segment(ctx, F, [lerp(F[0], end[0], p), lerp(F[1], end[1], p)]);
     }
     // the ticks, short slashes across the ends
     const ang = Math.atan2(B[1] - A[1], B[0] - A[0]);
@@ -655,111 +916,164 @@ function drawGrid(G, t) {
   if (alpha <= 0) return;
   const { ctx } = G;
   ctx.beginPath();
-  for (let x = 0; x <= 132; x += 12) segment(ctx, G.P(x, 0, 0), G.P(x, 0, 60));
-  for (let z = 0; z <= 60; z += 12) segment(ctx, G.P(0, 0, z), G.P(132, 0, z));
-  ctx.strokeStyle = rgba(C.line, 0.14 * alpha);
+  for (let x = -12; x <= BACK; x += 12) segment(ctx, G.P(x, 0, 0), G.P(x, 0, 144));
+  for (let z = 0; z <= 144; z += 12) segment(ctx, G.P(-12, 0, z), G.P(BACK, 0, z));
+  ctx.strokeStyle = rgba(C.line, 0.12 * alpha);
   ctx.lineWidth = 1;
   ctx.stroke();
 }
 
 // ---- the room -------------------------------------------------------------------------
 // The room comes up round the kitchen as it's finished, in the photo's
-// tones (its pale floor and ceiling, the dark side wall), so the photo
-// arrives on what's already there.
+// tones (the oak floor, the pale walls and ceiling), so the photo arrives
+// on what's already there. A big face is cut where it passes behind the
+// camera before it's drawn.
+function face3(G, pts) {
+  const near = 6;
+  const d = pts.map((p) => dot([p[0] - G.pos[0], p[1] - G.pos[1], p[2] - G.pos[2]], G.fw) - near);
+  const out = [];
+  for (let i = 0; i < pts.length; i++) {
+    const j = (i + 1) % pts.length;
+    if (d[i] >= 0) out.push(pts[i]);
+    if (d[i] >= 0 !== d[j] >= 0) {
+      const k = d[i] / (d[i] - d[j]);
+      out.push([0, 1, 2].map((m) => lerp(pts[i][m], pts[j][m], k)));
+    }
+  }
+  return out.length >= 3 ? out.map((p) => G.P(...p)) : null;
+}
+
 function drawRoom(G, alpha) {
   if (alpha <= 0) return;
   const { ctx } = G;
-  const quad = (pts, color) => {
-    outline(
-      ctx,
-      pts.map((p) => G.P(...p)),
-    );
-    ctx.fillStyle = rgba(color, alpha);
+  const FAR = 320;
+  const NEAR = -140;
+  const quad = (pts, fill) => {
+    const q = face3(G, pts);
+    if (!q) return;
+    outline(ctx, q);
+    ctx.fillStyle = fill;
     ctx.fill();
   };
-  const D = 64; // as far out as the camera ever sees, in front of it
   quad(
     [
-      [0, 0, 0],
-      [140, 0, 0],
-      [140, 0, D],
-      [0, 0, D],
+      [NEAR, 0, 0],
+      [BACK, 0, 0],
+      [BACK, 0, FAR],
+      [NEAR, 0, FAR],
     ],
-    C.floor,
-  );
-  quad(
-    [
-      [0, CEILING, 0],
-      [0, CEILING, D],
-      [140, CEILING, D],
-      [140, CEILING, 0],
-    ],
-    C.ceiling,
+    rgba(C.floor, alpha),
   );
   quad(
     [
-      [0, 0, 0],
-      [0, 0, D],
-      [0, CEILING, D],
-      [0, CEILING, 0],
+      [NEAR, CEILING, 0],
+      [NEAR, CEILING, FAR],
+      [BACK, CEILING, FAR],
+      [BACK, CEILING, 0],
     ],
-    C.wall,
+    rgba(C.ceiling, alpha),
   );
-  // the kitchen's shadow on the floor, along its foot
-  const s0 = G.P(40, 0, 24.75);
-  const s1 = G.P(40, 0, 40);
-  const sg = ctx.createLinearGradient(s0[0], s0[1], s1[0], s1[1]);
-  sg.addColorStop(0, `rgba(40,32,28,${0.35 * alpha})`);
-  sg.addColorStop(1, "rgba(40,32,28,0)");
-  ctx.fillStyle = sg;
-  outline(
-    ctx,
+  quad(
     [
-      [0, 0.01, 24.75],
-      [SIZE.width, 0.01, 24.75],
-      [SIZE.width, 0.01, 40],
-      [0, 0.01, 40],
-    ].map((p) => G.P(...p)),
+      [NEAR, 0, 0],
+      [NEAR, CEILING, 0],
+      [BACK, CEILING, 0],
+      [BACK, 0, 0],
+    ],
+    rgba(shade(C.wall, [0, 0, 1]), alpha),
   );
-  ctx.fill();
+  quad(
+    [
+      [BACK, 0, 0],
+      [BACK, CEILING, 0],
+      [BACK, CEILING, FAR],
+      [BACK, 0, FAR],
+    ],
+    rgba(shade(C.wall, [-1, 0, 0]), alpha),
+  );
+  // the shadows on the floor: along the runs' feet, under the island's
+  // overhang
+  const shadow = (pts, from, to, k) => {
+    const q = face3(G, pts);
+    if (!q) return;
+    const a = G.P(...from);
+    const b = G.P(...to);
+    const g = ctx.createLinearGradient(a[0], a[1], b[0], b[1]);
+    g.addColorStop(0, `rgba(36,28,22,${k * alpha})`);
+    g.addColorStop(1, "rgba(36,28,22,0)");
+    outline(ctx, q);
+    ctx.fillStyle = g;
+    ctx.fill();
+  };
+  shadow(
+    [
+      [SIZE.run[0], 0.01, 24.5],
+      [BACK, 0.01, 24.5],
+      [BACK, 0.01, 36],
+      [SIZE.run[0], 0.01, 36],
+    ],
+    [60, 0, 24.5],
+    [60, 0, 36],
+    0.35,
+  );
+  shadow(
+    [
+      [ISL.x0, 0.01, ISL.z1 - 15],
+      [ISL.x1, 0.01, ISL.z1 - 15],
+      [ISL.x1, 0.01, ISL.z1 + 10],
+      [ISL.x0, 0.01, ISL.z1 + 10],
+    ],
+    [70, 0, ISL.z1 - 15],
+    [70, 0, ISL.z1 + 10],
+    0.4,
+  );
 }
 
-// what the lights light: the strips themselves, the fronts under each
-// channel washed warm, coming on from the left
+// the pendants: the canopy at the ceiling, the cap, the crystal; the wire
+const pendantParts = (drop) =>
+  PENDANTS.flatMap((p) => [
+    { b: box(p.x - 2.6, p.x + 2.6, CEILING - 0.8, CEILING, p.z - 2.6, p.z + 2.6), look: "grate" },
+    { b: box(p.x - 0.8, p.x + 0.8, p.cap[0] + drop, p.cap[1] + drop, p.z - 0.8, p.z + 0.8), look: "grate" },
+    { b: box(p.x - 1.1, p.x + 1.1, p.crystal[0] + drop, p.crystal[1] + drop, p.z - 1.1, p.z + 1.1), look: "crystal" },
+  ]);
+
+function drawWiresToCeiling(G, drop, alpha) {
+  if (alpha <= 0) return;
+  const { ctx } = G;
+  ctx.beginPath();
+  for (const p of PENDANTS) segment(ctx, G.P(p.x, p.cap[1] + drop, p.z), G.P(p.x, CEILING, p.z));
+  ctx.strokeStyle = rgba(C.grate, 0.8 * alpha);
+  ctx.lineWidth = 1;
+  ctx.stroke();
+}
+
+// what the lights light: the pendants' crystals coming on one by one, near
+// to far, a warm glow round each
 function drawLights(G, t, k) {
   if (k <= 0) return;
   const { ctx } = G;
-  const sweep = lerp(-10, RUN_END + 10, span(t, SWEEP[0], SWEEP[1]));
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
-  for (const f of FRONTS) {
-    if (f.look !== "matte") continue;
-    const y = f.box.y1;
-    const b = f.box;
-    const pts = FRONT[1](b).map((p) => G.P(...p));
-    const A = G.P(b.x0, y, b.z1);
-    const B = G.P(b.x0, y - 5, b.z1);
-    const g = ctx.createLinearGradient(A[0], A[1], B[0], B[1]);
-    g.addColorStop(0, rgba(C.led, 0.14 * k));
-    g.addColorStop(1, rgba(C.led, 0));
+  PENDANTS.forEach((p, i) => {
+    const on = k * smooth(span(t, LIGHTS[0] + i * 0.022, LIGHTS[0] + i * 0.022 + 0.04));
+    if (on <= 0) return;
+    const mid = G.P(p.x, (p.crystal[0] + p.crystal[1]) / 2, p.z);
+    const r = G.unit * 16;
+    const g = ctx.createRadialGradient(mid[0], mid[1], 0, mid[0], mid[1], r);
+    g.addColorStop(0, rgba(C.glow, 0.32 * on));
+    g.addColorStop(0.35, rgba(C.glow, 0.1 * on));
+    g.addColorStop(1, rgba(C.glow, 0));
     ctx.fillStyle = g;
-    outline(ctx, pts);
-    ctx.fill();
-  }
-  for (const led of LEDS) {
-    const end = Math.min(led.b[0], sweep);
-    if (end <= led.a[0]) continue;
-    const A = G.P(...led.a);
-    const B = G.P(end, led.b[1], led.b[2]);
+    ctx.fillRect(mid[0] - r, mid[1] - r, 2 * r, 2 * r);
     ctx.beginPath();
-    segment(ctx, A, B);
-    ctx.strokeStyle = rgba(C.led, 0.3 * k);
-    ctx.lineWidth = Math.max(3, G.unit * 1.1);
+    segment(ctx, G.P(p.x, p.crystal[0] + 0.3, p.z), G.P(p.x, p.crystal[1] - 0.3, p.z));
+    ctx.strokeStyle = rgba(C.glow, 0.5 * on);
+    ctx.lineWidth = Math.max(2, G.unit * 2);
     ctx.stroke();
-    ctx.strokeStyle = rgba([255, 244, 222], 0.95 * k);
-    ctx.lineWidth = Math.max(1.2, G.unit * 0.35);
+    ctx.strokeStyle = rgba([255, 250, 238], 0.9 * on);
+    ctx.lineWidth = Math.max(1, G.unit * 0.8);
     ctx.stroke();
-  }
+  });
   ctx.restore();
 }
 
@@ -767,16 +1081,17 @@ function drawLights(G, t, k) {
 // `place`: cover()'s photo px to canvas px; `view`: the canvas's size.
 function scene(ctx, { width, height, t, place, calm, fonts }) {
   const cam = camera(poseAt(t, place, { width, height }, calm), lens(place));
-  const m0 = cam.P(40, 40, 24);
-  const m1 = cam.P(41, 40, 24);
-  return { ctx, P: cam.P, pos: cam.pos, fonts, unit: Math.hypot(m1[0] - m0[0], m1[1] - m0[1]) };
+  const m0 = cam.P(...MIDDLE);
+  const m1 = cam.P(MIDDLE[0] + 1, MIDDLE[1], MIDDLE[2]);
+  return { ctx, P: cam.P, pos: cam.pos, fw: cam.fw, fonts, unit: Math.hypot(m1[0] - m0[0], m1[1] - m0[1]) };
 }
 
-// The kitchen at `t`: the dark, the room, the boxes, the fronts, the lights.
+// The kitchen at `t`: the dark, the room, then everything in it back to
+// front (the boxes as they're cut and closed, the stone, the fronts, the
+// hood and the range, the pendants), then the lights.
 export function drawScene(ctx, options) {
   const { width, height, t, calm } = options;
   const G = scene(ctx, options);
-  const lights = smooth(span(t, LIGHTS[0], LIGHTS[1]));
 
   const [cx, cy] = G.P(...MIDDLE);
   const R = Math.max(width, height);
@@ -786,52 +1101,57 @@ export function drawScene(ctx, options) {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, width, height);
 
-  drawRoom(G, smooth(span(t, ROOM[0], ROOM[1])));
+  const room = smooth(span(t, ROOM[0], ROOM[1]));
+  drawRoom(G, room);
   drawGrid(G, t);
 
-  // the backsplash, and the wall cabinets' shadow on it
+  const solids = carcassParts(t, calm);
+  const reach = calm ? 0.4 : 1;
+
+  // the backsplashes, and the window with its wall
   const splashIn = smooth(span(t, SPLASH_IN[0], SPLASH_IN[1]));
-  drawBox(G, SPLASH, "marble", splashIn);
-  if (splashIn > 0) {
-    const a = G.P(30, 61.5, 0.3);
-    const b = G.P(30, 52, 0.3);
-    const g = ctx.createLinearGradient(a[0], a[1], b[0], b[1]);
-    g.addColorStop(0, `rgba(0,0,0,${0.45 * splashIn})`);
-    g.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = g;
-    outline(
-      ctx,
-      FRONT[1](SPLASH).map((p) => G.P(...p)),
-    );
-    ctx.fill();
+  for (const b of SPLASHES) solids.push({ b, look: "marble", alpha: splashIn });
+  solids.push({ b: WINDOW_PANE.frame, look: "window", alpha: room });
+
+  // the hood, the liner, the range, the fridge's body, the channels
+  const trimIn = span(t, TRIM_IN[0], TRIM_IN[1]);
+  for (const p of TRIM) {
+    const lift = p.look === "hood" ? 6 * reach * (1 - out3(trimIn)) : 0;
+    solids.push({ b: moved(p.box, [0, lift, 0]), look: p.look, alpha: smooth(trimIn) });
   }
 
-  // the boxes and what goes on with them, the tall first, then farthest first
-  const solids = carcassParts(t, calm);
-  const trimIn = span(t, TRIM_IN[0], TRIM_IN[1]);
-  for (const p of TRIM) solids.push({ b: p === TRIM[0] ? moved(p.box, [0, 6 * (1 - out3(trimIn)), 0]) : p.box, look: p.look, alpha: smooth(trimIn) });
-  solids.sort(order(G));
-  for (const s of solids) drawBox(G, s.b, s.look, s.alpha, s.extra);
-
-  // the counter, coming down
+  // the counters coming down, the island's top after them, its ends coming
+  // in from either side
   const ck = span(t, COUNTER_IN[0], COUNTER_IN[1]);
-  drawBox(G, moved(COUNTER, [0, 12 * (1 - out3(ck)), 0]), "marble", smooth(span(ck, 0, 0.4)));
+  for (const b of COUNTERS) solids.push({ b: moved(b, [0, 12 * reach * (1 - out3(ck)), 0]), look: "marble", alpha: smooth(span(ck, 0, 0.4)) });
+  const ik = span(t, ISLAND_IN[0], ISLAND_IN[1]);
+  ISLAND_STONE.forEach((b, i) => {
+    const off = i === 0 ? [0, 12, 0] : [i === 1 ? -14 : 14, 0, 0];
+    solids.push({ b: moved(b, scaled(off, reach * (1 - out3(ik)))), look: "marble", alpha: smooth(span(ik, 0, 0.4)) });
+  });
 
   // the fronts, coming on from in front
-  const fronts = [];
   for (const f of FRONTS) {
     const k = span(t, FRONTS_AT + f.turn * FRONTS_SPREAD, FRONTS_AT + f.turn * FRONTS_SPREAD + 0.07);
     if (k <= 0) continue;
-    fronts.push({ f, b: moved(f.box, [0, 0, (calm ? 4 : 10) * (1 - out3(k))]), alpha: smooth(span(k, 0, 0.45)) });
+    solids.push({ b: moved(f.box, scaled(f.n, (calm ? 4 : 10) * (1 - out3(k)))), look: f.look, alpha: smooth(span(k, 0, 0.45)), extra: { n: f.n } });
   }
-  fronts.sort(order(G));
-  for (const { f, b, alpha } of fronts) drawBox(G, b, f.look, alpha, { grain: f.grain });
 
-  drawLights(G, t, lights);
+  // the pendants, down from the ceiling
+  const drop = 14 * reach * (1 - out3(trimIn));
+  for (const p of pendantParts(drop)) solids.push({ ...p, alpha: smooth(trimIn) });
+
+  for (const s of backToFront(G, solids)) drawBox(G, s.b, s.look, s.alpha, s.extra);
+  drawWiresToCeiling(G, drop, smooth(trimIn));
+
+  drawLights(G, t, smooth(span(t, LIGHTS[0], LIGHTS[1])));
 }
 
-// The lines over it at `t`: the drawing, its dimensions, the cuts.
+// The lines over it at `t`: the drawing, its dimensions, the cuts. What
+// shows of the outlines (from the photo's place) is worked out along the
+// way, eight edges a frame.
 export function drawLines(ctx, options) {
+  see(8);
   const G = scene(ctx, options);
   ctx.clearRect(0, 0, options.width, options.height);
   drawWires(G, options.t);

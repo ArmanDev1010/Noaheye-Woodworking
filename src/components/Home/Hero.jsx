@@ -38,7 +38,14 @@ const FACTS = [
   },
 ];
 
-const JOB = JOBS.find((j) => j.id === "walnut-chevron");
+const JOB = JOBS.find((j) => j.id === "white-charcoal");
+
+// The photo's width on the page: it covers its frame (object-fit: cover), so
+// a landscape photo in a tall frame is as wide as the frame is tall x 4/3.
+// A phone asks for less than its screen's density would (2048 px rather
+// than 3840: 285 KB, not 741), the hero's words and shade being over most
+// of it.
+const SIZES = "(min-width: 1080px) and (min-aspect-ratio: 5/4) max(min(80vw, 1320px), 134vh), (max-width: 699px) 80vh, max(100vw, 134vh)";
 
 // The homepage's opening (12-05, round 4; the user: the framed photos were
 // "again some gimmicky AI thing… a full background with animations"; then
@@ -46,10 +53,11 @@ const JOB = JOBS.find((j) => j.id === "walnut-chevron");
 // into a real image from our projects", short as LeTara's and Vista's, and
 // "people can see the progress"). One of his kitchens is made in front of
 // you, drawn, cut and built (scene/scene.js), and then it's his photo of
-// it, from the same place. Laid out as Vista's hero (round 5, the user):
-// on a wide window (from 1080px and 5:4, the `beside` variant) the picture
-// takes the right of the hero, up to 1320px (his photo is only so sharp),
-// its edge fading into the dark over a short way, the words over its left;
+// it, from the same place (since 12-10 the white and charcoal kitchen with
+// the island, from his own photos). Laid out as Vista's hero (round 5, the
+// user): on a wide window (from 1080px and 5:4, the `beside` variant) the
+// picture takes the right of the hero, up to 1320px, its edge fading into
+// the dark over a short way, the words over its left;
 // otherwise it's the whole hero. The words wait for the play to near its end
 // (useKitchenScene, globals.css). The words are the ones the user kept.
 export default function Hero() {
@@ -77,7 +85,7 @@ export default function Hero() {
             fill
             priority
             quality={90}
-            sizes="(min-width: 1080px) min(80vw, 1320px), 100vw"
+            sizes={SIZES}
             className="hero-photo object-cover"
             style={{ opacity: 0, objectPosition: "50% 50%" }}
           />
