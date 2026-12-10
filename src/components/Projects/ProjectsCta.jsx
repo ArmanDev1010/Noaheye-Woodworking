@@ -14,10 +14,11 @@ import { roomOf } from "@/data/start";
 // drawing as "the full picture… the background", fainter where the words
 // are): edge to edge on bark, the question, a line, the button (the Start
 // dialog's choice, the room picked) and the phone beside it. Behind all of
-// it a wall of cabinets drawn in lines (Projects/RoomSketch): a job's own
-// room and doors, a Shaker kitchen on the list; it draws itself once the
-// band is in view, softer behind the words (the left from 1080px, the top
-// under it).
+// it the room drawn in perspective (Projects/RoomSketch; round 5, the user:
+// "bigger and cooler… interesting"): its lines running back to a vanishing
+// point behind the words, the cabinets large on the right; a job's own room
+// and doors, a Shaker kitchen on the list. It draws itself once the band is
+// in view, softer behind the words (the left from 1080px, the top under it).
 
 // a job's doors as the drawing knows them
 const DRAWN = { slab: "slab", shaker: "shaker", gola: "gola" };

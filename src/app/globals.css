@@ -722,11 +722,10 @@ body {
 }
 
 /* the Projects foot's drawing (Projects/RoomSketch): blank until it's in
-   view, then drawn part by part in the order the room is built, each line
-   running along itself, its width the same on any screen (--sw, set by the
-   drawing from its size). Reduce Motion: it fades in whole. */
+   view, then drawn line by line (--k: the construction lines first, then
+   the room from its far end to its near one), each running along itself.
+   Reduce Motion: it fades in whole. */
 .sketch .sk {
-  stroke-width: var(--sw, 1);
   stroke-dasharray: 1 1;
   stroke-dashoffset: 1;
 }
@@ -742,18 +741,25 @@ body {
 }
 
 /* behind the Projects foot: the whole band, softer where the words are
-   (the top under 1080px, the left from it) */
+   (the top on a phone, the left from 700px) */
 .cta-sketch {
   opacity: 0.2;
-  -webkit-mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.32) 0%, rgb(0 0 0 / 0.32) 42%, #000 82%);
-  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.32) 0%, rgb(0 0 0 / 0.32) 42%, #000 82%);
+  -webkit-mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.45) 0%, rgb(0 0 0 / 0.45) 36%, #000 72%);
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.45) 0%, rgb(0 0 0 / 0.45) 36%, #000 72%);
+}
+
+@media (min-width: 700px) {
+  .cta-sketch {
+    opacity: 0.26;
+    -webkit-mask-image: linear-gradient(to right, rgb(0 0 0 / 0.5) 0%, rgb(0 0 0 / 0.5) 48%, #000 74%);
+    mask-image: linear-gradient(to right, rgb(0 0 0 / 0.5) 0%, rgb(0 0 0 / 0.5) 48%, #000 74%);
+  }
 }
 
 @media (min-width: 1080px) {
   .cta-sketch {
-    opacity: 0.24;
-    -webkit-mask-image: linear-gradient(to right, rgb(0 0 0 / 0.3) 0%, rgb(0 0 0 / 0.3) 32%, #000 60%);
-    mask-image: linear-gradient(to right, rgb(0 0 0 / 0.3) 0%, rgb(0 0 0 / 0.3) 32%, #000 60%);
+    -webkit-mask-image: linear-gradient(to right, rgb(0 0 0 / 0.5) 0%, rgb(0 0 0 / 0.5) 32%, #000 56%);
+    mask-image: linear-gradient(to right, rgb(0 0 0 / 0.5) 0%, rgb(0 0 0 / 0.5) 32%, #000 56%);
   }
 }
 
