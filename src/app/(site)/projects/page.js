@@ -3,7 +3,7 @@ import ProjectsCta from "@/components/Projects/ProjectsCta";
 import ProjectsHero from "@/components/Projects/ProjectsHero";
 import { EDGE, WRAP } from "@/components/UI/wrap";
 import { getProjects } from "@/lib/projects";
-import { SERVICES, placeSlug } from "@/lib/projects/fields";
+import { SERVICES, placeSlug, tileOf } from "@/lib/projects/fields";
 import { JsonLd, buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo";
 
 // The Projects page (Tigran's email, point 9; built 12-10 from the photos
@@ -24,8 +24,8 @@ export default async function ProjectsPage({ searchParams }) {
   const q = await searchParams;
   const service = SERVICES.some((s) => s.slug === q?.service) ? q.service : null;
   const place = typeof q?.place === "string" && projects.some((p) => placeSlug(p.place) === q.place) ? q.place : null;
-  // only what the list shows: the cover and the next photo (the hover)
-  const list = projects.map(({ id, slug, title, place, year, services, photos }) => ({ id, slug, title, place, year, services, photos: photos.slice(0, 2) }));
+  // only what the cards show (the hover goes through the first photos)
+  const list = projects.map(tileOf);
   // the wall: every cover first, then the rest
   const wall = [...projects.map((p) => p.photos[0]), ...projects.flatMap((p) => p.photos.slice(1))].map(({ src, w, h }) => ({ src, w, h }));
 

@@ -39,7 +39,7 @@ export default function ProjectsBrowser({ projects, service: firstService = null
   const status = `${shown.length} ${shown.length === 1 ? "project" : "projects"}${label ? `: ${label.toLowerCase()}` : ""}${placeName ? ` in ${placeName}` : ""}`;
 
   return (
-    <div className="projects-frame">
+    <div>
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Show projects">
         <Chip active={!service} onClick={() => pick(null)} count={inPlace.length}>
           All
@@ -70,20 +70,11 @@ export default function ProjectsBrowser({ projects, service: firstService = null
 
       {shown.length ? (
         <ul key={`${service}|${place}`} className="projects-grid mt-8 700:mt-10">
-          {shown.map((p, i) => {
-            const cover = p.photos[0];
-            const tall = cover.h > cover.w;
-            const big = i === 0 && !tall && shown.length >= 4;
-            return (
-              <li
-                key={p.id}
-                className={`min-w-0 ${tall ? "is-tall" : ""} ${big ? "is-big" : ""} ${moved ? "project-in" : ""}`}
-                style={moved ? { "--d": `${Math.min(i, 8) * 55}ms` } : undefined}
-              >
-                <ProjectTile project={p} tall={tall} big={big} priority={i === 0} />
-              </li>
-            );
-          })}
+          {shown.map((p, i) => (
+            <li key={p.id} className={`min-w-0 ${moved ? "project-in" : ""}`} style={moved ? { "--d": `${Math.min(i, 8) * 55}ms` } : undefined}>
+              <ProjectTile project={p} priority={i < 2} />
+            </li>
+          ))}
         </ul>
       ) : (
         <div className="mt-10 rounded-[20px] border border-dashed border-line px-6 py-14 text-center">

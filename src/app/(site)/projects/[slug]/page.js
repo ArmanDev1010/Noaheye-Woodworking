@@ -3,11 +3,11 @@ import { notFound } from "next/navigation";
 import { PiCaretRight } from "react-icons/pi";
 import ProjectPhotos from "@/components/Projects/ProjectPhotos";
 import ProjectsCta from "@/components/Projects/ProjectsCta";
-import ProjectTile, { placeAndYear } from "@/components/Projects/ProjectTile";
+import ProjectTile from "@/components/Projects/ProjectTile";
 import { EDGE, WRAP } from "@/components/UI/wrap";
 import { roomOf } from "@/data/start";
 import { getProject, getProjects, relatedProjects } from "@/lib/projects";
-import { paragraphs, serviceOf, styleOf } from "@/lib/projects/fields";
+import { paragraphs, serviceOf, styleOf, placeAndYear, tileOf } from "@/lib/projects/fields";
 import { JsonLd, buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo";
 
 // One job (Projects): its name, where and when, its photos (each opens full
@@ -131,7 +131,7 @@ export default async function ProjectPage({ params }) {
               <ul className="mt-6 grid gap-x-5 gap-y-8 700:mt-8 700:grid-cols-2 1080:grid-cols-3 1280:gap-x-6">
                 {more.map((m, i) => (
                   <li key={m.id} className={i === 2 ? "700:max-1080:hidden" : ""}>
-                    <ProjectTile project={m} variant="row" sizes="(min-width: 1080px) 31vw, (min-width: 700px) 47vw, 100vw" />
+                    <ProjectTile project={tileOf(m)} sizes="(min-width: 1080px) 31vw, (min-width: 700px) 47vw, 100vw" />
                   </li>
                 ))}
               </ul>

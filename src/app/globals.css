@@ -590,45 +590,31 @@ body {
   }
 }
 
-/* The Projects page's grid (Projects/ProjectsBrowser). From 700px the
-   photos keep their shape: a row is as tall as a landscape (4:3) photo and
-   its caption, a portrait one takes two rows, the first job (landscape,
-   with four or more shown) two rows and two columns; `dense` fills what's
-   left. The row's height comes from the frame's width (cqi). A phone: one
-   column, each at its own shape. */
+/* the Projects page's jobs: cards of one size (Projects/ProjectTile, a
+   4:3 photo and its caption), 1, 2, 3, then 4 in a row */
 .projects-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  row-gap: 36px;
+  gap: 36px 20px;
 }
 
 @media (min-width: 700px) {
-  .projects-frame {
-    container-type: inline-size;
-  }
   .projects-grid {
-    --cols: 2;
-    --gap: 20px;
-    --cap: 64px;
-    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    grid-auto-rows: calc((100cqi - (var(--cols) - 1) * var(--gap)) / var(--cols) * 0.75 + var(--cap));
-    grid-auto-flow: dense;
-    column-gap: var(--gap);
-    row-gap: 40px;
-  }
-  .projects-grid > .is-tall {
-    grid-row: span 2;
-  }
-  .projects-grid > .is-big {
-    grid-row: span 2;
-    grid-column: span 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 44px;
   }
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 1080px) {
   .projects-grid {
-    --cols: 3;
-    --gap: 24px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+}
+
+@media (min-width: 1600px) {
+  .projects-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

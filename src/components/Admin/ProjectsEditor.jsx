@@ -683,7 +683,7 @@ function ProjectForm({ p, savedOne, error, upload, onBack, onChange, onPhotos, o
             <h2 className="font-display text-[16px] font-bold text-ink">How it looks in the list</h2>
             <div className="mt-3" inert>
               {preview.photos[0] ? (
-                <ProjectTile project={{ ...preview, title: preview.title.trim() || "New project" }} variant="row" sizes="320px" />
+                <ProjectTile project={{ ...preview, title: preview.title.trim() || "New project" }} sizes="320px" />
               ) : (
                 <div className="grid aspect-[4/3] place-items-center rounded-[18px] bg-sand text-center text-[14px] text-muted">Add a photo to see it here</div>
               )}

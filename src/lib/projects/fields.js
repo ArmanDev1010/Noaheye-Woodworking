@@ -177,3 +177,20 @@ export const paragraphs = (story) =>
     .split(/\n\s*\n/)
     .map((s) => s.trim())
     .filter(Boolean);
+
+// "Studio City, 2025": where and when, as the cards and pages show it
+export const placeAndYear = (p) => [p.place, p.year].filter(Boolean).join(", ");
+
+// what a card needs of a job (Projects/ProjectTile, a client part): its
+// name, address, where and when, rooms, and its first photos (the hover
+// flips through them)
+export const CARD_PHOTOS = 6;
+export const tileOf = ({ id, slug, title, place, year, services, photos }) => ({
+  id,
+  slug,
+  title,
+  place,
+  year,
+  services,
+  photos: photos.slice(0, CARD_PHOTOS).map(({ src, w, h, alt }) => ({ src, w, h, alt })),
+});
