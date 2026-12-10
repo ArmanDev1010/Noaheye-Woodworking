@@ -10,9 +10,9 @@ import { BARE, BUILDS, FINISHES } from "@/data/start";
 // shop. Before a pick, a kitchen in dashed outline. Boxes in inches
 // (data/start.js BUILDS), drawn back to front in the order listed.
 
-const DX = 0.39; // a step of depth: half scale at 38 degrees
-const DY = 0.31;
-const P = (x, y, z) => [x - z * DX, -y + z * DY];
+export const DX = 0.39; // a step of depth: half scale at 38 degrees
+export const DY = 0.31;
+export const P = (x, y, z) => [x - z * DX, -y + z * DY];
 const pts = (list) => list.map(([x, y]) => `${r(x)},${r(y)}`).join(" ");
 const r = (n) => Math.round(n * 100) / 100;
 
@@ -329,8 +329,9 @@ function Front({ p, i, x, y, fill, doors, gola, shaker, pull }) {
   );
 }
 
-// the doors and drawers of a face, each with where its pull goes
-function panelsOf(p, f) {
+// the doors and drawers of a face, each with where its pull goes (the
+// Projects foot's sketch draws them too: Projects/RoomSketch)
+export function panelsOf(p, f) {
   const out = [];
   const add = (px, py, pw, ph, pull) => out.push({ x: px + GAP, y: py + GAP, w: pw - GAP * 2, h: ph - GAP * 2, pull });
   const hingeRight = p.hinge !== "left";
