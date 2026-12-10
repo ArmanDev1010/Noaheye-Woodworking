@@ -8,9 +8,9 @@ import Dialog from "@/components/UI/Dialog";
 import BuildStage from "@/components/Start/BuildStage";
 import StartStage from "@/components/Start/StartStage";
 import StartSteps from "@/components/Start/StartSteps";
+import TalkLine from "@/components/Start/TalkLine";
 import { useStart } from "@/components/Start/useStart";
 import { useStartDialog } from "@/context/StartContext";
-import { phoneDisplay, phoneHref } from "@/data/business";
 import { roomOf } from "@/data/start";
 
 // "Start your project" (the navbar's "Get my free quote", the hero's
@@ -43,36 +43,22 @@ export default function StartDialog() {
           <h2 id="start-title" className="sr-only">
             Start your project
           </h2>
-          <div className="grid min-h-full 1080:h-[min(760px,calc(100*var(--svh)-48px))] 1080:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          {/* 12-10, the user: no scrolling to see the answers, and the drawing
+              had too much room beside the questions: it takes 2/5 now, the
+              steps 3/5, their buttons pinned at the foot (StartSteps). */}
+          <div className="grid min-h-full 1080:h-[min(680px,calc(100*var(--svh)-48px))] 1080:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
             {/* (the short-window strip only under 1080px: a custom variant
                 sorts after the breakpoints and would beat 1080:h-full) */}
             <StartStage
               flow={flow}
               compact
-              className="h-[190px] border-b border-line 550:h-[240px] max-1080:short:h-[150px] 1080:h-full 1080:border-b-0 1080:border-r"
+              className="h-[160px] border-b border-line 550:h-[220px] max-1080:short:h-[130px] 1080:h-full 1080:border-b-0 1080:border-r"
             />
-            <div className="flex min-h-0 flex-col 1080:overflow-y-auto 1080:overscroll-contain">
-              <div className="flex-1 p-5 pt-6 550:p-8 550:pt-[72px] 1080:pt-[76px]">
-                <StartSteps flow={flow} />
-              </div>
-              <TalkLine />
-            </div>
+            <StartSteps flow={flow} />
           </div>
         </>
       )}
     </Dialog>
-  );
-}
-
-function TalkLine({ className = "border-t border-line px-5 py-3.5 550:px-8" }) {
-  if (!phoneHref()) return null;
-  return (
-    <p className={`text-[14px] text-muted ${className}`}>
-      Rather talk it through?{" "}
-      <a href={phoneHref()} className="font-semibold text-ink underline decoration-oak decoration-2 underline-offset-4 hover:text-oak-deep">
-        {phoneDisplay()}
-      </a>
-    </p>
   );
 }
 

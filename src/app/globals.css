@@ -306,6 +306,85 @@ body {
   }
 }
 
+/* the thank-you (Start/StartSteps Done, 12-10: "exciting" like HB Links'
+   and LeTara's): its parts rise in turn, the check pops, the line from
+   "Sent" to "We call you" draws itself, the saw that marks what's next
+   turns into place (the logo's turn) and a soft oak glow breathes round it */
+.thanks-rise {
+  animation: thanks-rise 0.55s var(--ease-out-soft) both;
+}
+
+.thanks-pop {
+  animation: thanks-pop 0.5s var(--ease-out-soft) both;
+}
+
+.thanks-draw {
+  transform-origin: left;
+  animation: thanks-draw 0.7s 0.6s var(--ease-out-soft) both;
+}
+
+.thanks-saw {
+  animation: saw-in 1.5s 0.55s var(--ease-out-soft) both;
+}
+
+.thanks-glow {
+  animation: thanks-glow 2.6s 1.3s ease-in-out infinite both;
+}
+
+@keyframes thanks-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes thanks-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes thanks-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes thanks-glow {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.12);
+  }
+}
+
+/* Reduce Motion: they fade in place, the saw turns less and slower (saw-in
+   above), the glow holds still */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes thanks-rise {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes thanks-pop {
+    from {
+      opacity: 0;
+    }
+  }
+  .thanks-saw {
+    animation-duration: 2.4s;
+  }
+  .thanks-glow {
+    animation: fade-in 0.6s 1.3s ease both;
+    opacity: 0.6;
+  }
+}
+
 .fade-in {
   animation: fade-in 0.4s ease both;
 }
