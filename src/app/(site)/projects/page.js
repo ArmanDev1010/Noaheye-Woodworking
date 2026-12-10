@@ -28,10 +28,20 @@ export default async function ProjectsPage({ searchParams }) {
   const list = projects.map(tileOf);
   // the wall: every cover first, then the rest
   const wall = [...projects.map((p) => p.photos[0]), ...projects.flatMap((p) => p.photos.slice(1))].map(({ src, w, h }) => ({ src, w, h }));
+  // the facts under the title, from his list
+  const two = (n) => String(n).padStart(2, "0");
+  const places = new Set(projects.map((p) => p.place).filter(Boolean)).size;
+  const rooms = SERVICES.filter((s) => projects.some((p) => p.services.includes(s.slug))).map((s, i) => (i ? s.label.toLowerCase() : s.label));
+  const facts = [
+    projects.length > 0 && { label: "Projects", value: two(projects.length) },
+    places > 1 && { label: "Areas", value: two(places) },
+    rooms.length > 0 && { label: "Rooms", value: rooms.length > 1 ? `${rooms.slice(0, -1).join(", ")} & ${rooms.at(-1)}` : rooms[0] },
+    { label: "Built in", value: "Our own shop" },
+  ].filter(Boolean);
 
   return (
     <>
-      <ProjectsHero photos={wall} count={projects.length} />
+      <ProjectsHero photos={wall} facts={facts} />
       <div className={`${EDGE} pb-20 pt-10 700:pb-28 700:pt-14`}>
         <div className={WRAP}>
           {projects.length ? (

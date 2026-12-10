@@ -4,33 +4,51 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { EDGE, WRAP } from "@/components/UI/wrap";
 
-// The Projects page's top (12-10, the user: "a hero… it does not have to
-// cover the whole screen… think of something creative"): a wall of his own
-// photos, every job's, in columns that come together as the page opens
-// (alternate ones from above and below), then drift apart a little as the
-// page scrolls. The title comes as they settle. The photos are decoration
-// here (the jobs are listed under it), so they're hidden from screen readers.
+// The Projects page's top: a wall of his own photos, every job's, cut as
+// leaning parallelograms with sharp corners (12-10, second round, from the
+// user's sketch: "the corners… sharp not rounded… different sizes but dont
+// make the smallest that small"), in columns of a little different widths
+// that come together as the page opens (alternate ones from above and
+// below, along their lean) and drift apart a little as the page scrolls.
+// Under it, on the dark that rises from the foot: the title with Los Angeles
+// in it, a line, and facts about the work (Vista's row, the user: "under the
+// title… different facts").
+//
+// How the lean works: the whole wall is skewed; each photo inside its tile
+// is skewed back and widened by the tile's lean, so the photos stand
+// straight. The photos are decoration here (the jobs are listed under it),
+// hidden from screen readers.
 
-const COLS = 5; // 3 on a phone, 4 on a tablet: the last ones hide
-const TALL = 6.2; // each column at least this many column-widths tall
-const OFFSET = [0.42, 0.08, 0.6, 0.24, 0.5]; // where each column starts, above the top
-const SPEED = [0.16, -0.1, 0.22, -0.06, 0.12]; // how it drifts as the page scrolls
+const LEAN = 15; // degrees
+const T = Math.tan((LEAN * Math.PI) / 180);
+// past each side of the window: half the lean of the section's height, and a little
+const SIDE = `calc(var(--hh) * ${(-T / 2).toFixed(4)} - 4%)`;
+const COLS = 6; // 3 on a phone, 4 on a tablet, 5 to 1280: the last ones hide
+const WIDTH = [1.08, 0.9, 1.14, 0.95, 1.04, 0.92]; // each column's share
+const OFFSET = [0.5, 0.12, 0.72, 0.3, 0.58, 0.2]; // where each starts, above the top, in its widths
+const SPEED = [0.14, -0.09, 0.2, -0.05, 0.11, -0.12]; // how it drifts as the page scrolls
+const TALL = 6; // each column at least this many widths tall
+// a tile's height over its width: landscape photos a little under square,
+// portrait ones a little over, nudged in turn so no two neighbors match
+const SHAPE = { flat: 0.86, tall: 1.2 };
+const NUDGE = [1, 0.93, 1.07, 0.97, 1.04];
 
-// the photos dealt into columns, each to the shortest, repeated until
-// every column is tall enough
 function columnsOf(photos) {
   const cols = Array.from({ length: COLS }, () => ({ items: [], h: 0 }));
   if (!photos.length) return cols;
   for (let i = 0; cols.some((c) => c.h < TALL) && i < 400; i++) {
     const c = cols.reduce((a, b) => (b.h < a.h ? b : a));
     const p = photos[i % photos.length];
-    c.items.push({ ...p, key: `${p.src}-${i}` });
-    c.h += p.h / p.w + 0.06;
+    const r = (p.h > p.w ? SHAPE.tall : SHAPE.flat) * NUDGE[i % NUDGE.length];
+    c.items.push({ ...p, r, key: `${p.src}-${i}` });
+    c.h += r + 0.04;
   }
   return cols;
 }
 
-export default function ProjectsHero({ photos, count }) {
+const HIDE = ["", "", "", "hidden 700:block", "hidden 1080:block", "hidden 1280:block"];
+
+export default function ProjectsHero({ photos, facts }) {
   const cols = columnsOf(photos);
   const root = useRef(null);
 
@@ -60,26 +78,38 @@ export default function ProjectsHero({ photos, count }) {
   }, []);
 
   return (
-    <section ref={root} className="relative h-[clamp(540px,calc(82*var(--svh)),860px)] overflow-hidden bg-[#100c09] text-cream" aria-labelledby="projects-title">
-      {/* the wall, a little wider than the window so its edges are cut */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 -left-[8%] -right-[8%] flex gap-2 700:gap-3 1440:gap-4">
+    <section
+      ref={root}
+      className="relative h-[var(--hh)] overflow-hidden bg-[#100c09] text-cream [--hh:clamp(600px,calc(86*var(--svh)),880px)]"
+      aria-labelledby="projects-title"
+    >
+      {/* the wall, leaning, wider than the window by its lean so its sides
+          are cut by the window's edges */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 flex gap-1.5 700:gap-2 1440:gap-2.5"
+        style={{ left: SIDE, right: SIDE, transform: `skewX(-${LEAN}deg)` }}
+      >
         {cols.map((col, i) => (
           <div
             key={i}
-            className={`wall-col min-w-0 flex-1 ${i >= 3 ? "hidden 700:block" : ""} ${i >= 4 ? "700:max-1080:hidden" : ""}`}
-            style={{ "--i": i, "--from": i % 2 ? "-14%" : "16%" }}
+            className={`wall-col min-w-0 ${HIDE[i]}`}
+            style={{ flex: `${WIDTH[i]} 1 0%`, "--i": i, "--from": i % 2 ? "-14%" : "16%" }}
           >
-            <div data-drift className="flex flex-col gap-2 will-change-transform 700:gap-3 1440:gap-4" style={{ marginTop: `-${OFFSET[i] * 100}%` }}>
+            <div data-drift className="flex flex-col gap-1.5 will-change-transform 700:gap-2 1440:gap-2.5" style={{ marginTop: `-${OFFSET[i] * 100}%` }}>
               {col.items.map((p, n) => (
-                <div key={p.key} className="relative overflow-hidden rounded-[10px] bg-[#1d1813] 700:rounded-[14px]" style={{ aspectRatio: `${p.w} / ${p.h}` }}>
-                  <Image
-                    src={p.src}
-                    alt=""
-                    fill
-                    sizes="(min-width: 1080px) 21vw, (min-width: 700px) 27vw, 36vw"
-                    loading={n < 3 ? "eager" : "lazy"}
-                    className="object-cover"
-                  />
+                <div key={p.key} className="relative overflow-hidden bg-[#1d1813]" style={{ aspectRatio: `1 / ${p.r.toFixed(3)}` }}>
+                  {/* straightened: skewed back and widened by the tile's lean */}
+                  <div className="absolute inset-y-0" style={{ left: `-${((p.r * T) / 2) * 100 + 1}%`, right: `-${((p.r * T) / 2) * 100 + 1}%`, transform: `skewX(${LEAN}deg)` }}>
+                    <Image
+                      src={p.src}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1280px) 22vw, (min-width: 1080px) 26vw, (min-width: 700px) 32vw, 48vw"
+                      loading={n < 3 ? "eager" : "lazy"}
+                      className="object-cover"
+                    />
+                  </div>
                 </div>
               ))}
             </div>
@@ -87,32 +117,47 @@ export default function ProjectsHero({ photos, count }) {
         ))}
       </div>
 
-      {/* the shade the words stand on: up from the foot and in from the
-          left, a little at the top under the navbar */}
+      {/* the dark the words stand on: up from the foot, in from the left, a
+          little at the top under the navbar */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgb(16_12_9/0.96)_0%,rgb(16_12_9/0.82)_26%,rgb(16_12_9/0.22)_58%,rgb(16_12_9/0.4)_100%),linear-gradient(to_right,rgb(16_12_9/0.7)_0%,rgb(16_12_9/0.25)_45%,rgb(16_12_9/0)_75%)]"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgb(16_12_9/0.97)_0%,rgb(16_12_9/0.9)_30%,rgb(16_12_9/0.55)_52%,rgb(16_12_9/0.18)_74%,rgb(16_12_9/0.45)_100%),linear-gradient(to_right,rgb(16_12_9/0.55)_0%,rgb(16_12_9/0.15)_50%,rgb(16_12_9/0)_75%)]"
       />
 
-      <div className={`absolute inset-x-0 bottom-0 ${EDGE} pb-10 700:pb-14 1440:pb-16`}>
-        <div className={`${WRAP} grid gap-5 1080:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] 1080:items-end 1080:gap-12 1440:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]`}>
+      <div className={`pointer-events-none absolute inset-x-0 bottom-0 ${EDGE} pb-9 700:pb-12 1440:pb-14`}>
+        <div className={WRAP}>
           <h1
             id="projects-title"
-            className="flex items-start font-display text-[72px] font-light leading-[0.9] tracking-[-0.04em] 400:text-[80px] 700:text-[120px] 1080:text-[140px] 1440:text-[168px]"
+            className="max-w-[15em] font-display text-[length:min(9.6vw,40px)] font-light leading-[1.02] tracking-[-0.03em] 700:text-[54px] 1080:text-[62px] 1440:text-[76px]"
           >
             <span className="hero-mask">
-              <span className="hero-line" style={{ "--d": "700ms" }}>
-                Projects
+              <span className="hero-line" style={{ "--d": "650ms" }}>
+                Cabinet &amp; closet projects
               </span>
             </span>
-            {/* how many, beside the word: after it, outside its mask */}
-            <span aria-hidden="true" className="hero-rise ml-[0.08em] mt-[0.12em] text-[0.17em] font-medium tracking-normal text-oak" style={{ "--d": "1250ms" }}>
-              {count}
+            <span className="hero-mask">
+              <span className="hero-line" style={{ "--d": "760ms" }}>
+                in <em className="font-normal italic tracking-[-0.025em] text-oak">Los Angeles</em>
+              </span>
             </span>
           </h1>
-          <p className="hero-rise max-w-[30em] text-pretty text-[16.5px] leading-relaxed text-cream/80 700:text-[18px] 1080:pb-4" style={{ "--d": "950ms" }}>
-            Kitchens, closets and vanities we&apos;ve built in our shop and installed around Los Angeles.
+          <p className="hero-rise mt-4 max-w-[34em] text-pretty text-[17.5px] leading-[1.55] text-cream/90 700:mt-5 700:text-[19px] 1440:text-[20px]" style={{ "--d": "950ms" }}>
+            Kitchens, closets and vanities, each one made to measure in our own shop and installed by our team.
           </p>
+
+          {facts.length > 0 && (
+            <dl
+              className="hero-rise mt-7 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-cream/15 pt-5 700:mt-9 700:flex 700:flex-wrap 700:gap-x-14 700:pt-6 1440:gap-x-20"
+              style={{ "--d": "1150ms" }}
+            >
+              {facts.map((f) => (
+                <div key={f.label} className="min-w-0">
+                  <dt className="font-display text-[11.5px] font-semibold uppercase tracking-[0.18em] text-cream/55 700:text-[12px]">{f.label}</dt>
+                  <dd className="mt-1.5 font-display text-[19px] font-light leading-tight tabular-nums text-cream 700:text-[24px] 1440:text-[26px]">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
       </div>
     </section>
