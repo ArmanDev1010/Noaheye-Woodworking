@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { PiArrowLeftBold, PiArrowRightBold, PiArrowsOutSimpleBold, PiCaretRight, PiXBold } from "react-icons/pi";
+import { PiArrowLeftBold, PiArrowRightBold, PiCaretRight, PiXBold } from "react-icons/pi";
 import { EDGE, WRAP } from "@/components/UI/wrap";
 import { heroPlan } from "@/components/Projects/heroPlan";
 
@@ -13,9 +13,13 @@ import { heroPlan } from "@/components/Projects/heroPlan";
 //                   photo on the page
 //   ProjectHero     the top: its first photos filling a dark band (which
 //                   ones: heroPlan), coming up one after another as the
-//                   page opens, the name over them; a photo too tall or too
-//                   wide for the band is shown whole in a frame over a
-//                   blurred copy of itself
+//                   page opens and drifting a little as it scrolls; a photo
+//                   too tall or too wide for the band is shown whole in a
+//                   frame over a blurred copy of itself. Over them its name,
+//                   its line and its facts in a row under a line that draws
+//                   itself across (12-10, the user: "it looks empty… we need
+//                   to see more infos up there"). Nothing in it opens the
+//                   photos (the user: only the photos below do).
 //   ProjectPhotos   the photos the top didn't show: from 700px in rows that
 //                   keep every photo whole (a row's photos share a height
 //                   and fill the width together, never taller than 78% of
@@ -50,63 +54,85 @@ export function PhotosProvider({ photos, title, children }) {
   );
 }
 
-export function ProjectHero({ title, where, photos, crumbs }) {
-  const show = useContext(Show);
+export function ProjectHero({ title, summary, facts, photos, crumbs }) {
   const plan = heroPlan(photos);
   const n = Math.max(plan.wide.k, plan.phone.k);
   const wideSum = photos.slice(0, plan.wide.k).reduce((t, p) => t + p.w / p.h, 0);
-  const many = photos.length;
+  const band = useRef(null);
+
+  // the photos drift down a little as the page scrolls (the homepage's way)
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = band.current;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = Math.min(Math.max(window.scrollY, 0), el.offsetHeight);
+      el.style.transform = `translate3d(0, ${(y * 0.22).toFixed(1)}px, 0)`;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
 
   return (
     <section className="relative overflow-hidden bg-[#100c09] text-cream" aria-labelledby="project-title">
-      <div className="relative h-[clamp(520px,calc(80*var(--svh)),720px)] 700:h-[clamp(460px,62vw,calc(86*var(--svh)))] 1080:h-[clamp(560px,calc(86*var(--svh)),900px)]">
-        {/* the photos filling the band */}
-        <div className="absolute inset-0 flex flex-col gap-1 700:flex-row 700:gap-1.5">
-          {photos.slice(0, n).map((p, i) => {
-            const a = p.w / p.h;
-            const hide = `${i >= plan.phone.k || plan.phone.framed ? "max-700:hidden" : ""} ${i >= plan.wide.k || plan.wide.framed ? "700:hidden" : ""}`;
-            return (
-              <button
-                key={p.src}
-                type="button"
-                onClick={(e) => show(i, e.currentTarget)}
-                className={`shot-in relative min-h-0 min-w-0 cursor-zoom-in overflow-hidden outline-none [flex:var(--col)_1_0%] focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-oak/60 700:[flex:var(--row)_1_0%] ${hide}`}
-                style={{ "--row": a.toFixed(4), "--col": (1 / a).toFixed(4), "--i": i }}
-              >
-                <span className="shot-settle absolute inset-0 block">
-                  <Image
-                    src={p.src}
-                    alt={p.alt}
-                    fill
-                    priority={i === 0}
-                    sizes={i < plan.wide.k ? `(min-width: 700px) ${Math.ceil((a / wideSum) * 100)}vw, 100vw` : "100vw"}
-                    className="object-cover"
-                  />
-                </span>
-                <span className="sr-only">, see it full size</span>
-              </button>
-            );
-          })}
+      <div className="relative h-[clamp(600px,calc(88*var(--svh)),780px)] 700:h-[clamp(660px,92vw,calc(86*var(--svh)))] 1080:h-[clamp(600px,calc(88*var(--svh)),920px)]">
+        <div ref={band} className="pointer-events-none absolute inset-0 will-change-transform">
+          {/* the photos filling the band */}
+          <div className="absolute inset-0 flex flex-col gap-1 700:flex-row 700:gap-1.5">
+            {photos.slice(0, n).map((p, i) => {
+              const a = p.w / p.h;
+              const own = i === 0 && plan.phone.k > 1 && !plan.phone.framed ? "max-700:flex-none max-700:[aspect-ratio:var(--ar)]" : "";
+              const hide = `${i >= plan.phone.k || plan.phone.framed ? "max-700:hidden" : ""} ${i >= plan.wide.k || plan.wide.framed ? "700:hidden" : ""}`;
+              return (
+                <div
+                  key={p.src}
+                  className={`shot-in relative min-h-0 min-w-0 overflow-hidden [flex:var(--col)_1_0%] 700:[flex:var(--row)_1_0%] ${own} ${hide}`}
+                  style={{ "--row": a.toFixed(4), "--col": (1 / a).toFixed(4), "--ar": `${p.w} / ${p.h}`, "--i": i }}
+                >
+                  <span className="shot-settle absolute inset-0 block">
+                    <Image
+                      src={p.src}
+                      alt={p.alt}
+                      fill
+                      priority={i === 0}
+                      sizes={i < plan.wide.k ? `(min-width: 700px) ${Math.ceil((a / wideSum) * 100)}vw, 100vw` : "100vw"}
+                      className="object-cover"
+                    />
+                  </span>
+                  {/* a phone's second photo, under the words, kept dark */}
+                  {i > 0 && plan.phone.k > 1 && <span aria-hidden="true" className="absolute inset-0 bg-[#100c09]/70 700:hidden" />}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* the cover whole, framed, where it can't fill the band */}
+          {plan.wide.framed && <Framed photo={photos[0]} wide />}
+          {plan.phone.framed && <Framed photo={photos[0]} />}
         </div>
 
-        {/* the cover whole, framed, where it can't fill the band */}
-        {plan.wide.framed && <Framed photo={photos[0]} wide onShow={show} />}
-        {plan.phone.framed && <Framed photo={photos[0]} onShow={show} />}
-
-        {/* the shade the words stand on */}
+        {/* the dark the words stand on */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgb(16_12_9/0.94)_0%,rgb(16_12_9/0.7)_24%,rgb(16_12_9/0.2)_52%,rgb(16_12_9/0)_64%),linear-gradient(to_bottom,rgb(16_12_9/0.55)_0%,rgb(16_12_9/0)_20%)] 1080:bg-[linear-gradient(to_top,rgb(16_12_9/0.92)_0%,rgb(16_12_9/0.55)_26%,rgb(16_12_9/0)_56%),linear-gradient(to_bottom,rgb(16_12_9/0.55)_0%,rgb(16_12_9/0)_20%),linear-gradient(to_right,rgb(16_12_9/0.55)_0%,rgb(16_12_9/0)_55%)]"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgb(16_12_9/0.97)_0%,rgb(16_12_9/0.88)_36%,rgb(16_12_9/0.35)_62%,rgb(16_12_9/0)_76%),linear-gradient(to_bottom,rgb(16_12_9/0.55)_0%,rgb(16_12_9/0)_20%)] 1080:bg-[linear-gradient(to_top,rgb(16_12_9/0.95)_0%,rgb(16_12_9/0.8)_26%,rgb(16_12_9/0.3)_50%,rgb(16_12_9/0)_66%),linear-gradient(to_bottom,rgb(16_12_9/0.55)_0%,rgb(16_12_9/0)_20%),linear-gradient(to_right,rgb(16_12_9/0.5)_0%,rgb(16_12_9/0)_55%)]"
         />
 
-        <div className={`pointer-events-none absolute inset-x-0 bottom-0 ${EDGE} pb-7 700:pb-11 1440:pb-14`}>
+        <div className={`pointer-events-none absolute inset-x-0 bottom-0 ${EDGE} pb-8 700:pb-11 1440:pb-14`}>
           <div className={`${WRAP} ${plan.wide.framed ? "700:pr-[50%]" : ""}`}>
-            <nav aria-label="Breadcrumb" className="hero-rise pointer-events-auto" style={{ "--d": "450ms" }}>
+            <nav aria-label="Breadcrumb" className="hero-rise" style={{ "--d": "450ms" }}>
               <ol className="flex flex-wrap items-center gap-1.5 font-display text-[13.5px] font-semibold text-cream/70">
                 {crumbs.map((c, i) => (
                   <li key={c.href} className="flex items-center gap-1.5">
                     {i > 0 && <PiCaretRight className="h-3.5 w-3.5 text-cream/45" aria-hidden="true" />}
-                    <Link href={c.href} className="rounded-sm transition-colors hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak">
+                    <Link href={c.href} className="pointer-events-auto rounded-sm transition-colors hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak">
                       {c.label}
                     </Link>
                   </li>
@@ -115,7 +141,7 @@ export function ProjectHero({ title, where, photos, crumbs }) {
             </nav>
             <h1
               id="project-title"
-              className="mt-3 max-w-[13em] text-balance font-display text-[42px] font-light leading-[1] tracking-[-0.03em] 400:text-[46px] 700:mt-4 700:text-[64px] 1080:text-[80px] 1440:text-[96px]"
+              className="mt-3 max-w-[16em] text-balance font-display text-[36px] font-light leading-[1.04] tracking-[-0.03em] 400:text-[40px] 700:mt-4 700:text-[52px] 1080:text-[60px] 1440:text-[68px]"
             >
               <span className="hero-mask">
                 <span className="hero-line" style={{ "--d": "550ms" }}>
@@ -123,19 +149,25 @@ export function ProjectHero({ title, where, photos, crumbs }) {
                 </span>
               </span>
             </h1>
-            <div className="hero-rise mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 700:mt-5" style={{ "--d": "800ms" }}>
-              {where && <p className="font-display text-[15px] font-semibold text-oak 700:text-[16px]">{where}</p>}
-              <button
-                type="button"
-                onClick={(e) => show(0, e.currentTarget)}
-                className="pointer-events-auto group inline-flex h-11 items-center gap-3 rounded-full border border-cream/35 pl-4 pr-1.5 font-display text-[12.5px] font-semibold uppercase tracking-[0.1em] text-cream transition-colors hover:border-cream hover:bg-cream/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oak/45"
-              >
-                {many === 1 ? "See the photo" : `See all ${many} photos`}
-                <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-full bg-cream text-ink transition-transform duration-500 ease-[var(--ease-out-soft)] group-hover:scale-110">
-                  <PiArrowsOutSimpleBold className="h-4 w-4" />
-                </span>
-              </button>
-            </div>
+            {summary && (
+              <p className="hero-rise mt-3.5 max-w-[36em] text-pretty text-[17px] leading-[1.55] text-cream/85 700:mt-4 700:text-[19px] 1440:text-[20px]" style={{ "--d": "750ms" }}>
+                {summary}
+              </p>
+            )}
+
+            {facts.length > 0 && (
+              <div className="mt-6 700:mt-8">
+                <span aria-hidden="true" className="rule-draw block h-px bg-cream/20" style={{ "--d": "850ms" }} />
+                <dl className="grid grid-cols-2 gap-x-6 gap-y-4 pt-5 700:flex 700:flex-wrap 700:gap-x-8 700:gap-y-5 700:pt-6 1080:gap-x-12 1440:gap-x-16">
+                  {facts.map((f, i) => (
+                    <div key={f.label} className={`hero-rise min-w-0 ${f.wide ? "col-span-2" : ""}`} style={{ "--d": `${950 + i * 90}ms` }}>
+                      <dt className="font-display text-[11.5px] font-semibold uppercase tracking-[0.18em] text-cream/55 700:text-[12px]">{f.label}</dt>
+                      <dd className="mt-1.5 font-display text-[18px] font-light leading-tight tabular-nums text-cream 700:text-[20px] 1080:text-[21px] 1440:text-[23px]">{f.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -145,24 +177,21 @@ export function ProjectHero({ title, where, photos, crumbs }) {
 
 // the cover at its own shape: on the right of a wide band (too tall for
 // it), at the top of a phone's (too wide), over a blurred copy of itself
-function Framed({ photo, wide = false, onShow }) {
+function Framed({ photo, wide = false }) {
   const a = photo.w / photo.h;
   return (
     <div className={`absolute inset-0 ${wide ? "max-700:hidden" : "700:hidden"}`}>
       <Image src={photo.src} alt="" aria-hidden="true" fill sizes="20vw" className="scale-125 object-cover opacity-60 blur-2xl saturate-[0.85]" />
       <div className={`absolute ${EDGE} ${wide ? "inset-x-0 bottom-10 top-[96px] 1080:top-[112px]" : "inset-x-0 top-[84px]"}`}>
         <div className={`${WRAP} flex h-full ${wide ? "justify-end" : ""}`}>
-          <button
-            type="button"
-            onClick={(e) => onShow(0, e.currentTarget)}
-            className={`shot-in relative block cursor-zoom-in overflow-hidden rounded-[14px] shadow-[0_30px_80px_-20px_rgb(0_0_0/0.6)] outline-none focus-visible:ring-4 focus-visible:ring-oak/60 700:rounded-[18px] ${wide ? "h-full max-w-[46%]" : "w-full"}`}
+          <div
+            className={`shot-in relative block overflow-hidden rounded-[14px] shadow-[0_30px_80px_-20px_rgb(0_0_0/0.6)] 700:rounded-[18px] ${wide ? "h-full max-w-[46%]" : "w-full"}`}
             style={{ aspectRatio: `${photo.w} / ${photo.h}`, "--i": 0 }}
           >
             <span className="shot-settle absolute inset-0 block">
               <Image src={photo.src} alt={photo.alt} fill priority sizes={wide ? `${Math.ceil(a * 50)}vw` : "100vw"} className="object-cover" />
             </span>
-            <span className="sr-only">, see it full size</span>
-          </button>
+          </div>
         </div>
       </div>
     </div>

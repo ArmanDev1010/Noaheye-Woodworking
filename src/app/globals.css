@@ -762,3 +762,24 @@ body {
     animation: none;
   }
 }
+
+/* a job's hero (Projects/ProjectPhotos ProjectHero): the line over its
+   facts draws itself across from the left */
+.rule-draw {
+  transform-origin: left;
+  animation: rule-draw 1.3s var(--ease-out-soft) var(--d, 0ms) both;
+}
+
+@keyframes rule-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes rule-draw {
+    from {
+      opacity: 0;
+    }
+  }
+}

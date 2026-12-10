@@ -6,12 +6,12 @@ import ProjectTile from "@/components/Projects/ProjectTile";
 import { EDGE, WRAP } from "@/components/UI/wrap";
 import { roomOf } from "@/data/start";
 import { getProject, getProjects, relatedProjects } from "@/lib/projects";
-import { paragraphs, serviceOf, styleOf, placeAndYear, tileOf } from "@/lib/projects/fields";
+import { paragraphs, serviceOf, styleOf, tileOf } from "@/lib/projects/fields";
 import { JsonLd, buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo";
 
-// One job (Projects): its photos at the top with its name over them (each
-// opens full size), what it is and its details, the rest of its photos,
-// more jobs, then start yours. Made
+// One job (Projects): its photos at the top with its name, line and facts
+// over them, its story and what we built, the rest of its photos (each
+// opens full size), more jobs, then start yours. Made
 // ahead for every job shown; one added later is made on its first visit,
 // and a save in the admin makes them again (lib/projects' tag).
 
@@ -38,12 +38,13 @@ export default async function ProjectPage({ params }) {
   const more = await relatedProjects(p, 3);
   const first = serviceOf(p.services[0]);
   const style = styleOf(p.style);
+  // the hero's row (the finish takes a phone's whole line)
   const facts = [
     { label: p.services.length > 1 ? "Rooms" : "Room", value: p.services.map((s) => serviceOf(s)?.one).join(", ") },
+    { label: "Doors", value: style?.label },
+    { label: "Finish", value: p.finish, wide: true },
     { label: "Where", value: p.place },
     { label: "Year", value: p.year },
-    { label: "Doors", value: style?.label },
-    { label: "Finish", value: p.finish },
   ].filter((f) => f.value);
   const story = paragraphs(p.story);
   const room = roomOf(p.services[0]);
@@ -52,48 +53,39 @@ export default async function ProjectPage({ params }) {
 
   return (
     <PhotosProvider photos={p.photos} title={p.title}>
-      <ProjectHero title={p.title} where={placeAndYear(p)} photos={p.photos} crumbs={crumbs} />
-      <article className={`${EDGE} pb-20 pt-12 700:pb-28 700:pt-16 1080:pt-20`}>
+      <ProjectHero title={p.title} summary={p.summary} facts={facts} photos={p.photos} crumbs={crumbs} />
+      <article className={`${EDGE} pb-20 pt-14 700:pb-28 700:pt-20 1080:pt-24`}>
         <div className={WRAP}>
-          <div className="grid gap-10 1080:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] 1080:gap-16 1440:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
-            <div className="min-w-0">
-              {p.summary && (
-                <p className="max-w-[24em] text-pretty font-display text-[24px] font-light leading-[1.3] tracking-[-0.015em] text-ink 700:text-[30px] 1440:text-[34px]">{p.summary}</p>
-              )}
-              {story.length > 0 && (
-                <div className={`max-w-[36em] space-y-5 text-[17px] leading-[1.75] text-ink/90 700:text-[18px] ${p.summary ? "mt-7 700:mt-9" : ""}`}>
-                  {story.map((t, i) => (
-                    <p key={i}>{t}</p>
-                  ))}
-                </div>
-              )}
-            </div>
-            <div>
-              {facts.length > 0 && (
-                <dl className="divide-y divide-line border-y border-line">
-                  {facts.map((f) => (
-                    <div key={f.label} className="flex gap-6 py-3.5">
-                      <dt className="w-[5.5rem] shrink-0 text-[14.5px] text-muted">{f.label}</dt>
-                      <dd className="min-w-0 text-[15.5px] font-medium text-ink">{f.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
+          {(story.length > 0 || p.features.length > 0) && (
+            <div className="pointer-events-none grid gap-10 1080:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] 1080:gap-16 1440:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
+              {/* the story, its first paragraph large */}
+              <div className="min-w-0">
+                {story.length > 0 && (
+                  <div className="max-w-[36em] text-[17px] leading-[1.75] text-ink/90 700:text-[18px]">
+                    <p className="max-w-[24em] text-pretty font-display text-[23px] font-light leading-[1.35] tracking-[-0.015em] text-ink 700:text-[28px] 1440:text-[31px]">{story[0]}</p>
+                    {story.slice(1).map((t, i) => (
+                      <p key={i} className={i === 0 ? "mt-7 700:mt-9" : "mt-5"}>
+                        {t}
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </div>
               {p.features.length > 0 && (
-                <>
-                  <h2 className="mt-7 font-display text-[15px] font-semibold text-ink">What we built</h2>
-                  <ul className="mt-3 space-y-2">
+                <div>
+                  <h2 className="border-b border-line pb-3 font-display text-[15px] font-semibold text-ink">What we built</h2>
+                  <ul className="divide-y divide-line">
                     {p.features.map((f) => (
-                      <li key={f} className="flex gap-3 text-[15.5px] leading-snug text-ink/90">
-                        <span className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-oak" aria-hidden="true" />
+                      <li key={f} className="flex gap-3 py-3.5 text-[16px] leading-snug text-ink/90">
+                        <span className="mt-[0.5em] h-1.5 w-1.5 shrink-0 rounded-full bg-oak" aria-hidden="true" />
                         {f}
                       </li>
                     ))}
                   </ul>
-                </>
+                </div>
               )}
             </div>
-          </div>
+          )}
 
           <ProjectPhotos photos={p.photos} className="mt-14 700:mt-20" />
 
