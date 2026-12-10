@@ -80,7 +80,7 @@ export default function ProjectsHero({ photos, facts }) {
   return (
     <section
       ref={root}
-      className="relative h-[var(--hh)] overflow-hidden bg-[#100c09] text-cream [--hh:clamp(600px,calc(86*var(--svh)),880px)]"
+      className="relative h-[var(--hh)] overflow-hidden bg-[#100c09] text-cream [--hh:max(560px,calc(100*var(--svh)))]"
       aria-labelledby="projects-title"
     >
       {/* the wall, leaning, wider than the window by its lean so its sides
@@ -118,17 +118,18 @@ export default function ProjectsHero({ photos, facts }) {
       </div>
 
       {/* the dark the words stand on: up from the foot, in from the left, a
-          little at the top under the navbar */}
+          little at the top under the navbar, and most of all round the words
+          themselves (12-10, the user: the title was hard to read) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgb(16_12_9/0.97)_0%,rgb(16_12_9/0.9)_30%,rgb(16_12_9/0.55)_52%,rgb(16_12_9/0.18)_74%,rgb(16_12_9/0.45)_100%),linear-gradient(to_right,rgb(16_12_9/0.55)_0%,rgb(16_12_9/0.15)_50%,rgb(16_12_9/0)_75%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_62%_at_16%_74%,rgb(16_12_9/0.72)_0%,rgb(16_12_9/0.5)_45%,rgb(16_12_9/0)_100%),linear-gradient(to_top,rgb(16_12_9/0.97)_0%,rgb(16_12_9/0.9)_26%,rgb(16_12_9/0.6)_46%,rgb(16_12_9/0.16)_70%,rgb(16_12_9/0.45)_100%),linear-gradient(to_right,rgb(16_12_9/0.6)_0%,rgb(16_12_9/0.2)_48%,rgb(16_12_9/0)_72%)] max-700:bg-[radial-gradient(ellipse_120%_60%_at_30%_76%,rgb(16_12_9/0.7)_0%,rgb(16_12_9/0)_100%),linear-gradient(to_top,rgb(16_12_9/0.97)_0%,rgb(16_12_9/0.9)_34%,rgb(16_12_9/0.55)_56%,rgb(16_12_9/0.15)_78%,rgb(16_12_9/0.45)_100%)]"
       />
 
       <div className={`pointer-events-none absolute inset-x-0 bottom-0 ${EDGE} pb-9 700:pb-12 1440:pb-14`}>
         <div className={WRAP}>
           <h1
             id="projects-title"
-            className="max-w-[15em] font-display text-[length:min(9.6vw,40px)] font-light leading-[1.02] tracking-[-0.03em] 700:text-[54px] 1080:text-[62px] 1440:text-[76px]"
+            className="max-w-[15em] font-display text-[length:min(9vw,36px)] font-normal leading-[1.04] tracking-[-0.03em] [text-shadow:0_2px_28px_rgb(16_12_9/0.55),0_1px_3px_rgb(16_12_9/0.4)] 700:text-[46px] 1080:text-[52px] 1440:text-[62px]"
           >
             <span className="hero-mask">
               <span className="hero-line" style={{ "--d": "650ms" }}>
@@ -141,7 +142,7 @@ export default function ProjectsHero({ photos, facts }) {
               </span>
             </span>
           </h1>
-          <p className="hero-rise mt-4 max-w-[34em] text-pretty text-[17.5px] leading-[1.55] text-cream/90 700:mt-5 700:text-[19px] 1440:text-[20px]" style={{ "--d": "950ms" }}>
+          <p className="hero-rise mt-4 max-w-[34em] text-pretty text-[17.5px] leading-[1.55] text-cream/90 [text-shadow:0_1px_14px_rgb(16_12_9/0.6)] 700:mt-5 700:text-[19px] 1440:text-[20px]" style={{ "--d": "950ms" }}>
             Kitchens, closets and vanities, each one made to measure in our own shop and installed by our team.
           </p>
 
