@@ -799,3 +799,148 @@ body {
     }
   }
 }
+
+/* ───────────── Between pages (UI/PageTransition) ─────────────
+   Five boards of bark slide in from the left behind oak lines drawing across
+   (cover), the logo coming up as they close; hold with its saw spinning
+   (shut), and slide on out to the right (reveal), each a moment after the
+   one above. Idle: hidden, back at
+   the left with no transition. Timings from the component (--pt-*). */
+.pt {
+  --pt-ease: cubic-bezier(0.76, 0, 0.24, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.pt:not([data-phase="idle"]) {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.pt-board {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+.pt-fill {
+  position: absolute;
+  inset: 0;
+  transform: translateX(-101%);
+}
+
+.pt-edge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--color-oak);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.pt[data-phase="cover"] .pt-fill,
+.pt[data-phase="shut"] .pt-fill {
+  transform: none;
+  transition: transform var(--pt-fill) var(--pt-ease) calc(var(--pt-lead) + var(--i) * var(--pt-stagger));
+}
+
+.pt[data-phase="cover"] .pt-edge,
+.pt[data-phase="shut"] .pt-edge {
+  transform: none;
+  transition:
+    transform var(--pt-edge) var(--pt-ease) calc(var(--i) * var(--pt-stagger)),
+    opacity 0.5s ease;
+}
+
+.pt[data-phase="shut"] .pt-edge,
+.pt[data-phase="reveal"] .pt-edge {
+  opacity: 0.4;
+}
+
+.pt[data-phase="reveal"] .pt-fill,
+.pt[data-phase="reveal"] .pt-edge {
+  transform: translateX(101%);
+  transition: transform var(--pt-out) var(--pt-ease) calc(var(--pt-after) + var(--i) * var(--pt-stagger));
+}
+
+/* the logo on the middle board, coming up as that board closes (--pt-mark
+   after the click), its saw spinning up and on while it waits, where you're
+   going under it; it fades as the boards start out (reveal), still turning */
+.pt-mark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.pt[data-phase="cover"] .pt-mark,
+.pt[data-phase="shut"] .pt-mark {
+  opacity: 1;
+  transition: opacity var(--pt-show) ease var(--pt-mark);
+}
+
+.pt-name {
+  transform: translateY(6px);
+  transition: transform 0.35s ease;
+}
+
+.pt[data-phase="cover"] .pt-name,
+.pt[data-phase="shut"] .pt-name {
+  transform: none;
+  transition: transform 0.7s var(--ease-out-soft) calc(var(--pt-mark) + 0.1s);
+}
+
+.pt .logo-saw {
+  animation: none;
+}
+
+.pt:not([data-phase="idle"]) .logo-saw {
+  animation:
+    saw-spin 0.9s cubic-bezier(0.55, 0, 1, 0.45) var(--pt-mark) both,
+    saw-spin 0.75s linear calc(var(--pt-mark) + 0.9s) infinite;
+}
+
+/* a new page's own entrance waits under the wall till it opens */
+html[data-wall] main *,
+html[data-wall] main ::before,
+html[data-wall] main ::after {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-fill,
+  .pt-edge {
+    transform: none;
+    opacity: 0;
+  }
+  .pt[data-phase="cover"] .pt-fill,
+  .pt[data-phase="shut"] .pt-fill {
+    opacity: 1;
+    transition: opacity var(--pt-fill) ease calc(var(--pt-lead) + var(--i) * var(--pt-stagger));
+  }
+  .pt[data-phase="cover"] .pt-edge {
+    opacity: 1;
+    transition: opacity var(--pt-edge) ease calc(var(--i) * var(--pt-stagger));
+  }
+  .pt[data-phase="shut"] .pt-edge {
+    opacity: 0.4;
+  }
+  .pt[data-phase="reveal"] .pt-fill,
+  .pt[data-phase="reveal"] .pt-edge {
+    transform: none;
+    opacity: 0;
+    transition: opacity var(--pt-out) ease calc(var(--pt-after) + var(--i) * var(--pt-stagger));
+  }
+  .pt:not([data-phase="idle"]) .logo-saw {
+    animation: saw-spin 2.4s linear var(--pt-mark) infinite;
+  }
+}

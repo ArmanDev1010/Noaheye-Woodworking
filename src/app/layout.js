@@ -1,5 +1,6 @@
 import { Hanken_Grotesk, Montserrat } from "next/font/google";
 import "./globals.css";
+import PageTransition from "@/components/UI/PageTransition";
 import StableViewport from "@/components/UI/StableViewport";
 import { BUSINESS } from "@/data/business";
 import { BASE_URL, LAUNCHED } from "@/lib/seo";
@@ -20,9 +21,11 @@ export const viewport = {
   themeColor: "#f1ebe2",
 };
 
-// The page itself (fonts, styles, metadata). The site's pages add the
-// navbar and the project dialog (app/(site)/layout.js); the 3D planner
-// (app/design) fills the screen without them.
+// The page itself (fonts, styles, metadata) and the wall between pages
+// (UI/PageTransition: here, so it stays up from the site to the 3D planner
+// and back). The site's pages add the navbar and the project dialog
+// (app/(site)/layout.js); the 3D planner (app/design) fills the screen
+// without them.
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${montserrat.variable} ${hanken.variable}`}>
@@ -34,6 +37,7 @@ export default function RootLayout({ children }) {
       <body>
         <StableViewport />
         {children}
+        <PageTransition />
       </body>
     </html>
   );

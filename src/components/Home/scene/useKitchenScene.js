@@ -92,6 +92,9 @@ function play({ section, zoom, photo, render, lines, calm, still, played }) {
     const { top, bottom } = section.getBoundingClientRect();
     return bottom > 0 && top < window.innerHeight;
   };
+  // come from another page: the play waits for the wall between pages to
+  // open (UI/PageTransition)
+  const walled = () => document.documentElement.hasAttribute("data-wall");
   const done = () => played.get() >= 1;
 
   const place = () => {
@@ -128,7 +131,7 @@ function play({ section, zoom, photo, render, lines, calm, still, played }) {
 
   const tick = () => {
     raf = 0;
-    if (stopped || !inView()) return;
+    if (stopped || !inView() || walled()) return;
     const now = performance.now();
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
     last = now;
@@ -143,7 +146,7 @@ function play({ section, zoom, photo, render, lines, calm, still, played }) {
     if (!done() && (ready || t < PHOTO_AT)) raf = requestAnimationFrame(tick);
   };
   const kick = () => {
-    if (raf || stopped || done()) return;
+    if (raf || stopped || done() || walled()) return;
     last = performance.now();
     raf = requestAnimationFrame(tick);
   };
@@ -188,6 +191,7 @@ function play({ section, zoom, photo, render, lines, calm, still, played }) {
   photo.addEventListener("load", onLoad);
   photo.addEventListener("error", onError);
   window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("noaheye:wall-open", kick);
   if (done()) showWords();
   onScroll();
   kick();
@@ -200,6 +204,7 @@ function play({ section, zoom, photo, render, lines, calm, still, played }) {
     photo.removeEventListener("load", onLoad);
     photo.removeEventListener("error", onError);
     window.removeEventListener("scroll", onScroll);
+    window.removeEventListener("noaheye:wall-open", kick);
   };
 }
 

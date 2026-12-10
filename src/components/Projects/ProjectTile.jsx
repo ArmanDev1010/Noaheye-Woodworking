@@ -118,7 +118,7 @@ export default function ProjectTile({
       </span>
 
       <span className="pointer-events-none mt-4 block">
-        <span className="block truncate font-display text-[19px] font-semibold leading-tight text-ink 700:text-[20px] 1440:text-[22px]">{project.title}</span>
+        <span data-name className="block truncate font-display text-[19px] font-semibold leading-tight text-ink 700:text-[20px] 1440:text-[22px]">{project.title}</span>
         {/* two lines kept for it, so the photos of a row line up */}
         {project.summary && <span className="mt-1.5 line-clamp-2 min-h-[3.25em] text-[15px] leading-relaxed text-muted 1440:text-[15.5px]">{project.summary}</span>}
       </span>
