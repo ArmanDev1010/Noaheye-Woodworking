@@ -83,6 +83,17 @@ body {
     outline: 2px solid var(--color-oak-deep);
     outline-offset: 3px;
   }
+
+  /* a photo or a drawing never turns blue in a selection, nor lifts off
+     the page as a ghost when dragged (12-10, the user: the Projects hero's
+     photos could be selected) */
+  img,
+  video,
+  canvas {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+  }
 }
 
 /* ───────────── Buttons: pills, like Vista's ───────────── */

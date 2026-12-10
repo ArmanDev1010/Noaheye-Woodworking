@@ -87,7 +87,7 @@ export default function ProjectsHero({ photos, facts }) {
           are cut by the window's edges */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 flex gap-1.5 700:gap-2 1440:gap-2.5"
+        className="pointer-events-none absolute inset-y-0 flex select-none gap-1.5 700:gap-2 1440:gap-2.5"
         style={{ left: SIDE, right: SIDE, transform: `skewX(-${LEAN}deg)` }}
       >
         {cols.map((col, i) => (
