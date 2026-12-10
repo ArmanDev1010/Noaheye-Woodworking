@@ -14,11 +14,13 @@ import { HiArrowUpRight, HiOutlineMapPin } from "react-icons/hi2";
 // what its row leaves from 700px; elsewhere it's 4:3.
 //
 // The hover: on a mouse, the right half of the photo shows the job's second
-// photo, the left half its cover. The second lies over the cover and fades
-// in and out, so nothing shows through half way, while it settles from a
-// little closer; a dead zone round the middle keeps it from flickering. It
-// loads with the page (only where there's a mouse) and shows only once it
-// has, so it never pops in. Two marks at the foot say which one it is. The
+// photo, the left half its cover. The second lies over the cover and only
+// fades in and out (it once also settled from a little closer, but Tailwind
+// 4's scale-* is the `scale` property, which a transition of `transform`
+// doesn't cover: it snapped, "like sort of jumps", 12-10); a dead zone round
+// the middle keeps it from flickering. It loads with the page (only where
+// there's a mouse) and shows only once it has, so it never pops in. Two
+// lines across the foot say which one it is (the arrow sits over them). The
 // photo comes a little closer and the arrow turns in. Touch has none of it
 // (a tap opens the job), and the arrow is always there under 1080px.
 export default function ProjectTile({
@@ -70,9 +72,7 @@ export default function ProjectTile({
               fill
               sizes={sizes}
               onLoad={() => setReady(true)}
-              className={`object-cover transition-[opacity,transform] duration-[650ms] ease-[cubic-bezier(0.33,0,0.15,1)] motion-reduce:transition-opacity ${
-                showing ? "scale-100 opacity-100" : "scale-[1.035] opacity-0"
-              }`}
+              className={`object-cover transition-opacity duration-[550ms] ease-[cubic-bezier(0.4,0,0.2,1)] ${showing ? "opacity-100" : "opacity-0"}`}
             />
           )}
         </span>
@@ -101,9 +101,9 @@ export default function ProjectTile({
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#100c09]/45 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
             />
-            <span aria-hidden="true" className="pointer-events-none absolute bottom-5 left-4 flex gap-1.5 opacity-0 transition-opacity duration-500 group-hover:opacity-100 700:left-5">
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-4 bottom-4 flex gap-2 opacity-0 transition-opacity duration-500 group-hover:opacity-100 700:inset-x-5 700:bottom-5">
               {[0, 1].map((i) => (
-                <span key={i} className={`h-[3px] w-7 rounded-full transition-colors duration-500 ${i === (showing ? 1 : 0) ? "bg-cream" : "bg-cream/40"}`} />
+                <span key={i} className={`h-[3px] flex-1 rounded-full transition-colors duration-500 ${i === (showing ? 1 : 0) ? "bg-cream" : "bg-cream/40"}`} />
               ))}
             </span>
           </>
@@ -111,7 +111,7 @@ export default function ProjectTile({
 
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-3 right-3 grid h-11 w-11 place-items-center rounded-full bg-oak text-ink transition-[opacity,transform] duration-500 ease-[var(--ease-out-soft)] group-hover:rotate-45 group-focus-visible:rotate-45 700:bottom-4 700:right-4 1080:opacity-0 1080:group-hover:opacity-100 1080:group-focus-visible:opacity-100"
+          className={`pointer-events-none absolute right-3 grid h-11 w-11 place-items-center rounded-full bg-oak text-ink transition-[opacity,rotate] duration-500 ease-[var(--ease-out-soft)] group-hover:rotate-45 group-focus-visible:rotate-45 700:right-4 ${two ? "bottom-8 700:bottom-9" : "bottom-3 700:bottom-4"} 1080:opacity-0 1080:group-hover:opacity-100 1080:group-focus-visible:opacity-100`}
         >
           <HiArrowUpRight className="h-5 w-5" />
         </span>

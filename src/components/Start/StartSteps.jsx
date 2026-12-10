@@ -165,7 +165,7 @@ function Tile({ on, onClick, children, className = "p-3" }) {
       {children}
       <span
         aria-hidden="true"
-        className={`absolute right-3 top-1/2 grid h-5 w-5 -translate-y-1/2 place-items-center rounded-full transition-[opacity,transform] duration-300 ${
+        className={`absolute right-3 top-1/2 grid h-5 w-5 -translate-y-1/2 place-items-center rounded-full transition-[opacity,scale] duration-300 ${
           on ? "scale-100 bg-bark text-cream opacity-100" : "scale-75 opacity-0"
         }`}
       >
