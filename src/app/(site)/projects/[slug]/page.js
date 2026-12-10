@@ -121,7 +121,7 @@ export default async function ProjectPage({ params }) {
           )}
         </div>
       </article>
-      <ProjectsCta room={room?.slug ?? null} title={room && room.slug !== "other" ? `Planning a ${room.noun}?` : "Planning something like this?"} />
+      <ProjectsCta room={room?.slug ?? null} style={p.style} finish={p.finish} title={room && room.slug !== "other" ? `Planning a ${room.noun}?` : "Planning something like this?"} />
       <JsonLd
         data={buildBreadcrumbSchema([
           { name: "Home", path: "/" },
