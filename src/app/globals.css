@@ -589,3 +589,70 @@ body {
     }
   }
 }
+
+/* The Projects page's grid (Projects/ProjectsBrowser). From 700px the
+   photos keep their shape: a row is as tall as a landscape (4:3) photo and
+   its caption, a portrait one takes two rows, the first job (landscape,
+   with four or more shown) two rows and two columns; `dense` fills what's
+   left. The row's height comes from the frame's width (cqi). A phone: one
+   column, each at its own shape. */
+.projects-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 36px;
+}
+
+@media (min-width: 700px) {
+  .projects-frame {
+    container-type: inline-size;
+  }
+  .projects-grid {
+    --cols: 2;
+    --gap: 20px;
+    --cap: 64px;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    grid-auto-rows: calc((100cqi - (var(--cols) - 1) * var(--gap)) / var(--cols) * 0.75 + var(--cap));
+    grid-auto-flow: dense;
+    column-gap: var(--gap);
+    row-gap: 40px;
+  }
+  .projects-grid > .is-tall {
+    grid-row: span 2;
+  }
+  .projects-grid > .is-big {
+    grid-row: span 2;
+    grid-column: span 2;
+  }
+}
+
+@media (min-width: 1280px) {
+  .projects-grid {
+    --cols: 3;
+    --gap: 24px;
+  }
+}
+
+/* a filter picked: the jobs it shows come up in turn */
+.project-in {
+  animation: project-in 0.55s var(--ease-out-soft) var(--d, 0ms) both;
+}
+
+@keyframes project-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/* the full-size photos (Projects/ProjectPhotos) */
+.viewer-in {
+  animation: fade-in 0.25s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes project-in {
+    from {
+      opacity: 0;
+    }
+  }
+}

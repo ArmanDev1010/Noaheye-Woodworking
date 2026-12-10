@@ -22,5 +22,6 @@ next-env.d.ts
 # the project notes stay on this computer
 /CLAUDE.md
 
-# the admin's saved prices while developing (lib/store; a database once hosted)
+# the admin's saved prices, projects and photos while developing (lib/store,
+# lib/media; a database once hosted)
 /.data

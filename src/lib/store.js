@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-// Where the admin's settings are kept (the price list first; leads and
-// photos later): each setting by name (its value as JSON), and every save
+// Where the admin's settings are kept (the price list, the projects; leads
+// later): each setting by name (its value as JSON), and every save
 // kept as a version to go back to (the last 50 of each).
 //
 //   DATABASE_URL (or POSTGRES_URL)  a Postgres database: Neon from Vercel's
@@ -27,7 +27,8 @@ export class NoStore extends Error {
 
 // ── Postgres ──
 let ready = null;
-function db() {
+// the connection, made once (lib/media keeps the photos in the same database)
+export function db() {
   if (!ready) {
     ready = (async () => {
       const { default: postgres } = await import("postgres");

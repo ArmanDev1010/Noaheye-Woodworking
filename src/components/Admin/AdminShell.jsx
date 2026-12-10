@@ -3,9 +3,29 @@ import { PiArrowUpRight } from "react-icons/pi";
 import Logo from "@/components/UI/Logo";
 import SignOut from "./SignOut";
 
-// The admin's bar and page: the logo, the sections (prices for now), the
-// site, signing out.
-const SECTIONS = [{ id: "prices", href: "/admin/prices", label: "Prices" }];
+// The admin's bar and page: the logo, the sections, the site, signing out.
+// On a phone the sections are a second row under the bar.
+const SECTIONS = [
+  { id: "projects", href: "/admin/projects", label: "Projects" },
+  { id: "prices", href: "/admin/prices", label: "Prices" },
+];
+
+function Sections({ active, className }) {
+  return (
+    <nav className={className} aria-label="Admin">
+      {SECTIONS.map((s) => (
+        <Link
+          key={s.id}
+          href={s.href}
+          aria-current={s.id === active ? "page" : undefined}
+          className={`rounded-full px-4 py-2 font-display text-[14px] font-semibold transition-colors ${s.id === active ? "bg-cream/[0.12] text-cream" : "text-cream/70 hover:text-cream"}`}
+        >
+          {s.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
 
 export default function AdminShell({ active, children }) {
   return (
@@ -18,18 +38,7 @@ export default function AdminShell({ active, children }) {
           <span className="pointer-events-none shrink-0 border-l border-cream/20 pl-3 font-display text-[11px] font-semibold uppercase tracking-[0.22em] text-oak">
             Admin
           </span>
-          <nav className="ml-3 hidden items-center gap-1 700:flex" aria-label="Admin">
-            {SECTIONS.map((s) => (
-              <Link
-                key={s.id}
-                href={s.href}
-                aria-current={s.id === active ? "page" : undefined}
-                className={`rounded-full px-4 py-2 font-display text-[14px] font-semibold transition-colors ${s.id === active ? "bg-cream/[0.12] text-cream" : "text-cream/70 hover:text-cream"}`}
-              >
-                {s.label}
-              </Link>
-            ))}
-          </nav>
+          <Sections active={active} className="ml-3 hidden items-center gap-1 700:flex" />
           <div className="ml-auto flex items-center gap-1">
             <Link
               href="/"
@@ -42,6 +51,7 @@ export default function AdminShell({ active, children }) {
             <SignOut />
           </div>
         </div>
+        <Sections active={active} className="flex items-center gap-1 overflow-x-auto px-2 pb-2 700:hidden" />
       </header>
       <main className="mx-auto max-w-[1280px] px-4 pb-36 pt-7 700:px-6 700:pt-10 1080:pb-20">{children}</main>
     </>

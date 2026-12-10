@@ -1,0 +1,43 @@
+import Link from "next/link";
+import ProjectTile from "@/components/Projects/ProjectTile";
+import { EDGE, WRAP } from "@/components/UI/wrap";
+import { projectsForArea, projectsForService } from "@/lib/projects";
+
+// For the service pages and the area pages, once they're built (the user,
+// 12-10: "the projects which were related to the services or service area
+// would show up in those pages"; LeTara's way): up to three of the jobs
+// for that room (`service`, SERVICES' slug: "kitchen") or that place
+// (`area`, the place's slug: "studio-city"), featured ones first, and a
+// link to all of them on the Projects page. Nothing at all when there are
+// none (a heading over an empty row says the wrong thing).
+//   <ProjectsSection service="kitchen" title="Kitchens we've built" />
+//   <ProjectsSection area="studio-city" title="Projects in Studio City" />
+export default async function ProjectsSection({ service, area, title, className = "" }) {
+  const list = service ? await projectsForService(service, 3) : area ? await projectsForArea(area, 3) : [];
+  if (!list.length) return null;
+  const href = service ? `/projects?service=${service}` : `/projects?place=${area}`;
+  return (
+    <section className={`${EDGE} ${className}`} aria-labelledby={`projects-${service ?? area}`}>
+      <div className={WRAP}>
+        <div className="flex items-end justify-between gap-6">
+          <h2 id={`projects-${service ?? area}`} className="font-display text-[28px] font-light tracking-[-0.02em] text-ink 700:text-[36px]">
+            {title}
+          </h2>
+          <Link
+            href={href}
+            className="mb-1 shrink-0 font-display text-[14px] font-semibold text-ink underline decoration-oak decoration-2 underline-offset-[5px] transition-colors hover:text-bark"
+          >
+            See all
+          </Link>
+        </div>
+        <ul className="mt-6 grid gap-x-5 gap-y-8 700:mt-8 700:grid-cols-2 1080:grid-cols-3 1280:gap-x-6">
+          {list.map((p, i) => (
+            <li key={p.id} className={i === 2 ? "700:max-1080:hidden" : ""}>
+              <ProjectTile project={p} variant="row" sizes="(min-width: 1080px) 31vw, (min-width: 700px) 47vw, 100vw" />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
