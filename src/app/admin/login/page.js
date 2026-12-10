@@ -8,7 +8,7 @@ export const metadata = { title: "Sign in" };
 export const dynamic = "force-dynamic";
 
 // where to go once signed in: only somewhere in the admin
-const nextOf = (v) => (typeof v === "string" && /^\/admin(\/|$|\?)/.test(v) && !v.startsWith("//") ? v : "/admin/prices");
+const nextOf = (v) => (typeof v === "string" && /^\/admin(\/|$|\?)/.test(v) && !v.startsWith("//") ? v : "/admin");
 
 export default async function LoginPage({ searchParams }) {
   const next = nextOf((await searchParams)?.next);

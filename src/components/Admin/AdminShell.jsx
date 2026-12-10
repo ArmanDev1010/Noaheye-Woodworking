@@ -3,9 +3,11 @@ import { PiArrowUpRight } from "react-icons/pi";
 import Logo from "@/components/UI/Logo";
 import SignOut from "./SignOut";
 
-// The admin's bar and page: the logo, the sections, the site, signing out.
-// On a phone the sections are a second row under the bar.
+// The admin's bar and page: the logo, the sections (Home: what can be
+// changed, app/admin/page.js), the site, signing out. On a phone the
+// sections are a second row under the bar.
 const SECTIONS = [
+  { id: "home", href: "/admin", label: "Home" },
   { id: "projects", href: "/admin/projects", label: "Projects" },
   { id: "prices", href: "/admin/prices", label: "Prices" },
 ];

@@ -1,6 +1,6 @@
 // Tigran's admin: signed in only (middleware.js, lib/admin), never indexed.
-// Prices first (/admin/prices); requests, photos and the rest of his
-// email's point 14 join it later.
+// /admin lists what can be changed (Projects, Prices); requests and the rest
+// of his email's point 14 join it later.
 export const metadata = {
   title: { default: "Admin | Noaheye", template: "%s | Noaheye admin" },
   robots: { index: false, follow: false },

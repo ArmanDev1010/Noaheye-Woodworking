@@ -1,0 +1,142 @@
+import Image from "next/image";
+import Link from "next/link";
+import { HiArrowUpRight } from "react-icons/hi2";
+import { PiCheckCircle, PiEyeSlash, PiInfo } from "react-icons/pi";
+
+// The admin's first page (12-11, the user: "a main page where you could see
+// the different things we could go and change. Nothing crazy"): a card for
+// each part of the website he can change, with what it holds now and when
+// it was last saved. Facts come from the page (app/admin/page.js); a card
+// still opens its editor when they couldn't be read.
+
+const when = (iso) =>
+  new Date(iso).toLocaleString("en-US", {
+    timeZone: "America/Los_Angeles",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+
+export default function AdminHome({ projects, prices, store, problem }) {
+  return (
+    <>
+      <header>
+        <h1 className="font-display text-[30px] font-bold leading-tight text-ink 700:text-[36px]">What would you like to change?</h1>
+        <p className="mt-2 max-w-[40em] text-[16px] leading-relaxed text-muted">Pick a part of the website. What you save there shows on the website right away.</p>
+        {store === "none" && (
+          <Banner className="mt-4">
+            No database is connected on this server, so nothing can be saved here yet. Connect one in the hosting dashboard and redeploy.
+          </Banner>
+        )}
+        {problem && <Banner className="mt-4">{problem}</Banner>}
+      </header>
+
+      <div className="mt-7 grid gap-4 700:mt-9 900:grid-cols-2 900:gap-5">
+        <Card
+          href="/admin/projects"
+          title="Projects"
+          line="The jobs on your Projects page: their photos, names and stories, and which ones show."
+          top={<Covers list={projects?.covers ?? []} />}
+          facts={
+            projects && [
+              { icon: PiCheckCircle, text: `${projects.shown} on the website` },
+              projects.hidden > 0 && { icon: PiEyeSlash, text: `${projects.hidden} hidden` },
+              projects.toCheck > 0 && { icon: PiInfo, text: `${projects.toCheck} with details to check` },
+            ]
+          }
+          saved={projects?.savedAt}
+          unsaved="Not changed yet: the projects the website started with"
+        />
+        <Card
+          href="/admin/prices"
+          title="Prices"
+          line="What the 3D planner's estimate is made of: materials, hardware, labor and installation. Customers only see the price range."
+          top={<Range range={prices?.sample} />}
+          facts={prices && [{ icon: PiCheckCircle, text: `${prices.materials} materials offered` }]}
+          saved={prices?.savedAt}
+          unsaved="Not changed yet: our starting estimates, not your prices"
+        />
+      </div>
+    </>
+  );
+}
+
+function Card({ href, title, line, top, facts, saved, unsaved }) {
+  const list = (facts || []).filter(Boolean);
+  return (
+    <Link
+      href={href}
+      className="group flex flex-col overflow-hidden rounded-[20px] border border-line bg-paper outline-none transition-[border-color,box-shadow] duration-300 hover:border-bark/40 hover:shadow-[0_18px_44px_-28px_rgb(42_33_27/0.45)] focus-visible:border-bark focus-visible:shadow-[0_0_0_4px_rgb(75_60_48/0.15)]"
+    >
+      {top}
+      <div className="flex flex-1 flex-col px-5 pb-5 pt-5 700:px-6 700:pb-6">
+        <div className="flex items-start gap-4">
+          <div className="min-w-0 flex-1">
+            <h2 className="font-display text-[22px] font-bold leading-tight text-ink 700:text-[24px]">{title}</h2>
+            <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{line}</p>
+          </div>
+          <span
+            aria-hidden="true"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-stone text-ink transition-[background-color,color,rotate] duration-500 ease-[var(--ease-out-soft)] group-hover:rotate-45 group-hover:bg-bark group-hover:text-cream group-focus-visible:rotate-45 group-focus-visible:bg-bark group-focus-visible:text-cream"
+          >
+            <HiArrowUpRight className="h-[18px] w-[18px]" />
+          </span>
+        </div>
+        <div className="mt-auto pt-5">
+          <div className="border-t border-line pt-4 text-[14px] text-ink">
+            {list.length > 0 && (
+              <ul className="flex flex-wrap gap-x-5 gap-y-1.5">
+                {list.map((f) => (
+                  <li key={f.text} className="flex items-center gap-1.5">
+                    <f.icon className="h-[17px] w-[17px] text-bark" aria-hidden="true" />
+                    {f.text}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className={`text-muted ${list.length ? "mt-2" : ""}`}>{saved ? `Last saved ${when(saved)}` : unsaved}</p>
+          </div>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+// the first jobs' covers, in the website's order
+function Covers({ list }) {
+  if (!list.length) return <div className="h-[140px] bg-sand 700:h-[168px]" />;
+  return (
+    <div className="grid h-[140px] grid-cols-3 gap-px bg-line 400:grid-cols-4 700:h-[168px]">
+      {list.slice(0, 4).map((c, i) => (
+        <div key={c.src + i} className={`relative overflow-hidden bg-sand ${i === 3 ? "max-400:hidden" : ""}`}>
+          <Image src={c.src} alt="" fill sizes="(min-width: 900px) 160px, 25vw" className="object-cover" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// what the sample kitchen comes to with the saved prices, as a customer sees it
+function Range({ range }) {
+  return (
+    <div className="flex h-[140px] flex-col justify-center bg-bark px-5 text-cream 700:h-[168px] 700:px-6">
+      {range ? (
+        <>
+          <p className="text-[14px] text-cream/70">{range.title}, as the planner shows it</p>
+          <p className="mt-1 font-display text-[30px] font-light tabular-nums leading-tight tracking-[-0.01em] 700:text-[36px]">
+            {range.low} – {range.high}
+          </p>
+          <p className="mt-1 text-[13.5px] text-cream/60">{range.with}</p>
+        </>
+      ) : (
+        <p className="text-[15px] text-cream/70">The planner&apos;s price list</p>
+      )}
+    </div>
+  );
+}
+
+function Banner({ className = "", children }) {
+  return <div className={`rounded-[14px] border border-error/30 bg-error/[0.07] px-4 py-3 text-[14.5px] leading-relaxed text-ink ${className}`}>{children}</div>;
+}
