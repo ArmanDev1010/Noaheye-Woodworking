@@ -20,7 +20,7 @@ import { heroPlan } from "@/components/Projects/heroPlan";
 //                   itself across (12-10, the user: "it looks empty… we need
 //                   to see more infos up there"). Nothing in it opens the
 //                   photos (the user: only the photos below do).
-//   ProjectPhotos   the photos the top didn't show: from 700px in rows that
+//   ProjectPhotos   all of the job's photos, the top's too: from 700px in rows that
 //                   keep every photo whole (a row's photos share a height
 //                   and fill the width together, never taller than 78% of
 //                   the window; a landscape photo alone fills the width,
@@ -225,53 +225,48 @@ function rowsOf(items) {
   return rows;
 }
 
-// the photos after the ones the top showed (which differ from a phone to
-// a wider window: heroPlan)
+// every photo of the job, the ones the top showed too (12-10, round 4; the
+// user: a job whose photos all fit the top, as the lit glass wardrobe, had
+// none here, "in any case lets have them at the bottom"); only these open
+// the viewer
 export default function ProjectPhotos({ photos, className = "" }) {
   const show = useContext(Show);
-  const plan = heroPlan(photos);
   const items = photos.map((p, index) => ({ ...p, index }));
-  const wide = items.slice(plan.wide.k);
-  const phone = items.slice(plan.phone.k);
-  if (!wide.length && !phone.length) return null;
+  if (!items.length) return null;
 
   const open = (p) => (e) => show(p.index, e.currentTarget);
   return (
-    <div className={`${!wide.length ? "700:hidden" : ""} ${!phone.length ? "max-700:hidden" : ""} ${className}`}>
-      {phone.length > 0 && (
-        <div className="flex flex-col gap-3 700:hidden">
-          {phone.map((p) => (
-            <Shot key={p.src} p={p} onClick={open(p)} sizes="100vw" />
-          ))}
-        </div>
-      )}
-      {wide.length > 0 && (
-        <div className="hidden flex-col gap-4 700:flex">
-          {rowsOf(wide).map((row, r) => {
-            const sum = row.reduce((s, p) => s + p.w / p.h, 0);
-            // a landscape photo alone in its row fills the width, trimmed
-            // past 78% of the window; any other row stops short of that
-            const alone = row.length === 1 && sum > 1;
-            return (
-              <div
-                key={r}
-                className={`flex gap-4 ${alone ? "" : "max-w-[var(--most)]"}`}
-                style={alone ? undefined : { "--most": `calc(78 * var(--svh) * ${sum.toFixed(4)} + ${(row.length - 1) * 16}px)` }}
-              >
-                {row.map((p) => (
-                  <Shot
-                    key={p.src}
-                    p={p}
-                    onClick={open(p)}
-                    sizes={`${Math.ceil(((p.w / p.h) / sum) * 96)}vw`}
-                    className={`[flex:var(--a)_1_0%] ${alone ? "max-h-[calc(78*var(--svh))]" : ""}`}
-                  />
-                ))}
-              </div>
-            );
-          })}
-        </div>
-      )}
+    <div className={className}>
+      <div className="flex flex-col gap-3 700:hidden">
+        {items.map((p) => (
+          <Shot key={p.src} p={p} onClick={open(p)} sizes="100vw" />
+        ))}
+      </div>
+      <div className="hidden flex-col gap-4 700:flex">
+        {rowsOf(items).map((row, r) => {
+          const sum = row.reduce((s, p) => s + p.w / p.h, 0);
+          // a landscape photo alone in its row fills the width, trimmed
+          // past 78% of the window; any other row stops short of that
+          const alone = row.length === 1 && sum > 1;
+          return (
+            <div
+              key={r}
+              className={`flex gap-4 ${alone ? "" : "max-w-[var(--most)]"}`}
+              style={alone ? undefined : { "--most": `calc(78 * var(--svh) * ${sum.toFixed(4)} + ${(row.length - 1) * 16}px)` }}
+            >
+              {row.map((p) => (
+                <Shot
+                  key={p.src}
+                  p={p}
+                  onClick={open(p)}
+                  sizes={`${Math.ceil(((p.w / p.h) / sum) * 96)}vw`}
+                  className={`[flex:var(--a)_1_0%] ${alone ? "max-h-[calc(78*var(--svh))]" : ""}`}
+                />
+              ))}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
