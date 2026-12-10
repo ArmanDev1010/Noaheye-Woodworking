@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { HiArrowRight, HiArrowUpRight, HiChevronDown, HiOutlinePhone } from "react-icons/hi2";
+import { HiArrowRight, HiArrowUpRight, HiChevronDown, HiOutlineChatBubbleOvalLeftEllipsis, HiOutlinePhone } from "react-icons/hi2";
 import Logo from "@/components/UI/Logo";
 import PillButton from "@/components/UI/PillButton";
 import { EDGE, FRAME } from "@/components/UI/wrap";
 import { useStartDialog } from "@/context/StartContext";
-import { BUSINESS, phoneDisplay, phoneHref } from "@/data/business";
+import { BUSINESS, phoneDisplay, phoneHref, smsHref } from "@/data/business";
 import { NAV_LINKS } from "@/data/navigation";
 import { ROOMS } from "@/data/start";
 
@@ -29,7 +29,9 @@ const RING = "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring
 // the sections share its edges). Services opens a white panel (hover,
 // click or the keyboard; Escape and a click elsewhere close it); Service
 // Areas and its panel were taken out 12-06 (the user). Under 1080px the
-// links fold into the phone menu. No Instagram (the user).
+// links fold into the phone menu. No Instagram (the user). Since 12-10 a
+// text button beside the phone, at every size (Tigran's point 8: "a text
+// button next to the call button, and keep both always visible").
 export default function Navbar() {
   const pathname = usePathname();
   const { menuOpen: open, setMenuOpen: setOpen, openStart } = useStartDialog();
@@ -100,7 +102,8 @@ export default function Navbar() {
     openStart({ room });
   };
 
-  const link = `relative flex items-center gap-1.5 rounded-full px-[18px] py-2.5 font-display text-[14.5px] font-medium text-cream/85 transition-colors duration-300 hover:text-cream ${RING}`;
+  // (narrower from 1080 to 1280: the text button came in beside the phone)
+  const link = `relative flex items-center gap-1.5 rounded-full px-3.5 py-2.5 1280:px-[18px] font-display text-[14.5px] font-medium text-cream/85 transition-colors duration-300 hover:text-cream ${RING}`;
 
   return (
     <header className={`pointer-events-none fixed inset-x-0 top-0 z-50 pt-2 700:pt-2.5 1080:pt-3 ${EDGE}`}>
@@ -168,30 +171,36 @@ export default function Navbar() {
             </ul>
           </div>
 
-          <div className="relative z-10 flex items-center gap-2 700:gap-3">
-            {/* the phone: the icon calls; on a wide screen the pointer on it
-                (or the keyboard's focus) shows the number under it */}
+          <div className="relative z-10 flex items-center gap-2 700:gap-3 1080:gap-2 1280:gap-3">
+            {/* call and text: the icons call or start a text; on a wide
+                screen the pointer on one (or the keyboard's focus) shows the
+                number under it */}
             {phoneHref() && (
-              <div
-                ref={(el) => {
-                  panelRefs.current.phone = el;
-                }}
-                className="relative"
-                onMouseEnter={() => hoverPanel("phone")}
-                onMouseLeave={leavePanel}
-                onFocus={(e) => e.target.matches(":focus-visible") && setPanel("phone")}
-                onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setPanel((p) => (p === "phone" ? null : p))}
-              >
-                <a
-                  href={phoneHref()}
-                  aria-label={`Call us at ${phoneDisplay()}`}
-                  className={`grid h-11 w-11 place-items-center rounded-full border transition-colors hover:border-oak hover:bg-oak hover:text-ink 700:h-12 700:w-12 ${RING} ${
-                    panel === "phone" ? "border-oak bg-oak text-ink" : "border-cream/25"
-                  }`}
-                >
-                  <HiOutlinePhone className="h-[18px] w-[18px]" aria-hidden="true" />
-                </a>
-                <PhonePanel open={panel === "phone"} />
+              <div className="flex items-center gap-1.5 700:gap-2">
+                {REACH.map((r) => (
+                  <div
+                    key={r.id}
+                    ref={(el) => {
+                      panelRefs.current[r.id] = el;
+                    }}
+                    className="relative"
+                    onMouseEnter={() => hoverPanel(r.id)}
+                    onMouseLeave={leavePanel}
+                    onFocus={(e) => e.target.matches(":focus-visible") && setPanel(r.id)}
+                    onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setPanel((p) => (p === r.id ? null : p))}
+                  >
+                    <a
+                      href={r.href()}
+                      aria-label={`${r.verb} ${phoneDisplay()}`}
+                      className={`grid h-11 w-11 place-items-center rounded-full border transition-colors hover:border-oak hover:bg-oak hover:text-ink 700:h-12 700:w-12 ${RING} ${
+                        panel === r.id ? "border-oak bg-oak text-ink" : "border-cream/25"
+                      }`}
+                    >
+                      <r.icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                    </a>
+                    <ReachPanel open={panel === r.id} label={r.label} href={r.href()} />
+                  </div>
+                ))}
               </div>
             )}
             <PillButton size="sm" onClick={() => openStart()} aria-haspopup="dialog" className="max-550:hidden">
@@ -237,18 +246,25 @@ function PanelShell({ id, open, width, className = "", children }) {
 
 const PANEL_LABEL = "pointer-events-none px-3 pb-3 pt-2 font-display text-[11px] font-semibold uppercase tracking-[0.22em] text-oak-deep";
 
-// The number under the phone icon (the user, 12-06: not written in the bar,
-// "when you hover over the icon you can see a dropdown with the phone").
-// Only from 1080px, where there's a pointer; a phone just calls. The icon's
-// label already reads the number out, so this is hidden from screen readers,
-// and its number is a second way to call, kept out of the Tab order.
-function PhonePanel({ open }) {
+// Call and text, side by side (the text since 12-10).
+const REACH = [
+  { id: "phone", href: phoneHref, label: "Call us", verb: "Call us at", icon: HiOutlinePhone },
+  { id: "text", href: smsHref, label: "Text us", verb: "Text us at", icon: HiOutlineChatBubbleOvalLeftEllipsis },
+];
+
+// The number under the phone or text icon (the user, 12-06: not written in
+// the bar, "when you hover over the icon you can see a dropdown with the
+// phone"). Only from 1080px, where there's a pointer; a phone just calls or
+// texts. The icon's label already reads the number out, so this is hidden
+// from screen readers, and its number is a second way in, kept out of the
+// Tab order.
+function ReachPanel({ open, label, href }) {
   return (
     <PanelShell open={open} width="w-max" className="hidden 1080:block">
       <div aria-hidden="true" className="px-3 pb-2 pt-1">
-        <p className="pointer-events-none pb-1.5 font-display text-[11px] font-semibold uppercase tracking-[0.22em] text-oak-deep">Call us</p>
+        <p className="pointer-events-none pb-1.5 font-display text-[11px] font-semibold uppercase tracking-[0.22em] text-oak-deep">{label}</p>
         <a
-          href={phoneHref()}
+          href={href}
           tabIndex={-1}
           className="block whitespace-nowrap font-display text-[17px] font-semibold tabular-nums leading-tight text-ink transition-colors hover:text-oak-deep"
         >
@@ -369,10 +385,24 @@ function PhoneMenu({ open, onNavigate, list, setList, onStart }) {
         <div className="mt-auto flex flex-col gap-3 pt-8">
           {phoneHref() && (
             <div className="menu-slat rounded-[24px] border border-cream/10 bg-cream/[0.06] p-5 backdrop-blur-sm" style={{ "--i": NAV_LINKS.length }}>
-              <p className="pointer-events-none font-display text-[11px] font-semibold uppercase tracking-[0.22em] text-oak">Talk to us</p>
-              <a href={phoneHref()} className="mt-2 block font-display text-[26px] font-semibold tabular-nums leading-tight hover:text-oak">
-                {phoneDisplay()}
-              </a>
+              <p className="pointer-events-none font-display text-[11px] font-semibold uppercase tracking-[0.22em] text-oak">Call or text</p>
+              <div className="mt-2 flex items-center justify-between gap-3">
+                <a href={phoneHref()} className="whitespace-nowrap font-display text-[22px] font-semibold tabular-nums leading-tight hover:text-oak 400:text-[24px] 550:text-[26px]">
+                  {phoneDisplay()}
+                </a>
+                <div className="flex shrink-0 gap-2">
+                  {REACH.map((r) => (
+                    <a
+                      key={r.id}
+                      href={r.href()}
+                      aria-label={`${r.verb} ${phoneDisplay()}`}
+                      className={`grid h-11 w-11 place-items-center rounded-full border border-cream/25 transition-colors hover:border-oak hover:bg-oak hover:text-ink 550:h-12 550:w-12 ${RING}`}
+                    >
+                      <r.icon className="h-5 w-5" aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
           <div className="menu-slat" style={{ "--i": NAV_LINKS.length + 1 }}>
