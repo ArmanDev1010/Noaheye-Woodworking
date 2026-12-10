@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
-import { PiArrowRight, PiCube, PiListChecks } from "react-icons/pi";
+import { HiArrowUpRight } from "react-icons/hi2";
 import Dialog from "@/components/UI/Dialog";
 import BuildStage from "@/components/Start/BuildStage";
 import StartStage from "@/components/Start/StartStage";
@@ -76,80 +76,67 @@ function TalkLine({ className = "border-t border-line px-5 py-3.5 550:px-8" }) {
   );
 }
 
-// ── The choice: two cards, each with a picture of where it leads ───────
+// ── The choice (12-10, the user: the old one had "too much text" and was
+// "confusing"): a title, two pictures of where each way leads, a name and
+// one line each, the call line. The questions end in a call from us; the
+// planner shows an estimate as they design (its live price, since 12-07).
+// Both pictures sit on the render's own background (#e8e4de).
 const CARD =
   "group flex flex-col overflow-hidden rounded-[22px] border border-line bg-white text-left transition-[border-color,box-shadow] duration-300 hover:border-bark hover:shadow-[0_24px_50px_-30px_rgb(42_33_27/0.6)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oak/45";
-const PICTURE = "relative block h-[150px] overflow-hidden border-b border-line 550:h-[210px] max-1080:short:h-[140px] 1080:h-[240px] 1080:short:h-[170px]";
-const TAG = "flex items-center gap-2 font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-oak-deep";
-const GO = "mt-auto inline-flex items-center gap-2 pt-4 font-display text-[14px] font-semibold text-ink";
+const PICTURE =
+  "relative block h-[150px] overflow-hidden bg-[#e8e4de] 550:h-[200px] 900:h-[240px] max-1080:short:h-[130px] 1080:h-[320px] 1080:short:h-[250px]";
+
+function Option({ title, line }) {
+  return (
+    <span className="flex items-center gap-4 px-5 py-4 700:px-6 700:py-5">
+      <span className="min-w-0 flex-1">
+        <span className="block text-balance font-display text-[19px] font-bold leading-tight text-ink 1080:text-[21px]">{title}</span>
+        <span className="mt-1 block text-pretty text-[15px] text-muted">{line}</span>
+      </span>
+      <span
+        aria-hidden="true"
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-stone text-ink transition-[background-color,color,transform] duration-500 ease-[var(--ease-out-soft)] group-hover:rotate-45 group-hover:bg-bark group-hover:text-cream group-focus-visible:rotate-45 group-focus-visible:bg-bark group-focus-visible:text-cream"
+      >
+        <HiArrowUpRight className="h-[18px] w-[18px]" />
+      </span>
+    </span>
+  );
+}
 
 function Choice({ flow, onDraw }) {
   const room = roomOf(flow.answers.room);
   const planner = room ? `/design?room=${room.planner}` : "/design";
   return (
     <div className="step-in px-5 pb-6 pt-7 550:px-9 550:pb-8 550:pt-10" data-dir={flow.dir}>
-      <p className="pointer-events-none pr-12 font-display text-[11.5px] font-semibold uppercase tracking-[0.22em] text-oak-deep">
-        {room ? `Your ${room.noun}` : "Start your project"}
-      </p>
-      <h2 id="start-title" className="pointer-events-none mt-2 pr-12 font-display text-[28px] font-bold leading-[1.1] tracking-[-0.01em] text-ink 700:text-[34px]">
+      <h2 id="start-title" className="pointer-events-none text-balance pr-12 font-display text-[26px] font-bold leading-[1.15] tracking-[-0.01em] text-ink 700:text-[34px]">
         How would you like to start?
       </h2>
-      <p className="pointer-events-none mt-2 max-w-[36em] text-[15.5px] text-muted">
-        Either way it&apos;s free, and we come measure before anything is built.
-      </p>
 
-      <div className="mt-7 grid gap-4 700:grid-cols-2">
+      <div className="mt-6 grid gap-3 700:mt-7 900:grid-cols-2 900:gap-4">
         <button type="button" onClick={flow.begin} className={CARD}>
-          <span className={`${PICTURE} bg-[#f6f1e9] bg-[linear-gradient(rgb(75_60_48/0.06)_1px,transparent_1px),linear-gradient(90deg,rgb(75_60_48/0.06)_1px,transparent_1px)] bg-[size:24px_24px]`}>
-            <span aria-hidden="true" className="absolute inset-x-4 inset-y-3 block">
+          <span className={PICTURE}>
+            <span aria-hidden="true" className="absolute inset-x-5 inset-y-4 block 700:inset-x-8 700:inset-y-6">
               <BuildStage room={flow.answers.room ?? "kitchen"} style="shaker" finish="oak" uid="choice" className="h-full w-full" />
             </span>
           </span>
-          <span className="flex flex-1 flex-col p-5 700:p-6">
-            <span className={TAG}>
-              <PiListChecks className="h-4 w-4" aria-hidden="true" />
-              About a minute
-            </span>
-            <span className="mt-2 block font-display text-[20px] font-bold leading-tight text-ink">Answer a few questions</span>
-            <span className="mt-1.5 block text-[14.5px] leading-relaxed text-muted">
-              Pick your project, doors and finish, and watch your cabinets take shape. Then we call you to talk it through.
-            </span>
-            <span className={GO}>
-              Start the questions
-              <PiArrowRight className="h-4 w-4 transition-transform group-hover:[transform:translateX(4px)]" aria-hidden="true" />
-            </span>
-          </span>
+          <Option title="Answer a few questions" line="About a minute. Then we call you." />
         </button>
 
         <Link href={planner} onClick={onDraw} className={CARD}>
-          <span className={`${PICTURE} bg-[#e8e4de]`}>
+          <span className={PICTURE}>
             <Image
               src="/images/designer/3d-room.png"
               alt=""
               fill
-              sizes="(min-width: 700px) 520px, 100vw"
-              className="object-cover object-[50%_52%] transition-transform duration-700 ease-[var(--ease-out-soft)] [transform:scale(1.12)] group-hover:[transform:scale(1.17)]"
+              sizes="(min-width: 900px) 540px, 100vw"
+              className="object-contain [transform:scale(1.08)]"
             />
           </span>
-          <span className="flex flex-1 flex-col p-5 700:p-6">
-            <span className={TAG}>
-              <PiCube className="h-4 w-4" aria-hidden="true" />
-              For your exact price
-            </span>
-            <span className="mt-2 block font-display text-[20px] font-bold leading-tight text-ink">Draw your room in 3D</span>
-            <span className="mt-1.5 block text-[14.5px] leading-relaxed text-muted">
-              Lay out your walls and cabinets in our free planner. When you&apos;re done, send it with your details and we price your
-              design.
-            </span>
-            <span className={GO}>
-              Open the 3D planner
-              <PiArrowRight className="h-4 w-4 transition-transform group-hover:[transform:translateX(4px)]" aria-hidden="true" />
-            </span>
-          </span>
+          <Option title="Draw your room in 3D" line="See an estimate as you design." />
         </Link>
       </div>
 
-      <TalkLine className="mt-6" />
+      <TalkLine className="mt-5 700:mt-6" />
     </div>
   );
 }
