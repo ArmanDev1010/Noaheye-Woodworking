@@ -656,3 +656,24 @@ body {
     }
   }
 }
+
+/* the Projects page's wall of photos (Projects/ProjectsHero): the columns
+   come together as the page opens, alternate ones from above and below */
+.wall-col {
+  animation: wall-in 1.5s var(--ease-out-soft) calc(var(--i, 0) * 80ms) both;
+}
+
+@keyframes wall-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--from, 12%));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes wall-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
