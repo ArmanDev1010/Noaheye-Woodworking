@@ -1,98 +1,188 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { DX, DY, P, panelsOf } from "@/components/Start/BuildStage";
-import { BUILDS } from "@/data/start";
 
-// A room's cabinets as a line drawing (the Projects foot's background; the
-// user, 12-10: "cabinet or kitchen or some kind of projects shape. Like
-// drawn… some visual soft background"): the Start dialog's builds (data/
-// start.js) in the same cabinet projection as its drawing (Start/
-// BuildStage), only their lines: boxes, doors and drawers in the job's
-// style, pulls, the appliances' few lines, the window, the floor and the
-// run's length over it. Each shape is filled with the ground it stands on,
+// The Projects foot's background (12-10; the user: a drawing that covers
+// the whole section, "even behind those content you can see the lines…
+// the full picture is the background", no measurement): a long wall of
+// cabinets as lines only, in the Start dialog's cabinet projection (Start/
+// BuildStage), the job's door style; a kitchen, a wardrobe wall for a
+// closet, a bath wall for a vanity. It covers its box (cut at the top or the
+// sides, never short), its lines the same width on any screen (`--sw`, set
+// from the drawn size). Each shape is filled with the ground it stands on,
 // so what's behind it doesn't show through.
 //
 // `on` draws it, part by part in the order they're built (CSS .sketch);
-// until then it's blank. Strokes and the ground are `currentColor`-free:
-// pass `ink` (the lines) and `ground` (the section's color); fade the whole
-// thing with the parent's opacity.
+// until then it's blank. Pass `ink` (the lines) and `ground` (the section's
+// color); fade the whole of it with the parent's opacity.
+
+// cabinets in inches, as data/start.js's builds: x along the wall, y up,
+// w, h, d; drawn back to front in the order listed
+const base = (x, w, front, more = {}) => ({ x, y: 0, w, h: 34.5, d: 24, front, kick: true, ...more });
+const upper = (x, w, front, more = {}) => ({ x, y: 54, w, h: 30, d: 12, front, ...more });
+const tall = (x, w, front, more = {}) => ({ x, y: 0, w, h: 90, d: 24, front, kick: true, ...more });
+const top = (x, w, y, d, more = {}) => ({ x: x - 0.75, y, w: w + 1.5, h: 1.5, d: d + 1, counter: true, ...more });
+
+const RUNS = {
+  kitchen: {
+    width: 480,
+    parts: [
+      { wall: "window", x: 110, w: 26, y: 50, h: 34 },
+      { wall: "window", x: 381, w: 48, y: 46, h: 38 },
+      // a pantry, the fridge, an oven tower
+      tall(0, 24, "tall2", { hinge: "left" }),
+      { x: 24, y: 0, w: 36, h: 70, d: 27, fill: "steel", front: "fridge" },
+      { x: 24, y: 72, w: 36, h: 18, d: 24, front: "doors" },
+      tall(60, 30, "tall2"),
+      // the sink under the window, the range under its hood
+      upper(90, 18, "door", { hinge: "left" }),
+      upper(138, 24, "glass"),
+      { x: 162, y: 62, w: 30, h: 18, d: 20, fill: "steel", front: "hood" },
+      { x: 170, y: 80, w: 14, h: 14, d: 10, fill: "steel", front: "plain" },
+      upper(192, 30, "doors"),
+      upper(222, 30, "doors"),
+      upper(252, 24, "door"),
+      base(90, 18, "drawers3"),
+      base(108, 30, "doors"),
+      base(138, 24, "dw"),
+      { x: 162, y: 0, w: 30, h: 36, d: 26, fill: "steel", front: "range" },
+      base(192, 30, "drawers3"),
+      base(222, 30, "drawers3"),
+      base(252, 24, "door"),
+      top(90, 72, 34.5, 24.75, { sink: { x: 112, w: 22 } }),
+      top(192, 84, 34.5, 24.75),
+      // two talls, then a second run with its own sink and window
+      tall(276, 24, "tall2", { hinge: "left" }),
+      tall(300, 24, "tall2"),
+      upper(324, 30, "shelves2"),
+      upper(354, 24, "door", { hinge: "left" }),
+      upper(432, 24, "door"),
+      upper(456, 24, "door"),
+      base(324, 24, "drawers3"),
+      base(348, 18, "door", { hinge: "left" }),
+      base(366, 24, "dw"),
+      base(390, 30, "doors"),
+      base(420, 24, "drawers3"),
+      base(444, 36, "doors"),
+      top(324, 156, 34.5, 24.75, { sink: { x: 394, w: 22 } }),
+    ],
+  },
+  closet: {
+    width: 432,
+    parts: [
+      tall(0, 30, "tall2", { hinge: "left" }),
+      { x: 30, y: 0, w: 36, h: 40, d: 24, front: "drawers4", kick: true },
+      { x: 30, y: 40, w: 36, h: 50, d: 24, front: "hang" },
+      tall(66, 30, "shelves6"),
+      { x: 96, y: 0, w: 36, h: 90, d: 24, front: "hang", kick: true },
+      tall(132, 30, "tall2"),
+      tall(162, 30, "tall2", { hinge: "left" }),
+      { x: 192, y: 0, w: 48, h: 40, d: 24, front: "drawers4", kick: true },
+      { x: 192, y: 40, w: 48, h: 50, d: 24, front: "shelves3" },
+      tall(240, 30, "tall2"),
+      tall(270, 30, "shelves6"),
+      { x: 300, y: 0, w: 36, h: 90, d: 24, front: "hang", kick: true },
+      { x: 336, y: 0, w: 36, h: 40, d: 24, front: "drawers4", kick: true },
+      { x: 336, y: 40, w: 36, h: 50, d: 24, front: "hang" },
+      tall(372, 30, "tall2", { hinge: "left" }),
+      tall(402, 30, "tall2"),
+    ],
+  },
+  vanity: {
+    width: 372,
+    parts: [
+      { wall: "mirror", x: 26, w: 44, y: 44, h: 32 },
+      { wall: "mirror", x: 134, w: 44, y: 44, h: 32 },
+      { wall: "mirror", x: 246, w: 52, y: 40, h: 34 },
+      { x: 0, y: 0, w: 18, h: 84, d: 14, front: "tall2", kick: true },
+      { x: 18, y: 12, w: 18, h: 21, d: 21, front: "drawers2" },
+      { x: 36, y: 12, w: 24, h: 21, d: 21, front: "drawer1" },
+      { x: 60, y: 12, w: 18, h: 21, d: 21, front: "drawers2" },
+      top(18, 60, 33, 21.25, { sink: { x: 36, w: 24 } }),
+      { x: 78, y: 0, w: 30, h: 84, d: 14, front: "shelves6", kick: true },
+      { x: 108, y: 12, w: 18, h: 21, d: 21, front: "drawers2" },
+      { x: 126, y: 12, w: 24, h: 21, d: 21, front: "drawer1" },
+      { x: 150, y: 12, w: 18, h: 21, d: 21, front: "drawers2" },
+      top(108, 60, 33, 21.25, { sink: { x: 126, w: 24 } }),
+      { x: 168, y: 0, w: 18, h: 84, d: 14, front: "tall2", kick: true },
+      { x: 186, y: 0, w: 18, h: 84, d: 14, front: "tall2", kick: true },
+      { x: 204, y: 0, w: 18, h: 30, d: 21, front: "drawers3", kick: true },
+      { x: 222, y: 24, w: 36, h: 6, d: 21, front: "drawer1" },
+      { x: 258, y: 24, w: 36, h: 6, d: 21, front: "drawer1" },
+      { x: 294, y: 0, w: 18, h: 30, d: 21, front: "drawers3", kick: true },
+      top(204, 108, 30, 21.25),
+      { x: 312, y: 0, w: 30, h: 84, d: 14, front: "shelves6", kick: true },
+      { x: 342, y: 0, w: 30, h: 84, d: 14, front: "tall2", kick: true },
+    ],
+  },
+};
 
 const r = (n) => Math.round(n * 100) / 100;
 const pts = (list) => list.map(([x, y]) => `${r(x)},${r(y)}`).join(" ");
 
 export default function RoomSketch({ room = "kitchen", style = "shaker", on = false, ink = "#f7f2ea", ground = "#4b3c30", className = "" }) {
-  const build = BUILDS[room] ?? BUILDS.kitchen;
-  const W = build.width;
+  const run = RUNS[room] ?? RUNS.kitchen;
+  const W = run.width;
   const gola = style === "gola";
   const shaker = style === "shaker";
+  const svg = useRef(null);
 
-  // the extent: the boxes, the length over them, some floor
-  let minX = -10, maxX = W + 10, minY = 0, maxY = 0, topY = 0;
-  for (const p of build.parts) {
+  // the extent: the boxes and some floor in front
+  let minX = -10, maxX = W + 10, minY = 0;
+  for (const p of run.parts) {
     const z = p.wall ? 0 : (p.z ?? p.d);
     const zb = p.wall ? 0 : z - p.d;
-    const a = P(p.x, p.y, z);
-    const b = P(p.x + p.w, p.y + p.h, zb);
-    minX = Math.min(minX, a[0]);
-    maxX = Math.max(maxX, b[0]);
-    minY = Math.min(minY, b[1]);
-    maxY = Math.max(maxY, a[1]);
-    topY = Math.max(topY, p.y + p.h);
+    minX = Math.min(minX, P(p.x, p.y, z)[0]);
+    maxX = Math.max(maxX, P(p.x + p.w, p.y + p.h, zb)[0]);
+    minY = Math.min(minY, P(p.x + p.w, p.y + p.h, zb)[1]);
   }
-  const dimY = topY + 10;
-  minY = Math.min(minY, -dimY - 8);
   const floorZ = 30;
-  maxY = Math.max(maxY, P(0, 0, floorZ)[1]);
-  const vb = { x: minX - 14, y: minY - 2, w: maxX - minX + 28, h: maxY - minY + 4 };
-  const sw = r(vb.w / 620); // about 1.2px at 750px wide
-  const fs = vb.w * 0.022;
+  const maxY = P(0, 0, floorZ)[1];
+  const vb = { x: minX - 6, y: minY - 6, w: maxX - minX + 12, h: maxY - minY + 6 };
 
-  const line = { fill: ground, stroke: ink, strokeWidth: sw, strokeLinejoin: "round", pathLength: 1, className: "sk" };
-  const bare = { fill: "none", stroke: ink, strokeWidth: sw, strokeLinecap: "round", pathLength: 1, className: "sk" };
+  // lines about 1.1px wide however large it's drawn
+  useEffect(() => {
+    const el = svg.current;
+    const size = () => {
+      const { width, height } = el.getBoundingClientRect();
+      if (!width || !height) return;
+      const scale = Math.max(width / vb.w, height / vb.h);
+      el.style.setProperty("--sw", (1.1 / scale).toFixed(4));
+    };
+    size();
+    const ro = new ResizeObserver(size);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [vb.w, vb.h]);
+
+  const line = { fill: ground, stroke: ink, strokeLinejoin: "round", pathLength: 1, className: "sk" };
+  const bare = { fill: "none", stroke: ink, strokeLinecap: "round", pathLength: 1, className: "sk" };
 
   return (
-    <svg viewBox={`${r(vb.x)} ${r(vb.y)} ${r(vb.w)} ${r(vb.h)}`} className={`sketch ${on ? "is-on" : ""} ${className}`} preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+    <svg
+      ref={svg}
+      viewBox={`${r(vb.x)} ${r(vb.y)} ${r(vb.w)} ${r(vb.h)}`}
+      className={`sketch ${on ? "is-on" : ""} ${className}`}
+      preserveAspectRatio="xMidYMax slice"
+      aria-hidden="true"
+    >
       {/* the floor, its boards running back */}
       <g style={{ "--k": 0 }}>
         <line x1={vb.x} y1={0} x2={vb.x + vb.w} y2={0} {...bare} />
         {[10, 20, 30].map((z) => (
-          <line key={z} x1={P(-10, 0, z)[0]} y1={P(-10, 0, z)[1]} x2={P(W + 10, 0, z)[0]} y2={P(W + 10, 0, z)[1]} {...bare} strokeOpacity={0.6 - z / 60} />
+          <line key={z} x1={P(vb.x, 0, z)[0]} y1={P(vb.x, 0, z)[1]} x2={P(vb.x + vb.w + 20, 0, z)[0]} y2={P(vb.x + vb.w + 20, 0, z)[1]} {...bare} strokeOpacity={0.6 - z / 60} />
         ))}
       </g>
 
-      {build.parts.map((p, i) => (
-        <g key={i} style={{ "--k": i + 1 }}>
+      {run.parts.map((p, i) => (
+        <g key={i} style={{ "--k": Math.round(i * 0.6) + 1 }}>
           {p.wall ? <Wall p={p} line={line} bare={bare} /> : <Box p={p} line={line} bare={bare} gola={gola} shaker={shaker} />}
         </g>
       ))}
-
-      {/* how long the run is */}
-      <g style={{ "--k": build.parts.length + 1 }}>
-        <line x1={0} y1={-dimY} x2={W} y2={-dimY} {...bare} />
-        <line x1={0} y1={-dimY - 2.5} x2={0} y2={-dimY + 2.5} {...bare} />
-        <line x1={W} y1={-dimY - 2.5} x2={W} y2={-dimY + 2.5} {...bare} />
-        <text
-          x={W / 2}
-          y={-dimY + fs * 0.36}
-          textAnchor="middle"
-          fontSize={fs}
-          fontWeight="600"
-          letterSpacing={fs * 0.12}
-          fill={ink}
-          stroke={ground}
-          strokeWidth={fs * 0.7}
-          paintOrder="stroke"
-          className="sketch-label font-display"
-        >
-          {feetInches(W)}
-        </text>
-      </g>
     </svg>
   );
 }
-
-// 192 → 16′ 0″
-const feetInches = (inches) => `${Math.floor(inches / 12)}′ ${Math.round(inches % 12)}″`;
 
 function Wall({ p, line, bare }) {
   const { x, w, h } = p;
@@ -118,6 +208,7 @@ function Box({ p, line, bare, gola, shaker }) {
   const [fx, fy] = P(x, y + h, z);
   const top = [P(x, y + h, z), P(x + w, y + h, z), P(x + w, y + h, zb), P(x, y + h, zb)];
   const side = [P(x + w, y, z), P(x + w, y + h, z), P(x + w, y + h, zb), P(x + w, y, zb)];
+  if (w < 1) return null;
   return (
     <>
       <polygon points={pts(side)} {...line} />
@@ -167,7 +258,7 @@ function Front({ p, x, y, line, bare, gola, shaker }) {
         return (
           <g key={k}>
             <rect x={pn.x} y={pn.y} width={pn.w} height={pn.h} {...line} />
-            {shaker && <rect x={pn.x + inset} y={pn.y + inset} width={pn.w - inset * 2} height={pn.h - inset * 2} {...line} />}
+            {shaker && pn.h > 8 && <rect x={pn.x + inset} y={pn.y + inset} width={pn.w - inset * 2} height={pn.h - inset * 2} {...line} />}
             {pn.glass && <rect x={pn.x + glass} y={pn.y + glass} width={pn.w - glass * 2} height={pn.h - glass * 2} {...line} />}
             {channel !== null && <line x1={pn.x} y1={channel} x2={pn.x + pn.w} y2={channel} {...bare} />}
             {!gola && pn.pull && (pn.pull.o === "h" ? (
@@ -205,17 +296,6 @@ function Appliance({ kind, x, y, w, h, line, bare }) {
     );
   }
   if (kind === "hood") return <line x1={x} y1={y + h - 2.5} x2={x + w} y2={y + h - 2.5} {...bare} />;
-  if (kind === "washer" || kind === "dryer") {
-    const rad = Math.min(w, h - 7) * 0.36;
-    return (
-      <>
-        <line x1={x} y1={y + 6} x2={x + w} y2={y + 6} {...bare} />
-        <circle cx={x + w / 2} cy={y + 7 + (h - 7) / 2} r={rad + 1.6} {...line} />
-        <circle cx={x + w / 2} cy={y + 7 + (h - 7) / 2} r={rad} {...line} />
-      </>
-    );
-  }
-  if (kind === "tv") return <rect x={x + 0.8} y={y + 0.8} width={w - 1.6} height={h - 1.6} {...line} />;
   return null;
 }
 

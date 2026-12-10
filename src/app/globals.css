@@ -712,23 +712,16 @@ body {
 
 /* the Projects foot's drawing (Projects/RoomSketch): blank until it's in
    view, then drawn part by part in the order the room is built, each line
-   running along itself; the length over it comes last. Reduce Motion: it
-   fades in whole. */
+   running along itself, its width the same on any screen (--sw, set by the
+   drawing from its size). Reduce Motion: it fades in whole. */
 .sketch .sk {
+  stroke-width: var(--sw, 1);
   stroke-dasharray: 1 1;
   stroke-dashoffset: 1;
 }
 
-.sketch .sketch-label {
-  opacity: 0;
-}
-
 .sketch.is-on .sk {
-  animation: sketch-draw 1.4s var(--ease-out-soft) calc(var(--k, 0) * 85ms) forwards;
-}
-
-.sketch.is-on .sketch-label {
-  animation: sketch-label 0.8s ease calc(var(--k, 0) * 85ms + 500ms) forwards;
+  animation: sketch-draw 1.4s var(--ease-out-soft) calc(var(--k, 0) * 70ms) forwards;
 }
 
 @keyframes sketch-draw {
@@ -737,9 +730,19 @@ body {
   }
 }
 
-@keyframes sketch-label {
-  to {
-    opacity: 1;
+/* behind the Projects foot: the whole band, softer where the words are
+   (the top under 1080px, the left from it) */
+.cta-sketch {
+  opacity: 0.2;
+  -webkit-mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.32) 0%, rgb(0 0 0 / 0.32) 42%, #000 82%);
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.32) 0%, rgb(0 0 0 / 0.32) 42%, #000 82%);
+}
+
+@media (min-width: 1080px) {
+  .cta-sketch {
+    opacity: 0.24;
+    -webkit-mask-image: linear-gradient(to right, rgb(0 0 0 / 0.3) 0%, rgb(0 0 0 / 0.3) 32%, #000 60%);
+    mask-image: linear-gradient(to right, rgb(0 0 0 / 0.3) 0%, rgb(0 0 0 / 0.3) 32%, #000 60%);
   }
 }
 
@@ -748,16 +751,12 @@ body {
     stroke-dasharray: none;
     stroke-dashoffset: 0;
   }
-  .sketch .sketch-label {
-    opacity: 1;
-  }
   .sketch {
     opacity: 0;
     transition: opacity 1.2s ease;
   }
   .sketch.is-on,
-  .sketch.is-on .sk,
-  .sketch.is-on .sketch-label {
+  .sketch.is-on .sk {
     opacity: 1;
     animation: none;
   }
