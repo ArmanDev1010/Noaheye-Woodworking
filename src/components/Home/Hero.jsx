@@ -103,7 +103,7 @@ export default function Hero() {
             {/* the headline sized to its column: two lines from 700px, "in
                 Los Angeles" the second; three on a phone */}
             <div className="@container 1080:max-w-[min(860px,52vw)]">
-              <h1 className="font-display text-[length:min(10.4cqi,46px)] font-light leading-[0.98] tracking-[-0.035em] 700:text-[length:clamp(36px,min(7.1cqi,calc(9*var(--vh))),78px)]">
+              <h1 className="pointer-events-none font-display text-[length:min(10.4cqi,46px)] font-light leading-[0.98] tracking-[-0.035em] 700:text-[length:clamp(36px,min(7.1cqi,calc(9*var(--vh))),78px)]">
                 <span className="hero-mask">
                   <span className="hero-line" style={{ "--d": "200ms" }}>
                     Custom cabinets

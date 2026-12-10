@@ -96,7 +96,7 @@ export default function StartSteps({ flow }) {
         </div>
       </div>
       {flow.problem && (
-        <p role="alert" className="mt-4 rounded-[12px] bg-error/10 px-4 py-3 text-[14.5px] font-medium text-error">
+        <p role="alert" className="pointer-events-none mt-4 rounded-[12px] bg-error/10 px-4 py-3 text-[14.5px] font-medium text-error">
           {flow.problem}
         </p>
       )}
@@ -311,7 +311,7 @@ function Field({ flow, name, label, optional = false, className = "", ...props }
         {...props}
       />
       {err && (
-        <p id={`${fid}-err`} className="mt-1.5 text-[13.5px] font-medium text-error">
+        <p id={`${fid}-err`} className="pointer-events-none mt-1.5 text-[13.5px] font-medium text-error">
           {err}
         </p>
       )}
@@ -326,7 +326,7 @@ function Where({ flow }) {
         <Field flow={flow} name="city" label="City" autoComplete="address-level2" placeholder="Pasadena" />
         <Field flow={flow} name="zip" label="ZIP code" autoComplete="postal-code" inputMode="numeric" placeholder="91101" maxLength={10} />
       </div>
-      <p className="mt-5 font-display text-[13px] font-semibold text-ink">
+      <p className="pointer-events-none mt-5 font-display text-[13px] font-semibold text-ink">
         When would you like to start? <span className="font-sans text-[12.5px] font-normal text-muted">optional</span>
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
@@ -482,7 +482,7 @@ function Done({ flow }) {
   return (
     <div>
       <div className="flex items-center gap-3.5">
-        <span className="thanks-pop grid h-11 w-11 shrink-0 place-items-center rounded-full bg-bark text-cream 550:h-12 550:w-12">
+        <span className="thanks-pop pointer-events-none grid h-11 w-11 shrink-0 place-items-center rounded-full bg-bark text-cream 550:h-12 550:w-12">
           <PiCheckBold className="h-[22px] w-[22px]" aria-hidden="true" />
         </span>
         <h2

@@ -21,7 +21,7 @@ export default async function ProjectsSection({ service, area, title, className 
     <section className={`${EDGE} ${className}`} aria-labelledby={`projects-${service ?? area}`}>
       <div className={WRAP}>
         <div className="flex items-end justify-between gap-6">
-          <h2 id={`projects-${service ?? area}`} className="font-display text-[28px] font-light tracking-[-0.02em] text-ink 700:text-[36px]">
+          <h2 id={`projects-${service ?? area}`} className="pointer-events-none font-display text-[28px] font-light tracking-[-0.02em] text-ink 700:text-[36px]">
             {title}
           </h2>
           <Link

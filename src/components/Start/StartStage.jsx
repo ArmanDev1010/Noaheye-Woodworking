@@ -23,7 +23,7 @@ export default function StartStage({ flow, compact = false, className = "" }) {
     <div
       className={`relative overflow-hidden bg-[#f6f1e9] bg-[linear-gradient(rgb(75_60_48/0.06)_1px,transparent_1px),linear-gradient(90deg,rgb(75_60_48/0.06)_1px,transparent_1px)] bg-[size:24px_24px] ${className}`}
     >
-      <div className={`absolute inset-x-3 ${compact ? "bottom-11 top-3 1080:bottom-14 1080:top-8" : "bottom-14 top-6 700:bottom-16 700:top-8"}`}>
+      <div className={`pointer-events-none absolute inset-x-3 ${compact ? "bottom-11 top-3 1080:bottom-14 1080:top-8" : "bottom-14 top-6 700:bottom-16 700:top-8"}`}>
         <BuildStage room={room} style={style} finish={finish} uid={flow.fieldId("build")} className="h-full w-full" />
       </div>
 

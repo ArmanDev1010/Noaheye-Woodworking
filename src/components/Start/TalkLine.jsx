@@ -7,9 +7,9 @@ import { phoneDisplay, phoneHref } from "@/data/business";
 export default function TalkLine({ className = "", round = false }) {
   if (!phoneHref()) return null;
   const line = (
-    <p className={`text-[14px] text-muted ${round ? "hidden 550:block" : ""} ${className}`}>
+    <p className={`pointer-events-none text-[14px] text-muted ${round ? "hidden 550:block" : ""} ${className}`}>
       Rather talk it through?{" "}
-      <a href={phoneHref()} className="font-semibold whitespace-nowrap text-ink underline decoration-oak decoration-2 underline-offset-4 hover:text-oak-deep">
+      <a href={phoneHref()} className="pointer-events-auto font-semibold whitespace-nowrap text-ink underline decoration-oak decoration-2 underline-offset-4 hover:text-oak-deep">
         {phoneDisplay()}
       </a>
     </p>

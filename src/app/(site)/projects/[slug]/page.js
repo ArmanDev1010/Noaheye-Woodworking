@@ -92,7 +92,7 @@ export default async function ProjectPage({ params }) {
           {more.length > 0 && (
             <section className="mt-20 700:mt-28" aria-labelledby="more-title">
               <div className="flex items-end justify-between gap-6">
-                <h2 id="more-title" className="font-display text-[28px] font-light tracking-[-0.02em] text-ink 700:text-[36px]">
+                <h2 id="more-title" className="pointer-events-none font-display text-[28px] font-light tracking-[-0.02em] text-ink 700:text-[36px]">
                   More projects
                 </h2>
                 <Link

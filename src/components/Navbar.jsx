@@ -325,7 +325,7 @@ function PhoneMenu({ open, onNavigate, list, setList, onStart }) {
       }`}
     >
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <Logo mark className="absolute -bottom-24 -right-24 h-[460px] w-auto text-cream opacity-[0.05]" />
+        <Logo mark className="pointer-events-none absolute -bottom-24 -right-24 h-[460px] w-auto text-cream opacity-[0.05]" />
       </div>
       <div className="relative mx-auto flex min-h-full w-full max-w-[1280px] flex-col px-4 pb-[max(20px,env(safe-area-inset-bottom))] pt-[88px] 550:px-6 700:pt-[100px]">
         <ul className="flex flex-col gap-2">

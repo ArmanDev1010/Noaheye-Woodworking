@@ -132,7 +132,7 @@ export default function DesignApp() {
         </span>
 
         <div className="ml-auto flex items-center gap-2">
-          {problem && <span className="hidden text-[14px] font-medium text-[#f0a39b] 700:block">{problem}</span>}
+          {problem && <span className="pointer-events-none hidden text-[14px] font-medium text-[#f0a39b] 700:block">{problem}</span>}
           <button
             type="button"
             onClick={() => setPriceOpen(true)}
@@ -341,7 +341,7 @@ function PriceDetails({ price, priceText, choices, onPick, onSend, onClose }) {
 function Choices({ title, name, list, value, onPick, cols }) {
   return (
     <fieldset className="mt-7">
-      <legend className="font-display text-[13px] font-semibold text-ink">{title}</legend>
+      <legend className="pointer-events-none font-display text-[13px] font-semibold text-ink">{title}</legend>
       <div className={`mt-2.5 grid gap-2.5 ${cols}`}>
         {list.map((c) => {
           const on = c.value === value;
@@ -427,13 +427,13 @@ function SendDesign({ shot, lead, price, choices, onClose, onFix }) {
   if (status === "sent") {
     return (
       <div className="px-5 pb-9 pt-10 550:px-10">
-        <span className="grid h-12 w-12 place-items-center rounded-full bg-bark text-cream">
+        <span className="pointer-events-none grid h-12 w-12 place-items-center rounded-full bg-bark text-cream">
           <PiCheckBold className="h-6 w-6" aria-hidden="true" />
         </span>
-        <h2 id="send-title" className="mt-5 font-display text-[28px] font-bold leading-tight text-ink">
+        <h2 id="send-title" className="pointer-events-none mt-5 font-display text-[28px] font-bold leading-tight text-ink">
           Your design is in, {values.name.trim().split(/\s+/)[0]}.
         </h2>
-        <p className="mt-2 max-w-[34em] text-[16px] leading-relaxed text-muted">
+        <p className="pointer-events-none mt-2 max-w-[34em] text-[16px] leading-relaxed text-muted">
           We&apos;ll look at every cabinet and call you with a price. Then we come measure for free, so it fits to the
           sixteenth.
         </p>
@@ -466,7 +466,7 @@ function SendDesign({ shot, lead, price, choices, onClose, onFix }) {
         {preview && (
           // a data URL the planner just made: nothing for next/image to optimize
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={preview.url} alt="Your design in 3D" className="aspect-[16/10] w-full rounded-[12px] border border-line object-cover" />
+          <img src={preview.url} alt="Your design in 3D" className="pointer-events-none aspect-[16/10] w-full rounded-[12px] border border-line object-cover" />
         )}
         <div className="pointer-events-none">
           <p className="font-display text-[19px] font-bold leading-tight text-ink">
@@ -549,16 +549,16 @@ function SendDesign({ shot, lead, price, choices, onClose, onFix }) {
           {status === "sending" ? "Sending…" : "Send for my exact price"}
         </button>
         {phoneHref() && (
-          <p className="text-[14px] text-muted">
+          <p className="pointer-events-none text-[14px] text-muted">
             Or call{" "}
-            <a href={phoneHref()} className="font-semibold text-ink underline decoration-oak decoration-2 underline-offset-4">
+            <a href={phoneHref()} className="pointer-events-auto font-semibold text-ink underline decoration-oak decoration-2 underline-offset-4">
               {phoneDisplay()}
             </a>
           </p>
         )}
       </div>
       {problem && (
-        <p role="alert" className="mt-4 rounded-[12px] bg-error/10 px-4 py-3 text-[14.5px] font-medium text-error">
+        <p role="alert" className="pointer-events-none mt-4 rounded-[12px] bg-error/10 px-4 py-3 text-[14.5px] font-medium text-error">
           {problem}
         </p>
       )}
@@ -581,7 +581,7 @@ function Input({ id, label, values, errors, set, className = "", ...props }) {
         className={`${INPUT} ${err ? "border-error" : "border-line"}`}
         {...props}
       />
-      {err && <p className="mt-1.5 text-[13.5px] font-medium text-error">{err}</p>}
+      {err && <p className="pointer-events-none mt-1.5 text-[13.5px] font-medium text-error">{err}</p>}
     </div>
   );
 }

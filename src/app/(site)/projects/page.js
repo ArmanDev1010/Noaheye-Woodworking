@@ -47,7 +47,7 @@ export default async function ProjectsPage({ searchParams }) {
           {projects.length ? (
             <ProjectsBrowser projects={list} service={service} place={place} />
           ) : (
-            <p className="rounded-[20px] border border-dashed border-line px-6 py-14 text-center font-display text-[19px] font-semibold text-ink">
+            <p className="pointer-events-none rounded-[20px] border border-dashed border-line px-6 py-14 text-center font-display text-[19px] font-semibold text-ink">
               Our projects are on their way here.
             </p>
           )}

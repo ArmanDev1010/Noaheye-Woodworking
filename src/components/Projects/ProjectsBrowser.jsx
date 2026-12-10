@@ -135,7 +135,7 @@ export default function ProjectsBrowser({ projects, service: firstService = null
         </ul>
       ) : (
         <div className="mt-10 rounded-[20px] border border-dashed border-line px-6 py-14 text-center">
-          <p className="font-display text-[19px] font-semibold text-ink">No {label ? label.toLowerCase() : "projects"} here yet.</p>
+          <p className="pointer-events-none font-display text-[19px] font-semibold text-ink">No {label ? label.toLowerCase() : "projects"} here yet.</p>
           <button
             type="button"
             onClick={() => {

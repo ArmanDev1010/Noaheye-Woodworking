@@ -350,7 +350,7 @@ function Viewer({ photos, index, title, onIndex, onClose }) {
       }}
     >
       <div className="flex h-16 shrink-0 items-center justify-between px-4 700:h-[72px] 700:px-6">
-        <p className="font-display text-[14px] font-semibold tabular-nums text-cream/80" aria-live="polite">
+        <p className="pointer-events-none font-display text-[14px] font-semibold tabular-nums text-cream/80" aria-live="polite">
           {index + 1} / {n}
         </p>
         <button
@@ -372,7 +372,7 @@ function Viewer({ photos, index, title, onIndex, onClose }) {
           </>
         )}
       </div>
-      <p className="mx-auto w-full max-w-[60em] shrink-0 px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-4 text-center text-[14px] leading-snug text-cream/65 700:pb-6">
+      <p className="pointer-events-none mx-auto w-full max-w-[60em] shrink-0 px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-4 text-center text-[14px] leading-snug text-cream/65 700:pb-6">
         {photo.alt}
       </p>
     </div>
