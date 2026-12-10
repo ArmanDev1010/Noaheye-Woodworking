@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PiCaretRight } from "react-icons/pi";
-import ProjectPhotos from "@/components/Projects/ProjectPhotos";
+import ProjectPhotos, { PhotosProvider, ProjectHero } from "@/components/Projects/ProjectPhotos";
 import ProjectsCta from "@/components/Projects/ProjectsCta";
 import ProjectTile from "@/components/Projects/ProjectTile";
 import { EDGE, WRAP } from "@/components/UI/wrap";
@@ -10,8 +9,9 @@ import { getProject, getProjects, relatedProjects } from "@/lib/projects";
 import { paragraphs, serviceOf, styleOf, placeAndYear, tileOf } from "@/lib/projects/fields";
 import { JsonLd, buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo";
 
-// One job (Projects): its name, where and when, its photos (each opens full
-// size), what we built and its details, more jobs, then start yours. Made
+// One job (Projects): its photos at the top with its name over them (each
+// opens full size), what it is and its details, the rest of its photos,
+// more jobs, then start yours. Made
 // ahead for every job shown; one added later is made on its first visit,
 // and a save in the admin makes them again (lib/projects' tag).
 
@@ -48,48 +48,28 @@ export default async function ProjectPage({ params }) {
   const story = paragraphs(p.story);
   const room = roomOf(p.services[0]);
 
+  const crumbs = [{ label: "Projects", href: "/projects" }, ...(first ? [{ label: first.label, href: `/projects?service=${first.slug}` }] : [])];
+
   return (
-    <>
-      <article className={`${EDGE} pb-20 pt-[108px] 700:pb-28 700:pt-[128px] 1080:pt-[148px]`}>
+    <PhotosProvider photos={p.photos} title={p.title}>
+      <ProjectHero title={p.title} where={placeAndYear(p)} photos={p.photos} crumbs={crumbs} />
+      <article className={`${EDGE} pb-20 pt-12 700:pb-28 700:pt-16 1080:pt-20`}>
         <div className={WRAP}>
-          <nav aria-label="Breadcrumb">
-            <ol className="flex flex-wrap items-center gap-1.5 font-display text-[13.5px] font-semibold text-muted">
-              <li>
-                <Link href="/projects" className="rounded-sm transition-colors hover:text-ink">
-                  Projects
-                </Link>
-              </li>
-              {first && (
-                  <li className="flex items-center gap-1.5">
-                    <PiCaretRight className="h-3.5 w-3.5 text-muted/60" aria-hidden="true" />
-                    <Link href={`/projects?service=${first.slug}`} className="rounded-sm transition-colors hover:text-ink">
-                      {first.label}
-                    </Link>
-                  </li>
+          <div className="grid gap-10 1080:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] 1080:gap-16 1440:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
+            <div className="min-w-0">
+              {p.summary && (
+                <p className="max-w-[24em] text-pretty font-display text-[24px] font-light leading-[1.3] tracking-[-0.015em] text-ink 700:text-[30px] 1440:text-[34px]">{p.summary}</p>
               )}
-            </ol>
-          </nav>
-
-          <header className="mt-5 grid gap-4 pb-8 700:mt-6 700:pb-10 1080:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] 1080:items-end 1080:gap-12 1440:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
-            <div>
-              <h1 className="max-w-[14em] text-balance font-display text-[40px] font-light leading-[1.02] tracking-[-0.03em] text-ink 550:text-[48px] 700:text-[60px] 1440:text-[72px]">
-                {p.title}
-              </h1>
-              {placeAndYear(p) && <p className="mt-3 font-display text-[15px] font-semibold text-oak-deep 700:mt-4 700:text-[16px]">{placeAndYear(p)}</p>}
+              {story.length > 0 && (
+                <div className={`max-w-[36em] space-y-5 text-[17px] leading-[1.75] text-ink/90 700:text-[18px] ${p.summary ? "mt-7 700:mt-9" : ""}`}>
+                  {story.map((t, i) => (
+                    <p key={i}>{t}</p>
+                  ))}
+                </div>
+              )}
             </div>
-            {p.summary && <p className="max-w-[30em] text-pretty text-[17px] leading-relaxed text-muted 700:text-[18px] 1080:pb-1">{p.summary}</p>}
-          </header>
-
-          <ProjectPhotos photos={p.photos} title={p.title} />
-
-          {(story.length > 0 || facts.length > 0) && (
-            <div className="mt-12 grid gap-10 700:mt-16 1080:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] 1080:gap-12 1440:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
-              <div className="max-w-[36em] space-y-5 text-[17px] leading-[1.75] text-ink/90 700:text-[18px]">
-                {story.map((s, i) => (
-                  <p key={i}>{s}</p>
-                ))}
-              </div>
-              <div>
+            <div>
+              {facts.length > 0 && (
                 <dl className="divide-y divide-line border-y border-line">
                   {facts.map((f) => (
                     <div key={f.label} className="flex gap-6 py-3.5">
@@ -98,22 +78,24 @@ export default async function ProjectPage({ params }) {
                     </div>
                   ))}
                 </dl>
-                {p.features.length > 0 && (
-                  <>
-                    <h2 className="mt-7 font-display text-[15px] font-semibold text-ink">What we built</h2>
-                    <ul className="mt-3 space-y-2">
-                      {p.features.map((f) => (
-                        <li key={f} className="flex gap-3 text-[15.5px] leading-snug text-ink/90">
-                          <span className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-oak" aria-hidden="true" />
-                          {f}
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-              </div>
+              )}
+              {p.features.length > 0 && (
+                <>
+                  <h2 className="mt-7 font-display text-[15px] font-semibold text-ink">What we built</h2>
+                  <ul className="mt-3 space-y-2">
+                    {p.features.map((f) => (
+                      <li key={f} className="flex gap-3 text-[15.5px] leading-snug text-ink/90">
+                        <span className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-oak" aria-hidden="true" />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
             </div>
-          )}
+          </div>
+
+          <ProjectPhotos photos={p.photos} className="mt-14 700:mt-20" />
 
           {more.length > 0 && (
             <section className="mt-20 700:mt-28" aria-labelledby="more-title">
@@ -147,6 +129,6 @@ export default async function ProjectPage({ params }) {
           { name: p.title, path: `/projects/${p.slug}` },
         ])}
       />
-    </>
+    </PhotosProvider>
   );
 }

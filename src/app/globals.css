@@ -663,3 +663,39 @@ body {
     }
   }
 }
+
+/* a job's page: its photos come up one after another as it opens
+   (Projects/ProjectPhotos ProjectHero), each uncovered from the foot while
+   it settles from a little closer */
+.shot-in {
+  animation: shot-in 1.25s var(--ease-out-soft) calc(80ms + var(--i, 0) * 120ms) both;
+}
+
+.shot-in > .shot-settle {
+  animation: shot-settle 1.9s var(--ease-out-soft) calc(80ms + var(--i, 0) * 120ms) both;
+}
+
+@keyframes shot-in {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+
+@keyframes shot-settle {
+  from {
+    transform: scale(1.14);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes shot-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes shot-settle {
+    from {
+      transform: none;
+    }
+  }
+}
