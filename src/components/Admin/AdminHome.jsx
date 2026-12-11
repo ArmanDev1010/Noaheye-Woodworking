@@ -1,13 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { HiArrowUpRight } from "react-icons/hi2";
-import { PiCheckCircle, PiEyeSlash, PiInfo } from "react-icons/pi";
+import { PiCheckCircle, PiEyeSlash, PiInfo, PiTray } from "react-icons/pi";
+import { STATUSES } from "@/lib/lead-fields";
 
 // The admin's first page (12-11, the user: "a main page where you could see
 // the different things we could go and change. Nothing crazy"): a card for
 // each part of the website he can change, with what it holds now and when
-// it was last saved. Facts come from the page (app/admin/page.js); a card
-// still opens its editor when they couldn't be read.
+// it was last saved; first, the leads (point 14, 12-11): how many stand
+// where, the latest. Facts come from the page (app/admin/page.js); a card
+// still opens its part when they couldn't be read.
 
 const when = (iso) =>
   new Date(iso).toLocaleString("en-US", {
@@ -19,7 +21,7 @@ const when = (iso) =>
     minute: "2-digit",
   });
 
-export default function AdminHome({ projects, prices, store, problem }) {
+export default function AdminHome({ leads, projects, prices, store, problem }) {
   return (
     <>
       <header>
@@ -34,6 +36,15 @@ export default function AdminHome({ projects, prices, store, problem }) {
       </header>
 
       <div className="mt-7 grid gap-4 700:mt-9 900:grid-cols-2 900:gap-5">
+        <Card
+          className="900:col-span-2"
+          href="/admin/leads"
+          title="Leads"
+          line="Every request from the website: who they are, their answers, their 3D design and files. Mark where each one stands."
+          top={<Statuses counts={leads?.counts} />}
+          facts={leads?.latest && [{ icon: PiTray, text: `Latest: ${leads.latest.name}, ${when(leads.latest.at)}` }]}
+          foot={leads ? (leads.total ? `${leads.total} in all` : "No requests yet") : "The requests from the website"}
+        />
         <Card
           href="/admin/projects"
           title="Projects"
@@ -63,12 +74,12 @@ export default function AdminHome({ projects, prices, store, problem }) {
   );
 }
 
-function Card({ href, title, line, top, facts, saved, unsaved }) {
+function Card({ href, title, line, top, facts, saved, unsaved, foot, className = "" }) {
   const list = (facts || []).filter(Boolean);
   return (
     <Link
       href={href}
-      className="group flex flex-col overflow-hidden rounded-[20px] border border-line bg-paper outline-none transition-[border-color,box-shadow] duration-300 hover:border-bark/40 hover:shadow-[0_18px_44px_-28px_rgb(42_33_27/0.45)] focus-visible:border-bark focus-visible:shadow-[0_0_0_4px_rgb(75_60_48/0.15)]"
+      className={`group flex flex-col overflow-hidden rounded-[20px] border border-line bg-paper outline-none transition-[border-color,box-shadow] duration-300 hover:border-bark/40 hover:shadow-[0_18px_44px_-28px_rgb(42_33_27/0.45)] focus-visible:border-bark focus-visible:shadow-[0_0_0_4px_rgb(75_60_48/0.15)] ${className}`}
     >
       {top}
       <div className="flex flex-1 flex-col px-5 pb-5 pt-5 700:px-6 700:pb-6">
@@ -96,11 +107,28 @@ function Card({ href, title, line, top, facts, saved, unsaved }) {
                 ))}
               </ul>
             )}
-            <p className={`text-muted ${list.length ? "mt-2" : ""}`}>{saved ? `Last saved ${when(saved)}` : unsaved}</p>
+            <p className={`text-muted ${list.length ? "mt-2" : ""}`}>{foot ?? (saved ? `Last saved ${when(saved)}` : unsaved)}</p>
           </div>
         </div>
       </div>
     </Link>
+  );
+}
+
+// how many leads stand where, the new ones first
+function Statuses({ counts }) {
+  return (
+    <div className="grid h-[140px] grid-cols-4 gap-px bg-line 700:h-[132px]">
+      {STATUSES.map((s, i) => (
+        <div key={s.id} className={`flex flex-col justify-center px-3 550:px-5 700:px-6 ${i === 0 ? "bg-bark text-cream" : "bg-stone text-ink"}`}>
+          <p className={`flex items-center gap-1.5 text-[13px] font-semibold 550:text-[14px] ${i === 0 ? "text-cream/80" : "text-muted"}`}>
+            <span className="h-2 w-2 rounded-full" style={{ background: s.dot }} aria-hidden="true" />
+            {s.label}
+          </p>
+          <p className="mt-1 font-display text-[30px] font-light tabular-nums leading-none 700:text-[40px]">{counts ? counts[s.id] : "–"}</p>
+        </div>
+      ))}
+    </div>
   );
 }
 

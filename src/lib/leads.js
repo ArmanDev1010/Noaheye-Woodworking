@@ -10,8 +10,10 @@ export const DELIVER = false;
 // The request comes first (the form's fifth step), so it's in even if they
 // stop there; a design drawn after it joins it. The first reply carries
 // this reference and the planner's "Send" brings it back: it names the
-// request, is signed with a key only the server has, and lasts a day, so a
-// design joins only a request the form itself made. (LeTara's and Vista's.)
+// request (its lead's id in the admin, lib/lead-store, when it was kept),
+// is signed with a key only the server has, and lasts a day, so a design
+// joins only a request the form itself made, and the files they attach
+// (app/api/request/files) go only on their own lead. (LeTara's and Vista's.)
 const LIFETIME_MS = 24 * 60 * 60 * 1000;
 
 const key = () =>
@@ -46,8 +48,11 @@ const line = (label, value) => (value ? `${label}: ${value}` : null);
 
 // The request in words: the email's body (and the log while DELIVER is
 // off). `design` is the planner's summary (its bridge), cleaned by the API
-// route; `files` are the attachments' names.
-export function leadText(lead, design, files = []) {
+// route; `files` are the attachments' names; `link` opens the lead in the
+// admin (12-11, the user: "when the email gets to him there is a link…
+// it would open that lead"); `attaching` is how many files of their own
+// they're sending after it (they go on the lead).
+export function leadText(lead, design, files = [], { link = null, attaching = 0 } = {}) {
   const best = BEST_TIMES.find((t) => t.value === lead.best);
   const lines = [
     lead.kind === "design"
@@ -55,6 +60,10 @@ export function leadText(lead, design, files = []) {
         ? "A design from the 3D planner, for this request (sent earlier from the website)"
         : "A design sent from the website's 3D planner"
       : "A project request from the website",
+    link ? `Open it in the admin: ${link}` : null,
+    attaching > 0
+      ? `They're attaching ${attaching} ${attaching === 1 ? "file" : "files"} (photos or plans): ${attaching === 1 ? "it's" : "they're"} on the lead in the admin.`
+      : null,
     "",
     line("Name", lead.name),
     line("Phone", formatPhone(lead.phone)),

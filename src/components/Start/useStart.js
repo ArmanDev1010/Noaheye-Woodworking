@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { STEPS } from "@/data/start";
+import { forget, sendFiles } from "@/lib/attach-client";
 import { checkContact, checkPlace, shapePhone } from "@/lib/fields";
 
 export const EMPTY = {
@@ -28,6 +29,8 @@ const at = (id) => STEPS.findIndex((s) => s.id === id);
 // The fifth question sends the request and opens the thank-you (`done`),
 // which still offers the planner (the request goes with them in
 // sessionStorage, so a design joins it). Once sent, the steps are locked.
+// The files they attach on the last step (UI/NotesBox, 12-11) go right
+// after the request, one by one, onto its lead in the admin.
 export function useStart({ idPrefix, preset = null }) {
   const [path, setPath] = useState(null); // null: the choice; "questions"
   const [answers, setAnswers] = useState(() => ({ ...EMPTY, room: preset }));
@@ -39,6 +42,9 @@ export function useStart({ idPrefix, preset = null }) {
   const [problem, setProblem] = useState("");
   const [lead, setLead] = useState(null); // the request, once in: { ref, firstName }
   const [done, setDone] = useState(false); // sent: the thank-you
+  const [files, setFiles] = useState([]); // their photos or plans (UI/NotesBox)
+  const [progress, setProgress] = useState(null); // sending the files: { n, of }
+  const [failedFiles, setFailedFiles] = useState(0); // files that didn't go
   const timer = useRef(null);
   const stepRef = useRef(step);
   stepRef.current = step;
@@ -118,13 +124,15 @@ export function useStart({ idPrefix, preset = null }) {
       focusFirst(found);
       return;
     }
+    if (files.some((f) => f.pending)) return; // still being made ready
+    const ready = files.filter((f) => f.blob && !f.error);
     setStatus("sending");
     setProblem("");
     try {
       const res = await fetch("/api/request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "project", ...answers }),
+        body: JSON.stringify({ kind: "project", ...answers, attaching: ready.length }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -152,6 +160,14 @@ export function useStart({ idPrefix, preset = null }) {
       } catch {
         // private windows: the planner will ask for their details again
       }
+      // their files, on the request's lead (none can be kept on a host
+      // without a database: the thank-you asks for them by text)
+      let failed = 0;
+      if (ready.length) {
+        failed = data.attach && data.ref ? await sendFiles(data.ref, ready, (n, of) => setProgress({ n, of })) : ready.length;
+        setProgress(null);
+      }
+      setFailedFiles(failed);
       setLead(saved);
       setStatus("idle");
       setDone(true);
@@ -167,6 +183,10 @@ export function useStart({ idPrefix, preset = null }) {
     setAnswers(EMPTY);
     setLead(null);
     setDone(false);
+    files.forEach(forget);
+    setFiles([]);
+    setProgress(null);
+    setFailedFiles(0);
     setErrors({});
     setStatus("idle");
     setProblem("");
@@ -195,6 +215,10 @@ export function useStart({ idPrefix, preset = null }) {
     lead,
     done,
     locked,
+    files,
+    setFiles,
+    progress,
+    failedFiles,
     fieldId,
     pick,
     set,

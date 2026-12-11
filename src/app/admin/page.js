@@ -3,6 +3,8 @@ import AdminHome from "@/components/Admin/AdminHome";
 import AdminShell from "@/components/Admin/AdminShell";
 import { SAMPLE_KITCHEN } from "@/data/sampleKitchen";
 import { isAdmin } from "@/lib/admin";
+import { STATUSES } from "@/lib/lead-fields";
+import { listLeads } from "@/lib/lead-store";
 import { readPrices } from "@/lib/prices";
 import { estimate, money } from "@/lib/pricing/estimate";
 import { readProjects } from "@/lib/projects";
@@ -14,9 +16,20 @@ export const dynamic = "force-dynamic";
 // The admin's first page: what can be changed, with what each holds now.
 export default async function AdminHomePage() {
   if (!(await isAdmin())) redirect("/admin/login");
+  let leads = null;
   let projects = null;
   let prices = null;
   let problem = null;
+  try {
+    const rows = await listLeads();
+    leads = {
+      total: rows.length,
+      counts: Object.fromEntries(STATUSES.map((s) => [s.id, rows.filter((r) => r.status === s.id).length])),
+      latest: rows[0] ? { name: rows[0].name, at: rows[0].createdAt } : null,
+    };
+  } catch (error) {
+    console.error("[admin] couldn't read the leads", error);
+  }
   try {
     const [p, q] = await Promise.all([readProjects(), readPrices()]);
     projects = {
@@ -48,7 +61,7 @@ export default async function AdminHomePage() {
   }
   return (
     <AdminShell active="home">
-      <AdminHome projects={projects} prices={prices} store={storeKind()} problem={problem} />
+      <AdminHome leads={leads} projects={projects} prices={prices} store={storeKind()} problem={problem} />
     </AdminShell>
   );
 }

@@ -5,8 +5,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { PiArrowCounterClockwise, PiArrowLeft, PiCaretRight, PiCheckBold, PiPaperPlaneTilt } from "react-icons/pi";
 import Dialog from "@/components/UI/Dialog";
 import Logo from "@/components/UI/Logo";
+import NotesBox from "@/components/UI/NotesBox";
 import { LEAD_KEY } from "@/components/Start/useStart";
-import { phoneDisplay, phoneHref } from "@/data/business";
+import { phoneDisplay, phoneHref, smsHref } from "@/data/business";
+import { sendFiles } from "@/lib/attach-client";
 import { BEST_TIMES, checkContact, checkPlace, shapePhone } from "@/lib/fields";
 
 // Tigran's 3D planner (public/planner, made from his file by
@@ -21,12 +23,15 @@ import { BEST_TIMES, checkContact, checkPlace, shapePhone } from "@/lib/fields";
 //   ?join=1        they came from the questions' thank-you ("Want a price
 //                  sooner?"): the request they just sent (sessionStorage,
 //                  with its signed reference) fills in their details
+//   ?lead=…&file=… a customer's design, opened from its lead in the admin
+//                  ("Open in the 3D planner"; only for whoever is signed in)
 //
 // "Send" takes pictures of the design (plan, walls, 3D) and opens a dialog
 // for their details, the questions' "You" step's fields plus the city and
 // ZIP (the user, round 5: it must always ask, never just know them; from
 // the thank-you they're filled in, to check). With a request's reference
-// the email says the design belongs to it.
+// the design joins that request's lead in the admin; a second Send joins
+// the first's. Files they attach (UI/NotesBox) go after it, onto the lead.
 //
 // The price (Tigran's email, points 5 and 17) moves as they design: the
 // planner tells of each change, its cabinets go to /api/price as parts, and
@@ -62,6 +67,18 @@ export default function DesignApp() {
     if (room) b.startRoom(room);
     setImporting(params.get("import") === "1");
     setReady(true);
+    // a customer's design from its lead in the admin
+    const leadId = params.get("lead");
+    const file = params.get("file");
+    if (leadId && file && /^[A-Za-z0-9_-]{12}$/.test(leadId) && /^[a-f0-9]{24}$/.test(file)) {
+      fetch(`/api/admin/leads/${leadId}/files/${file}`, { cache: "no-store" })
+        .then((res) => {
+          if (!res.ok) throw new Error(res.status === 401 ? "Sign in to the admin to open a customer's design." : "That design couldn't be opened.");
+          return res.text();
+        })
+        .then((text) => b.open(text))
+        .catch((error) => setProblem(error.message || "That design couldn't be opened."));
+    }
   }, []);
 
   useEffect(() => {
@@ -200,6 +217,7 @@ export default function DesignApp() {
             lead={lead}
             price={price}
             choices={choices}
+            onSent={(sent) => setLead((l) => ({ ...(l ?? {}), ...sent }))}
             onClose={() => setOpen(false)}
             onFix={() => {
               setOpen(false);
@@ -371,7 +389,7 @@ const INPUT =
 const SELECT =
   "select-arrow pr-11";
 
-function SendDesign({ shot, lead, price, choices, onClose, onFix }) {
+function SendDesign({ shot, lead, price, choices, onSent, onClose, onFix }) {
   const [values, setValues] = useState(() => ({
     name: lead?.name ?? "",
     phone: lead?.phone ?? "",
@@ -385,6 +403,9 @@ function SendDesign({ shot, lead, price, choices, onClose, onFix }) {
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle"); // idle | sending | sent | failed
   const [problem, setProblem] = useState("");
+  const [files, setFiles] = useState([]); // their photos or plans (UI/NotesBox)
+  const [progress, setProgress] = useState(null); // sending the files: { n, of }
+  const [failedFiles, setFailedFiles] = useState(0);
   const summary = shot.summary;
   const preview = shot.images?.find((i) => i.name === "3d") ?? shot.images?.[0];
   const cabinets = summary?.items?.length ?? 0;
@@ -404,19 +425,29 @@ function SendDesign({ shot, lead, price, choices, onClose, onFix }) {
       document.getElementById(`ds-${Object.keys(found)[0]}`)?.focus();
       return;
     }
+    if (files.some((f) => f.pending)) return; // still being made ready
+    const ready = files.filter((f) => f.blob && !f.error);
     setStatus("sending");
     setProblem("");
     try {
       const res = await fetch("/api/request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "design", ...values, ref: lead?.ref, design: shot }),
+        body: JSON.stringify({ kind: "design", ...values, ref: lead?.ref, design: shot, attaching: ready.length }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         if (data.errors) setErrors(data.errors);
         throw new Error(data.error || "We couldn't send it. Please try again.");
       }
+      // a later Send joins this one's lead, their details filled in
+      if (data.ref) onSent({ ...values, ref: data.ref, notes: undefined, website: undefined });
+      let failed = 0;
+      if (ready.length) {
+        failed = data.attach && data.ref ? await sendFiles(data.ref, ready, (n, of) => setProgress({ n, of })) : ready.length;
+        setProgress(null);
+      }
+      setFailedFiles(failed);
       setStatus("sent");
     } catch (error) {
       setStatus("failed");
@@ -437,6 +468,16 @@ function SendDesign({ shot, lead, price, choices, onClose, onFix }) {
           We&apos;ll look at every cabinet and call you with a price. Then we come measure for free, so it fits to the
           sixteenth.
         </p>
+        {failedFiles > 0 && (
+          <p className="mt-4 max-w-[34em] rounded-[14px] bg-oak-soft px-4 py-3 text-[14.5px] leading-snug text-ink">
+            <span className="pointer-events-none">
+              {failedFiles === 1 ? "One of your files" : `${failedFiles} of your files`} didn&apos;t come through.{" "}
+            </span>
+            <a href={smsHref("Hi Noaheye, here are the photos for my design.")} className="font-semibold underline decoration-oak decoration-2 underline-offset-4">
+              Text {failedFiles === 1 ? "it" : "them"} to us at {phoneDisplay()}
+            </a>
+          </p>
+        )}
         <div className="mt-8 flex flex-wrap gap-3">
           <button type="button" onClick={onClose} className="btn btn-bark btn-sm">
             Back to my design
@@ -536,7 +577,14 @@ function SendDesign({ shot, lead, price, choices, onClose, onFix }) {
             Anything else?
             <span className="font-sans text-[12.5px] font-normal text-muted">optional</span>
           </label>
-          <textarea id="ds-notes" rows={2} value={values.notes} onChange={set("notes")} className={`${INPUT} resize-none border-line`} />
+          <NotesBox
+            id="ds-notes"
+            value={values.notes}
+            onChange={set("notes")}
+            files={files}
+            setFiles={setFiles}
+            placeholder="Anything about the room, a photo of it, a plan…"
+          />
         </div>
         <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
           <input tabIndex={-1} autoComplete="off" value={values.website} onChange={set("website")} />
@@ -544,9 +592,15 @@ function SendDesign({ shot, lead, price, choices, onClose, onFix }) {
       </div>
 
       <div className="mt-7 flex flex-wrap items-center gap-4">
-        <button type="button" onClick={submit} disabled={status === "sending"} className="btn btn-bark">
+        <button type="button" onClick={submit} disabled={status === "sending" || files.some((f) => f.pending)} className="btn btn-bark">
           <PiPaperPlaneTilt className="h-[18px] w-[18px]" aria-hidden="true" />
-          {status === "sending" ? "Sending…" : "Send for my exact price"}
+          {progress
+            ? `Sending files, ${progress.n} of ${progress.of}…`
+            : status === "sending"
+              ? "Sending…"
+              : files.some((f) => f.pending)
+                ? "Getting files ready…"
+                : "Send for my exact price"}
         </button>
         {phoneHref() && (
           <p className="pointer-events-none text-[14px] text-muted">

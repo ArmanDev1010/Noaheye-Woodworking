@@ -1,18 +1,20 @@
 import Link from "next/link";
 import { PiArrowUpRight } from "react-icons/pi";
 import Logo from "@/components/UI/Logo";
+import { countNew } from "@/lib/lead-store";
 import SignOut from "./SignOut";
 
 // The admin's bar and page: the logo, the sections (Home: what can be
-// changed, app/admin/page.js), the site, signing out. On a phone the
-// sections are a second row under the bar.
+// changed, app/admin/page.js; Leads with how many are new), the site,
+// signing out. On a phone the sections are a second row under the bar.
 const SECTIONS = [
   { id: "home", href: "/admin", label: "Home" },
+  { id: "leads", href: "/admin/leads", label: "Leads" },
   { id: "projects", href: "/admin/projects", label: "Projects" },
   { id: "prices", href: "/admin/prices", label: "Prices" },
 ];
 
-function Sections({ active, className }) {
+function Sections({ active, fresh, className }) {
   return (
     <nav className={className} aria-label="Admin">
       {SECTIONS.map((s) => (
@@ -20,16 +22,23 @@ function Sections({ active, className }) {
           key={s.id}
           href={s.href}
           aria-current={s.id === active ? "page" : undefined}
-          className={`rounded-full px-4 py-2 font-display text-[14px] font-semibold transition-colors ${s.id === active ? "bg-cream/[0.12] text-cream" : "text-cream/70 hover:text-cream"}`}
+          className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 font-display text-[14px] font-semibold transition-colors ${s.id === active ? "bg-cream/[0.12] text-cream" : "text-cream/70 hover:text-cream"}`}
         >
           {s.label}
+          {s.id === "leads" && fresh > 0 && (
+            <span className="grid h-5 min-w-5 place-items-center rounded-full bg-oak px-1.5 text-[11.5px] font-bold tabular-nums text-ink" aria-label={`${fresh} new`}>
+              {fresh}
+            </span>
+          )}
         </Link>
       ))}
     </nav>
   );
 }
 
-export default function AdminShell({ active, children }) {
+export default async function AdminShell({ active, children }) {
+  // how many leads are new, for the bar (none if they can't be read)
+  const fresh = await countNew().catch(() => 0);
   return (
     <>
       <header className="sticky top-0 z-30 bg-bark text-cream">
@@ -40,7 +49,7 @@ export default function AdminShell({ active, children }) {
           <span className="pointer-events-none shrink-0 border-l border-cream/20 pl-3 font-display text-[11px] font-semibold uppercase tracking-[0.22em] text-oak">
             Admin
           </span>
-          <Sections active={active} className="ml-3 hidden items-center gap-1 700:flex" />
+          <Sections active={active} fresh={fresh} className="ml-3 hidden items-center gap-1 700:flex" />
           <div className="ml-auto flex items-center gap-1">
             <Link
               href="/"
@@ -53,7 +62,7 @@ export default function AdminShell({ active, children }) {
             <SignOut />
           </div>
         </div>
-        <Sections active={active} className="flex items-center gap-1 overflow-x-auto px-2 pb-2 700:hidden" />
+        <Sections active={active} fresh={fresh} className="flex items-center gap-1 overflow-x-auto px-2 pb-2 700:hidden" />
       </header>
       <main className="mx-auto max-w-[1280px] px-4 pb-36 pt-7 700:px-6 700:pt-10 1080:pb-20">{children}</main>
     </>

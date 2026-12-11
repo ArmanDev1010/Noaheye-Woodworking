@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
 import { FINISHES, ROOMS, STYLES, WHEN, titleOf } from "@/data/start";
 import { BEST_TIMES, checkContact, checkPlace, digitsOf } from "@/lib/fields";
+import { ATTACH, isLeadId } from "@/lib/lead-fields";
+import { addDesign, createLead, readLead } from "@/lib/lead-store";
 import { DELIVER, createLeadRef, leadText, readLeadRef } from "@/lib/leads";
 import { emailConfigured, sendShopEmail } from "@/lib/mail";
 import { getPrices } from "@/lib/prices";
 import { estimate, money } from "@/lib/pricing/estimate";
 import { materialWords } from "@/lib/pricing/fields";
+import { BASE_URL } from "@/lib/seo";
+import { storeKind } from "@/lib/store";
 
 // Two kinds of request:
 //   "project"  the "Start your project" form (Start/*): the answers and how
@@ -16,8 +20,11 @@ import { materialWords } from "@/lib/pricing/fields";
 //              its own name, phone, email, city and ZIP (always asked); with
 //              the reference of a request made a moment ago, the email says
 //              it belongs to that request.
-// Checked here as the forms check them; while DELIVER is off, written to
-// the server's log instead of emailed.
+// Checked here as the forms check them, then kept as a lead in the admin
+// (lib/lead-store; a design with a request's reference joins that lead),
+// then emailed with a link to it; while DELIVER is off, written to the
+// server's log instead. The reply's reference names the lead, for the files
+// they attach (app/api/request/files: each on its own, after this).
 
 const cut = (v, n) => String(v ?? "").trim().slice(0, n);
 const MAX_IMAGES = 8;
@@ -74,11 +81,12 @@ export async function POST(req) {
   if (body.website) return NextResponse.json({ ok: true, ref: null });
 
   let lead;
+  let earlier = null;
   if (body.kind === "design") {
     const errors = { ...checkContact(body), ...checkPlace(body) };
     if (Object.keys(errors).length) return NextResponse.json({ error: "Please check the highlighted fields.", errors }, { status: 400 });
     // a request's reference: the design belongs to that request
-    const earlier = readLeadRef(body.ref);
+    earlier = readLeadRef(body.ref);
     lead = {
       kind: "design",
       joined: Boolean(earlier),
@@ -113,6 +121,7 @@ export async function POST(req) {
   }
 
   let design = null;
+  let data = null;
   const attachments = [];
   if (lead.kind === "design" && body.design) {
     design = readSummary(body.design.summary);
@@ -121,26 +130,64 @@ export async function POST(req) {
     const e = estimate(body.design.price, prices);
     if (design && e.count) design.estimate = `${money(e.low)} – ${money(e.high)} (${materialWords(prices, e.box, e.doors)})`;
     attachments.push(...readImages(body.design.images));
-    const data = JSON.stringify(body.design.room ?? null);
-    if (data !== "null" && data.length <= MAX_DESIGN_CHARS) attachments.push({ filename: "design.json", content: data });
+    const json = JSON.stringify(body.design.room ?? null);
+    if (json !== "null" && json.length <= MAX_DESIGN_CHARS) {
+      data = json;
+      attachments.push({ filename: "design.json", content: json });
+    }
   }
 
-  const text = leadText(lead, design, attachments.map((a) => a.filename));
+  // kept as a lead in the admin, unless there's nowhere to keep it (a host
+  // with no database: then it's only emailed)
+  const contact = { name: lead.name, phone: lead.phone, email: lead.email, city: lead.city, zip: lead.zip, best: lead.best };
+  let id = null;
+  if (storeKind() !== "none") {
+    try {
+      if (lead.kind === "project") {
+        id = (
+          await createLead({
+            source: "questions",
+            ...contact,
+            project: { room: lead.project, style: lead.style, finish: lead.finish, when: lead.when },
+            notes: lead.notes,
+          })
+        ).id;
+      } else {
+        const joins = isLeadId(earlier?.id) && (await readLead(earlier.id)) ? earlier.id : null;
+        id = joins ?? (await createLead({ source: "planner", ...contact, project: null, notes: "" })).id;
+        const images = attachments
+          .filter((a) => a.filename !== "design.json")
+          .map((a) => ({ name: a.filename.replace(/^\d+-|\.(jpg|png)$/g, ""), mime: a.filename.endsWith(".png") ? "image/png" : "image/jpeg", bytes: a.content }));
+        const title = design ? `${design.type || "Room"} · ${design.items.length} ${design.items.length === 1 ? "cabinet" : "cabinets"}` : "Room";
+        await addDesign(id, { ...(design ?? {}), title, notes: lead.notes, contact }, images, data);
+      }
+    } catch (error) {
+      console.error("[request] couldn't keep it as a lead (it's still emailed):", error);
+    }
+  }
+
+  const attaching = id ? Math.min(ATTACH.most, Math.max(0, Math.floor(Number(body.attaching) || 0))) : 0;
+  const text = leadText(
+    lead,
+    design,
+    attachments.map((a) => a.filename),
+    { link: id ? `${BASE_URL}/admin/leads/${id}` : null, attaching },
+  );
   const who = `${lead.name}${lead.project ? ` · ${lead.project}` : ""}`;
   const subject = lead.kind === "design" ? `New design: ${who}` : `New project: ${who}`;
-  // the reference names the request for the design that may follow it
-  const ref =
-    lead.kind === "project"
-      ? createLeadRef({ name: lead.name, phone: lead.phone, email: lead.email, best: lead.best, project: lead.project })
-      : null;
+  // the reference names the request (its lead) for the design that may
+  // follow it and the files they attach; `attach`: files can be kept
+  const ref = createLeadRef({ id, name: lead.name, phone: lead.phone, email: lead.email, best: lead.best, project: lead.project });
+  const reply = { ok: true, ref, attach: Boolean(id) };
 
   if (!DELIVER) {
     console.log(`[request] delivery off; this would be emailed:\n${subject}\n\n${text}\n`);
-    return NextResponse.json({ ok: true, ref });
+    return NextResponse.json(reply);
   }
 
   if (!emailConfigured()) {
     console.error("[request] DELIVER is on but the email isn't set up (EMAIL_USER, EMAIL_PASS, RECEIVER_EMAIL)");
+    if (id) return NextResponse.json(reply);
     return NextResponse.json({ error: "We couldn't send it right now. Please call us instead." }, { status: 503 });
   }
 
@@ -154,7 +201,9 @@ export async function POST(req) {
     });
   } catch (error) {
     console.error("[request] email failed:", error);
+    // it's kept in the admin: say it's in rather than have them send it twice
+    if (id) return NextResponse.json(reply);
     return NextResponse.json({ error: "We couldn't send it right now. Please try again." }, { status: 502 });
   }
-  return NextResponse.json({ ok: true, ref });
+  return NextResponse.json(reply);
 }

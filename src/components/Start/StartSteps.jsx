@@ -19,9 +19,11 @@ import {
 } from "react-icons/pi";
 import { TbToolsKitchen2, TbWashMachine } from "react-icons/tb";
 import TalkLine from "@/components/Start/TalkLine";
+import NotesBox from "@/components/UI/NotesBox";
 import { useStartDialog } from "@/context/StartContext";
 import LOGO from "@/data/logo.json";
 import { FINISHES, ROOMS, STEPS, STYLES, WHEN, roomOf } from "@/data/start";
+import { phoneDisplay, smsHref } from "@/data/business";
 import { BEST_TIMES } from "@/lib/fields";
 
 const ICONS = { kitchen: TbToolsKitchen2, vanity: PiBathtub, closet: PiCoatHanger, laundry: TbWashMachine, media: PiTelevisionSimple, office: PiDesk, other: PiArmchair };
@@ -71,8 +73,19 @@ export default function StartSteps({ flow }) {
         </button>
       )}
       {id === "you" && (
-        <button type="button" onClick={flow.send} disabled={flow.status === "sending"} className="btn btn-bark btn-sm group">
-          {flow.status === "sending" ? "Sending…" : "Send my project"}
+        <button
+          type="button"
+          onClick={flow.send}
+          disabled={flow.status === "sending" || flow.files.some((f) => f.pending)}
+          className="btn btn-bark btn-sm group"
+        >
+          {flow.progress
+            ? `Sending files, ${flow.progress.n} of ${flow.progress.of}…`
+            : flow.status === "sending"
+              ? "Sending…"
+              : flow.files.some((f) => f.pending)
+                ? "Getting files ready…"
+                : "Send my project"}
           <PiArrowRight className="h-4 w-4 transition-transform group-hover:[transform:translateX(3px)]" aria-hidden="true" />
         </button>
       )}
@@ -377,13 +390,13 @@ function You({ flow }) {
           Anything else?
           <span className="font-sans text-[12.5px] font-normal text-muted">optional</span>
         </label>
-        <textarea
+        <NotesBox
           id={flow.fieldId("notes")}
           value={flow.answers.notes}
           onChange={flow.set("notes")}
-          rows={2}
-          placeholder="Rough size, an inspiration photo you love, a deadline…"
-          className={`${INPUT} border-line resize-none`}
+          files={flow.files}
+          setFiles={flow.setFiles}
+          placeholder="Rough size, a deadline, a photo of the room…"
         />
       </div>
       {/* the honeypot: hidden from people, filled by bots */}
@@ -519,6 +532,17 @@ function Done({ flow }) {
           come measure{a.city ? ` in ${a.city}` : ""}, free.
         </p>
       </div>
+
+      {flow.failedFiles > 0 && (
+        <p className="thanks-rise mt-3 rounded-[14px] bg-oak-soft px-4 py-3 text-[14.5px] leading-snug text-ink" style={{ animationDelay: "0.76s" }}>
+          <span className="pointer-events-none">
+            {flow.failedFiles === 1 ? "One of your files" : `${flow.failedFiles} of your files`} didn&apos;t come through.{" "}
+          </span>
+          <a href={smsHref("Hi Noaheye, here are the photos for my project.")} className="font-semibold underline decoration-oak decoration-2 underline-offset-4">
+            Text {flow.failedFiles === 1 ? "it" : "them"} to us at {phoneDisplay()}
+          </a>
+        </p>
+      )}
 
       {/* a price sooner: the request is in sessionStorage, so the design joins it */}
       <Link
