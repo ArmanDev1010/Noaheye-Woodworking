@@ -139,8 +139,14 @@ async function putBytes(leadId, bytes, mime) {
 }
 
 async function dropBytes(leadId, fileId, mime) {
-  if (storeKind() === "file") await fs.rm(bytesPath(leadId, fileId, mime), { force: true });
-  else await (await sqlReady())`delete from noaheye_lead_files where id = ${fileId}`;
+  if (storeKind() === "file") {
+    await fs.rm(bytesPath(leadId, fileId, mime), { force: true });
+    return;
+  }
+  // (a tag written as `await (await sqlReady())` came out of the build as a
+  // call on the promise: the bytes stayed)
+  const sql = await sqlReady();
+  await sql`delete from noaheye_lead_files where id = ${fileId} and lead_id = ${leadId}`;
 }
 
 // ── a new lead ──
@@ -225,7 +231,7 @@ export async function addAttachment(leadId, { name, mime, bytes }) {
     });
     if (!saved) throw new LeadGone();
   } catch (error) {
-    await dropBytes(leadId, fileId, kept).catch(() => {});
+    await dropBytes(leadId, fileId, kept).catch((e) => console.error("[leads] couldn't drop a file's bytes", e));
     throw error;
   }
   return entry;
