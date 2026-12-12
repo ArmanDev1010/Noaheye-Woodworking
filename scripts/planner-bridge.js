@@ -1277,7 +1277,7 @@ const nbNeeds = (c) => (shapeOf(c) ? "goes where two walls meet" : kindOf(c) ===
     if (ctx.roundRect) ctx.roundRect(x, y, tw, th, th / 2); else ctx.rect(x, y, tw, th);
     ctx.fill();
     ctx.shadowColor = "transparent";
-    ctx.fillStyle = "#f7f2ea";
+    ctx.fillStyle = "#ffffff";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(text, x + tw / 2, y + th / 2 + 0.5);

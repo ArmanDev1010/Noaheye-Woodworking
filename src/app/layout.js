@@ -18,7 +18,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#f1ebe2",
+  themeColor: "#ffffff",
 };
 
 // The page itself (fonts, styles, metadata) and the wall between pages

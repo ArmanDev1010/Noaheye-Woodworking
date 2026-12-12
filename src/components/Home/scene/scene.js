@@ -89,7 +89,7 @@ const C = {
   deep: [10, 8, 6],
   dark: [24, 19, 15],
   line: [203, 165, 113], // the site's oak, for the drawing
-  paper: [255, 246, 232], // the drawing over the photo
+  paper: [255, 255, 255], // the drawing over the photo, white as the words
   hot: [255, 232, 196], // the cut
   birch: [214, 186, 146],
   ply: [150, 116, 78], // a plywood edge's layers

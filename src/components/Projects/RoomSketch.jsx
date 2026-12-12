@@ -17,7 +17,7 @@ import { sketchOf } from "@/components/Projects/sketchScene";
 // what's behind them doesn't show); fade the whole with the parent's
 // opacity.
 
-export default function RoomSketch({ room = "kitchen", style = "shaker", on = false, ink = "#f7f2ea", ground = "#4b3c30", className = "" }) {
+export default function RoomSketch({ room = "kitchen", style = "shaker", on = false, ink = "#ffffff", ground = "#4b3c30", className = "" }) {
   const svg = useRef(null);
   const [size, setSize] = useState(null);
 

@@ -24,10 +24,17 @@ const LINE = "rgb(42 33 27 / 0.55)";
 // a few book colors, muted, for the office's shelves
 const BOOKS = ["#7b4a3a", "#3f5161", "#b89a62", "#56604a", "#8f8578", "#2f2b28", "#a3644a"];
 
-// `uid` keeps two drawings' patterns apart (the page's and the dialog's)
-export default function BuildStage({ room, style, finish, uid = "bs", className = "" }) {
+// `uid` keeps two drawings' patterns apart (the page's and the dialog's).
+// `phase`, for the homepage's steps (Home/Process), the job as it goes:
+// "room" the wall and its window alone, "dashed" where the cabinets will go,
+// "lines" drawn, "built" the boxes (with `style` and `finish`, their doors);
+// the window stays put through all of them. Without it, as the questions
+// draw it. `plain` (the homepage's rooms, drawn small on a card): no wall,
+// floor or dimension, the drawing filling its box.
+export default function BuildStage({ room, style, finish, phase = null, plain = false, uid = "bs", className = "" }) {
   const id = uid;
-  const ghost = !room;
+  const ghost = !room || phase === "dashed";
+  const drawn = phase === "dashed" || phase === "lines";
   const build = BUILDS[room ?? "kitchen"];
   const W = build.width;
   const doors = Boolean(style);
@@ -53,9 +60,11 @@ export default function BuildStage({ room, style, finish, uid = "bs", className 
   const dimY = topY + 9;
   const floorZ = 34;
   const [fx0, fy1] = P(-14, 0, floorZ);
-  minY = Math.min(minY, -dimY - 8);
-  maxY = Math.max(maxY, fy1);
-  minX = Math.min(minX, fx0);
+  if (!plain) {
+    minY = Math.min(minY, -dimY - 8);
+    maxY = Math.max(maxY, fy1);
+    minX = Math.min(minX, fx0);
+  }
   const padX = (maxX - minX) * 0.06;
   const vb = { x: minX - padX, y: minY - 4, w: maxX - minX + padX * 2, h: maxY - minY + 8 };
   const fs = Math.max(vb.w, vb.h * 1.35) * 0.026; // labels the same size on screen whatever the room
@@ -76,7 +85,7 @@ export default function BuildStage({ room, style, finish, uid = "bs", className 
       className={className}
       preserveAspectRatio="xMidYMid meet"
       role="img"
-      aria-label={ghost ? "An outline of cabinets, waiting for your answers" : "Your cabinets, drawn as you answer"}
+      aria-label={phase ? PHASE_LABEL[phase] : ghost ? "An outline of cabinets, waiting for your answers" : "Your cabinets, drawn as you answer"}
     >
       <defs>
         <pattern id={`${id}-wood`} patternUnits="userSpaceOnUse" width="26" height="90">
@@ -114,9 +123,9 @@ export default function BuildStage({ room, style, finish, uid = "bs", className 
           <stop offset="1" stopColor="#d9cbb6" stopOpacity="0" />
         </linearGradient>
         <linearGradient id={`${id}-wall`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#efe7dc" stopOpacity="0" />
-          <stop offset="0.5" stopColor="#efe7dc" stopOpacity="0.85" />
-          <stop offset="1" stopColor="#e9dfd1" />
+          <stop offset="0" stopColor="#e9e9e9" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#e9e9e9" stopOpacity="0.85" />
+          <stop offset="1" stopColor="#e2e2e2" />
         </linearGradient>
         <radialGradient id={`${id}-shadow`}>
           <stop offset="0" stopColor="#2a211b" stopOpacity="0.22" />
@@ -125,29 +134,52 @@ export default function BuildStage({ room, style, finish, uid = "bs", className 
       </defs>
 
       {/* the room: a wall fading up, a floor of boards fading forward */}
-      <rect x={-14} y={-dimY - 10} width={W + 28} height={dimY + 10} fill={`url(#${id}-wall)`} />
-      <polygon points={pts([P(-14, 0, 0), P(W + 14, 0, 0), P(W + 14, 0, floorZ), P(-14, 0, floorZ)])} fill={`url(#${id}-floor)`} />
-      {[7, 14, 21, 28].map((z) => (
-        <line
-          key={z}
-          x1={P(-14, 0, z)[0]}
-          y1={P(-14, 0, z)[1]}
-          x2={P(W + 14, 0, z)[0]}
-          y2={P(W + 14, 0, z)[1]}
-          stroke="#c8b79f"
-          strokeOpacity={0.5 - z / 70}
-          strokeWidth="0.25"
-        />
-      ))}
-      <line x1={-14} y1={0} x2={W + 14} y2={0} stroke="#bfae95" strokeWidth="0.35" />
+      {!plain && (
+        <>
+          <rect x={-14} y={-dimY - 10} width={W + 28} height={dimY + 10} fill={`url(#${id}-wall)`} />
+          <polygon points={pts([P(-14, 0, 0), P(W + 14, 0, 0), P(W + 14, 0, floorZ), P(-14, 0, floorZ)])} fill={`url(#${id}-floor)`} />
+          {[7, 14, 21, 28].map((z) => (
+            <line
+              key={z}
+              x1={P(-14, 0, z)[0]}
+              y1={P(-14, 0, z)[1]}
+              x2={P(W + 14, 0, z)[0]}
+              y2={P(W + 14, 0, z)[1]}
+              stroke="#c8b79f"
+              strokeOpacity={0.5 - z / 70}
+              strokeWidth="0.25"
+            />
+          ))}
+        </>
+      )}
+      <line className="build-floor" x1={plain ? -6 : -14} y1={0} x2={plain ? W + 6 : W + 14} y2={0} stroke="#bfae95" strokeWidth="0.35" />
 
-      {ghost ? (
-        <g className="build-ghost" fill="none" stroke="#8d7d6c" strokeWidth="0.45" strokeDasharray="1.6 1.4" strokeOpacity="0.75">
+      {/* the room's own window or mirror, there from the first step */}
+      {phase && (
+        <g className="build-wall">
+          {build.parts
+            .filter((p) => p.wall)
+            .map((p, i) => (
+              <WallItem key={i} p={p} id={id} />
+            ))}
+        </g>
+      )}
+
+      {phase === "room" ? null : drawn || ghost ? (
+        <g
+          key={phase ?? "ghost"}
+          className="build-ghost"
+          fill={phase === "lines" ? "#ffffff" : "none"}
+          fillOpacity={phase === "lines" ? 0.55 : undefined}
+          stroke={phase === "lines" ? "#4b3c30" : "#8d7d6c"}
+          strokeWidth={phase === "lines" ? "0.4" : "0.45"}
+          strokeDasharray={phase === "lines" ? undefined : "1.6 1.4"}
+          strokeOpacity={phase === "lines" ? "0.9" : "0.75"}
+          strokeLinejoin="round"
+        >
           {build.parts
             .filter((p) => !p.wall)
-            .map((p, i) => (
-              <Outline key={i} p={p} />
-            ))}
+            .map((p, i) => (phase === "lines" ? <LineBox key={i} p={p} /> : <Outline key={i} p={p} />))}
         </g>
       ) : (
         <g key={room}>
@@ -158,7 +190,8 @@ export default function BuildStage({ room, style, finish, uid = "bs", className 
               const [cx, cy] = P(p.x + p.w / 2, 0, (p.z ?? p.d) - p.d / 2);
               return <ellipse key={`s${i}`} cx={cx} cy={cy} rx={p.w * 0.62} ry={p.d * DY * 1.1} fill={`url(#${id}-shadow)`} className="build-part" style={{ "--i": i }} />;
             })}
-          {build.parts.map((p, i) => (
+          {build.parts.map((p, i) =>
+            phase && p.wall ? null : (
             <g key={i} className="build-part" style={{ "--i": i }}>
               {p.wall ? (
                 <WallItem p={p} id={id} />
@@ -176,11 +209,14 @@ export default function BuildStage({ room, style, finish, uid = "bs", className 
                 />
               )}
             </g>
-          ))}
+            ),
+          )}
         </g>
       )}
 
       {/* how long the run is, over it */}
+      {!plain && (
+      <>
       <g className="pointer-events-none" stroke="#6e6256" strokeWidth="0.3">
         <line x1={0} y1={-dimY} x2={W} y2={-dimY} />
         <line x1={0} y1={-dimY - 2} x2={0} y2={-dimY + 2} />
@@ -195,15 +231,24 @@ export default function BuildStage({ room, style, finish, uid = "bs", className 
         fontWeight="600"
         letterSpacing={fs * 0.08}
         fill="#6e6256"
-        stroke="#fcfaf6"
+        stroke="#ffffff"
         strokeWidth={fs * 0.6}
         paintOrder="stroke"
       >
-        {ghost ? "YOUR PROJECT" : feet(W)}
+        {ghost && !phase ? "YOUR PROJECT" : feet(W)}
       </text>
+      </>
+      )}
     </svg>
   );
 }
+
+const PHASE_LABEL = {
+  room: "The wall to be measured, with its window",
+  dashed: "Where the cabinets will go, in dashed lines",
+  lines: "The cabinets drawn to the wall's measurements",
+  built: "The cabinets built",
+};
 
 const feet = (inches) => {
   const ft = Math.round((inches / 12) * 2) / 2;
@@ -243,18 +288,43 @@ function Outline({ p }) {
   );
 }
 
+// a box as the drawings show it (the homepage's "lines" step): its top, side
+// and front in solid lines, filled with the paper so what's behind doesn't
+// show through, the doors and drawers marked on the front
+function LineBox({ p }) {
+  const z = p.z ?? p.d, zb = z - p.d;
+  const { x, y, w, h } = p;
+  const [fx, fy] = P(x, y + h, z);
+  const top = [P(x, y + h, z), P(x + w, y + h, z), P(x + w, y + h, zb), P(x, y + h, zb)];
+  const side = [P(x + w, y, z), P(x + w, y + h, z), P(x + w, y + h, zb), P(x + w, y, zb)];
+  const kick = p.kick ? 4 : 0;
+  const open = !p.front || p.fill || p.counter || ["shelves2", "shelves3", "shelves6", "books", "hang", "plain"].includes(p.front);
+  return (
+    <>
+      <polygon points={pts(side)} />
+      <polygon points={pts(top)} />
+      <rect x={fx} y={fy} width={w} height={h} />
+      {kick > 0 && <line x1={fx} y1={fy + h - kick} x2={fx + w} y2={fy + h - kick} strokeWidth="0.25" />}
+      {!open &&
+        panelsOf(p, { x: fx, y: fy, w, h: h - kick }).map((pn, k) => (
+          <rect key={k} x={pn.x + 0.5} y={pn.y + 0.5} width={pn.w - 1} height={pn.h - 1} fill="none" strokeWidth="0.22" strokeOpacity="0.7" />
+        ))}
+    </>
+  );
+}
+
 function WallItem({ p, id }) {
   const { x, w, h } = p;
   const yTop = -p.y - p.h;
   if (p.wall === "window") {
     return (
       <g>
-        <rect x={x - 1.5} y={yTop - 1.5} width={w + 3} height={h + 3} fill="#f6f3ee" stroke={LINE} strokeWidth="0.3" />
+        <rect x={x - 1.5} y={yTop - 1.5} width={w + 3} height={h + 3} fill="#ffffff" stroke={LINE} strokeWidth="0.3" />
         <rect x={x} y={yTop} width={w} height={h} fill={`url(#${id}-sky)`} stroke={LINE} strokeWidth="0.25" />
-        <line x1={x + w / 2} y1={yTop} x2={x + w / 2} y2={yTop + h} stroke="#f6f3ee" strokeWidth="1.4" />
-        <line x1={x} y1={yTop + h * 0.45} x2={x + w} y2={yTop + h * 0.45} stroke="#f6f3ee" strokeWidth="1.4" />
+        <line x1={x + w / 2} y1={yTop} x2={x + w / 2} y2={yTop + h} stroke="#ffffff" strokeWidth="1.4" />
+        <line x1={x} y1={yTop + h * 0.45} x2={x + w} y2={yTop + h * 0.45} stroke="#ffffff" strokeWidth="1.4" />
         <path d={`M${x + 3} ${yTop + h - 4} l 9 -12 M${x + 6} ${yTop + h - 3} l 7 -9`} stroke="#ffffff" strokeOpacity="0.7" strokeWidth="0.5" />
-        <rect x={x - 3} y={yTop + h + 1.5} width={w + 6} height={1.6} fill="#f6f3ee" stroke={LINE} strokeWidth="0.25" />
+        <rect x={x - 3} y={yTop + h + 1.5} width={w + 6} height={1.6} fill="#ffffff" stroke={LINE} strokeWidth="0.25" />
       </g>
     );
   }

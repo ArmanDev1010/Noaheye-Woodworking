@@ -7,5 +7,5 @@ export const metadata = {
 };
 
 export default function AdminLayout({ children }) {
-  return <div className="min-h-[100svh] bg-stone">{children}</div>;
+  return <div className="min-h-[100svh] bg-paper">{children}</div>;
 }

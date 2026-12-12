@@ -27,15 +27,15 @@
    the view switch, labels on his icon buttons) needs the few elements the
    bridge adds (scripts/planner-bridge.js, dress()). */
 html:root[data-theme]{
-  --bg:#f1ebe2; --surface:#fcfaf6; --ink:#2a211b; --muted:#6e6256; --line:#e0d5c6;
-  --accent:#b5492c; --accent-ink:#fcfaf6; --accent-soft:#f5e3da;
-  --brass:#b5492c; --brass-ink:#fcfaf6; --danger:#a3301c;
-  --field:#fcfaf6; --field-line:#e0d5c6;
-  --canvas:#faf7f2; --grid:#efe8de; --grid-major:#e1d7c9; --floor:#f4eee5; --wall:#2a211b;
+  --bg:#ffffff; --surface:#ffffff; --ink:#2a211b; --muted:#6e6256; --line:#dddddd;
+  --accent:#b5492c; --accent-ink:#ffffff; --accent-soft:#f5e3da;
+  --brass:#b5492c; --brass-ink:#ffffff; --danger:#a3301c;
+  --field:#ffffff; --field-line:#dddddd;
+  --canvas:#ffffff; --grid:#efefef; --grid-major:#e0e0e0; --floor:#f4f4f4; --wall:#2a211b;
   --font-display:"Montserrat",system-ui,sans-serif;
   --font-body:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --bark:#4b3c30; --bark-deep:#3a2e25; --cream:#f7f2ea; --oak:#cba571; --oak-deep:#8a6236;
-  --tile:#f6f1e9; --tile-line:#e3d9cb; --lift:0 1px 2px rgb(42 33 27 / .06),0 4px 14px rgb(42 33 27 / .07);
+  --bark:#4b3c30; --bark-deep:#3a2e25; --cream:#ffffff; --oak:#cba571; --oak-deep:#8a6236;
+  --tile:#f4f4f4; --tile-line:#e2e2e2; --lift:0 1px 2px rgb(42 33 27 / .06),0 4px 14px rgb(42 33 27 / .07);
   color-scheme:light;
 }
 html body{font-family:var(--font-body);color:var(--ink);background:var(--bg)}
@@ -104,7 +104,7 @@ html .vcol button:active{transform:translateY(1px)}
 /* what to do next: under the drawing on a phone, at its top on a wide screen */
 html .hint{top:auto;bottom:10px;left:max(10px,env(safe-area-inset-left,0px));right:calc(max(10px,env(safe-area-inset-right,0px)) + 66px)}
 html .stage:has(#zRender:not([hidden])) .hint{right:calc(max(10px,env(safe-area-inset-right,0px)) + 66px)}
-html .hint span{border:1px solid var(--line);border-radius:12px;background:rgb(252 250 246 / .94);padding:7px 12px;font-size:13px;line-height:1.4;color:var(--muted);box-shadow:var(--lift)}
+html .hint span{border:1px solid var(--line);border-radius:12px;background:rgb(255 255 255 / .94);padding:7px 12px;font-size:13px;line-height:1.4;color:var(--muted);box-shadow:var(--lift)}
 html .readout{background:var(--bark);color:var(--cream);font-family:var(--font-body);font-weight:600;font-size:13.5px;padding:7px 15px;box-shadow:0 6px 18px rgb(42 33 27 / .22)}
 /* the line with sizes while dragging and what just happened: clear of the
    view switch, under it on a wide screen, at the drawing's foot on a phone */
@@ -5667,7 +5667,7 @@ const nbNeeds = (c) => (shapeOf(c) ? "goes where two walls meet" : kindOf(c) ===
     if (ctx.roundRect) ctx.roundRect(x, y, tw, th, th / 2); else ctx.rect(x, y, tw, th);
     ctx.fill();
     ctx.shadowColor = "transparent";
-    ctx.fillStyle = "#f7f2ea";
+    ctx.fillStyle = "#ffffff";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(text, x + tw / 2, y + th / 2 + 0.5);
