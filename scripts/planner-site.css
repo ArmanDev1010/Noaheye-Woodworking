@@ -274,7 +274,11 @@ html .inline-dim input,html .inline-dim span{font-family:var(--font-display)}
   html .nview-tabs button svg{display:none}
 }
 /* the homepage's copy (?embed=1, scripts/planner-embed.js): the drawing
-   alone, filling the frame; the homepage has its own buttons */
+   alone, filling the frame; the homepage has its own buttons. The frame is
+   the whole section there (12-13), so its colors are the section's: the
+   stone, the room's floor white on it in the plan (the bridge gives the 3D
+   render the same background) */
+html.nb-embed:root[data-theme]{--canvas:#f4f4f4;--grid:#ebebeb;--grid-major:#e0e0e0;--floor:#ffffff}
 html.nb-embed,html.nb-embed body{height:100%;overflow:hidden;background:var(--canvas)}
 html.nb-embed .app{display:block!important;height:100%!important;min-height:0!important}
 html.nb-embed .bar,html.nb-embed .sub,html.nb-embed .actbar,html.nb-embed .vcol,html.nb-embed .hint,html.nb-embed .nstatus,html.nb-embed .nview,html.nb-embed .nclash,html.nb-embed .zoom,html.nb-embed .readout,html.nb-embed .frontbar,html.nb-embed .sheet,html.nb-embed .inline-dim{display:none!important}

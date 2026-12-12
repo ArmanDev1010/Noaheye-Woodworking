@@ -23,6 +23,17 @@ import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
 // (page.js): after each cabinet, and for each style and material.
 // Its title has "kitchen cabinets" in it (point 6, search: people look for a
 // "3D kitchen cabinet designer"; the kitchen is what it shows).
+// 12-13 (the user): "the 3d section the whole background and the infos…
+// so they dont overlap", and turning it "like in the 3d platform". The
+// frame is the whole section now, on the stone (the planner's own colors
+// are set to it, planner-site.css): the words and the choices take a
+// column at the left from 1080px (the top and the foot under it), and the
+// planner fits every view into the rest (`area`, its edges sent through
+// embed.frame). A drag turns it as his 3D does (both ways, about the same
+// point, at his rates; the room used to be fitted again at each step); on a
+// touch screen a swipe that starts sideways turns it and one that starts
+// up or down scrolls the page; two fingers, or a pinch on a trackpad, bring
+// it nearer. Anywhere on the section but the words' buttons turns it.
 // Reduce Motion: the finished kitchen, no build. Without script: a still of
 // it (`poster`) and the estimate.
 
@@ -53,8 +64,9 @@ const SWATCH = {
 
 export default function PlannerLive({ demo, poster }) {
   const { room, choices, table, steps, start, count } = demo;
+  const section = useRef(null);
+  const area = useRef(null);
   const frame = useRef(null);
-  const stage = useRef(null);
   const bridge = useRef(null);
   const raf = useRef(0);
   const [mounted, setMounted] = useState(false);
@@ -72,6 +84,14 @@ export default function PlannerLive({ demo, poster }) {
   const embed = () => bridge.current?.embed;
   const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // where the drawing goes: the area's edges, from the section's
+  const pads = () => {
+    const s = section.current?.getBoundingClientRect();
+    const a = area.current?.getBoundingClientRect();
+    if (!s || !a) return { l: 0, t: 0, r: 0, b: 0 };
+    return { l: a.left - s.left, t: a.top - s.top, r: s.right - a.right, b: s.bottom - a.bottom };
+  };
+
   // the planner's frame has loaded: our kitchen in it, waiting to be built
   const init = useCallback(() => {
     if (bridge.current) return;
@@ -83,6 +103,7 @@ export default function PlannerLive({ demo, poster }) {
       b.embed.show(room);
       b.setMaterials?.({ box: start.box, doors: start.doors });
       b.embed.style(start.style);
+      b.embed.frame(pads());
       if (reduced()) {
         b.embed.build(b.embed.count());
         b.embed.settle();
@@ -107,6 +128,36 @@ export default function PlannerLive({ demo, poster }) {
     if (f?.contentDocument?.readyState === "complete") init();
   }, [mounted, init]);
 
+  // the area moves or changes size (the window, the words wrapping): fitted
+  // again, and the frame fades out before the words, so a room turned or
+  // brought nearer never lies over them (at the left from 1080, above and
+  // under it before)
+  const [fade, setFade] = useState(null);
+  useEffect(() => {
+    if (!mounted) return;
+    let f = 0;
+    const send = () => {
+      cancelAnimationFrame(f);
+      f = requestAnimationFrame(() => {
+        const p = pads();
+        setFade(
+          p.l > 160
+            ? `linear-gradient(to right, transparent ${Math.round(p.l - 72)}px, #000 ${Math.round(p.l - 12)}px)`
+            : `linear-gradient(to bottom, transparent ${Math.round(p.t - 52)}px, #000 ${Math.round(p.t + 4)}px, #000 calc(100% - ${Math.round(p.b + 4)}px), transparent calc(100% - ${Math.round(p.b - 52)}px))`,
+        );
+        embed()?.frame(p);
+      });
+    };
+    send();
+    const ro = new ResizeObserver(send);
+    ro.observe(section.current);
+    ro.observe(area.current);
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(f);
+    };
+  }, [mounted, ready]);
+
   // the build: once, when the drawing is well in view
   const finish = useCallback(() => {
     cancelAnimationFrame(raf.current);
@@ -120,7 +171,6 @@ export default function PlannerLive({ demo, poster }) {
 
   useEffect(() => {
     if (!ready || phase !== "wait") return;
-    const el = stage.current;
     const io = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
@@ -147,7 +197,7 @@ export default function PlannerLive({ demo, poster }) {
       },
       { threshold: 0.45 },
     );
-    io.observe(el);
+    io.observe(area.current);
     return () => io.disconnect();
   }, [ready, phase, finish]);
 
@@ -162,6 +212,11 @@ export default function PlannerLive({ demo, poster }) {
 
   const showView = (v) =>
     act((e) => {
+      // 3D again: back to where it opened
+      if (v === "3d" && view === "3d") {
+        e.settle();
+        return;
+      }
       e.view(v);
       setView(v);
       if (v === "front") {
@@ -185,206 +240,246 @@ export default function PlannerLive({ demo, poster }) {
       setPick((p) => ({ ...p, [key]: value }));
     })();
 
-  // turning it: a drag (a swipe sideways on a phone: up and down still
-  // scrolls the page), the arrow keys; drawn once a frame
-  const drag = useRef(null);
-  const pending = useRef({ x: 0, y: 0, f: 0 });
-  const turn = (dx, dy) => {
+  // turning it, as his 3D turns: a drag (both ways; on a touch screen one
+  // that starts sideways, up and down scrolling the page), two fingers or a
+  // trackpad's pinch to come nearer, the arrow keys; drawn once a frame
+  const pointers = useRef(new Map());
+  const gesture = useRef(null);
+  const pending = useRef({ x: 0, y: 0, z: 1, f: 0 });
+  const push = (dx, dy, z = 1) => {
     const p = pending.current;
     p.x += dx;
     p.y += dy;
+    p.z *= z;
     if (p.f) return;
     p.f = requestAnimationFrame(() => {
-      embed()?.turn(p.x, p.y);
-      pending.current = { x: 0, y: 0, f: 0 };
+      const e = embed();
+      const q = pending.current;
+      if (q.x || q.y) e?.turn(q.x, q.y);
+      if (q.z !== 1) e?.zoom(q.z);
+      pending.current = { x: 0, y: 0, z: 1, f: 0 };
     });
   };
   const turnable = ready && view === "3d";
+  const spread = () => {
+    const [a, b] = [...pointers.current.values()];
+    return Math.hypot(a.x - b.x, a.y - b.y) || 1;
+  };
   const onDown = (ev) => {
-    if (!turnable) return;
+    if (!turnable || ev.button > 0) return;
     if (phase === "play") finish();
-    drag.current = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, mouse: ev.pointerType === "mouse" };
+    pointers.current.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     ev.currentTarget.setPointerCapture?.(ev.pointerId);
+    gesture.current = pointers.current.size === 2 ? { pinch: spread() } : { x: ev.clientX, y: ev.clientY, moved: false };
   };
   const onMove = (ev) => {
-    const d = drag.current;
-    if (!d || d.id !== ev.pointerId) return;
-    turn(ev.clientX - d.x, d.mouse ? ev.clientY - d.y : 0);
-    d.x = ev.clientX;
-    d.y = ev.clientY;
+    const at = pointers.current.get(ev.pointerId);
+    const g = gesture.current;
+    if (!at || !g) return;
+    at.x = ev.clientX;
+    at.y = ev.clientY;
+    if (g.pinch) {
+      if (pointers.current.size < 2) return;
+      const d = spread();
+      push(0, 0, g.pinch / d);
+      g.pinch = d;
+      return;
+    }
+    // his: nothing until it has moved 6px, then every pixel counts
+    if (!g.moved && Math.hypot(ev.clientX - g.x, ev.clientY - g.y) < 6) return;
+    g.moved = true;
+    push(ev.clientX - g.x, ev.clientY - g.y);
+    g.x = ev.clientX;
+    g.y = ev.clientY;
   };
   const onUp = (ev) => {
-    if (drag.current?.id === ev.pointerId) drag.current = null;
+    pointers.current.delete(ev.pointerId);
+    if (!pointers.current.size) gesture.current = null;
+    else if (gesture.current?.pinch) {
+      const [rest] = [...pointers.current.values()];
+      gesture.current = { x: rest.x, y: rest.y, moved: true };
+    }
   };
   const onKey = (ev) => {
     if (!turnable) return;
     const k = { ArrowLeft: [-28, 0], ArrowRight: [28, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] }[ev.key];
-    if (!k) return;
+    const z = { "+": 0.88, "=": 0.88, "-": 1.14 }[ev.key];
+    if (!k && !z) return;
     ev.preventDefault();
     if (phase === "play") finish();
-    turn(k[0], k[1]);
+    if (k) push(k[0], k[1]);
+    else push(0, 0, z);
   };
+  // a pinch on a trackpad comes as the wheel with Ctrl: nearer or farther
+  // (the wheel itself still scrolls the page)
+  const pinchable = useRef(null);
+  pinchable.current = turnable ? push : null;
+  useEffect(() => {
+    const el = section.current;
+    const onWheel = (ev) => {
+      if (!ev.ctrlKey || !pinchable.current) return;
+      ev.preventDefault();
+      pinchable.current(0, 0, Math.exp(ev.deltaY * 0.01));
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
 
   // the estimate shown: after each cabinet while it builds, then for what's picked
   const now = phase === "done" || !ready ? table[`${pick.style} ${pick.box} ${pick.doors}`] : null;
   const figure = now ? now.text : built > 0 ? steps[built - 1] : "$0";
   const wallName = walls.find((w) => w.i === wall)?.name ?? "";
+  const pill = (on) =>
+    `h-9 rounded-full px-4 font-display text-[13.5px] font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak ${
+      on ? "bg-bark text-cream" : "text-ink/70 hover:text-ink"
+    }`;
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#100c09] text-cream" aria-labelledby="planner-title">
-      <div className={`${EDGE} ${SECTION}`}>
-        <div className={WRAP}>
-          {/* as the rooms' heading: the title, its line at the right from 1080 */}
-          <div className="grid gap-5 1080:grid-cols-[minmax(0,1fr)_auto] 1080:items-end 1080:gap-10">
+    <section ref={section} className="relative isolate overflow-hidden bg-stone text-ink" aria-labelledby="planner-title">
+      {/* the planner: the whole section */}
+      <div className="absolute inset-0">
+        {mounted && (
+          <iframe
+            ref={frame}
+            src="/planner/index.html?embed=1"
+            title="The 3D planner"
+            loading="lazy"
+            tabIndex={-1}
+            aria-hidden="true"
+            onLoad={init}
+            style={fade ? { maskImage: fade, WebkitMaskImage: fade } : undefined}
+            className={`pointer-events-none absolute inset-0 h-full w-full border-0 transition-opacity duration-500 ${ready ? "opacity-100" : "opacity-0"}`}
+          />
+        )}
+        {/* where it's turned (over the frame, so the page's scroll stays the page's) */}
+        <div
+          role={turnable ? "group" : undefined}
+          aria-roledescription={turnable ? "3D view" : undefined}
+          aria-label={turnable ? "The kitchen in 3D. The arrow keys turn it, plus and minus bring it nearer or farther." : undefined}
+          tabIndex={turnable ? 0 : -1}
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerCancel={onUp}
+          onKeyDown={onKey}
+          className={`absolute inset-0 touch-pan-y outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-oak/60 ${
+            turnable ? "cursor-grab active:cursor-grabbing" : ""
+          }`}
+        />
+      </div>
+
+      <div
+        className={`pointer-events-none relative ${EDGE} ${SECTION} [&_a]:pointer-events-auto [&_button]:pointer-events-auto`}
+      >
+        <div
+          className={`${WRAP} grid grid-cols-[minmax(0,1fr)] [grid-template-areas:'intro'_'area'_'panel'] 1080:grid-cols-[minmax(0,400px)_minmax(0,1fr)] 1080:grid-rows-[auto_minmax(0,1fr)] 1080:gap-x-12 1080:[grid-template-areas:'intro_area'_'panel_area'] 1440:grid-cols-[minmax(0,460px)_minmax(0,1fr)] 1440:gap-x-16`}
+        >
+          <div className="[grid-area:intro]">
             <h2
               id="planner-title"
-              className="pointer-events-none max-w-[13em] text-balance font-display text-[34px] font-light leading-[1.05] tracking-[-0.025em] [overflow-wrap:break-word] 700:text-[46px] 1440:text-[54px]"
+              className="pointer-events-none max-w-[13em] text-balance font-display text-[34px] font-light leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[46px] 1080:text-[44px] 1440:text-[54px]"
             >
               Design your kitchen cabinets in 3D
             </h2>
-            <p className="pointer-events-none max-w-[30em] text-pretty text-[17px] leading-relaxed text-cream/75 700:text-[18px] 1080:mb-1.5 1080:max-w-[540px] 1080:text-balance">
+            <p className="pointer-events-none mt-5 max-w-[30em] text-pretty text-[17px] leading-relaxed text-muted 700:text-[18px]">
               This is our planner, running. Turn the kitchen, change the doors and the wood, and watch the estimate follow.
             </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-y-8 700:mt-14 1080:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] 1080:gap-x-10 1440:mt-16 1440:gap-x-14">
-            {/* the planner */}
-            <div
-              ref={stage}
-              className="relative h-[clamp(360px,100vw,500px)] min-w-0 overflow-hidden rounded-[18px] bg-[#e8e4de] 700:aspect-[16/10.5] 700:h-auto 700:rounded-[22px] 1080:aspect-auto 1080:h-auto 1080:min-h-[clamp(440px,calc(66*var(--svh)),680px)]"
-            >
-              {poster && (
-                <Image
-                  src={poster.src}
-                  width={poster.width}
-                  height={poster.height}
-                  alt={poster.alt}
-                  sizes="(min-width: 1840px) 1150px, (min-width: 1080px) 64vw, 100vw"
-                  className={`pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-500 ${ready ? "opacity-0" : "opacity-100"}`}
-                />
-              )}
-              {mounted && (
-                <iframe
-                  ref={frame}
-                  src="/planner/index.html?embed=1"
-                  title="The 3D planner"
-                  loading="lazy"
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  onLoad={init}
-                  className={`pointer-events-none absolute inset-0 h-full w-full border-0 transition-opacity duration-500 ${ready ? "opacity-100" : "opacity-0"}`}
-                />
-              )}
-
-              {/* where it's turned (over the frame, so the page's scroll stays the page's) */}
-              <div
-                role={turnable ? "group" : undefined}
-                aria-roledescription={turnable ? "3D view" : undefined}
-                aria-label={turnable ? "The kitchen in 3D. The arrow keys turn it." : undefined}
-                tabIndex={turnable ? 0 : -1}
-                onPointerDown={onDown}
-                onPointerMove={onMove}
-                onPointerUp={onUp}
-                onPointerCancel={onUp}
-                onKeyDown={onKey}
-                className={`absolute inset-0 touch-pan-y rounded-[inherit] outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-oak/60 ${
-                  turnable ? "cursor-grab active:cursor-grabbing" : ""
-                }`}
+          {/* the planner's part of the section: what's drawn goes in here */}
+          <div
+            ref={area}
+            className="relative -mx-4 my-6 h-[clamp(340px,100vw,480px)] [grid-area:area] 550:h-[clamp(380px,78vw,560px)] 700:-mx-6 700:my-8 1080:mx-0 1080:my-0 1080:h-auto 1080:min-h-[clamp(520px,calc(100*var(--svh)-224px),780px)]"
+          >
+            {poster && (
+              <Image
+                src={poster.src}
+                width={poster.width}
+                height={poster.height}
+                alt={poster.alt}
+                sizes="(min-width: 1840px) 1150px, (min-width: 1080px) 64vw, 100vw"
+                className={`pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-500 ${ready ? "opacity-0" : "opacity-100"}`}
               />
+            )}
 
-              {/* Plan · Walls · 3D */}
-              <div
-                role="group"
-                aria-label="View"
-                className={`absolute left-3 top-3 flex rounded-full bg-[#100c09]/88 p-1 shadow-[0_8px_24px_-10px_rgb(0_0_0/0.5)] transition-opacity duration-300 550:left-4 550:top-4 ${
-                  ready ? "opacity-100" : "pointer-events-none opacity-0"
-                }`}
-              >
-                {VIEWS.map(([v, label]) => (
-                  <button
-                    key={v}
-                    type="button"
-                    aria-pressed={view === v}
-                    disabled={!ready}
-                    onClick={() => showView(v)}
-                    className={`h-9 rounded-full px-4 font-display text-[13.5px] font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak ${
-                      view === v ? "bg-cream text-ink" : "text-cream/75 hover:text-cream"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-
-              {/* how to turn it */}
-              {turnable && phase === "done" && (
-                <p className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-white/75 px-3.5 py-2 text-[13.5px] font-medium text-ink/80 backdrop-blur-sm 550:bottom-4 550:left-4">
-                  <TurnIcon />
-                  <span className="pointer-coarse:hidden">Drag to turn it</span>
-                  <span className="hidden pointer-coarse:inline">Swipe sideways to turn it</span>
-                </p>
-              )}
-
-              {/* wall by wall */}
-              {view === "front" && walls.length > 1 && (
-                <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-[#100c09]/88 p-1 text-cream shadow-[0_8px_24px_-10px_rgb(0_0_0/0.5)] 550:bottom-4">
-                  <button
-                    type="button"
-                    aria-label="Previous wall"
-                    onClick={() => stepWall(-1)}
-                    className="grid h-9 w-9 place-items-center rounded-full text-cream/80 hover:bg-cream/10 hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak"
-                  >
-                    <HiChevronLeft className="h-4 w-4" />
-                  </button>
-                  <span aria-live="polite" className="pointer-events-none min-w-[7.5em] text-center font-display text-[13.5px] font-semibold">
-                    {wallName}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label="Next wall"
-                    onClick={() => stepWall(1)}
-                    className="grid h-9 w-9 place-items-center rounded-full text-cream/80 hover:bg-cream/10 hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak"
-                  >
-                    <HiChevronRight className="h-4 w-4" />
-                  </button>
-                </div>
-              )}
+            {/* Plan · Walls · 3D */}
+            <div
+              role="group"
+              aria-label="View"
+              className={`absolute left-4 top-0 flex rounded-full bg-paper p-1 shadow-[0_10px_28px_-14px_rgb(42_33_27/0.45)] transition-opacity duration-300 700:left-6 1080:left-0 ${
+                ready ? "opacity-100" : "pointer-events-none opacity-0"
+              }`}
+            >
+              {VIEWS.map(([v, label]) => (
+                <button key={v} type="button" aria-pressed={view === v} disabled={!ready} onClick={() => showView(v)} className={pill(view === v)}>
+                  {label}
+                </button>
+              ))}
             </div>
 
-            {/* the estimate, what changes it, and the way to one's own */}
-            <div className="flex min-w-0 flex-col gap-8 1080:justify-between 1080:gap-6">
+            {/* how to turn it */}
+            {turnable && phase === "done" && (
+              <p className="pointer-events-none absolute bottom-0 left-4 flex items-center gap-2 rounded-full bg-paper/85 px-3.5 py-2 text-[13.5px] font-medium text-ink/80 shadow-[0_10px_28px_-16px_rgb(42_33_27/0.4)] backdrop-blur-sm 700:left-6 1080:left-0">
+                <TurnIcon />
+                <span className="pointer-coarse:hidden">Drag to turn it</span>
+                <span className="hidden pointer-coarse:inline">Swipe sideways to turn it</span>
+              </p>
+            )}
+
+            {/* wall by wall */}
+            {view === "front" && walls.length > 1 && (
+              <div className="absolute bottom-0 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-paper p-1 shadow-[0_10px_28px_-14px_rgb(42_33_27/0.45)]">
+                <button
+                  type="button"
+                  aria-label="Previous wall"
+                  onClick={() => stepWall(-1)}
+                  className="grid h-9 w-9 place-items-center rounded-full text-ink/70 hover:bg-stone hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak"
+                >
+                  <HiChevronLeft className="h-4 w-4" />
+                </button>
+                <span aria-live="polite" className="pointer-events-none min-w-[7.5em] text-center font-display text-[13.5px] font-semibold">
+                  {wallName}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Next wall"
+                  onClick={() => stepWall(1)}
+                  className="grid h-9 w-9 place-items-center rounded-full text-ink/70 hover:bg-stone hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak"
+                >
+                  <HiChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* the estimate, what changes it, and the way to one's own */}
+          <div className="flex min-w-0 flex-col gap-8 [grid-area:panel] 1080:mt-10 1080:justify-end 1080:gap-7 1080:short:mt-7 1080:short:gap-5">
+            <div className="grid gap-8 700:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] 700:gap-x-10 1080:grid-cols-[minmax(0,1fr)] 1080:gap-7 1080:short:gap-5">
               <div>
-                <p className="pointer-events-none font-display text-[13px] font-semibold text-cream/55">Estimate for this kitchen</p>
+                <p className="pointer-events-none font-display text-[13px] font-semibold text-oak-deep">Estimate for this kitchen</p>
                 <p
                   aria-live={phase === "play" ? "off" : "polite"}
-                  className="pointer-events-none mt-1.5 whitespace-nowrap font-display text-[clamp(30px,8.6vw,44px)] font-semibold leading-tight tracking-[-0.02em] tabular-nums 700:text-[44px] 1080:text-[clamp(30px,2.75vw,46px)]"
+                  className="pointer-events-none mt-1.5 whitespace-nowrap font-display text-[clamp(30px,8.6vw,42px)] font-semibold leading-tight tracking-[-0.02em] tabular-nums 700:text-[40px] 1080:text-[clamp(30px,2.6vw,42px)]"
                 >
                   {figure}
                 </p>
-                <p className="pointer-events-none mt-2 max-w-[30em] text-pretty text-[15px] leading-relaxed text-cream/60">
+                <p className="pointer-events-none mt-2 max-w-[30em] text-pretty text-[15px] leading-relaxed text-muted">
                   {count} cabinets, made in our shop, delivered and installed. Countertops and appliances aren&apos;t in it.
                 </p>
               </div>
 
-              <div className="grid gap-5 border-t border-cream/12 pt-6 700:grid-cols-[repeat(2,minmax(0,auto))] 700:justify-start 700:gap-x-12 1080:grid-cols-[minmax(0,1fr)] 1080:gap-x-0 1080:short:gap-4 1080:short:pt-5">
+              <div className="grid gap-5 border-t border-line pt-6 700:border-t-0 700:pt-0 1080:border-t 1080:pt-6 1080:short:gap-4 1080:short:pt-5">
                 <Choices label="Door style" options={STYLES.map(([value, label]) => ({ value, label }))} value={pick.style} onPick={(v) => choose("style", v)} icons />
                 <Choices label="Cabinet boxes" options={choices.box} value={pick.box} onPick={(v) => choose("box", v)} swatches />
-                <Choices
-                  label="Doors and drawer fronts"
-                  options={choices.doors}
-                  value={pick.doors}
-                  onPick={(v) => choose("doors", v)}
-                  swatches
-                  className="700:col-span-2 1080:col-span-1"
-                />
+                <Choices label="Doors and drawer fronts" options={choices.doors} value={pick.doors} onPick={(v) => choose("doors", v)} swatches />
               </div>
+            </div>
 
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-                <PillButton href="/design" data-name="3D planner">
-                  Draw your own room
-                </PillButton>
-                <p className="pointer-events-none text-[14.5px] text-cream/55 1080:short:hidden">Free, on a computer or a phone.</p>
-              </div>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <PillButton look="bark" href="/design" data-name="3D planner">
+                Draw your own room
+              </PillButton>
+              <p className="pointer-events-none text-[14.5px] text-muted 1080:hidden">Free, on a computer or a phone.</p>
             </div>
           </div>
         </div>
@@ -397,7 +492,7 @@ export default function PlannerLive({ demo, poster }) {
 function Choices({ label, options, value, onPick, swatches = false, icons = false, className = "" }) {
   return (
     <div role="group" aria-label={label} className={className}>
-      <p className="pointer-events-none font-display text-[13px] font-semibold text-cream/55">{label}</p>
+      <p className="pointer-events-none font-display text-[13px] font-semibold text-oak-deep">{label}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         {options.map((o) => {
           const on = o.value === value;
@@ -408,7 +503,7 @@ function Choices({ label, options, value, onPick, swatches = false, icons = fals
               aria-pressed={on}
               onClick={() => onPick(o.value)}
               className={`inline-flex h-10 items-center gap-2 rounded-full border px-3.5 text-[14px] font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oak/45 ${
-                on ? "border-cream bg-cream text-ink" : "border-cream/18 text-cream/80 hover:border-cream/45 hover:text-cream"
+                on ? "border-bark bg-bark text-cream" : "border-ink/15 bg-paper/70 text-ink/80 hover:border-ink/40 hover:text-ink"
               }`}
             >
               {swatches && SWATCH[o.value] && (
