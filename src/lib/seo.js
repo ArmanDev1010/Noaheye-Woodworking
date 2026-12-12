@@ -69,7 +69,8 @@ export function buildBreadcrumbSchema(items) {
 }
 
 // "… {{book a free measure}} …" -> "… book a free measure …" for the schema
-export const plainAnswer = (a) => a.replace(/\{\{(.+?)\}\}/g, "$1");
+// ({{words|/path}}, a link: the words alone)
+export const plainAnswer = (a) => a.replace(/\{\{([^|}]+)(?:\|[^}]*)?\}\}/g, "$1");
 
 export function buildFaqSchema(faqs) {
   return {

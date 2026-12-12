@@ -124,14 +124,14 @@ export default function Testimonials({ reviews, links: where = {} }) {
           </div>
 
           {/* from 700px: two drifting columns in a window that fits the screen */}
-          <div className="pointer-events-none relative grid h-[clamp(460px,calc(100*var(--vh)-200px),640px)] grid-cols-2 gap-4 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_14%,#000_86%,transparent)] max-700:hidden">
+          <div data-clip-ok className="pointer-events-none relative grid h-[clamp(460px,calc(100*var(--vh)-200px),640px)] grid-cols-2 gap-4 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_14%,#000_86%,transparent)] max-700:hidden">
             <Run reviews={reviews} run="review-up" time={n * 9.2} className={column} />
             <Run reviews={shift(Math.ceil(n / 2))} run="review-down" time={n * 10.8} hidden className={column} />
           </div>
         </div>
 
         {/* a phone: two rows across the whole width, one each way */}
-        <div className="pointer-events-none -mx-3 mt-12 grid gap-3 overflow-hidden 550:-mx-4 700:hidden">
+        <div data-clip-ok className="pointer-events-none -mx-3 mt-12 grid gap-3 overflow-hidden 550:-mx-4 700:hidden">
           <Run reviews={reviews} run="review-left" time={n * repeat * 9.2} repeat={repeat} compact className={row} />
           <Run reviews={shift(Math.floor(n / 2))} run="review-right" time={n * repeat * 10.4} repeat={repeat} compact hidden className={row} />
         </div>

@@ -1,10 +1,13 @@
 import Hero from "@/components/Home/Hero";
 import Contact from "@/components/Home/Contact";
+import FAQ from "@/components/Home/FAQ";
 import OurWork from "@/components/Home/OurWork";
 import PlannerLive from "@/components/Home/PlannerLive";
 import Testimonials from "@/components/Home/Testimonials";
 import Process from "@/components/Home/Process";
 import Rooms from "@/components/Home/Rooms";
+import { SERVICE_BASE } from "@/data/areas";
+import { homeFaqs } from "@/data/faq";
 import { HOME_ROOMS } from "@/data/homeRooms";
 import { HOME_WORK } from "@/data/homeWork";
 import { REVIEW_LINKS, TESTIMONIALS } from "@/data/testimonials";
@@ -13,7 +16,7 @@ import { getPrices } from "@/lib/prices";
 import { estimate } from "@/lib/pricing/estimate";
 import { publicChoices } from "@/lib/pricing/fields";
 import { getProjects } from "@/lib/projects";
-import { LAUNCHED, buildPageMetadata } from "@/lib/seo";
+import { JsonLd, LAUNCHED, buildFaqSchema, buildPageMetadata } from "@/lib/seo";
 
 // The homepage (12-05): the hero first, alone (the user: "lets only start
 // from Hero section"). The sections under it came 12-11 (Tigran's point 4:
@@ -23,8 +26,9 @@ import { LAUNCHED, buildPageMetadata } from "@/lib/seo";
 // the Start dialog's kitchen built step by step beside it (Home/Process);
 // his jobs in Vista's grid (Home/OurWork); what clients say (Home/Testimonials,
 // samples until his reviews come, only before launch); the request, its
-// questions on the page with the drawing (Home/Contact); then the site's foot (Footer, in
-// the layout). The Projects pages' band before it isn't here (12-12, the user:
+// questions on the page with the drawing (Home/Contact); the questions people
+// ask, for search too (Home/FAQ, with its FAQPage schema); then the site's
+// foot (Footer, in the layout). The Projects pages' band before it isn't here (12-12, the user:
 // "Remove that section before the footer").
 // Search (12-05, Google's suggestions for Los Angeles): the most asked are
 // "custom cabinets los angeles", "kitchen cabinets los angeles", "custom
@@ -95,11 +99,25 @@ export default async function Home() {
   const jobs = workOf(projects);
 
   let demo = null;
+  let choices = null;
   try {
-    demo = plannerDemo(await getPrices());
+    const prices = await getPrices();
+    choices = publicChoices(prices);
+    demo = plannerDemo(prices);
   } catch (error) {
     console.error("[home] couldn't price the planner's kitchen", error);
   }
+
+  // the questions: the planner's kitchen as the cost's example, in the
+  // materials it starts on
+  const name = (list, id) => list.find((m) => m.value === id)?.label.toLowerCase();
+  const example = demo && {
+    count: demo.count,
+    box: name(demo.choices.box, demo.start.box),
+    doors: name(demo.choices.doors, demo.start.doors),
+    range: demo.table[`${demo.start.style} ${demo.start.box} ${demo.start.doors}`]?.text,
+  };
+  const faqs = homeFaqs({ example: example?.box && example.doors && example.range ? example : null, choices, base: SERVICE_BASE });
 
   return (
     <>
@@ -110,6 +128,8 @@ export default async function Home() {
       <OurWork jobs={jobs} total={projects.length} />
       <Testimonials reviews={TESTIMONIALS.filter((r) => !r.sample || !LAUNCHED)} links={REVIEW_LINKS} />
       <Contact />
+      <FAQ faqs={faqs} />
+      <JsonLd data={buildFaqSchema(faqs)} />
     </>
   );
 }

@@ -1012,3 +1012,34 @@ html[data-wall] main ::after {
     transform: translate3d(0, 0, 0);
   }
 }
+
+/* The homepage's questions (Home/FAQ): one open at a time (details name),
+   the answer opening to its height where the browser can animate to auto
+   (::details-content and interpolate-size; elsewhere it opens at once). */
+@supports (interpolate-size: allow-keywords) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+}
+
+details.faq::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition:
+    block-size 0.45s var(--ease-out-soft),
+    content-visibility 0.45s allow-discrete;
+}
+
+details.faq[open]::details-content {
+  block-size: auto;
+}
+
+details.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  details.faq::details-content {
+    transition-duration: 0.2s;
+  }
+}
