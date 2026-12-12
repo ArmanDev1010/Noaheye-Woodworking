@@ -1,4 +1,5 @@
 import Hero from "@/components/Home/Hero";
+import Areas from "@/components/Home/Areas";
 import Contact from "@/components/Home/Contact";
 import FAQ from "@/components/Home/FAQ";
 import OurWork from "@/components/Home/OurWork";
@@ -27,9 +28,11 @@ import { JsonLd, LAUNCHED, buildFaqSchema, buildPageMetadata } from "@/lib/seo";
 // his jobs in Vista's grid (Home/OurWork); what clients say (Home/Testimonials,
 // samples until his reviews come, only before launch); the request, its
 // questions on the page with the drawing (Home/Contact); the questions people
-// ask, for search too (Home/FAQ, with its FAQPage schema); then the site's
-// foot (Footer, in the layout). The Projects pages' band before it isn't here (12-12, the user:
-// "Remove that section before the footer").
+// ask, for search too (Home/FAQ, with its FAQPage schema); where we work, a
+// drawn map with the 60 miles round Granada Hills and a ZIP check
+// (Home/Areas); then the site's foot (Footer, in the layout). The Projects
+// pages' band before it isn't here (12-12, the user: "Remove that section
+// before the footer").
 // Search (12-05, Google's suggestions for Los Angeles): the most asked are
 // "custom cabinets los angeles", "kitchen cabinets los angeles", "custom
 // kitchen cabinets los angeles", "custom closets los angeles" and "(custom)
@@ -129,6 +132,7 @@ export default async function Home() {
       <Testimonials reviews={TESTIMONIALS.filter((r) => !r.sample || !LAUNCHED)} links={REVIEW_LINKS} />
       <Contact />
       <FAQ faqs={faqs} />
+      <Areas />
       <JsonLd data={buildFaqSchema(faqs)} />
     </>
   );
