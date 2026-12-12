@@ -32,7 +32,7 @@ export default function FAQ({ faqs }) {
         <div className="1080:sticky 1080:top-28 1080:self-start">
           <h2
             id="faq-title"
-            className="pointer-events-none max-w-[11em] text-balance font-display text-[34px] font-light leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[46px] 1440:text-[54px]"
+            className="pointer-events-none max-w-[11em] text-balance font-display text-[34px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[46px] 1440:text-[54px]"
           >
             Questions about custom cabinets
           </h2>
@@ -55,7 +55,7 @@ export default function FAQ({ faqs }) {
           {faqs.map((f) => (
             <details key={f.q} name="faq" className="faq group border-b border-ink/12">
               <summary className="flex cursor-pointer list-none items-center gap-5 py-5 text-left outline-none focus-visible:ring-4 focus-visible:ring-oak/45 700:gap-8 700:py-6 1440:py-7">
-                <h3 className="pointer-events-none flex-1 font-display text-[17px] font-normal leading-snug tracking-[-0.01em] text-ink transition-colors duration-300 group-hover:text-bark 700:text-[20px] 1440:text-[22px]">
+                <h3 className="pointer-events-none flex-1 font-display text-[17px] font-medium leading-snug tracking-[-0.01em] text-ink transition-colors duration-300 group-hover:text-bark 700:text-[20px] 1440:text-[22px]">
                   {f.q}
                 </h3>
                 <span

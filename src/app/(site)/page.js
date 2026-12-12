@@ -128,7 +128,7 @@ export default async function Home() {
       <Rooms rooms={HOME_ROOMS.map((r) => ({ ...r, count: projects.filter((p) => p.services.includes(r.room)).length }))} />
       {demo && <PlannerLive demo={demo} poster={POSTER} />}
       <Process />
-      <OurWork jobs={jobs} total={projects.length} />
+      <OurWork jobs={jobs} />
       <Testimonials reviews={TESTIMONIALS.filter((r) => !r.sample || !LAUNCHED)} links={REVIEW_LINKS} />
       <Contact />
       <FAQ faqs={faqs} />

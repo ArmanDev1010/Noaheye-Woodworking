@@ -107,7 +107,7 @@ export default function Rooms({ rooms }) {
           <div className="grid gap-5 1080:grid-cols-[minmax(0,1fr)_auto] 1080:items-end 1080:gap-10">
             <h2
               id="rooms-title"
-              className="pointer-events-none max-w-[13em] text-balance font-display text-[34px] font-light leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[46px] 1440:text-[54px]"
+              className="pointer-events-none max-w-[13em] text-balance font-display text-[34px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[46px] 1440:text-[54px]"
             >
               Custom cabinets for every room
             </h2>
@@ -133,7 +133,7 @@ export default function Rooms({ rooms }) {
                       <button
                         type="button"
                         onClick={() => front(i)}
-                        className="flex h-full w-full min-w-0 items-center border-b border-cream/[0.14] px-5 text-left font-display text-[21px] font-normal tracking-[-0.015em] text-cream outline-none focus-visible:bg-cream/[0.07] 700:px-6 700:text-[24px] 1080:px-7 1440:px-9 1440:text-[28px]"
+                        className="flex h-full w-full min-w-0 items-center border-b border-cream/[0.14] px-5 text-left font-display text-[21px] font-medium tracking-[-0.015em] text-cream outline-none focus-visible:bg-cream/[0.07] 700:px-6 700:text-[24px] 1080:px-7 1440:px-9 1440:text-[28px]"
                       >
                         <span className="pointer-events-none truncate">{r.title}</span>
                       </button>

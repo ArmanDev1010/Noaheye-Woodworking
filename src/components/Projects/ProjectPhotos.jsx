@@ -141,7 +141,7 @@ export function ProjectHero({ title, summary, facts, photos, crumbs }) {
             </nav>
             <h1
               id="project-title"
-              className="mt-3 max-w-[16em] text-balance font-display text-[36px] font-light leading-[1.04] tracking-[-0.03em] 400:text-[40px] 700:mt-4 700:text-[52px] 1080:text-[60px] 1440:text-[68px]"
+              className="mt-3 max-w-[16em] text-balance font-display text-[36px] font-normal leading-[1.04] tracking-[-0.03em] 400:text-[40px] 700:mt-4 700:text-[52px] 1080:text-[60px] 1440:text-[68px]"
             >
               <span className="hero-mask">
                 <span className="hero-line" style={{ "--d": "550ms" }}>
@@ -162,7 +162,7 @@ export function ProjectHero({ title, summary, facts, photos, crumbs }) {
                   {facts.map((f, i) => (
                     <div key={f.label} className={`hero-rise min-w-0 ${f.wide ? "col-span-2" : ""}`} style={{ "--d": `${950 + i * 90}ms` }}>
                       <dt className="font-display text-[11.5px] font-semibold uppercase tracking-[0.18em] text-cream/55 700:text-[12px]">{f.label}</dt>
-                      <dd className="mt-1.5 font-display text-[18px] font-light leading-tight tabular-nums text-cream 700:text-[20px] 1080:text-[21px] 1440:text-[23px]">{f.value}</dd>
+                      <dd className="mt-1.5 font-display text-[18px] font-normal leading-tight tabular-nums text-cream 700:text-[20px] 1080:text-[21px] 1440:text-[23px]">{f.value}</dd>
                     </div>
                   ))}
                 </dl>

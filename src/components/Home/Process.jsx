@@ -90,7 +90,7 @@ export default function Process() {
           <div className="grid grid-cols-[minmax(0,1fr)] 1080:grid-cols-[minmax(0,6.4fr)_minmax(0,5.6fr)] 1080:gap-x-16 1440:gap-x-24">
             <h2
               id="process-title"
-              className="pointer-events-none max-w-[12em] text-balance font-display text-[34px] font-light leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[46px] 1080:col-start-2 1080:row-start-1 1440:text-[54px]"
+              className="pointer-events-none max-w-[12em] text-balance font-display text-[34px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[46px] 1080:col-start-2 1080:row-start-1 1440:text-[54px]"
             >
               From the first call to the install
             </h2>
@@ -134,7 +134,7 @@ export default function Process() {
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       <div className={`transition-opacity duration-500 ${dim ? "opacity-35" : "opacity-100"}`}>
-                        <h3 className="font-display text-[24px] font-normal leading-tight tracking-[-0.02em] text-ink 700:text-[28px] 1440:text-[32px]">
+                        <h3 className="font-display text-[24px] font-medium leading-tight tracking-[-0.02em] text-ink 700:text-[28px] 1440:text-[32px]">
                           {s.title}
                         </h3>
                         <p className="mt-3 max-w-[30em] text-pretty text-[16px] leading-relaxed text-muted 700:text-[17px]">{s.line}</p>

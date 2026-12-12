@@ -282,7 +282,7 @@ export default function Areas() {
         <div className="grid grid-cols-[minmax(0,1fr)] gap-5 1080:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] 1080:items-end 1080:gap-16">
           <h2
             id="areas-title"
-            className="pointer-events-none max-w-[13em] scroll-mt-28 text-balance font-display text-[34px] font-light leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[46px] 1440:text-[54px]"
+            className="pointer-events-none max-w-[13em] scroll-mt-28 text-balance font-display text-[34px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[46px] 1440:text-[54px]"
           >
             Serving Los Angeles, Ventura and Orange counties
           </h2>
@@ -311,7 +311,7 @@ export default function Areas() {
 
           {/* is your home in our area? */}
           <div className="flex flex-col rounded-[24px] bg-stone p-5 [grid-area:zip] 550:p-6 1080:mb-[30px] 1440:p-7">
-            <h3 className="pointer-events-none font-display text-[20px] font-normal leading-tight tracking-[-0.015em] text-ink 700:text-[22px]">Is your home in our area?</h3>
+            <h3 className="pointer-events-none font-display text-[20px] font-medium leading-tight tracking-[-0.015em] text-ink 700:text-[22px]">Is your home in our area?</h3>
             <p className="pointer-events-none mt-1.5 text-[15.5px] leading-relaxed text-muted">Type your ZIP code and we&apos;ll measure it from {SERVICE_BASE.name}.</p>
             <form onSubmit={check} className="mt-4 flex gap-2" noValidate>
               <label htmlFor={inputId} className="sr-only">
@@ -345,7 +345,7 @@ export default function Areas() {
             <div className={`pointer-events-none mt-8 max-1080:hidden 1080:my-auto 1080:py-6 ${result ? "1080:short:hidden" : ""}`} aria-hidden="true">
               <p className="font-display text-[13px] font-semibold text-oak-deep">{shown ? shown.name : "The circle we work in"}</p>
               <p key={shown ? `${shown.name}-${shown.zip ?? ""}` : "all"} className="ar-tag mt-1 flex items-baseline gap-2.5">
-                <span className="font-display text-[76px] font-light leading-none tracking-[-0.04em] text-ink tabular-nums 1440:text-[92px]">
+                <span className="font-display text-[76px] font-normal leading-none tracking-[-0.04em] text-ink tabular-nums 1440:text-[92px]">
                   {shown ? Math.max(1, shown.miles) : R}
                 </span>
                 <span className="text-[18px] text-muted">{shown && shown.miles < 1 ? "mile" : "miles"}</span>

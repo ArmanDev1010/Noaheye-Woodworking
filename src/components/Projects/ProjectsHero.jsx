@@ -129,7 +129,7 @@ export default function ProjectsHero({ photos, facts }) {
         <div className={WRAP}>
           <h1
             id="projects-title"
-            className="max-w-[15em] font-display text-[length:min(9vw,36px)] font-normal leading-[1.04] tracking-[-0.03em] [text-shadow:0_2px_28px_rgb(16_12_9/0.55),0_1px_3px_rgb(16_12_9/0.4)] 700:text-[46px] 1080:text-[52px] 1440:text-[62px]"
+            className="max-w-[15em] font-display text-[length:min(9vw,36px)] font-medium leading-[1.04] tracking-[-0.03em] [text-shadow:0_2px_28px_rgb(16_12_9/0.55),0_1px_3px_rgb(16_12_9/0.4)] 700:text-[46px] 1080:text-[52px] 1440:text-[62px]"
           >
             <span className="hero-mask">
               <span className="hero-line" style={{ "--d": "650ms" }}>
@@ -154,7 +154,7 @@ export default function ProjectsHero({ photos, facts }) {
               {facts.map((f) => (
                 <div key={f.label} className="min-w-0">
                   <dt className="font-display text-[11.5px] font-semibold uppercase tracking-[0.18em] text-cream/55 700:text-[12px]">{f.label}</dt>
-                  <dd className="mt-1.5 font-display text-[19px] font-light leading-tight tabular-nums text-cream 700:text-[24px] 1440:text-[26px]">{f.value}</dd>
+                  <dd className="mt-1.5 font-display text-[19px] font-normal leading-tight tabular-nums text-cream 700:text-[24px] 1440:text-[26px]">{f.value}</dd>
                 </div>
               ))}
             </dl>

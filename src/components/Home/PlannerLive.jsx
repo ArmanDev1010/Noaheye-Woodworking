@@ -377,7 +377,7 @@ export default function PlannerLive({ demo, poster }) {
           <div className="[grid-area:intro]">
             <h2
               id="planner-title"
-              className="pointer-events-none max-w-[13em] text-balance font-display text-[34px] font-light leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[46px] 1080:text-[44px] 1440:text-[54px]"
+              className="pointer-events-none max-w-[13em] text-balance font-display text-[34px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[46px] 1080:text-[44px] 1440:text-[54px]"
             >
               Design your kitchen cabinets in 3D
             </h2>

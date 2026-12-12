@@ -62,7 +62,7 @@ export default async function ProjectPage({ params }) {
               <div className="min-w-0">
                 {story.length > 0 && (
                   <div className="max-w-[36em] text-[17px] leading-[1.75] text-ink/90 700:text-[18px]">
-                    <p className="max-w-[24em] text-pretty font-display text-[23px] font-light leading-[1.35] tracking-[-0.015em] text-ink 700:text-[28px] 1440:text-[31px]">{story[0]}</p>
+                    <p className="max-w-[24em] text-pretty font-display text-[23px] font-normal leading-[1.35] tracking-[-0.015em] text-ink 700:text-[28px] 1440:text-[31px]">{story[0]}</p>
                     {story.slice(1).map((t, i) => (
                       <p key={i} className={i === 0 ? "mt-7 700:mt-9" : "mt-5"}>
                         {t}
@@ -92,7 +92,7 @@ export default async function ProjectPage({ params }) {
           {more.length > 0 && (
             <section className="mt-24 700:mt-28" aria-labelledby="more-title">
               <div className="flex items-end justify-between gap-6">
-                <h2 id="more-title" className="pointer-events-none font-display text-[28px] font-light tracking-[-0.02em] text-ink 700:text-[36px]">
+                <h2 id="more-title" className="pointer-events-none font-display text-[28px] font-normal tracking-[-0.02em] text-ink 700:text-[36px]">
                   More projects
                 </h2>
                 <Link

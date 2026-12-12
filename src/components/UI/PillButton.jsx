@@ -6,7 +6,7 @@ import { HiArrowUpRight } from "react-icons/hi2";
 // Vista's pill, its words and an arrow in a circle that turns on hover, in
 // Noaheye's oak with the brown circle (`oak`, on the brown) or the brown
 // with an oak circle (`bark`, on light); `ghost`, an outline on the dark
-// (the hero's call button). `shine`: Vista's band of light sweeping across
+// (the hero's call button); `line`, Vista's outline on light. `shine`: Vista's band of light sweeping across
 // it now and then (globals.css .shine). `center` puts the words in the
 // middle of a full-width button. `icon` takes the arrow's place (the phone
 // on a call button; only the arrow turns on hover). With `href` it's a
@@ -15,6 +15,9 @@ const LOOKS = {
   oak: { button: "bg-oak text-ink hover:bg-oak-soft", dot: "bg-bark text-oak" },
   bark: { button: "bg-bark text-cream hover:bg-bark-deep", dot: "bg-oak text-ink" },
   ghost: { button: "border border-cream/40 text-cream hover:border-cream hover:bg-cream/10", dot: "bg-cream text-ink" },
+  // Vista's outline (12-13, the projects' "All projects"): a line round it on
+  // light, filled bark when pointed at, its circle turning oak
+  line: { button: "border border-ink/25 text-ink hover:border-bark hover:bg-bark hover:text-cream", dot: "bg-bark text-oak group-hover:bg-oak group-hover:text-ink" },
 };
 // in capitals since 12-06 (the user), so a little smaller and spaced
 const SIZES = {
@@ -34,7 +37,7 @@ export default function PillButton({ children, look = "oak", size = "md", shine 
       <span className={`relative z-[1] whitespace-nowrap ${center ? "flex-1 text-center" : ""}`}>{children}</span>
       <span
         aria-hidden="true"
-        className={`relative z-[1] grid shrink-0 place-items-center rounded-full transition-transform duration-500 ease-[var(--ease-out-soft)] ${Icon ? "" : "group-hover:rotate-45"} ${z.dot} ${l.dot}`}
+        className={`relative z-[1] grid shrink-0 place-items-center rounded-full transition-[transform,translate,scale,rotate,background-color,color] duration-500 ease-[var(--ease-out-soft)] ${Icon ? "" : "group-hover:rotate-45"} ${z.dot} ${l.dot}`}
       >
         {Icon ? <Icon className="h-[17px] w-[17px]" /> : <HiArrowUpRight className="h-4 w-4" />}
       </span>
