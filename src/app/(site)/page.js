@@ -40,13 +40,6 @@ const money = (n) => Math.round(n).toLocaleString("en-US");
 
 export default async function Home() {
   const projects = await getProjects();
-  const byId = new Map(projects.map((p) => [p.id, p]));
-
-  // each room's photo, and the job it's from while that job is shown
-  const rooms = HOME_ROOMS.map(({ project, ...r }) => {
-    const p = project ? byId.get(project) : null;
-    return { ...r, project: p ? { slug: p.slug, title: p.title, place: p.place } : null };
-  });
 
   const pictured = new Set([HERO_PROJECT, ...HOME_ROOMS.map((r) => r.project).filter(Boolean)]);
   const rest = projects.filter((p) => !pictured.has(p.id));
@@ -64,7 +57,7 @@ export default async function Home() {
   return (
     <>
       <Hero />
-      <Rooms rooms={rooms} />
+      <Rooms rooms={HOME_ROOMS} />
       <PlannerShowcase estimate={planned} />
       <Process />
       <RecentWork projects={more} total={projects.length} />
