@@ -1122,3 +1122,48 @@ details.faq summary::-webkit-details-marker {
     animation: ar-fade 0.3s ease-out both;
   }
 }
+
+/* The rooms' stack (Home/Rooms): each card sticks a tab lower than the one
+   before, so the earlier ones stay as their names over it. A card fills what
+   the window has under the navbar (--st: its foot and 12px) and the tabs.
+   Each item is as tall as its card and the tabs after it, less as much
+   margin, so in place they all end at the same line and leave together. */
+.rooms-stack {
+  --st: 80px;
+  --tab: 52px;
+  --gap: 20px;
+  --card: clamp(340px, calc(100 * var(--svh) - var(--st) - (var(--n) - 1) * var(--tab) - 16px), 620px);
+}
+@media (min-width: 700px) {
+  .rooms-stack {
+    --st: 86px;
+    --tab: 60px;
+    --gap: 24px;
+  }
+}
+@media (min-width: 1080px) {
+  .rooms-stack {
+    --st: 92px;
+    --tab: 64px;
+  }
+}
+@media (min-width: 1440px) {
+  .rooms-stack {
+    --tab: 72px;
+    --card: clamp(340px, calc(100 * var(--svh) - var(--st) - (var(--n) - 1) * var(--tab) - 16px), 660px);
+  }
+}
+@media (max-height: 759px) {
+  .rooms-stack {
+    --tab: 48px;
+  }
+}
+.rooms-stack > li {
+  position: sticky;
+  top: calc(var(--st) + var(--i) * var(--tab));
+  height: calc(var(--card) + (var(--n) - 1 - var(--i)) * var(--tab));
+  margin-bottom: calc(var(--gap) - (var(--n) - 1 - var(--i)) * var(--tab));
+}
+.rooms-stack > li:last-child {
+  margin-bottom: 0;
+}
