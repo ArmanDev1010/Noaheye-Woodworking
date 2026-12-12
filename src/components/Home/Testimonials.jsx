@@ -1,8 +1,10 @@
 "use client";
 
+import Image from "next/image";
+import { useEffect, useRef } from "react";
 import { HiArrowUpRight, HiStar } from "react-icons/hi2";
 import PillButton from "@/components/UI/PillButton";
-import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
+import { EDGE, WRAP } from "@/components/UI/wrap";
 import { useStartDialog } from "@/context/StartContext";
 
 // What clients say (12-12, the user: "take heavy inspiration from LeTara or
@@ -14,6 +16,14 @@ import { useStartDialog } from "@/context/StartContext";
 // The reviews are ours until his come (data/testimonials: each marked
 // Sample): the page passes only those it may show (samples only before
 // launch); none, no section. No review markup for search engines.
+// 12-13 (the user: "decrease the padding from top and bottom just a bit",
+// and "some visuals, so it does not look boring"): 80 / 96px, and behind it
+// one of his kitchens at night, the graphite galley with its counters lit,
+// dimmed under the night (darker under the words) and drifting a little as
+// the page scrolls (Reduce Motion: still).
+
+// the photo behind: his, the lights under the cabinets the only light in it
+const BACK = { src: "/images/projects/graphite-galley-kitchen/2.jpg", alt: "" };
 
 // On a phone a row's copy is at least this wide, repeating the reviews if
 // need be, so the loop never shows a gap (LeTara's numbers)
@@ -34,7 +44,7 @@ function Stars() {
 // rows) smaller, a long one cut to five lines
 function Card({ review, compact }) {
   return (
-    <figure className={`flex h-full flex-col rounded-[22px] border border-cream/10 bg-[#1c1713] ${compact ? "p-5" : "p-6 1280:p-7"}`}>
+    <figure className={`flex h-full flex-col rounded-[22px] border border-cream/10 bg-[#17120e]/90 ${compact ? "p-5" : "p-6 1280:p-7"}`}>
       <div className="flex items-center justify-between gap-3">
         <Stars />
         {review.sample && <span className="rounded-full border border-cream/20 px-2.5 py-0.5 text-[11.5px] text-cream/50">Sample</span>}
@@ -75,6 +85,46 @@ function Run({ reviews, run, time, repeat = 1, compact, hidden, className }) {
 
 export default function Testimonials({ reviews, links: where = {} }) {
   const { openStart } = useStartDialog();
+  const section = useRef(null);
+  const back = useRef(null);
+
+  // the photo drifts as the section passes (a fifth of the scroll, slower than the page)
+  useEffect(() => {
+    const el = section.current;
+    const img = back.current;
+    if (!el || !img) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let raf = 0;
+    let near = false;
+    const frame = () => {
+      raf = 0;
+      if (still.matches) {
+        img.style.transform = "";
+        return;
+      }
+      const r = el.getBoundingClientRect();
+      // -1 as it comes in at the foot, 1 as it leaves at the top
+      const t = Math.max(-1, Math.min(1, (window.innerHeight / 2 - (r.top + r.height / 2)) / ((window.innerHeight + r.height) / 2)));
+      img.style.transform = `translate3d(0, ${(t * r.height * 0.1).toFixed(1)}px, 0)`;
+    };
+    const ask = () => {
+      if (near && !raf) raf = requestAnimationFrame(frame);
+    };
+    const io = new IntersectionObserver(([e]) => {
+      near = e.isIntersecting;
+      ask();
+    });
+    io.observe(el);
+    window.addEventListener("scroll", ask, { passive: true });
+    window.addEventListener("resize", ask);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", ask);
+      window.removeEventListener("resize", ask);
+    };
+  }, []);
+
   const n = reviews.length;
   if (!n) return null;
   const shift = (k) => [...reviews.slice(k % n), ...reviews.slice(0, k % n)];
@@ -87,8 +137,16 @@ export default function Testimonials({ reviews, links: where = {} }) {
   ].filter(([, href]) => href);
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#100c09] text-cream" aria-labelledby="reviews-title">
-      <div className={`${EDGE} ${SECTION}`}>
+    <section ref={section} className="relative isolate overflow-hidden bg-[#100c09] text-cream" aria-labelledby="reviews-title">
+      {/* his kitchen at night behind it all */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        <div ref={back} className="absolute inset-x-0 -inset-y-[12%] will-change-transform">
+          <Image src={BACK.src} alt={BACK.alt} fill sizes="100vw" className="object-cover object-[50%_58%] opacity-[0.7]" />
+        </div>
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,#100c09_0%,rgb(16_12_9/0.84)_32%,rgb(16_12_9/0.42)_66%,rgb(16_12_9/0.55)_100%)] max-1080:bg-[linear-gradient(180deg,rgb(16_12_9/0.88)_0%,rgb(16_12_9/0.8)_30%,rgb(16_12_9/0.45)_62%,rgb(16_12_9/0.7)_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,#100c09_0%,transparent_18%,transparent_84%,#100c09_100%)]" />
+      </div>
+      <div className={`${EDGE} py-20 700:py-24`}>
         <div className={`${WRAP} grid grid-cols-[minmax(0,1fr)] gap-12 1080:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] 1080:items-center 1080:gap-16`}>
           <div>
             <h2
@@ -124,7 +182,7 @@ export default function Testimonials({ reviews, links: where = {} }) {
           </div>
 
           {/* from 700px: two drifting columns in a window that fits the screen */}
-          <div data-clip-ok className="pointer-events-none relative grid h-[clamp(460px,calc(100*var(--vh)-200px),640px)] grid-cols-2 gap-4 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_14%,#000_86%,transparent)] max-700:hidden">
+          <div data-clip-ok className="pointer-events-none relative grid h-[clamp(420px,calc(100*var(--vh)-260px),580px)] grid-cols-2 gap-4 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_14%,#000_86%,transparent)] max-700:hidden">
             <Run reviews={reviews} run="review-up" time={n * 9.2} className={column} />
             <Run reviews={shift(Math.ceil(n / 2))} run="review-down" time={n * 10.8} hidden className={column} />
           </div>
