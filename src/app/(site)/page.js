@@ -1,16 +1,18 @@
 import Hero from "@/components/Home/Hero";
 import OurWork from "@/components/Home/OurWork";
 import PlannerLive from "@/components/Home/PlannerLive";
+import Testimonials from "@/components/Home/Testimonials";
 import Process from "@/components/Home/Process";
 import Rooms from "@/components/Home/Rooms";
 import { HOME_ROOMS } from "@/data/homeRooms";
 import { HOME_WORK } from "@/data/homeWork";
+import { REVIEW_LINKS, TESTIMONIALS } from "@/data/testimonials";
 import { PLANNER_DEMO } from "@/data/plannerDemo";
 import { getPrices } from "@/lib/prices";
 import { estimate } from "@/lib/pricing/estimate";
 import { publicChoices } from "@/lib/pricing/fields";
 import { getProjects } from "@/lib/projects";
-import { buildPageMetadata } from "@/lib/seo";
+import { LAUNCHED, buildPageMetadata } from "@/lib/seo";
 
 // The homepage (12-05): the hero first, alone (the user: "lets only start
 // from Hero section"). The sections under it came 12-11 (Tigran's point 4:
@@ -18,7 +20,8 @@ import { buildPageMetadata } from "@/lib/seo";
 // builds, with his photos and our drawings (Home/Rooms); his 3D planner, live,
 // building a kitchen with its estimate (Home/PlannerLive); how a job goes,
 // the Start dialog's kitchen built step by step beside it (Home/Process);
-// his jobs in Vista's grid (Home/OurWork); then the site's foot (Footer, in
+// his jobs in Vista's grid (Home/OurWork); what clients say (Home/Testimonials,
+// samples until his reviews come, only before launch); then the site's foot (Footer, in
 // the layout). The Projects pages' band before it isn't here (12-12, the user:
 // "Remove that section before the footer").
 // Search (12-05, Google's suggestions for Los Angeles): the most asked are
@@ -103,6 +106,7 @@ export default async function Home() {
       {demo && <PlannerLive demo={demo} poster={POSTER} />}
       <Process />
       <OurWork jobs={jobs} total={projects.length} />
+      <Testimonials reviews={TESTIMONIALS.filter((r) => !r.sample || !LAUNCHED)} links={REVIEW_LINKS} />
     </>
   );
 }

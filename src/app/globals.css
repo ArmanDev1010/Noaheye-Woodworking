@@ -962,3 +962,53 @@ html[data-wall] main ::after {
   stroke-width: 0.75px;
 }
 
+
+/* What clients say (Home/Testimonials): a run of cards written out twice,
+   moved one copy's length and back to the start, so it never ends (Vista's
+   and LeTara's); the compositor runs it. Reduce Motion: half the speed. */
+.review-run {
+  animation: var(--run) var(--time) linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .review-run {
+    animation-duration: calc(var(--time) * 2);
+  }
+}
+
+@keyframes review-up {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+@keyframes review-down {
+  from {
+    transform: translate3d(0, -50%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes review-left {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes review-right {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
