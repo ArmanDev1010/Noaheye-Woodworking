@@ -21,6 +21,8 @@ import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
 // moves with them. Every figure is the planner's own estimate for that
 // kitchen, worked out on the server with the prices saved at /admin/prices
 // (page.js): after each cabinet, and for each style and material.
+// Its title has "kitchen cabinets" in it (point 6, search: people look for a
+// "3D kitchen cabinet designer"; the kitchen is what it shows).
 // Reduce Motion: the finished kitchen, no build. Without script: a still of
 // it (`poster`) and the estimate.
 
@@ -238,7 +240,7 @@ export default function PlannerLive({ demo, poster }) {
               id="planner-title"
               className="pointer-events-none max-w-[13em] text-balance font-display text-[34px] font-light leading-[1.05] tracking-[-0.025em] [overflow-wrap:break-word] 700:text-[46px] 1440:text-[54px]"
             >
-              Design your cabinets in 3D
+              Design your kitchen cabinets in 3D
             </h2>
             <p className="pointer-events-none max-w-[30em] text-pretty text-[17px] leading-relaxed text-cream/75 700:text-[18px] 1080:mb-1.5 1080:max-w-[540px] 1080:text-balance">
               This is our planner, running. Turn the kitchen, change the doors and the wood, and watch the estimate follow.
