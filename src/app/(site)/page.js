@@ -3,7 +3,6 @@ import OurWork from "@/components/Home/OurWork";
 import PlannerLive from "@/components/Home/PlannerLive";
 import Process from "@/components/Home/Process";
 import Rooms from "@/components/Home/Rooms";
-import ProjectsCta from "@/components/Projects/ProjectsCta";
 import { HOME_ROOMS } from "@/data/homeRooms";
 import { HOME_WORK } from "@/data/homeWork";
 import { PLANNER_DEMO } from "@/data/plannerDemo";
@@ -19,8 +18,9 @@ import { buildPageMetadata } from "@/lib/seo";
 // builds, with his photos and our drawings (Home/Rooms); his 3D planner, live,
 // building a kitchen with its estimate (Home/PlannerLive); how a job goes,
 // the Start dialog's kitchen built step by step beside it (Home/Process);
-// his jobs in Vista's grid (Home/OurWork); the Projects pages' foot, then the
-// site's (Footer, in the layout).
+// his jobs in Vista's grid (Home/OurWork); then the site's foot (Footer, in
+// the layout). The Projects pages' band before it isn't here (12-12, the user:
+// "Remove that section before the footer").
 // Search (12-05, Google's suggestions for Los Angeles): the most asked are
 // "custom cabinets los angeles", "kitchen cabinets los angeles", "custom
 // kitchen cabinets los angeles", "custom closets los angeles" and "(custom)
@@ -103,7 +103,6 @@ export default async function Home() {
       {demo && <PlannerLive demo={demo} poster={POSTER} />}
       <Process />
       <OurWork jobs={jobs} total={projects.length} />
-      <ProjectsCta title="What are we building for you?" />
     </>
   );
 }
