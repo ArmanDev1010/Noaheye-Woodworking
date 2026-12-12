@@ -5,6 +5,17 @@
 // Out of the navbar since 12-06 (the user); not shown anywhere for now.
 export const AREAS_SUMMARY = "Los Angeles & nearby";
 
+// Tigran (12-12, through the user): "I serve about a 60-mile radius from
+// Granada Hills, covering LA, Ventura and Orange counties." The middle is
+// Granada Hills' own (the shop's address isn't known yet).
+export const SERVICE_BASE = {
+  name: "Granada Hills",
+  lat: 34.2647,
+  lng: -118.5232,
+  miles: 60,
+  counties: ["Los Angeles", "Ventura", "Orange"],
+};
+
 export const SERVICE_AREAS = [
   { name: "Los Angeles", region: "City of Los Angeles" },
   { name: "Pasadena", region: "San Gabriel Valley" },

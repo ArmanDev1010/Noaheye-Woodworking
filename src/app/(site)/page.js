@@ -1,4 +1,5 @@
 import Hero from "@/components/Home/Hero";
+import Contact from "@/components/Home/Contact";
 import OurWork from "@/components/Home/OurWork";
 import PlannerLive from "@/components/Home/PlannerLive";
 import Testimonials from "@/components/Home/Testimonials";
@@ -21,7 +22,8 @@ import { LAUNCHED, buildPageMetadata } from "@/lib/seo";
 // building a kitchen with its estimate (Home/PlannerLive); how a job goes,
 // the Start dialog's kitchen built step by step beside it (Home/Process);
 // his jobs in Vista's grid (Home/OurWork); what clients say (Home/Testimonials,
-// samples until his reviews come, only before launch); then the site's foot (Footer, in
+// samples until his reviews come, only before launch); the request, its
+// questions on the page with the drawing (Home/Contact); then the site's foot (Footer, in
 // the layout). The Projects pages' band before it isn't here (12-12, the user:
 // "Remove that section before the footer").
 // Search (12-05, Google's suggestions for Los Angeles): the most asked are
@@ -107,6 +109,7 @@ export default async function Home() {
       <Process />
       <OurWork jobs={jobs} total={projects.length} />
       <Testimonials reviews={TESTIMONIALS.filter((r) => !r.sample || !LAUNCHED)} links={REVIEW_LINKS} />
+      <Contact />
     </>
   );
 }

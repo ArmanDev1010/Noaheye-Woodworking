@@ -42,12 +42,16 @@ const QUESTIONS = {
 // have to scroll to see the rest of the answers": each step fits a laptop
 // (1128×653 up) without scrolling; the buttons sit in a bar at the column's
 // foot (sticky, so on a phone or with error lines they stay in view).
-export default function StartSteps({ flow }) {
+// `page` (12-12): the homepage's contact section (Home/Contact) shows the
+// questions on the page: no choice to go back to, the thank-you's button
+// starts another, and the titles are h3 (the section has its h2).
+export default function StartSteps({ flow, page = false }) {
   const id = STEPS[flow.step].id;
+  const H = page ? "h3" : "h2";
   if (flow.done) {
     return (
-      <Column bar={<DoneBar />}>
-        <Done flow={flow} />
+      <Column bar={<DoneBar flow={flow} page={page} />}>
+        <Done flow={flow} page={page} />
       </Column>
     );
   }
@@ -57,15 +61,17 @@ export default function StartSteps({ flow }) {
 
   const bar = (
     <>
-      <button
-        type="button"
-        onClick={flow.back}
-        className="btn btn-line btn-sm px-4"
-        aria-label={flow.step > 0 ? "Back to the previous question" : "Back to the choice: draw it or answer questions"}
-      >
-        <PiArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Back
-      </button>
+      {(!page || flow.step > 0) && (
+        <button
+          type="button"
+          onClick={flow.back}
+          className="btn btn-line btn-sm px-4"
+          aria-label={flow.step > 0 ? "Back to the previous question" : "Back to the choice: draw it or answer questions"}
+        >
+          <PiArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Back
+        </button>
+      )}
       {(id === "where" || (picked && ["room", "style", "finish"].includes(id))) && (
         <button type="button" onClick={flow.next} className="btn btn-bark btn-sm group">
           Continue
@@ -97,7 +103,7 @@ export default function StartSteps({ flow }) {
     <Column bar={bar}>
       <Progress flow={flow} />
       <div key={id} data-dir={flow.dir} className="step-in mt-6 1080:mt-7">
-        <h2 className="pointer-events-none font-display text-[24px] font-bold leading-[1.1] tracking-[-0.01em] text-ink 550:text-[28px] 1080:text-[30px]">{q.title}</h2>
+        <H className="pointer-events-none font-display text-[24px] font-bold leading-[1.1] tracking-[-0.01em] text-ink 550:text-[28px] 1080:text-[30px]">{q.title}</H>
         <p className="pointer-events-none mt-1.5 text-[15px] text-muted 550:text-[15.5px]">{q.hint}</p>
 
         <div className="mt-5">
@@ -477,8 +483,19 @@ function Road() {
   );
 }
 
-function DoneBar() {
+function DoneBar({ flow, page }) {
   const { closeStart } = useStartDialog();
+  if (page) {
+    const again = () => {
+      flow.reset();
+      flow.begin();
+    };
+    return (
+      <button type="button" onClick={again} className="btn btn-line btn-sm">
+        Start another project
+      </button>
+    );
+  }
   return (
     <button type="button" onClick={closeStart} className="btn btn-line btn-sm">
       Done
@@ -486,8 +503,9 @@ function DoneBar() {
   );
 }
 
-function Done({ flow }) {
+function Done({ flow, page }) {
   const { closeStart } = useStartDialog();
+  const [H, H2] = page ? ["h3", "h4"] : ["h2", "h3"];
   const a = flow.answers;
   const room = roomOf(a.room);
   const what = room && room.slug !== "other" ? room.noun : "project";
@@ -498,12 +516,12 @@ function Done({ flow }) {
         <span className="thanks-pop pointer-events-none grid h-11 w-11 shrink-0 place-items-center rounded-full bg-bark text-cream 550:h-12 550:w-12">
           <PiCheckBold className="h-[22px] w-[22px]" aria-hidden="true" />
         </span>
-        <h2
+        <H
           className="thanks-rise pointer-events-none font-display text-[26px] font-bold leading-[1.05] tracking-[-0.01em] text-ink 550:text-[32px] 1080:text-[34px]"
           style={{ animationDelay: "0.08s" }}
         >
           You&apos;re all set, {flow.lead.firstName}.
-        </h2>
+        </H>
       </div>
       <p className="thanks-rise pointer-events-none mt-3 text-[15.5px] text-muted" style={{ animationDelay: "0.14s" }}>
         Your {what} is with us. Here&apos;s what happens next.
@@ -526,7 +544,7 @@ function Done({ flow }) {
             </span>
           )}
         </div>
-        <h3 className="mt-1.5 font-display text-[21px] font-bold leading-tight text-ink 550:text-[23px]">We call you</h3>
+        <H2 className="mt-1.5 font-display text-[21px] font-bold leading-tight text-ink 550:text-[23px]">We call you</H2>
         <p className="mt-1.5 text-[15px] leading-relaxed text-muted">
           At <span className="font-semibold whitespace-nowrap text-ink">{a.phone}</span>, to talk through your {what}. Then we set a day to
           come measure{a.city ? ` in ${a.city}` : ""}, free.
