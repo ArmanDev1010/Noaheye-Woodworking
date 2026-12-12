@@ -47,7 +47,10 @@ html = `${html.slice(0, end)}\n${bridge}\n${html.slice(end)}`;
 // before the browser draws it (and never asks for the logo it would show);
 // they use !important where they must win over his
 const css = readFileSync(join(root, "scripts", "planner-site.css"), "utf8");
-const style = `<style>\n${css}</style>\n`;
+// and the homepage's copy (?embed=1): its storage in memory, before his
+// script reads it (scripts/planner-embed.js)
+const embed = readFileSync(join(root, "scripts", "planner-embed.js"), "utf8");
+const style = `<style>\n${css}</style>\n<script>\n${embed}</script>\n`;
 // (after the charset, which must come first)
 const anchor = /<meta charset="[^"]*">/i.exec(html) || /<head>/i.exec(html);
 const at = anchor ? anchor.index + anchor[0].length : 0;

@@ -948,35 +948,7 @@ html[data-wall] main ::after {
   }
 }
 
-/* ───────────── The homepage's sections (12-11) ─────────────
-   The planner's screenshots slide in once, the computer's from the right,
-   the phone's up after it (Home/PlannerShowcase: hidden only while they
-   wait below the window, never without a script). */
-.showcase[data-reveal="wait"] .showcase-desk {
-  opacity: 0;
-}
-
-.showcase[data-reveal="in"] .showcase-desk {
-  animation: showcase-desk 1.1s var(--ease-out-soft) both;
-}
-
-.showcase[data-reveal="in"] .showcase-phone {
-  animation: showcase-phone 1s var(--ease-out-soft) 0.35s both;
-}
-
-@keyframes showcase-desk {
-  from {
-    opacity: 0;
-    transform: translateX(56px);
-  }
-}
-
-@keyframes showcase-phone {
-  from {
-    opacity: 0;
-    transform: translateY(48px);
-  }
-}
+/* ───────────── The homepage's sections (12-11) ───────────── */
 
 /* the rooms' drawings, small on their cards (Home/Rooms): lines a pixel wide
    whatever the drawing's scale, the doors' lighter */
@@ -990,15 +962,3 @@ html[data-wall] main ::after {
   stroke-width: 0.75px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  @keyframes showcase-desk {
-    from {
-      opacity: 0;
-    }
-  }
-  @keyframes showcase-phone {
-    from {
-      opacity: 0;
-    }
-  }
-}

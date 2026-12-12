@@ -15,6 +15,8 @@
                       website's price (the price part, at the end)
      materials(), setMaterials({ box, doors }), onChange(fn)
      overlaps(), showOverlap()   (the overlap part)
+     embed             the homepage's live copy (the last part; ?embed=1 only)
+   The doors' material also colors his Render (the woods part).
 
    Everything runs in one go, so the screen never shows the views it passes
    through. */
@@ -1805,5 +1807,133 @@ const nbNeeds = (c) => (shapeOf(c) ? "goes where two walls meet" : kindOf(c) ===
       return () => ears.delete(fn);
     },
   });
+})();
+
+/* ===== the doors' wood in the render (12-12) =====
+   His Render paints every cabinet in one warm white with a wood grain over
+   it (RENDER, read again at each render). The doors' material the customer
+   picks now colors it: white oak and walnut as woods, melamine a plain
+   white, painted his own. Only the render; his plain drawing keeps its
+   colors. A material the website adds that isn't one of these shows his. */
+(function woods() {
+  if (typeof RENDER !== "object" || !window.noaheyeBridge || !window.noaheyeBridge.materials) return;
+  const HIS = { cab: RENDER.cab, cabTall: RENDER.cabTall, cabFront: RENDER.cabFront, cabLine: RENDER.cabLine };
+  const WOOD = {
+    oak: { cab: "#d2b384", cabTall: "#c9a979", cabFront: "#dbbd8e", cabLine: "#a8885c" },
+    walnut: { cab: "#76513a", cabTall: "#6d4a34", cabFront: "#7e573d", cabLine: "#4d3324" },
+    melamine: { cab: "#ecebe8", cabTall: "#e5e4e0", cabFront: "#f4f3f0", cabLine: "#d2d0cb" },
+  };
+  let was = null;
+  function paint() {
+    const d = window.noaheyeBridge.materials().doors;
+    Object.assign(RENDER, WOOD[d] || HIS);
+    if (d !== was && tab === "3d" && render3D) draw();
+    was = d;
+  }
+  // after each save (a material picked, a room opened) and once now
+  const hisSave = save;
+  save = function () {
+    const out = hisSave.apply(this, arguments);
+    try { paint(); } catch (e) {}
+    return out;
+  };
+  try { paint(); } catch (e) {}
+  window.noaheyeBridge.paintWood = paint;
+})();
+
+/* ===== the homepage's live planner (12-12) =====
+   The homepage shows this designer in a frame (components/Home/PlannerLive,
+   ?embed=1: planner-embed.js keeps its storage in memory, planner-site.css
+   shows the drawing alone) and drives it with these, under embed:
+     show(json)        opens the homepage's kitchen, in 3D, rendered
+     build(k)          shows only its first k cabinets (its build, one by one)
+     count()           how many it has
+     look(yaw, pitch)  the 3D camera turned to there, the room fitted in view
+     settle()          the camera as his 3D opens (and refits on a resize)
+     turn(dx, dy)      turned by a drag of dx, dy px (his own rates), refitted
+     view(t)           "top", "front" or "3d"
+     walls(), wall(i)  the walls with something on them; one of them, front on
+     style(s)          "gola" or "regular"
+   Nothing here saves an undo step: the homepage's kitchen is a showpiece. */
+(function embedded() {
+  if (!document.documentElement.classList.contains("nb-embed") || !window.noaheyeBridge) return;
+  let all = [];
+  const box = () => {
+    const p = room().points;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    p.forEach((q) => { x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y); });
+    return { p, x0, y0, x1, y1 };
+  };
+  const quiet = () => {
+    closeSheet();
+    selCab = null; selOp = null; selIsl = null; selDot = -1; gapShow = null;
+  };
+  const used = () => sidesOf(room()).filter((i) => cabsOf(room()).some((c) => c.wall === i) || opsOf(room()).some((o) => o.wall === i));
+
+  function show(json) {
+    window.noaheyeBridge.open(json);
+    all = room().cabs.slice();
+    quiet();
+    setTab("3d");
+    render3D = true; photo3D = false;
+    paintModes();
+    draw();
+  }
+  function build(k) {
+    room().cabs = all.slice(0, Math.max(0, Math.min(all.length, Math.round(k))));
+    draw();
+  }
+  function look(yaw, pitch) {
+    if (tab !== "3d" || !(W > 40 && H > 40)) return;
+    const { p, x0, y0, x1, y1 } = box();
+    if (!p.length) return;
+    cam3 = { yaw, pitch, dist: Math.max(x1 - x0, y1 - y0, 60) * (W > H * 1.2 ? 1.75 : 2.5), tx: (x0 + x1) / 2, tz: (y0 + y1) / 2, ty: room().ceiling * 0.3, sx: 0, sy: 0, auto: false };
+    fit3D(p, x0, y0, x1, y1);
+    cam3.auto = false;
+    draw();
+  }
+  function settle() {
+    if (tab !== "3d") return;
+    reset3D();
+    draw();
+  }
+  // (fitted again at each step, so the room stays whole in the frame)
+  function turn(dx, dy) {
+    if (tab !== "3d" || !cam3) return;
+    look(cam3.yaw - dx * 0.008, clamp(cam3.pitch + dy * 0.006, 0.08, 1.45));
+  }
+  function view(t) {
+    if (!/^(top|front|3d)$/.test(t)) return;
+    quiet();
+    setTab(t);
+    sel = -1;
+    if (t === "3d") { render3D = true; photo3D = false; paintModes(); }
+    if (t === "top") fit();
+    if (t === "front") { const u = used(); if (u.length) frontGo(u[0]); }
+    draw();
+  }
+  function wall(i) {
+    if (tab !== "front" || !used().includes(i)) return;
+    frontGo(i);
+  }
+  function style(s) {
+    room().style = s === "gola" ? "gola" : "regular";
+    paintStyle();
+    draw();
+  }
+
+  window.noaheyeBridge.embed = {
+    show,
+    build,
+    count: () => all.length,
+    look,
+    settle,
+    turn,
+    view,
+    walls: () => used().map((i) => ({ i, name: sideName(i, true) })),
+    wall,
+    current: () => (tab === "front" ? frontIndex() : -1),
+    style,
+  };
 })();
 /* ===== end of the website bridge ===== */

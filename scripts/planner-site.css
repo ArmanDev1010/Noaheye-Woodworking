@@ -273,3 +273,9 @@ html .inline-dim input,html .inline-dim span{font-family:var(--font-display)}
   html .wsrow button svg{display:none}
   html .nview-tabs button svg{display:none}
 }
+/* the homepage's copy (?embed=1, scripts/planner-embed.js): the drawing
+   alone, filling the frame; the homepage has its own buttons */
+html.nb-embed,html.nb-embed body{height:100%;overflow:hidden;background:var(--canvas)}
+html.nb-embed .app{display:block!important;height:100%!important;min-height:0!important}
+html.nb-embed .bar,html.nb-embed .sub,html.nb-embed .actbar,html.nb-embed .vcol,html.nb-embed .hint,html.nb-embed .nstatus,html.nb-embed .nview,html.nb-embed .nclash,html.nb-embed .zoom,html.nb-embed .readout,html.nb-embed .frontbar,html.nb-embed .sheet,html.nb-embed .inline-dim{display:none!important}
+html.nb-embed .stage{position:fixed!important;inset:0!important;grid-area:auto!important}
