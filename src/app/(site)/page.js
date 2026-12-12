@@ -1,10 +1,11 @@
 import Hero from "@/components/Home/Hero";
+import OurWork from "@/components/Home/OurWork";
 import PlannerLive from "@/components/Home/PlannerLive";
 import Process from "@/components/Home/Process";
-import RecentWork from "@/components/Home/RecentWork";
 import Rooms from "@/components/Home/Rooms";
 import ProjectsCta from "@/components/Projects/ProjectsCta";
 import { HOME_ROOMS } from "@/data/homeRooms";
+import { HOME_WORK } from "@/data/homeWork";
 import { PLANNER_DEMO } from "@/data/plannerDemo";
 import { getPrices } from "@/lib/prices";
 import { estimate } from "@/lib/pricing/estimate";
@@ -18,7 +19,7 @@ import { buildPageMetadata } from "@/lib/seo";
 // builds, with his photos and our drawings (Home/Rooms); his 3D planner, live,
 // building a kitchen with its estimate (Home/PlannerLive); how a job goes,
 // the Start dialog's kitchen built step by step beside it (Home/Process);
-// more of his jobs (Home/RecentWork); the Projects pages' foot, then the
+// his jobs in Vista's grid (Home/OurWork); the Projects pages' foot, then the
 // site's (Footer, in the layout).
 // Search (12-05, Google's suggestions for Los Angeles): the most asked are
 // "custom cabinets los angeles", "kitchen cabinets los angeles", "custom
@@ -34,8 +35,23 @@ export const metadata = buildPageMetadata({
   path: "",
 });
 
-// the hero's job (its photo is the hero's), left out of "More of our work"
-const HERO_PROJECT = "white-charcoal-kitchen";
+// Five of his jobs for the grid (data/homeWork), the photo picked for each;
+// one he hides or deletes makes way for the next he shows (featured first)
+function workOf(projects) {
+  const byId = new Map(projects.map((p) => [p.id, p]));
+  const jobs = HOME_WORK.flatMap((w) => {
+    const p = byId.get(w.project);
+    const photo = p && (p.photos[w.photo] ?? p.photos[0]);
+    return photo ? [{ project: p, photo, pos: w.pos }] : [];
+  });
+  const used = new Set(jobs.map((j) => j.project.id));
+  const rest = [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)].filter((p) => !used.has(p.id) && p.photos[0]);
+  while (jobs.length < HOME_WORK.length && rest.length) {
+    const p = rest.shift();
+    jobs.push({ project: p, photo: p.photos[0], pos: "50% 50%" });
+  }
+  return jobs;
+}
 
 const money = (n) => `$${Math.round(n).toLocaleString("en-US")}`;
 
@@ -71,9 +87,7 @@ const POSTER = {
 export default async function Home() {
   const projects = await getProjects();
 
-  const pictured = new Set([HERO_PROJECT, ...HOME_ROOMS.map((r) => r.project).filter(Boolean)]);
-  const rest = projects.filter((p) => !pictured.has(p.id));
-  const more = [...rest.filter((p) => p.featured), ...rest.filter((p) => !p.featured)].slice(0, 3);
+  const jobs = workOf(projects);
 
   let demo = null;
   try {
@@ -88,7 +102,7 @@ export default async function Home() {
       <Rooms rooms={HOME_ROOMS} />
       {demo && <PlannerLive demo={demo} poster={POSTER} />}
       <Process />
-      <RecentWork projects={more} total={projects.length} />
+      <OurWork jobs={jobs} total={projects.length} />
       <ProjectsCta title="What are we building for you?" />
     </>
   );
