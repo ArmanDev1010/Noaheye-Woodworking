@@ -104,11 +104,11 @@ export default function Process() {
 
             <ol ref={list} className="relative mt-4 1080:col-start-2 1080:row-start-2 1080:mt-6">
               {/* the rail */}
-              <span aria-hidden="true" className="pointer-events-none absolute left-[6px] top-[var(--rail-top,0px)] h-[var(--rail,0px)] w-[2px] bg-line 700:left-[7px]" />
+              <span aria-hidden="true" className="pointer-events-none absolute left-[21px] top-[var(--rail-top,0px)] h-[var(--rail,0px)] w-[2px] bg-line 700:left-[23px]" />
               <span
                 ref={fill}
                 aria-hidden="true"
-                className="pointer-events-none absolute left-[6px] top-[var(--rail-top,0px)] h-[var(--rail,0px)] w-[2px] origin-top bg-oak transition-transform duration-700 ease-[var(--ease-out-soft)] 700:left-[7px]"
+                className="pointer-events-none absolute left-[21px] top-[var(--rail-top,0px)] h-[var(--rail,0px)] w-[2px] origin-top bg-oak transition-transform duration-700 ease-[var(--ease-out-soft)] 700:left-[23px]"
                 style={{ transform: "scaleY(0)" }}
               />
               {STEPS.map((s, i) => {
@@ -120,19 +120,21 @@ export default function Process() {
                     ref={(el) => (items.current[i] = el)}
                     data-i={i}
                     aria-current={live && i === on ? "step" : undefined}
-                    className="pointer-events-none relative pb-[clamp(56px,14svh,110px)] pl-10 last:pb-2 700:pl-14 1080:flex 1080:min-h-[44svh] 1080:flex-col 1080:justify-center 1080:pb-0 1080:last:min-h-[40svh]"
+                    className="pointer-events-none relative pb-[clamp(56px,14svh,110px)] pl-16 last:pb-2 700:pl-[76px] 1080:flex 1080:min-h-[max(340px,38svh)] 1080:flex-col 1080:justify-center 1080:pb-0"
                   >
                     <div className="relative">
+                      {/* its number in a circle, as Vista's (12-12, the user) */}
                       <span
                         data-mark
                         aria-hidden="true"
-                        className={`absolute -left-10 top-[2px] h-[14px] w-[14px] rounded-full border-2 transition-colors duration-500 700:-left-14 700:h-4 700:w-4 ${
-                          reached && live ? "border-oak bg-oak" : "border-line bg-paper"
+                        className={`absolute -left-16 -top-[7px] grid h-11 w-11 place-items-center rounded-full border font-display text-[14px] font-semibold tabular-nums transition-colors duration-500 700:-left-[76px] 700:-top-[8px] 700:h-12 700:w-12 700:text-[15px] 1080:top-1/2 1080:-mt-6 ${
+                          reached && live ? "border-oak bg-oak text-ink" : "border-line bg-paper text-muted"
                         }`}
-                      />
+                      >
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
                       <div className={`transition-opacity duration-500 ${dim ? "opacity-35" : "opacity-100"}`}>
-                        <p className="font-display text-[13px] font-semibold tabular-nums text-oak-deep">{String(i + 1).padStart(2, "0")}</p>
-                        <h3 className="mt-2 font-display text-[24px] font-normal leading-tight tracking-[-0.02em] text-ink 700:text-[28px] 1440:text-[32px]">
+                        <h3 className="font-display text-[24px] font-normal leading-tight tracking-[-0.02em] text-ink 700:text-[28px] 1440:text-[32px]">
                           {s.title}
                         </h3>
                         <p className="mt-3 max-w-[30em] text-pretty text-[16px] leading-relaxed text-muted 700:text-[17px]">{s.line}</p>
