@@ -42,7 +42,7 @@ export default async function ProjectsPage({ searchParams }) {
   return (
     <>
       <ProjectsHero photos={wall} facts={facts} />
-      <div className={`${EDGE} pb-20 pt-10 700:pb-28 700:pt-14`}>
+      <div className={`${EDGE} pb-24 pt-10 700:pb-28 700:pt-14`}>
         <div className={WRAP}>
           {projects.length ? (
             <ProjectsBrowser projects={list} service={service} place={place} />

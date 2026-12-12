@@ -54,7 +54,7 @@ export default async function ProjectPage({ params }) {
   return (
     <PhotosProvider photos={p.photos} title={p.title}>
       <ProjectHero title={p.title} summary={p.summary} facts={facts} photos={p.photos} crumbs={crumbs} />
-      <article className={`${EDGE} pb-20 pt-14 700:pb-28 700:pt-20 1080:pt-24`}>
+      <article className={`${EDGE} pb-24 pt-14 700:pb-28 700:pt-20 1080:pt-24`}>
         <div className={WRAP}>
           {(story.length > 0 || p.features.length > 0) && (
             <div className="pointer-events-none grid gap-10 1080:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] 1080:gap-16 1440:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
@@ -90,7 +90,7 @@ export default async function ProjectPage({ params }) {
           <ProjectPhotos photos={p.photos} className="mt-14 700:mt-20" />
 
           {more.length > 0 && (
-            <section className="mt-20 700:mt-28" aria-labelledby="more-title">
+            <section className="mt-24 700:mt-28" aria-labelledby="more-title">
               <div className="flex items-end justify-between gap-6">
                 <h2 id="more-title" className="pointer-events-none font-display text-[28px] font-light tracking-[-0.02em] text-ink 700:text-[36px]">
                   More projects

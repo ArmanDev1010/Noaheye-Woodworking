@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { HiArrowUpRight } from "react-icons/hi2";
 import ProjectTile from "@/components/Projects/ProjectTile";
-import { EDGE, WRAP } from "@/components/UI/wrap";
+import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
 import { tileOf } from "@/lib/projects/fields";
 
 // More of his jobs, near the homepage's foot (12-11): three from the
@@ -11,8 +11,8 @@ import { tileOf } from "@/lib/projects/fields";
 export default function RecentWork({ projects, total }) {
   if (!projects.length) return null;
   return (
-    <section className="bg-paper" aria-labelledby="work-title">
-      <div className={`${EDGE} py-20 700:py-28 1440:py-36`}>
+    <section className="bg-stone" aria-labelledby="work-title">
+      <div className={`${EDGE} ${SECTION}`}>
         <div className={WRAP}>
           <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
             <h2

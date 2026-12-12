@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import BuildStage from "@/components/Start/BuildStage";
-import { EDGE, WRAP } from "@/components/UI/wrap";
+import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
 
 // How a job goes, from the first call to the install (12-11). Vista's way
 // (the user liked its process): the steps down one side, a drawing held in
@@ -85,7 +85,7 @@ export default function Process() {
   const d = STEPS[on].draw;
   return (
     <section className="bg-paper" aria-labelledby="process-title">
-      <div className={`${EDGE} py-20 700:py-28 1440:py-36`}>
+      <div className={`${EDGE} ${SECTION}`}>
         <div className={WRAP}>
           <div className="grid grid-cols-[minmax(0,1fr)] 1080:grid-cols-[minmax(0,6.4fr)_minmax(0,5.6fr)] 1080:gap-x-16 1440:gap-x-24">
             <h2

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import PillButton from "@/components/UI/PillButton";
-import { EDGE, WRAP } from "@/components/UI/wrap";
+import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
 import { PLANNER_SHOT } from "@/data/plannerShot";
 
 // The 3D planner, on the homepage (12-11): the real thing, as screenshots of
@@ -37,7 +37,7 @@ export default function PlannerShowcase({ estimate }) {
   const { desktop, phone } = PLANNER_SHOT;
   return (
     <section ref={root} data-reveal={reveal} className="showcase relative isolate overflow-hidden bg-[#100c09] text-cream" aria-labelledby="planner-title">
-      <div className={`${EDGE} py-20 700:py-28 1440:py-36`}>
+      <div className={`${EDGE} ${SECTION}`}>
         <div className={WRAP}>
           <div className="grid grid-cols-[minmax(0,1fr)] gap-y-14 1080:grid-cols-[minmax(0,4.3fr)_minmax(0,7.7fr)] 1080:items-center 1080:gap-x-14 1440:gap-x-20">
             <div className="relative z-10 min-w-0">

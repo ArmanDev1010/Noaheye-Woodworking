@@ -10,3 +10,9 @@
 export const EDGE = "px-3 550:px-4 1080:px-8 1440:px-12";
 export const FRAME = "mx-auto w-full max-w-[1840px]";
 export const WRAP = `${FRAME} px-4 700:px-6`;
+
+// A section's space above and below (12-12, the user: "The spacing is too
+// much between the sections lets have it like Vista"): Vista's 96 / 112px.
+// Neighbours of the same color would double it, so the homepage's sections
+// take turns (white, night, stone).
+export const SECTION = "py-24 700:py-28";

@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { HiArrowUpRight } from "react-icons/hi2";
 import BuildStage from "@/components/Start/BuildStage";
-import { EDGE, WRAP } from "@/components/UI/wrap";
+import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
 import { useStartDialog } from "@/context/StartContext";
 import { roomOf } from "@/data/start";
 
@@ -39,7 +39,7 @@ export default function Rooms({ rooms }) {
 
   return (
     <section className="bg-paper" aria-labelledby="rooms-title">
-      <div className={`${EDGE} py-20 700:py-28 1440:py-36`}>
+      <div className={`${EDGE} ${SECTION}`}>
         <div className={WRAP}>
           <div className="grid gap-5 1080:grid-cols-[minmax(0,1fr)_auto] 1080:items-end 1080:gap-10">
             <h2
