@@ -7,7 +7,7 @@ import PlannerLive from "@/components/Home/PlannerLive";
 import Testimonials from "@/components/Home/Testimonials";
 import Process from "@/components/Home/Process";
 import Rooms from "@/components/Home/Rooms";
-import { SERVICE_BASE } from "@/data/areas";
+import { SERVICE_COUNTIES } from "@/data/areas";
 import { homeFaqs } from "@/data/faq";
 import { HOME_ROOMS } from "@/data/homeRooms";
 import { HOME_WORK } from "@/data/homeWork";
@@ -29,7 +29,7 @@ import { JsonLd, LAUNCHED, buildFaqSchema, buildPageMetadata } from "@/lib/seo";
 // samples until his reviews come, only before launch); the request, its
 // questions on the page with the drawing (Home/Contact); the questions people
 // ask, for search too (Home/FAQ, with its FAQPage schema); where we work, a
-// drawn map with the 60 miles round Granada Hills and a ZIP check
+// drawn map of Los Angeles, Ventura and Orange counties and a ZIP check
 // (Home/Areas); then the site's foot (Footer, in the layout). The Projects
 // pages' band before it isn't here (12-12, the user: "Remove that section
 // before the footer").
@@ -120,7 +120,7 @@ export default async function Home() {
     doors: name(demo.choices.doors, demo.start.doors),
     range: demo.table[`${demo.start.style} ${demo.start.box} ${demo.start.doors}`]?.text,
   };
-  const faqs = homeFaqs({ example: example?.box && example.doors && example.range ? example : null, choices, base: SERVICE_BASE });
+  const faqs = homeFaqs({ example: example?.box && example.doors && example.range ? example : null, choices, counties: SERVICE_COUNTIES });
 
   return (
     <>

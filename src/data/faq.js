@@ -2,20 +2,22 @@
 // lets have an FAQ section also"). Asked the way people search (cost, custom
 // kitchen cabinets, handleless, the areas), answered only from what's already
 // true on the site: the free measure, the drawings and price, our CNC and
-// shop, delivery and install, the planner, Tigran's 60 miles round Granada
-// Hills. How long a job takes is left out until Tigran says.
+// shop, delivery and install, the planner, the three counties we work in.
+// How long a job takes is left out until Tigran says.
 //
 // In an answer, {{words}} opens the Start dialog and {{words|/path}} is a
 // link (lib/seo's plainAnswer keeps only the words for the schema).
 
 const list = (names) =>
   names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}`;
+const and = (names) =>
+  names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 const lower = (items) => items.map((m) => m.label.toLowerCase());
 
 // `example`: the live planner's kitchen as priced on the homepage
 // ({ count, box, doors, range }), or null; `choices`: the materials offered
 // (lib/pricing publicChoices), or null
-export function homeFaqs({ example = null, choices = null, base }) {
+export function homeFaqs({ example = null, choices = null, counties }) {
   const boxes = choices?.box?.length ? lower(choices.box) : null;
   const doors = choices?.doors?.length ? lower(choices.doors) : null;
 
@@ -36,7 +38,7 @@ export function homeFaqs({ example = null, choices = null, base }) {
     },
     {
       q: "What areas do you serve?",
-      a: `We work within about ${base.miles} miles of ${base.name}, across ${list(base.counties)} counties. {{See the places we serve|#areas-title}}, or call us if you're not sure you're in range.`,
+      a: `We work in homes across ${and(counties)} counties: we measure, build and install anywhere in them. {{See the places we serve|#areas-title}}, or call us if you're not sure your home is in our area.`,
     },
     {
       q: "Which rooms do you build cabinets for?",

@@ -1,22 +1,25 @@
 // node scripts/area-map.cjs <folder>: the homepage's areas map (Home/Areas): the
-// land, the county lines and the ZIP codes, in miles from Granada Hills (x east,
-// y south), written to src/data/areaMap.js and src/data/zipMiles.js. Run again
-// if the middle moves (BASE here and SERVICE_BASE in data/areas.js together).
+// land, the county lines, the three counties we work in and the ZIP codes, in
+// miles from the middle of the three counties (x east, y south), written to
+// src/data/areaMap.js and src/data/zips.js. ORIGIN here and in data/areas.js
+// go together.
 // <folder> holds the public sources, downloaded once:
 //   land10.geojson     https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_land.geojson
 //   coast10.geojson    https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_coastline.geojson
 //   ca-counties.geojson https://raw.githubusercontent.com/codeforgermany/click_that_hood/main/public/data/california-counties.geojson
 //   geonames/US.txt    https://download.geonames.org/export/zip/US.zip, unzipped (CC BY 4.0: credited under the map)
 // (Census ZIP centroids were tried first: a coastal ZIP's centre can fall out at
-// the islands, Ventura's 93001 read 74 miles; GeoNames puts each on its town.)
+// the islands; GeoNames puts each on its town and names its county.)
 const fs = require("fs");
 const path = require("path");
 const repo = path.join(__dirname, "..");
 const D = process.argv[2];
-const BASE = [34.2647, -118.5232];
-const KX = 69.172 * Math.cos((BASE[0] * Math.PI) / 180), KY = 69.0;
-const P = ([lng, lat]) => [(lng - BASE[1]) * KX, (BASE[0] - lat) * KY];
-const B = { x0: -150, x1: 150, y0: -100, y1: 100 };
+const ORIGIN = [34.1, -118.445];
+const OURS = ["Los Angeles", "Ventura", "Orange"];
+const NEAR = 15; // miles past the three counties' edge that still get "call us"
+const KX = 69.172 * Math.cos((ORIGIN[0] * Math.PI) / 180), KY = 69.0;
+const P = ([lng, lat]) => [(lng - ORIGIN[1]) * KX, (ORIGIN[0] - lat) * KY];
+const B = { x0: -150, x1: 150, y0: -110, y1: 110 };
 const r1 = (n) => Math.round(n * 10) / 10;
 
 // clip a closed ring to the box (Sutherland–Hodgman)
@@ -52,6 +55,7 @@ function simplify(pts, tol) {
   }
   return pts.filter((_, k) => keep[k]);
 }
+const area = (c) => Math.abs(c.reduce((t, p, i) => { const q = c[(i + 1) % c.length]; return t + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
 const d = (pts, close) => "M" + pts.map((p) => `${r1(p[0])} ${r1(p[1])}`).join("L") + (close ? "Z" : "");
 
 // land
@@ -60,16 +64,14 @@ const rings = [];
 for (const f of land.features) {
   const polys = f.geometry.type === "MultiPolygon" ? f.geometry.coordinates : [f.geometry.coordinates];
   for (const poly of polys) for (const ring of poly) {
-    if (!ring.some(([lng, lat]) => lng > -121.5 && lng < -115.5 && lat > 32.6 && lat < 36)) continue;
-    const open = ring.slice(0, -1);
-    const c = clip(open.map(P));
-    const area = Math.abs(c.reduce((t, p, i) => { const q = c[(i + 1) % c.length]; return t + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
-    if (c.length > 2 && area > 0.5) rings.push(simplify(c, 0.12));
+    if (!ring.some(([lng, lat]) => lng > -121.5 && lng < -115.5 && lat > 32.4 && lat < 36)) continue;
+    const c = clip(ring.slice(0, -1).map(P));
+    if (c.length > 2 && area(c) > 0.5) rings.push(simplify(c, 0.12));
   }
 }
 const landD = rings.map((r) => d(r, true)).join("");
 
-// coastline segments (for telling coast from county lines)
+// coastline points (for telling coast from county lines)
 const coast = JSON.parse(fs.readFileSync(path.join(D, "coast10.geojson"), "utf8"));
 const cpts = [];
 for (const f of coast.features) {
@@ -80,7 +82,7 @@ const nearCoast = (p, r) => cpts.some((q) => Math.abs(q[0] - p[0]) < r && Math.a
 
 // county lines: every county outline's segments, less those along the coast
 const counties = JSON.parse(fs.readFileSync(path.join(D, "ca-counties.geojson"), "utf8"));
-const NAMES = ["Los Angeles", "Ventura", "Orange", "Kern", "San Bernardino", "Riverside", "Santa Barbara", "San Diego"];
+const NAMES = [...OURS, "Kern", "San Bernardino", "Riverside", "Santa Barbara", "San Diego"];
 const segs = new Map();
 const kept = [];
 const segDist = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1]; const L2 = dx * dx + dy * dy || 1e-9; const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2)); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
@@ -104,31 +106,93 @@ for (const f of counties.features) {
   }
 }
 // join segments into chains
-const chains = [];
-const left = new Map([...segs.values()].map((s, i) => [i, s]));
 const key = (p) => `${r1(p[0])},${r1(p[1])}`;
-while (left.size) {
-  const [i, s] = left.entries().next().value; left.delete(i);
-  const chain = [s[0], s[1]];
-  let grew = true;
-  while (grew) {
-    grew = false;
-    for (const [j, t] of left) {
-      const e = key(chain[chain.length - 1]), h = key(chain[0]);
-      if (key(t[0]) === e) { chain.push(t[1]); } else if (key(t[1]) === e) { chain.push(t[0]); }
-      else if (key(t[1]) === h) { chain.unshift(t[0]); } else if (key(t[0]) === h) { chain.unshift(t[1]); }
-      else continue;
-      left.delete(j); grew = true;
+function chainUp(list) {
+  const chains = [];
+  const left = new Map(list.map((s, i) => [i, s]));
+  while (left.size) {
+    const [i, s] = left.entries().next().value; left.delete(i);
+    const chain = [s[0], s[1]];
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (const [j, t] of left) {
+        const e = key(chain[chain.length - 1]), h = key(chain[0]);
+        if (key(t[0]) === e) { chain.push(t[1]); } else if (key(t[1]) === e) { chain.push(t[0]); }
+        else if (key(t[1]) === h) { chain.unshift(t[0]); } else if (key(t[0]) === h) { chain.unshift(t[1]); }
+        else continue;
+        left.delete(j); grew = true;
+      }
     }
+    chains.push(simplify(chain, 0.15));
   }
-  chains.push(simplify(chain, 0.15));
+  return chains;
 }
+const chains = chainUp([...segs.values()]);
 const bordersD = chains.map((c) => d(c, false)).join("");
 
-// California ZIPs within 150 miles: where GeoNames puts each (its town),
-// and the town's name
+// the three counties: each outline whole (its islands too, not the harbor
+// slivers), and their extent without the far islands (San Clemente, San
+// Nicolas), which the map leaves out
+const ours = [];
+const edge = []; // the three counties' outline segments, for "how far past"
+const taken = new Set();
+const ext = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
+for (const name of OURS) {
+  const f = counties.features.find((c) => c.properties.name === name);
+  const polys = f.geometry.type === "MultiPolygon" ? f.geometry.coordinates : [f.geometry.coordinates];
+  const parts = [];
+  for (const poly of polys) {
+    const ring = poly[0].slice(0, -1).map(P);
+    if (area(ring) < 4) continue;
+    for (let i = 0; i < ring.length; i++) edge.push([ring[i], ring[(i + 1) % ring.length]]);
+    // the far islands (San Clemente, San Nicolas) are drawn, not framed
+    if (!ring.some((p) => p[1] > 70 || p[0] < -61))
+      for (const [x, y] of ring) { ext.x0 = Math.min(ext.x0, x); ext.x1 = Math.max(ext.x1, x); ext.y0 = Math.min(ext.y0, y); ext.y1 = Math.max(ext.y1, y); }
+    parts.push(d(ring, true)); // coarse already: kept whole
+  }
+  // its land borders (not the coast), each once: a border two of ours
+  // share goes with the first named
+  const mine = [];
+  for (const poly of polys) {
+    const ring = poly[0].map(P);
+    if (area(ring) < 4) continue;
+    for (let i = 1; i < ring.length; i++) {
+      const a = ring[i - 1], b = ring[i];
+      const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      if (nearCoast(mid, 1.6) && (nearCoast(a, 2.2) || nearCoast(b, 2.2))) continue;
+      const k = [a, b].map(key).sort().join("|");
+      if (taken.has(k)) continue;
+      taken.add(k);
+      mine.push([a, b]);
+    }
+  }
+  ours.push({ name, d: parts.join(""), borders: chainUp(mine).filter((c) => c.reduce((t, q, i) => t + (i ? Math.hypot(q[0] - c[i - 1][0], q[1] - c[i - 1][1]) : 0), 0) > 8).map((c) => d(c, false)) });
+}
+for (const k of Object.keys(ext)) ext[k] = r1(ext[k]);
+
+// point in the three counties' polygons (for the ZIPs GeoNames leaves without a county)
+const polysOf = (name) => {
+  const f = counties.features.find((c) => c.properties.name === name);
+  return (f.geometry.type === "MultiPolygon" ? f.geometry.coordinates : [f.geometry.coordinates]).map((p) => p[0].map(P));
+};
+const inside = (p, ring) => {
+  let ins = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if (yi > p[1] !== yj > p[1] && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) ins = !ins;
+  }
+  return ins;
+};
+const OUR_POLYS = OURS.map(polysOf);
+
+// California ZIPs within 150 miles: where GeoNames puts each (its town), the
+// town, its county, and for one outside the three whether it's within NEAR
+// miles of them
 const zips = {};
 const towns = [];
+const zcounties = [...OURS];
+const tally = { in: 0, near: 0, out: 0 };
 for (const line of fs.readFileSync(path.join(D, "geonames/US.txt"), "utf8").split(/\r?\n/)) {
   const c = line.split("\t");
   if (c[4] !== "CA") continue;
@@ -136,17 +200,27 @@ for (const line of fs.readFileSync(path.join(D, "geonames/US.txt"), "utf8").spli
   if (Math.hypot(...p) > 150) continue;
   let t = towns.indexOf(c[2]);
   if (t < 0) t = towns.push(c[2]) - 1;
-  zips[c[1]] = [r1(p[0]), r1(p[1]), t];
+  let county = c[5].replace(/ County$/, "").trim();
+  if (!county) county = OURS[OUR_POLYS.findIndex((ps) => ps.some((r) => inside(p, r)))] ?? "";
+  let k = zcounties.indexOf(county);
+  if (k < 0) k = zcounties.push(county) - 1;
+  const row = [r1(p[0]), r1(p[1]), t, k];
+  if (k >= OURS.length) {
+    const far = Math.min(...edge.map(([a, b]) => segDist(p, a, b)));
+    if (far <= NEAR) row.push(1);
+    tally[far <= NEAR ? "near" : "out"]++;
+  } else tally.in++;
+  zips[c[1]] = row;
 }
 const head = (what) => `// ${what},
-// in miles from Granada Hills (x east, y south; data/areas.js toMiles).
-// Written by scripts/area-map.cjs from public map data (Natural Earth's 10m
-// land, click_that_hood's California counties, GeoNames' ZIP codes); not
-// edited by hand.\n`;
+// in miles from the middle of the three counties (x east, y south;
+// data/areas.js toMiles). Written by scripts/area-map.cjs from public map data
+// (Natural Earth's 10m land, click_that_hood's California counties, GeoNames'
+// ZIP codes); not edited by hand.\n`;
 fs.writeFileSync(path.join(repo, "src/data/areaMap.js"),
   head("The areas map's ground (Home/Areas)") +
-  `export const MAP_BOX = ${JSON.stringify(B)};\n\nexport const LAND = ${JSON.stringify(landD)};\n\nexport const COUNTY_LINES = ${JSON.stringify(bordersD)};\n`);
-fs.writeFileSync(path.join(repo, "src/data/zipMiles.js"),
-  head("Where each California ZIP within 150 miles sits (its town, GeoNames, CC BY 4.0)") +
-  `export const ZIP_TOWNS = ${JSON.stringify(towns)};\n\n// zip: [x, y, its town in ZIP_TOWNS]\nexport const ZIP_MILES = ${JSON.stringify(zips)};\n`);
-console.log("land", rings.length, landD.length, "borders", chains.length, bordersD.length, "zips", Object.keys(zips).length);
+  `export const MAP_BOX = ${JSON.stringify(B)};\n\n// the three counties without the far islands\nexport const COUNTIES_BOX = ${JSON.stringify(ext)};\n\nexport const LAND = ${JSON.stringify(landD)};\n\nexport const COUNTY_LINES = ${JSON.stringify(bordersD)};\n\n// the counties we work in, their outlines\nexport const OUR_COUNTIES = ${JSON.stringify(ours, null, 1)};\n`);
+fs.writeFileSync(path.join(repo, "src/data/zips.js"),
+  head("Where each California ZIP within 150 miles sits (its town and county, GeoNames, CC BY 4.0)") +
+  `export const ZIP_TOWNS = ${JSON.stringify(towns)};\n\n// the first three are the counties we work in\nexport const ZIP_COUNTIES = ${JSON.stringify(zcounties)};\n\n// zip: [x, y, its town in ZIP_TOWNS, its county in ZIP_COUNTIES, 1 when outside\n// the three but within ${NEAR} miles of them]\nexport const ZIPS = ${JSON.stringify(zips)};\n`);
+console.log("land", rings.length, landD.length, "borders", chains.length, bordersD.length, "ours", ours.map((o) => o.d.length), "ext", ext, "zips", Object.keys(zips).length, tally, "counties", zcounties.length);

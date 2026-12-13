@@ -8,7 +8,6 @@ import Logo from "@/components/UI/Logo";
 import PillButton from "@/components/UI/PillButton";
 import { EDGE, WRAP } from "@/components/UI/wrap";
 import { useStartDialog } from "@/context/StartContext";
-import { SERVICE_BASE } from "@/data/areas";
 import { BUSINESS, phoneDisplay, phoneHref, smsHref } from "@/data/business";
 import { ROOMS } from "@/data/start";
 
@@ -72,7 +71,7 @@ export default function Footer() {
   }, []);
 
   const strip = [
-    { label: "Based in", value: `${SERVICE_BASE.name}, Los Angeles` },
+    { label: "Our shop", value: "Los Angeles" },
     { label: "We work in", value: "Los Angeles, Ventura and Orange counties", href: "/#areas", name: "Where we work" },
     BUSINESS.yearsExperience && { label: "In the trade", value: `${BUSINESS.yearsExperience} years` },
     { label: "Site", value: "Built by Arman Manukyan" },

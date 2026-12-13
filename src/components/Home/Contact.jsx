@@ -7,7 +7,7 @@ import StartSteps from "@/components/Start/StartSteps";
 import { useStart } from "@/components/Start/useStart";
 import Logo from "@/components/UI/Logo";
 import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
-import { SERVICE_BASE } from "@/data/areas";
+import { COUNTIES_TEXT } from "@/data/areas";
 import { phoneDisplay, phoneHref, smsHref } from "@/data/business";
 
 // Getting in touch, on the homepage (12-12; the user, point 8: "take design
@@ -45,7 +45,7 @@ export default function Contact() {
   const lines = [
     phoneHref() && { href: phoneHref(), Icon: HiOutlinePhone, label: "Call us", value: phoneDisplay() },
     smsHref() && { href: smsHref(), Icon: HiOutlineChatBubbleOvalLeft, label: "Text us", value: "Photos and plans welcome" },
-    { href: "#areas-title", Icon: HiOutlineMapPin, label: "Where we work", value: `${SERVICE_BASE.miles} miles around ${SERVICE_BASE.name}` },
+    { href: "#areas-title", Icon: HiOutlineMapPin, label: "Where we work", value: COUNTIES_TEXT.replace(" and ", " & ") },
   ].filter(Boolean);
 
   return (
