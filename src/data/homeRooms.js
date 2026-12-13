@@ -4,7 +4,9 @@
 // sent through Dropbox (IMG_7656, IMG_1016): sRGB, 2000px, no location data
 // (the scratchpad's home/convert.cjs). Home offices and media walls wait for
 // a photo of his that shows only the work (the desk photos show the client's
-// family pictures). `room`: the Start dialog's room it opens with. The titles
+// family pictures). `room`: the Start dialog's room it opens with (and the
+// Projects page's filter). `text` and `includes`: our words, to check with
+// him. The titles
 // are what people search for ("kitchen cabinets los angeles", "custom
 // closets los angeles"…). `focus`: where the photo is cropped round, on a
 // computer and on a phone.
@@ -19,6 +21,8 @@ export const HOME_ROOMS = [
     room: "kitchen",
     title: "Kitchen cabinets",
     line: "Cabinets, islands and pantries",
+    text: "Base, wall and tall cabinets drawn around your appliances and built to your walls, in slab, Shaker or handleless doors.",
+    includes: ["Islands and peninsulas", "Pantries and appliance walls", "Wall cabinets up to the ceiling"],
     photo: {
       src: "/images/projects/light-oak-kitchen/1.jpg",
       w: 2000,
@@ -41,6 +45,8 @@ export const HOME_ROOMS = [
     room: "closet",
     title: "Closets & wardrobes",
     line: "Walk-ins, reach-ins and wardrobe walls",
+    text: "Walk-ins, reach-ins and wardrobe walls, fitted to what you hang, fold and keep.",
+    includes: ["Glass doors with lighting", "Drawers and shoe shelves", "Islands for walk-in closets"],
     photo: {
       src: "/images/projects/lit-glass-closet/1.jpg",
       w: 1500,
@@ -60,6 +66,8 @@ export const HOME_ROOMS = [
     room: "vanity",
     title: "Bathroom vanities",
     line: "Floating or standing, with storage",
+    text: "Floating or standing vanities, single or double, with the storage your bathroom has room for.",
+    includes: ["Double vanities", "Linen towers", "Makeup desks"],
     photo: {
       src: "/images/projects/oak-vanity/1.jpg",
       w: 1500,
@@ -83,6 +91,8 @@ export const HOME_ROOMS = [
     room: "laundry",
     title: "Laundry rooms",
     line: "Storage over and around the machines",
+    text: "Cabinets over and around the machines, up to the ceiling, so every shelf gets used.",
+    includes: ["Cabinets over the washer and dryer", "Tall broom and supply cabinets", "Folding counters"],
     photo: {
       src: "/images/rooms/laundry.jpg",
       w: 1500,
@@ -101,6 +111,8 @@ export const HOME_ROOMS = [
     room: "media",
     title: "Bars & media walls",
     line: "Consoles, shelves and wine storage",
+    text: "TV walls, consoles and home bars, with the shelves and wine storage built in.",
+    includes: ["Wine racks", "Floating shelves", "Fluted and slatted panels"],
     photo: {
       src: "/images/rooms/bar-wall.jpg",
       w: 2000,
