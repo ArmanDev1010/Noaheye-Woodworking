@@ -1261,71 +1261,12 @@ details.faq summary::-webkit-details-marker {
   }
 }
 
-/* The rooms (Home/Rooms): side by side, one open (data-open) taking the
-   room the others leave (flex-grow), the others strips of --cw with their
-   names. An open panel's drawing (data-draw, set by script; without it, as
-   done): the first time (wait → go → done) its cabinets draw themselves in
-   oak on the dark, left to right (--i), the photo comes through under a
-   veil at 1.05s, the lines turn white over it, then the veil and the lines
-   go together by 3.3s; opened again (wait-re → re → done) the same over the
-   photo, darkened as it was while closed. */
-.room-panel {
-  flex: 0 0 var(--cw);
-  transition: flex-grow 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.room-panel[data-open] {
-  flex-grow: 1;
-}
-.room-panel .room-shade {
-  opacity: 0.5;
-  transition: opacity 0.6s ease;
-}
-.room-panel[data-open] .room-shade {
-  opacity: 0;
-}
-.room-panel .room-foot {
-  opacity: 0;
-  transition: opacity 0.4s ease;
-}
-.room-panel[data-open] .room-foot {
-  opacity: 1;
-  transition: opacity 0.6s ease 0.2s;
-}
-.room-panel .room-name {
-  opacity: 1;
-  transition: opacity 0.35s ease 0.3s;
-}
-.room-panel[data-open] .room-name {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s ease;
-}
-.room-panel .room-words {
-  opacity: 0;
-  translate: 0 12px;
-  transition:
-    opacity 0.15s ease,
-    translate 0.15s ease;
-}
-.room-panel[data-open] .room-words {
-  opacity: 1;
-  translate: 0 0;
-  transition:
-    opacity 0.5s ease 0.45s,
-    translate 0.7s var(--ease-out-soft) 0.45s;
-}
-.room-panel[data-draw="wait"] .room-words {
-  opacity: 0;
-}
-.room-panel[data-open][data-draw="go"] .room-words {
-  transition-delay: 1.25s;
-}
-@media (hover: hover) and (pointer: fine) {
-  .room-panel:not([data-open]):hover .room-shade {
-    opacity: 0.3;
-    transition-duration: 0.3s;
-  }
-}
+/* The rooms (Home/Rooms): a card's play, once it's a third in view
+   (data-draw: wait → go → done, set by script; without it, as done). Its
+   cabinets draw themselves in oak on the dark, left to right (--i), the
+   photo comes through under a veil at 1.05s, the lines turn white over it,
+   then the veil and the lines go together by 3.3s. Pointed at or reached
+   with the keyboard, the drawing comes back over the photo. */
 .room-lines {
   opacity: 0;
   stroke: #fff;
@@ -1358,21 +1299,24 @@ details.faq summary::-webkit-details-marker {
 .room-card[data-draw="go"] .room-lines path {
   animation: room-draw 0.55s cubic-bezier(0.45, 0, 0.2, 1) calc(0.15s + var(--i) * 1.05s) both;
 }
-.room-card[data-draw="wait-re"] .room-veil {
-  opacity: 0.55;
-  transition: none;
+@media (hover: hover) and (pointer: fine) {
+  .room-card:not([data-draw="wait"], [data-draw="go"]):hover .room-lines {
+    opacity: 0.95;
+    transition-duration: 0.25s;
+  }
+  .room-card:not([data-draw="wait"], [data-draw="go"]):hover .room-veil {
+    opacity: 0.5;
+    transition-duration: 0.35s;
+  }
+  .room-card:not([data-draw="wait"], [data-draw="go"]):hover .room-lines path {
+    animation: room-draw 0.5s cubic-bezier(0.45, 0, 0.2, 1) calc(var(--i) * 0.35s) both;
+  }
 }
-.room-card[data-draw="wait-re"] .room-lines path {
-  stroke-dashoffset: 1;
+.room-card:not([data-draw="wait"], [data-draw="go"]):has(:focus-visible) .room-lines {
+  opacity: 0.95;
 }
-.room-card[data-draw="re"] .room-veil {
-  animation: room-veil 3.2s linear both;
-}
-.room-card[data-draw="re"] .room-lines {
-  animation: room-lines 3.2s linear both;
-}
-.room-card[data-draw="re"] .room-lines path {
-  animation: room-draw 0.5s cubic-bezier(0.45, 0, 0.2, 1) calc(0.3s + var(--i) * 0.8s) both;
+.room-card:not([data-draw="wait"], [data-draw="go"]):has(:focus-visible) .room-veil {
+  opacity: 0.5;
 }
 @keyframes room-photo {
   from {
@@ -1451,22 +1395,15 @@ details.faq summary::-webkit-details-marker {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .room-panel,
-  .room-panel :is(.room-shade, .room-foot, .room-name, .room-words) {
-    transition-duration: 0.01s !important;
-    transition-delay: 0s !important;
-  }
-  .room-card:is([data-draw="go"], [data-draw="re"]) .room-lines path {
+  .room-card[data-draw="go"] .room-lines path,
+  .room-card:not([data-draw="wait"], [data-draw="go"]):hover .room-lines path {
     animation: none;
   }
-  .room-card:is([data-draw="wait"], [data-draw="wait-re"]) .room-lines path {
+  .room-card[data-draw="wait"] .room-lines path {
     stroke-dashoffset: 0;
   }
   .room-card[data-draw="go"] .room-lines {
     animation: room-lines-calm 3.4s linear both;
-  }
-  .room-card[data-draw="re"] .room-lines {
-    animation: room-lines-calm 3.2s linear both;
   }
   .room-card[data-draw="go"] .room-photo {
     animation: room-fade 1.4s ease-out 1.05s both;

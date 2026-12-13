@@ -1,115 +1,86 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { HiArrowRight, HiPlus } from "react-icons/hi2";
-import PillButton from "@/components/UI/PillButton";
+import { useEffect, useMemo, useRef } from "react";
+import { HiArrowUpRight } from "react-icons/hi2";
 import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
 import { useStartDialog } from "@/context/StartContext";
 import { roomOf } from "@/data/start";
-import { SERVICES } from "@/lib/projects/fields";
 
-// The first play's length and a reopening's (globals.css, .room-card)
+// Where each card sits: from 1080px two rows that fit on one screen, the
+// kitchen wide beside the closet, then three of a size; on a tablet the
+// kitchen across both columns, the others two by two; on a phone one after
+// another.
+const PLACES = [
+  { cls: "700:col-span-2 1080:col-span-7", sizes: "(min-width: 1080px) 58vw, 100vw" },
+  { cls: "1080:col-span-5", sizes: "(min-width: 1080px) 42vw, (min-width: 700px) 50vw, 100vw" },
+  { cls: "1080:col-span-4", sizes: "(min-width: 1080px) 33vw, (min-width: 700px) 50vw, 100vw" },
+  { cls: "1080:col-span-4", sizes: "(min-width: 1080px) 33vw, (min-width: 700px) 50vw, 100vw" },
+  { cls: "1080:col-span-4", sizes: "(min-width: 1080px) 33vw, (min-width: 700px) 50vw, 100vw" },
+];
+
+// The play's length (globals.css, .room-card) and the wait between cards
+// that come into view together
 const PLAY_MS = 3500;
-const REPLAY_MS = 3300;
-// how long the pointer rests on a closed room before it opens
-const INTENT_MS = 110;
+const STAGGER_MS = 170;
 
-// What we build, under the hero. 12-13 (the user's third word on it: the grid
-// was "to much alike the projects section… be creative"): the rooms side by
-// side as tall panels of his photos, one open at a time, the others narrow
-// strips with their names; pointing at a strip (or tapping, or reaching it
-// with the keyboard) opens it, the others giving it room, and its cabinets
-// draw themselves over the photo again, as a shop drawing (traced on his
-// photo: data/homeRooms.js), then go. Its words come in once it's open: what
-// we build there, "Plan my …" (the Start dialog with the room) and his
-// projects of that room when he has some. On a phone the strips are stacked
-// and open downward. The first time the row is a third in view the open
-// room plays from the dark: its lines first, then the photo through them.
-// The photo inside a panel is as wide as an open one and centred on it, so
-// opening uncovers it instead of scaling it. Reduce Motion: the panels
-// change at once and the drawing fades in place.
+// What we build, under the hero. The 12-12 layout (the user, 12-13: "I would
+// like the structure of the previous one… something creative with the
+// animation"): every room at once, his photo of each, the kitchen wide beside
+// the closet, then three of a size; the whole card opens the Start dialog with
+// its room picked, as the navbar's Services panel does. What's new is how a
+// card comes in, the hero's idea in two dimensions: once a card is a third in
+// view, its own cabinets draw themselves on the dark in fine oak lines, left
+// to right like a plotter's pen (traced on his photo: data/homeRooms.js), then
+// the photo comes through under them, the lines turning white over it a
+// moment before they go, so the drawing lands on the cabinets it drew.
+// Pointed at with a mouse (or reached with the keyboard), the drawing comes
+// back over the photo. The small oblique drawings of the 12-12 version are
+// gone ("the drawn structures dont look that great"). Reduce Motion: the
+// lines and the photo fade in place, nothing is drawn or moves.
 export default function Rooms({ rooms }) {
   const { openStart } = useStartDialog();
-  const row = useRef(null);
-  const panels = useRef([]);
-  const timers = useRef({});
-  const intent = useRef(0);
-  const seen = useRef(false);
-  const [open, setOpen] = useState(0);
+  const list = useRef(null);
 
-  // the open panel's width (and a phone's open height) for the photos inside
+  // each card plays once, the first time a third of it is in view; one
+  // already on the screen when the page opens stays as it is
   useEffect(() => {
-    const el = row.current;
-    if (!el) return;
-    const fit = () => {
-      const cs = getComputedStyle(el);
-      const closed = parseFloat(cs.getPropertyValue("--cw")) || 0;
-      const gap = parseFloat(cs.columnGap) || 0;
-      el.style.setProperty("--ow", `${Math.max(0, el.clientWidth - (rooms.length - 1) * (closed + gap)).toFixed(1)}px`);
-    };
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [rooms.length]);
-
-  // a panel's drawing: from the dark the first time, over the photo after
-  const play = useCallback((i, first = false) => {
-    const el = panels.current[i];
-    if (!el) return;
-    clearTimeout(timers.current[i]);
-    el.dataset.draw = first ? "go" : "wait-re";
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        if (!first) el.dataset.draw = "re";
-        timers.current[i] = setTimeout(() => (el.dataset.draw = "done"), first ? PLAY_MS : REPLAY_MS);
-      }),
-    );
-  }, []);
-
-  // the first play, when a third of the row is in view (one already on the
-  // screen when the page opens stays as it is)
-  useEffect(() => {
-    const el = row.current;
-    const first = panels.current[0];
-    if (!el || !first) return;
-    const r = el.getBoundingClientRect();
-    if (r.top < window.innerHeight && r.bottom > 0) {
-      seen.current = true;
-      return;
-    }
-    first.dataset.draw = "wait";
+    const ul = list.current;
+    if (!ul) return;
+    const cards = [...ul.querySelectorAll(".room-card")];
+    const timers = [];
     const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        io.disconnect();
-        seen.current = true;
-        play(0, true);
+      (entries) => {
+        entries
+          .filter((e) => e.isIntersecting)
+          .map((e) => e.target)
+          .sort((a, b) => cards.indexOf(a) - cards.indexOf(b))
+          .forEach((card, k) => {
+            io.unobserve(card);
+            timers.push(
+              setTimeout(() => {
+                card.dataset.draw = "go";
+                timers.push(setTimeout(() => (card.dataset.draw = "done"), PLAY_MS));
+              }, k * STAGGER_MS),
+            );
+          });
       },
       { threshold: 0.35 },
     );
-    io.observe(el);
-    const all = timers.current;
+    cards.forEach((card) => {
+      const r = card.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) {
+        card.dataset.draw = "done";
+        return;
+      }
+      card.dataset.draw = "wait";
+      io.observe(card);
+    });
     return () => {
       io.disconnect();
-      Object.values(all).forEach(clearTimeout);
+      timers.forEach(clearTimeout);
     };
-  }, [play]);
-
-  const choose = (i) => {
-    clearTimeout(intent.current);
-    if (i === open) return;
-    setOpen(i);
-    if (seen.current) play(i);
-    else {
-      // opened before the row's first play: no play from the dark for it
-      seen.current = true;
-      panels.current[0].dataset.draw = "done";
-      play(i);
-    }
-  };
+  }, []);
 
   return (
     <section className="bg-paper" aria-labelledby="rooms-title">
@@ -128,99 +99,54 @@ export default function Rooms({ rooms }) {
           </div>
 
           <ul
-            ref={row}
-            className="rooms-row mt-10 flex flex-col gap-2.5 [--cw:76px] [--oh:clamp(430px,120vw,520px)] h-[calc(var(--oh)+4*(var(--cw)+10px))] 550:[--oh:540px] 700:mt-14 700:h-[clamp(460px,calc(64*var(--svh)),600px)] 700:flex-row 700:[--cw:76px] 1080:[--cw:92px] 1440:mt-16 1440:[--cw:104px]"
+            ref={list}
+            className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-3 550:gap-4 700:mt-14 700:grid-cols-[repeat(2,minmax(0,1fr))] 1080:grid-cols-[repeat(12,minmax(0,1fr))] 1080:auto-rows-[minmax(clamp(300px,calc(38*var(--vh)),380px),auto)] 1440:mt-16"
           >
             {rooms.map((r, i) => {
-              const on = i === open;
               const noun = roomOf(r.room)?.noun ?? "project";
-              const service = SERVICES.find((x) => x.slug === r.room);
               return (
-                <li
-                  key={r.room}
-                  ref={(el) => (panels.current[i] = el)}
-                  data-open={on ? "" : undefined}
-                  onPointerEnter={(e) => {
-                    if (e.pointerType !== "mouse" || on) return;
-                    clearTimeout(intent.current);
-                    intent.current = setTimeout(() => choose(i), INTENT_MS);
-                  }}
-                  onPointerLeave={() => clearTimeout(intent.current)}
-                  className={`room-card room-panel group relative min-h-0 min-w-0 overflow-hidden rounded-[22px] bg-[#100c09] text-cream [transform:translateZ(0)]`}
-                >
-                  {/* his photo and its drawing, as wide (on a phone, as tall) as an open panel, centred on this one */}
-                  <span className="pointer-events-none absolute left-1/2 top-1/2 block h-[var(--oh)] w-full -translate-x-1/2 -translate-y-1/2 700:h-full 700:w-[var(--ow,100%)]">
-                    <Image
-                      src={r.photo.src}
-                      alt={r.photo.alt}
-                      fill
-                      sizes="(min-width: 700px) 70vw, 100vw"
-                      className="room-photo object-cover [object-position:var(--fp)] 700:[object-position:var(--f)]"
-                      style={{ "--f": r.photo.focus ?? "50% 50%", "--fp": r.photo.phone ?? r.photo.focus ?? "50% 50%" }}
+                <li key={r.room} className={`min-w-0 ${PLACES[i]?.cls ?? "1080:col-span-4"}`}>
+                  <div className="room-card group relative flex h-full min-h-[400px] flex-col justify-end overflow-hidden rounded-[22px] bg-[#100c09] p-4 text-cream [transform:translateZ(0)] 550:p-5 700:min-h-[380px] 1080:min-h-0 1440:p-6">
+                    {/* the photo and its drawing, zooming together when pointed at */}
+                    <span className="pointer-events-none absolute inset-0 block transition-transform duration-[1400ms] ease-[var(--ease-out-soft)] motion-safe:group-hover:scale-[1.045]">
+                      <Image
+                        src={r.photo.src}
+                        alt={r.photo.alt}
+                        fill
+                        sizes={PLACES[i]?.sizes ?? "(min-width: 1080px) 33vw, 100vw"}
+                        className="room-photo object-cover [object-position:var(--fp)] 700:[object-position:var(--f)]"
+                        style={{ "--f": r.photo.focus ?? "50% 50%", "--fp": r.photo.phone ?? r.photo.focus ?? "50% 50%" }}
+                      />
+                      <span aria-hidden="true" className="room-veil absolute inset-0 block bg-[#100c09]" />
+                      <Drawing photo={r.photo} lines={r.lines} />
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#100c09]/90 via-[#100c09]/20 to-[#100c09]/5"
                     />
-                    <span aria-hidden="true" className="room-veil absolute inset-0 block bg-[#100c09]" />
-                    <Drawing photo={r.photo} lines={r.lines} />
-                  </span>
-                  {/* closed: the photo darker; open: dark only under the words */}
-                  <span aria-hidden="true" className="room-shade pointer-events-none absolute inset-0 bg-[#100c09]" />
-                  <span
-                    aria-hidden="true"
-                    className="room-foot pointer-events-none absolute inset-0 bg-gradient-to-t from-[#100c09]/95 via-[#100c09]/35 to-[#100c09]/0"
-                  />
 
-                  {/* closed: its name, across a phone's strip and up a wide one's */}
-                  <button
-                    type="button"
-                    onClick={() => choose(i)}
-                    onFocus={() => choose(i)}
-                    aria-expanded={on}
-                    aria-controls={`room-${r.room}`}
-                    tabIndex={on ? -1 : 0}
-                    className={`room-name absolute inset-0 z-[2] flex items-center justify-between gap-3 px-5 text-left outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-oak/70 700:flex-col-reverse 700:items-center 700:justify-between 700:px-0 700:py-6 ${on ? "pointer-events-none" : ""}`}
-                  >
-                    <span className="pointer-events-none font-display text-[19px] font-medium leading-none tracking-[-0.01em] 700:[writing-mode:vertical-rl] 700:rotate-180 1080:text-[20px] 1440:text-[22px]">
-                      {r.title}
-                    </span>
-                    <span className="pointer-events-none grid h-9 w-9 shrink-0 place-items-center rounded-full border border-cream/35 text-cream transition-colors duration-300 group-hover:border-oak group-hover:bg-oak group-hover:text-ink 1440:h-10 1440:w-10">
-                      <HiPlus className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                  </button>
+                    {/* the whole card opens the Start dialog with this room */}
+                    <button
+                      type="button"
+                      onClick={() => openStart({ room: r.room })}
+                      aria-haspopup="dialog"
+                      aria-label={`${r.title}: plan my ${noun}`}
+                      className="absolute inset-0 z-[1] rounded-[22px] outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-oak/70"
+                    />
 
-                  {/* open: what we build there; laid out at an open panel's width so it never reflows */}
-                  <div
-                    id={`room-${r.room}`}
-                    inert={!on}
-                    className="room-words absolute bottom-0 left-0 z-[3] w-full p-5 550:p-6 700:w-[var(--ow,100%)] 1080:p-8 1440:p-10"
-                  >
-                    <div className="grid gap-5 1440:grid-cols-[minmax(0,1fr)_auto] 1440:items-end 1440:gap-8">
-                      <div className="min-w-0 max-w-[34em]">
-                        <h3 className="pointer-events-none font-display text-[26px] font-medium leading-[1.08] tracking-[-0.02em] text-cream 700:text-[30px] 1440:text-[36px]">
+                    <div className="pointer-events-none relative z-[2] flex items-end justify-between gap-5">
+                      <div className="min-w-0">
+                        <h3 className="pointer-events-none font-display text-[25px] font-medium leading-[1.1] tracking-[-0.02em] text-cream 1080:text-[22px] 1280:text-[26px] 1600:text-[30px]">
                           {r.title}
                         </h3>
-                        <p className="pointer-events-none mt-2.5 text-pretty text-[15.5px] leading-relaxed text-cream/80 1440:text-[16.5px]">{r.text}</p>
-                        <ul className="pointer-events-none mt-4 flex flex-wrap gap-1.5">
-                          {r.includes.map((t) => (
-                            <li key={t} className="rounded-full border border-cream/20 bg-cream/[0.06] px-3 py-1.5 text-[13px] leading-none text-cream/85 backdrop-blur-sm 1440:text-[13.5px]">
-                              {t}
-                            </li>
-                          ))}
-                        </ul>
+                        <p className="pointer-events-none mt-1.5 text-[15px] leading-relaxed text-cream/75 1440:text-[16px]">{r.line}</p>
                       </div>
-                      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-                        <PillButton size="sm" onClick={() => openStart({ room: r.room })} aria-haspopup="dialog">
-                          Plan my {noun}
-                        </PillButton>
-                        {r.count > 0 && service && (
-                          <Link
-                            href={`/projects?service=${r.room}`}
-                            data-name={service.label}
-                            className="group/see inline-flex items-center gap-2 whitespace-nowrap text-[14.5px] font-medium text-cream underline decoration-oak decoration-2 underline-offset-[6px] outline-none hover:text-oak focus-visible:ring-4 focus-visible:ring-oak/50"
-                          >
-                            See our {service.label.toLowerCase()}
-                            <HiArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/see:translate-x-0.5" aria-hidden="true" />
-                          </Link>
-                        )}
-                      </div>
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none grid h-11 w-11 shrink-0 place-items-center rounded-full bg-oak text-ink transition-[rotate] duration-500 ease-[var(--ease-out-soft)] group-hover:rotate-45 group-has-[:focus-visible]:rotate-45 1440:h-12 1440:w-12"
+                      >
+                        <HiArrowUpRight className="h-5 w-5" />
+                      </span>
                     </div>
                   </div>
                 </li>
