@@ -22,7 +22,7 @@ import { JsonLd, LAUNCHED, buildFaqSchema, buildPageMetadata } from "@/lib/seo";
 // The homepage (12-05): the hero first, alone (the user: "lets only start
 // from Hero section"). The sections under it came 12-11 (Tigran's point 4:
 // "looks empty under the menu… make sure it shows content"): the rooms he
-// builds, with his photos, as a stack of cards (Home/Rooms); his 3D planner, live,
+// builds, his photos drawing themselves in (Home/Rooms); his 3D planner, live,
 // building a kitchen with its estimate (Home/PlannerLive); how a job goes,
 // the Start dialog's kitchen built step by step beside it (Home/Process);
 // his jobs in Vista's grid (Home/OurWork); what clients say (Home/Testimonials,
@@ -126,7 +126,7 @@ export default async function Home() {
   return (
     <>
       <Hero />
-      <Rooms rooms={HOME_ROOMS.map((r) => ({ ...r, count: projects.filter((p) => p.services.includes(r.room)).length }))} />
+      <Rooms rooms={HOME_ROOMS} />
       {demo && <PlannerLive demo={demo} poster={POSTER} />}
       <Process />
       <OurWork jobs={jobs} />

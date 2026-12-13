@@ -1,104 +1,86 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { HiArrowUpRight } from "react-icons/hi2";
-import PillButton from "@/components/UI/PillButton";
 import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
 import { useStartDialog } from "@/context/StartContext";
 import { roomOf } from "@/data/start";
-import { serviceOf } from "@/lib/projects/fields";
 
-// How far back a card sinks for each one lying over it
-const SINK = 0.028;
+// Where each card sits: from 1080px two rows that fit on one screen, the
+// kitchen wide beside the closet, then three of a size; on a tablet the
+// kitchen across both columns, the others two by two; on a phone one after
+// another.
+const PLACES = [
+  { cls: "700:col-span-2 1080:col-span-7", sizes: "(min-width: 1080px) 58vw, 100vw" },
+  { cls: "1080:col-span-5", sizes: "(min-width: 1080px) 42vw, (min-width: 700px) 50vw, 100vw" },
+  { cls: "1080:col-span-4", sizes: "(min-width: 1080px) 33vw, (min-width: 700px) 50vw, 100vw" },
+  { cls: "1080:col-span-4", sizes: "(min-width: 1080px) 33vw, (min-width: 700px) 50vw, 100vw" },
+  { cls: "1080:col-span-4", sizes: "(min-width: 1080px) 33vw, (min-width: 700px) 50vw, 100vw" },
+];
 
-// What we build, under the hero. Third version (12-13, the user: the
-// drawings on the cards "dont look that great… think of something more
-// creative"): the rooms as a stack. Each is a card of its own, his photo
-// large beside what we build in that room, with a button to plan it and, when
-// the Projects page has some, one to see them. Scrolling, each card comes up
-// over the one before and stops a tab lower, so the earlier ones stay as
-// their names along the top, sinking back a little each time one comes over
-// them; at the end the five names stand over the last card like an index,
-// and a name brings its card back to the front. No hovering: every card shows
-// all of itself. The sizes are in globals.css (.rooms-stack): a card fills
-// what the window has under the navbar and the tabs.
+// The play's length (globals.css, .room-card) and the wait between cards
+// that come into view together
+const PLAY_MS = 3500;
+const STAGGER_MS = 170;
+
+// What we build, under the hero. The 12-12 layout (the user, 12-13: "I would
+// like the structure of the previous one… something creative with the
+// animation"): every room at once, his photo of each, the kitchen wide beside
+// the closet, then three of a size; the whole card opens the Start dialog with
+// its room picked, as the navbar's Services panel does. What's new is how a
+// card comes in, the hero's idea in two dimensions: once a card is a third in
+// view, its own cabinets draw themselves on the dark in fine oak lines, left
+// to right like a plotter's pen (traced on his photo: data/homeRooms.js), then
+// the photo comes through under them, the lines turning white over it a
+// moment before they go, so the drawing lands on the cabinets it drew.
+// Pointed at with a mouse (or reached with the keyboard), the drawing comes
+// back over the photo. The small oblique drawings of the 12-12 version are
+// gone ("the drawn structures dont look that great"). Reduce Motion: the
+// lines and the photo fade in place, nothing is drawn or moves.
 export default function Rooms({ rooms }) {
   const { openStart } = useStartDialog();
   const list = useRef(null);
 
-  // the cards sink back as the next ones come over them
+  // each card plays once, the first time a third of it is in view; one
+  // already on the screen when the page opens stays as it is
   useEffect(() => {
-    const ol = list.current;
-    if (!ol) return;
-    const items = [...ol.children];
-    const cards = items.map((li) => li.firstElementChild);
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let stick = [];
-    let height = 1;
-    let raf = 0;
-    const measure = () => {
-      stick = items.map((li) => parseFloat(getComputedStyle(li).top) || 0);
-      height = cards[0]?.offsetHeight || 1;
-    };
-    const frame = () => {
-      raf = 0;
-      if (still.matches) {
-        cards.forEach((c) => (c.style.transform = ""));
+    const ul = list.current;
+    if (!ul) return;
+    const cards = [...ul.querySelectorAll(".room-card")];
+    const timers = [];
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries
+          .filter((e) => e.isIntersecting)
+          .map((e) => e.target)
+          .sort((a, b) => cards.indexOf(a) - cards.indexOf(b))
+          .forEach((card, k) => {
+            io.unobserve(card);
+            timers.push(
+              setTimeout(() => {
+                card.dataset.draw = "go";
+                timers.push(setTimeout(() => (card.dataset.draw = "done"), PLAY_MS));
+              }, k * STAGGER_MS),
+            );
+          });
+      },
+      { threshold: 0.35 },
+    );
+    cards.forEach((card) => {
+      const r = card.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) {
+        card.dataset.draw = "done";
         return;
       }
-      // how far each card has come up to its place: 0 a card's height or more below it, 1 there
-      const come = items.map((li, i) => Math.min(1, Math.max(0, 1 - (li.getBoundingClientRect().top - stick[i]) / height)));
-      let over = 0;
-      for (let i = items.length - 1; i >= 0; i--) {
-        cards[i].style.transform = over ? `scale(${(1 - SINK * over).toFixed(4)})` : "";
-        over += come[i];
-      }
-    };
-    const ask = () => {
-      if (!raf) raf = requestAnimationFrame(frame);
-    };
-    let near = false;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        near = e.isIntersecting;
-        if (near) ask();
-      },
-      { rootMargin: "200px 0px" },
-    );
-    io.observe(ol);
-    const onScroll = () => near && ask();
-    const onResize = () => {
-      measure();
-      ask();
-    };
-    measure();
-    frame();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onResize);
-    still.addEventListener?.("change", ask);
+      card.dataset.draw = "wait";
+      io.observe(card);
+    });
     return () => {
       io.disconnect();
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
-      still.removeEventListener?.("change", ask);
+      timers.forEach(clearTimeout);
     };
   }, []);
-
-  // a name brings its card back to the front: the page goes back to where
-  // that card had just come to its place
-  const front = (i) => {
-    const ol = list.current;
-    const li = ol?.children[i];
-    if (!li) return;
-    const gap = parseFloat(getComputedStyle(ol).getPropertyValue("--gap")) || 0;
-    const card = li.firstElementChild.offsetHeight;
-    const top = ol.getBoundingClientRect().top + window.scrollY + i * (card + gap) - (parseFloat(getComputedStyle(li).top) || 0);
-    if (Math.abs(top - window.scrollY) < 4) return;
-    window.scrollTo({ top, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  };
 
   return (
     <section className="bg-paper" aria-labelledby="rooms-title">
@@ -116,92 +98,120 @@ export default function Rooms({ rooms }) {
             </p>
           </div>
 
-          <ol ref={list} className="rooms-stack mt-10 700:mt-14 1440:mt-16" style={{ "--n": rooms.length }}>
+          <ul
+            ref={list}
+            className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-3 550:gap-4 700:mt-14 700:grid-cols-[repeat(2,minmax(0,1fr))] 1080:grid-cols-[repeat(12,minmax(0,1fr))] 1080:auto-rows-[minmax(clamp(300px,calc(38*var(--vh)),380px),auto)] 1440:mt-16"
+          >
             {rooms.map((r, i) => {
               const noun = roomOf(r.room)?.noun ?? "project";
-              const plural = serviceOf(r.room)?.label.toLowerCase();
-              const plan = () => openStart({ room: r.room });
-              const see = r.count > 0 && plural ? { href: `/projects?service=${r.room}`, label: `See our ${plural}` } : null;
               return (
-                <li key={r.room} style={{ "--i": i }} className="pointer-events-none">
-                  <article
-                    aria-labelledby={`room-${r.room}`}
-                    className="pointer-events-auto relative flex h-[var(--card)] origin-top flex-col overflow-hidden rounded-[22px] bg-bark text-cream shadow-[0_-14px_36px_-22px_rgb(16_12_9/0.75)] will-change-transform 1080:grid 1080:grid-cols-[minmax(360px,37%)_minmax(0,1fr)] 1080:grid-rows-[var(--tab)_minmax(0,1fr)]"
-                  >
-                    {/* the tab: its name, which brings it to the front once others lie over it */}
-                    <h3 id={`room-${r.room}`} className="flex h-[var(--tab)] shrink-0 1080:col-start-1 1080:row-start-1">
-                      <button
-                        type="button"
-                        onClick={() => front(i)}
-                        className="flex h-full w-full min-w-0 items-center border-b border-cream/[0.14] px-5 text-left font-display text-[21px] font-medium tracking-[-0.015em] text-cream outline-none focus-visible:bg-cream/[0.07] 700:px-6 700:text-[24px] 1080:px-7 1440:px-9 1440:text-[28px]"
+                <li key={r.room} className={`min-w-0 ${PLACES[i]?.cls ?? "1080:col-span-4"}`}>
+                  <div className="room-card group relative flex h-full min-h-[400px] flex-col justify-end overflow-hidden rounded-[22px] bg-[#100c09] p-4 text-cream [transform:translateZ(0)] 550:p-5 700:min-h-[380px] 1080:min-h-0 1440:p-6">
+                    {/* the photo and its drawing, zooming together when pointed at */}
+                    <span className="pointer-events-none absolute inset-0 block transition-transform duration-[1400ms] ease-[var(--ease-out-soft)] motion-safe:group-hover:scale-[1.045]">
+                      <Image
+                        src={r.photo.src}
+                        alt={r.photo.alt}
+                        fill
+                        sizes={PLACES[i]?.sizes ?? "(min-width: 1080px) 33vw, 100vw"}
+                        className="room-photo object-cover [object-position:var(--fp)] 700:[object-position:var(--f)]"
+                        style={{ "--f": r.photo.focus ?? "50% 50%", "--fp": r.photo.phone ?? r.photo.focus ?? "50% 50%" }}
+                      />
+                      <span aria-hidden="true" className="room-veil absolute inset-0 block bg-[#100c09]" />
+                      <Drawing photo={r.photo} lines={r.lines} />
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#100c09]/90 via-[#100c09]/20 to-[#100c09]/5"
+                    />
+
+                    {/* the whole card opens the Start dialog with this room */}
+                    <button
+                      type="button"
+                      onClick={() => openStart({ room: r.room })}
+                      aria-haspopup="dialog"
+                      aria-label={`${r.title}: plan my ${noun}`}
+                      className="absolute inset-0 z-[1] rounded-[22px] outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-oak/70"
+                    />
+
+                    <div className="pointer-events-none relative z-[2] flex items-end justify-between gap-5">
+                      <div className="min-w-0">
+                        <h3 className="pointer-events-none font-display text-[25px] font-medium leading-[1.1] tracking-[-0.02em] text-cream 1080:text-[22px] 1280:text-[26px] 1600:text-[30px]">
+                          {r.title}
+                        </h3>
+                        <p className="pointer-events-none mt-1.5 text-[15px] leading-relaxed text-cream/75 1440:text-[16px]">{r.line}</p>
+                      </div>
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none grid h-11 w-11 shrink-0 place-items-center rounded-full bg-oak text-ink transition-[rotate] duration-500 ease-[var(--ease-out-soft)] group-hover:rotate-45 group-has-[:focus-visible]:rotate-45 1440:h-12 1440:w-12"
                       >
-                        <span className="pointer-events-none truncate">{r.title}</span>
-                      </button>
-                    </h3>
-
-                    {/* his photo: opens the questions as the button does; on a phone the
-                        link to the room's projects sits on it, to leave the photo its room */}
-                    <div className="relative min-h-0 flex-1 overflow-hidden 1080:col-start-2 1080:row-span-2 1080:row-start-1">
-                      <button type="button" tabIndex={-1} aria-hidden="true" onClick={plan} className="group/photo absolute inset-0 block overflow-hidden">
-                        <Image
-                          src={r.photo.src}
-                          alt={r.photo.alt}
-                          fill
-                          sizes="(min-width: 1080px) 60vw, 100vw"
-                          className="pointer-events-none object-cover [object-position:var(--fp)] transition-transform duration-[1400ms] ease-[var(--ease-out-soft)] motion-safe:group-hover/photo:scale-[1.03] 1080:[object-position:var(--f)]"
-                          style={{ "--f": r.photo.focus ?? "50% 50%", "--fp": r.photo.phone ?? r.photo.focus ?? "50% 50%" }}
-                        />
-                      </button>
-                      {see && (
-                        <Link
-                          href={see.href}
-                          data-name="Projects"
-                          className="absolute bottom-3 right-3 inline-flex h-10 items-center gap-2 rounded-full bg-[#100c09]/55 pl-4 pr-1 font-display text-[12px] font-semibold uppercase tracking-[0.1em] text-cream outline-none backdrop-blur-md focus-visible:ring-4 focus-visible:ring-oak/45 700:hidden"
-                        >
-                          <span className="pointer-events-none">{see.label}</span>
-                          <span className="pointer-events-none grid h-8 w-8 place-items-center rounded-full bg-cream text-ink">
-                            <HiArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                          </span>
-                        </Link>
-                      )}
+                        <HiArrowUpRight className="h-5 w-5" />
+                      </span>
                     </div>
-
-                    <div className="flex shrink-0 flex-col gap-5 p-5 700:p-6 1080:col-start-1 1080:row-start-2 1080:justify-between 1080:gap-6 1080:px-7 1080:pb-7 1080:pt-6 1440:px-9 1440:pb-9 1440:pt-7">
-                      <div className="pointer-events-none">
-                        <p className="max-w-[34em] text-pretty text-[15.5px] leading-relaxed text-cream/80 700:text-[16.5px] 1440:text-[17.5px]">{r.text}</p>
-                        <ul className="mt-5 grid grid-cols-[repeat(3,minmax(0,1fr))] gap-x-5 text-[14.5px] leading-snug text-cream max-700:hidden 1080:mt-6 1080:grid-cols-[minmax(0,1fr)] 1440:text-[15.5px] [@media(max-height:819px)]:hidden">
-                          {r.includes.map((x) => (
-                            <li key={x} className="border-t border-cream/[0.14] py-2.5 1440:py-3">
-                              {x}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-                        <PillButton look="oak" size="sm" onClick={plan} aria-haspopup="dialog">
-                          Plan my {noun}
-                        </PillButton>
-                        {see && (
-                          <Link
-                            href={see.href}
-                            data-name="Projects"
-                            className="group/see inline-flex items-center gap-2.5 rounded-full font-display text-[12.5px] font-semibold uppercase tracking-[0.1em] text-cream outline-none focus-visible:ring-4 focus-visible:ring-oak/45 max-700:hidden"
-                          >
-                            <span className="pointer-events-none">{see.label}</span>
-                            <span className="pointer-events-none grid h-8 w-8 place-items-center rounded-full border border-cream/35 transition-[rotate,border-color] duration-500 ease-[var(--ease-out-soft)] group-hover/see:rotate-45 group-hover/see:border-cream">
-                              <HiArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                            </span>
-                          </Link>
-                        )}
-                      </div>
-                    </div>
-                  </article>
+                  </div>
                 </li>
               );
             })}
-          </ol>
+          </ul>
         </div>
       </div>
     </section>
+  );
+}
+
+// The photo's cabinets as lines, laid exactly over the photo: the svg takes
+// the size and place the photo is drawn at (object-fit: cover round its
+// object-position, read from the image itself so a phone's crop is followed
+// too), its strokes a steady 1.15px whatever the photo's scale. Each line's
+// turn (--i, 0 to 1) is how far across the photo its middle is.
+function Drawing({ photo, lines }) {
+  const svg = useRef(null);
+  const paths = useMemo(() => {
+    const mids = lines.map((l) => (l[0] + l[2]) / 2);
+    const lo = Math.min(...mids);
+    const span = Math.max(1, Math.max(...mids) - lo);
+    return lines.map((l, k) => ({ d: `M${l[0]} ${l[1]}L${l[2]} ${l[3]}`, i: ((mids[k] - lo) / span).toFixed(3) }));
+  }, [lines]);
+
+  useEffect(() => {
+    const el = svg.current;
+    const box = el?.parentElement;
+    const img = box?.querySelector("img");
+    if (!el || !box || !img) return;
+    const fit = () => {
+      const W = box.clientWidth;
+      const H = box.clientHeight;
+      if (!W || !H) return;
+      const [fx, fy] = getComputedStyle(img)
+        .objectPosition.split(" ")
+        .map((v) => (v.endsWith("%") ? parseFloat(v) / 100 : 0.5));
+      const s = Math.max(W / photo.w, H / photo.h);
+      const dw = photo.w * s;
+      const dh = photo.h * s;
+      el.style.left = `${((W - dw) * (fx ?? 0.5)).toFixed(1)}px`;
+      el.style.top = `${((H - dh) * (fy ?? 0.5)).toFixed(1)}px`;
+      el.style.width = `${dw.toFixed(1)}px`;
+      el.style.height = `${dh.toFixed(1)}px`;
+      el.style.setProperty("--sw", (1.15 / s).toFixed(3));
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [photo]);
+
+  return (
+    <svg
+      ref={svg}
+      aria-hidden="true"
+      viewBox={`0 0 ${photo.w} ${photo.h}`}
+      preserveAspectRatio="none"
+      className="room-lines absolute left-0 top-0 h-full w-full overflow-visible"
+      fill="none"
+    >
+      {paths.map((p, k) => (
+        <path key={k} d={p.d} pathLength="1" style={{ "--i": p.i }} />
+      ))}
+    </svg>
   );
 }

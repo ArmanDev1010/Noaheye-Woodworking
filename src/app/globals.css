@@ -1156,47 +1156,151 @@ details.faq summary::-webkit-details-marker {
   }
 }
 
-/* The rooms' stack (Home/Rooms): each card sticks a tab lower than the one
-   before, so the earlier ones stay as their names over it. A card fills what
-   the window has under the navbar (--st: its foot and 12px) and the tabs.
-   Each item is as tall as its card and the tabs after it, less as much
-   margin, so in place they all end at the same line and leave together. */
-.rooms-stack {
-  --st: 80px;
-  --tab: 52px;
-  --gap: 20px;
-  --card: clamp(340px, calc(100 * var(--svh) - var(--st) - (var(--n) - 1) * var(--tab) - 16px), 620px);
+/* The rooms (Home/Rooms): a card's play, once it's a third in view
+   (data-draw: wait → go → done, set by script; without it, as done). Its
+   cabinets draw themselves in oak on the dark, left to right (--i), the
+   photo comes through under a veil at 1.05s, the lines turn white over it,
+   then the veil and the lines go together by 3.3s. Pointed at or reached
+   with the keyboard, the drawing comes back over the photo. */
+.room-lines {
+  opacity: 0;
+  stroke: #fff;
+  transition: opacity 0.45s ease-out;
 }
-@media (min-width: 700px) {
-  .rooms-stack {
-    --st: 86px;
-    --tab: 60px;
-    --gap: 24px;
+.room-lines path {
+  stroke-width: calc(var(--sw, 2.5) * 1px);
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0;
+}
+.room-veil {
+  opacity: 0;
+  transition: opacity 0.45s ease-out;
+}
+.room-card[data-draw="wait"] .room-photo {
+  opacity: 0;
+}
+.room-card[data-draw="wait"] .room-lines path {
+  stroke-dashoffset: 1;
+}
+.room-card[data-draw="go"] .room-photo {
+  animation: room-photo 1.7s var(--ease-out-soft) 1.05s both;
+}
+.room-card[data-draw="go"] .room-veil {
+  animation: room-veil 3.4s linear both;
+}
+.room-card[data-draw="go"] .room-lines {
+  animation: room-lines 3.4s linear both;
+}
+.room-card[data-draw="go"] .room-lines path {
+  animation: room-draw 0.55s cubic-bezier(0.45, 0, 0.2, 1) calc(0.15s + var(--i) * 1.05s) both;
+}
+@media (hover: hover) and (pointer: fine) {
+  .room-card:not([data-draw="wait"], [data-draw="go"]):hover .room-lines {
+    opacity: 0.95;
+    transition-duration: 0.25s;
+  }
+  .room-card:not([data-draw="wait"], [data-draw="go"]):hover .room-veil {
+    opacity: 0.5;
+    transition-duration: 0.35s;
+  }
+  .room-card:not([data-draw="wait"], [data-draw="go"]):hover .room-lines path {
+    animation: room-draw 0.5s cubic-bezier(0.45, 0, 0.2, 1) calc(var(--i) * 0.35s) both;
   }
 }
-@media (min-width: 1080px) {
-  .rooms-stack {
-    --st: 92px;
-    --tab: 64px;
+.room-card:not([data-draw="wait"], [data-draw="go"]):has(:focus-visible) .room-lines {
+  opacity: 0.95;
+}
+.room-card:not([data-draw="wait"], [data-draw="go"]):has(:focus-visible) .room-veil {
+  opacity: 0.5;
+}
+@keyframes room-photo {
+  from {
+    opacity: 0;
+    scale: 1.05;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
   }
 }
-@media (min-width: 1440px) {
-  .rooms-stack {
-    --tab: 72px;
-    --card: clamp(340px, calc(100 * var(--svh) - var(--st) - (var(--n) - 1) * var(--tab) - 16px), 660px);
+@keyframes room-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }
-@media (max-height: 759px) {
-  .rooms-stack {
-    --tab: 48px;
+@keyframes room-lines {
+  0%,
+  31% {
+    opacity: 1;
+    stroke: var(--color-oak);
+  }
+  50% {
+    stroke: #fff;
+  }
+  68% {
+    opacity: 1;
+  }
+  97%,
+  100% {
+    opacity: 0;
+    stroke: #fff;
   }
 }
-.rooms-stack > li {
-  position: sticky;
-  top: calc(var(--st) + var(--i) * var(--tab));
-  height: calc(var(--card) + (var(--n) - 1 - var(--i)) * var(--tab));
-  margin-bottom: calc(var(--gap) - (var(--n) - 1 - var(--i)) * var(--tab));
+@keyframes room-veil {
+  0%,
+  68% {
+    opacity: 0.55;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
 }
-.rooms-stack > li:last-child {
-  margin-bottom: 0;
+@keyframes room-lines-calm {
+  0% {
+    opacity: 0;
+    stroke: var(--color-oak);
+  }
+  12%,
+  31% {
+    opacity: 1;
+    stroke: var(--color-oak);
+  }
+  50% {
+    stroke: #fff;
+  }
+  68% {
+    opacity: 1;
+  }
+  97%,
+  100% {
+    opacity: 0;
+    stroke: #fff;
+  }
+}
+@keyframes room-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-card[data-draw="go"] .room-lines path,
+  .room-card:not([data-draw="wait"], [data-draw="go"]):hover .room-lines path {
+    animation: none;
+  }
+  .room-card[data-draw="wait"] .room-lines path {
+    stroke-dashoffset: 0;
+  }
+  .room-card[data-draw="go"] .room-lines {
+    animation: room-lines-calm 3.4s linear both;
+  }
+  .room-card[data-draw="go"] .room-photo {
+    animation: room-fade 1.4s ease-out 1.05s both;
+  }
 }
