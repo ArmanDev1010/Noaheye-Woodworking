@@ -120,7 +120,7 @@ export default function Contact() {
           {/* the request: the drawing beside the questions */}
           <div
             ref={card}
-            className="ct-rise grid scroll-mt-24 overflow-clip rounded-[28px] border border-line bg-paper shadow-[0_40px_90px_-50px_rgb(42_33_27/0.45)] [grid-area:card] 1080:h-[660px] 1080:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+            className="ct-rise grid scroll-mt-24 overflow-clip rounded-[28px] border border-line bg-paper [grid-area:card] 1080:h-[660px] 1080:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
           >
             <StartStage flow={flow} compact camera className="h-[200px] border-b border-line 550:h-[260px] 1080:h-full 1080:border-b-0 1080:border-r" />
             <StartSteps flow={flow} page />
