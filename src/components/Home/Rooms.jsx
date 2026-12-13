@@ -169,7 +169,7 @@ export default function Rooms({ rooms }) {
                     <div className="flex shrink-0 flex-col gap-5 p-5 700:p-6 1080:col-start-1 1080:row-start-2 1080:justify-between 1080:gap-6 1080:px-7 1080:pb-7 1080:pt-6 1440:px-9 1440:pb-9 1440:pt-7">
                       <div className="pointer-events-none">
                         <p className="max-w-[34em] text-pretty text-[15.5px] leading-relaxed text-cream/80 700:text-[16.5px] 1440:text-[17.5px]">{r.text}</p>
-                        <ul className="mt-5 grid grid-cols-[repeat(3,minmax(0,1fr))] gap-x-5 text-[14.5px] leading-snug text-cream max-700:hidden 1080:mt-6 1080:grid-cols-[minmax(0,1fr)] 1440:text-[15.5px] short:hidden">
+                        <ul className="mt-5 grid grid-cols-[repeat(3,minmax(0,1fr))] gap-x-5 text-[14.5px] leading-snug text-cream max-700:hidden 1080:mt-6 1080:grid-cols-[minmax(0,1fr)] 1440:text-[15.5px] [@media(max-height:819px)]:hidden">
                           {r.includes.map((x) => (
                             <li key={x} className="border-t border-cream/[0.14] py-2.5 1440:py-3">
                               {x}
