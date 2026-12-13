@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { HiArrowUpRight, HiStar } from "react-icons/hi2";
 import PillButton from "@/components/UI/PillButton";
 import { EDGE, WRAP } from "@/components/UI/wrap";
 import { useStartDialog } from "@/context/StartContext";
+import { CABINET } from "./cabinetDrawing";
 
 // What clients say (12-12, the user: "take heavy inspiration from LeTara or
 // Vista"). Vista's, on the night: the heading at the left with the way to
@@ -17,13 +17,16 @@ import { useStartDialog } from "@/context/StartContext";
 // Sample): the page passes only those it may show (samples only before
 // launch); none, no section. No review markup for search engines.
 // 12-13 (the user: "decrease the padding from top and bottom just a bit",
-// and "some visuals, so it does not look boring"): 80 / 96px, and behind it
-// one of his kitchens at night, the graphite galley with its counters lit,
-// dimmed under the night (darker under the words) and drifting a little as
-// the page scrolls (Reduce Motion: still).
-
-// the photo behind: his, the lights under the cabinets the only light in it
-const BACK = { src: "/images/projects/graphite-galley-kitchen/2.jpg", alt: "" };
+// and "some visuals, so it does not look boring"): 80 / 96px. The visual,
+// later that day (the user: "I did not literally mean picture… some drawing
+// or like something interesting", the footer's color): on the footer's night,
+// a cabinet pulled apart the way a shop drawing shows how one goes together
+// (cabinetDrawing.js), in faint oak lines behind the words and the reviews.
+// The first time it's a third in view its parts draw themselves, far to
+// near, then the dash-dot lines they came out along; as the page scrolls the
+// parts slide a little along those lines, out as the section comes up and
+// in as it goes. Reduce Motion: it fades in and stays still. Without
+// script: drawn.
 
 // On a phone a row's copy is at least this wide, repeating the reviews if
 // need be, so the loop never shows a gap (LeTara's numbers)
@@ -86,26 +89,38 @@ function Run({ reviews, run, time, repeat = 1, compact, hidden, className }) {
 export default function Testimonials({ reviews, links: where = {} }) {
   const { openStart } = useStartDialog();
   const section = useRef(null);
-  const back = useRef(null);
+  const drawing = useRef(null);
 
-  // the photo drifts as the section passes (a fifth of the scroll, slower than the page)
+  // the drawing: drawn the first time a third of the section is in view,
+  // then its parts slide along their lines as the section passes
   useEffect(() => {
     const el = section.current;
-    const img = back.current;
-    if (!el || !img) return;
+    const svg = drawing.current;
+    if (!el || !svg) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const r0 = el.getBoundingClientRect();
+    if (r0.top > window.innerHeight || r0.bottom < 0) svg.dataset.play = "wait";
+    const draw = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        draw.disconnect();
+        if (svg.dataset.play === "wait") svg.dataset.play = "go";
+      },
+      { threshold: 0.33 },
+    );
+    draw.observe(el);
     let raf = 0;
     let near = false;
     const frame = () => {
       raf = 0;
       if (still.matches) {
-        img.style.transform = "";
+        svg.style.setProperty("--x", "0");
         return;
       }
       const r = el.getBoundingClientRect();
       // -1 as it comes in at the foot, 1 as it leaves at the top
       const t = Math.max(-1, Math.min(1, (window.innerHeight / 2 - (r.top + r.height / 2)) / ((window.innerHeight + r.height) / 2)));
-      img.style.transform = `translate3d(0, ${(t * r.height * 0.1).toFixed(1)}px, 0)`;
+      svg.style.setProperty("--x", (0.06 - (t + 1) * 0.11).toFixed(3));
     };
     const ask = () => {
       if (near && !raf) raf = requestAnimationFrame(frame);
@@ -119,6 +134,7 @@ export default function Testimonials({ reviews, links: where = {} }) {
     window.addEventListener("resize", ask);
     return () => {
       io.disconnect();
+      draw.disconnect();
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", ask);
       window.removeEventListener("resize", ask);
@@ -138,14 +154,30 @@ export default function Testimonials({ reviews, links: where = {} }) {
 
   return (
     <section ref={section} className="relative isolate overflow-hidden bg-[#100c09] text-cream" aria-labelledby="reviews-title">
-      {/* his kitchen at night behind it all */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div ref={back} className="absolute inset-x-0 -inset-y-[12%] will-change-transform">
-          <Image src={BACK.src} alt={BACK.alt} fill sizes="100vw" className="object-cover object-[50%_58%] opacity-[0.7]" />
-        </div>
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,#100c09_0%,rgb(16_12_9/0.84)_32%,rgb(16_12_9/0.42)_66%,rgb(16_12_9/0.55)_100%)] max-1080:bg-[linear-gradient(180deg,rgb(16_12_9/0.88)_0%,rgb(16_12_9/0.8)_30%,rgb(16_12_9/0.45)_62%,rgb(16_12_9/0.7)_100%)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,#100c09_0%,transparent_18%,transparent_84%,#100c09_100%)]" />
-      </div>
+      {/* a cabinet pulled apart, behind it all */}
+      <svg
+        ref={drawing}
+        aria-hidden="true"
+        viewBox={CABINET.viewBox}
+        className="tm-cabinet pointer-events-none absolute -z-10 h-auto max-1080:-right-[22%] max-1080:-top-[3%] max-1080:w-[min(118%,640px)] 1080:left-[max(0px,calc(50%-920px))] 1080:top-1/2 1080:h-[118%] 1080:w-auto 1080:-translate-y-1/2"
+        fill="none"
+      >
+        <g className="tm-ways">
+          {CABINET.ways.map((w) => (
+            <path key={w.name} d={w.d} />
+          ))}
+        </g>
+        {CABINET.parts.map((p, k) => (
+          <g key={p.name} className="tm-part" style={{ "--dx": p.dx, "--dy": p.dy }}>
+            <path d={p.d} pathLength="1" style={{ "--k": k }} />
+          </g>
+        ))}
+      </svg>
+      {/* the night a little deeper under the words, so the lines stay behind them */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_34%_42%_at_19%_52%,rgb(16_12_9/0.9)_0%,rgb(16_12_9/0.62)_55%,transparent_100%)] max-1080:bg-[radial-gradient(ellipse_80%_30%_at_30%_16%,rgb(16_12_9/0.9)_0%,rgb(16_12_9/0.6)_55%,transparent_100%)]"
+      />
       <div className={`${EDGE} py-20 700:py-24`}>
         <div className={`${WRAP} grid grid-cols-[minmax(0,1fr)] gap-12 1080:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] 1080:items-center 1080:gap-16`}>
           <div>

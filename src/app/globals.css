@@ -1013,6 +1013,59 @@ html[data-wall] main ::after {
   }
 }
 
+/* The cabinet behind the reviews (Home/Testimonials, cabinetDrawing.js):
+   faint oak lines on the night, each part filled with the night so it hides
+   what's behind it. data-play wait → go (script; without it, drawn): the
+   parts draw themselves far to near (--k), then the dash-dot lines. --x
+   (script, as the page scrolls): the parts slide along their lines. */
+.tm-cabinet {
+  --x: 0;
+  stroke: var(--color-oak);
+  stroke-linejoin: round;
+}
+.tm-cabinet .tm-part path {
+  fill: #100c09;
+  stroke-opacity: 0.24;
+  stroke-width: 1.5;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0;
+}
+.tm-cabinet .tm-part {
+  translate: calc(var(--dx) * var(--x) * 1px) calc(var(--dy) * var(--x) * 1px);
+}
+.tm-cabinet .tm-ways path {
+  stroke-opacity: 0.16;
+  stroke-width: 1.1;
+  stroke-dasharray: 16 6 2.5 6;
+}
+.tm-cabinet[data-play="wait"] .tm-part path {
+  stroke-dashoffset: 1;
+}
+.tm-cabinet[data-play="wait"] .tm-ways {
+  opacity: 0;
+}
+.tm-cabinet[data-play="go"] .tm-part path {
+  animation: room-draw 0.9s cubic-bezier(0.45, 0, 0.2, 1) calc(var(--k) * 0.075s) both;
+}
+.tm-cabinet[data-play="go"] .tm-ways {
+  animation: room-fade 1.2s ease-out 1.5s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-cabinet[data-play="wait"] {
+    opacity: 0;
+  }
+  .tm-cabinet[data-play="wait"] .tm-part path {
+    stroke-dashoffset: 0;
+  }
+  .tm-cabinet[data-play="go"] {
+    animation: room-fade 1.4s ease-out both;
+  }
+  .tm-cabinet[data-play="go"] .tm-part path,
+  .tm-cabinet[data-play="go"] .tm-ways {
+    animation: none;
+  }
+}
+
 /* The homepage's questions (Home/FAQ): one open at a time (details name),
    the answer opening to its height where the browser can animate to auto
    (::details-content and interpolate-size; elsewhere it opens at once). */
