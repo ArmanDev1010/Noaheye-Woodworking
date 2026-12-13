@@ -89,7 +89,7 @@ export default function Contact() {
           <div className="[grid-area:intro]">
             <h2
               id="contact-title"
-              className="ct-rise pointer-events-none max-w-[12em] text-balance font-display text-[34px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[46px] 1440:text-[54px]"
+              className="ct-rise pointer-events-none max-w-[12em] text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1440:text-[48px]"
             >
               Get a free quote for custom cabinets
             </h2>

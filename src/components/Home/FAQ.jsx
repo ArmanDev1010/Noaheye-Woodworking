@@ -32,7 +32,7 @@ export default function FAQ({ faqs }) {
         <div className="1080:sticky 1080:top-28 1080:self-start">
           <h2
             id="faq-title"
-            className="pointer-events-none max-w-[11em] text-balance font-display text-[34px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[46px] 1440:text-[54px]"
+            className="pointer-events-none max-w-[11em] text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1440:text-[48px]"
           >
             Questions about custom cabinets
           </h2>

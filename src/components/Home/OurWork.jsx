@@ -30,7 +30,7 @@ export default function OurWork({ jobs }) {
           <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
             <h2
               id="work-title"
-              className="pointer-events-none max-w-[13em] text-balance 1080:max-w-none 1080:whitespace-nowrap font-display text-[34px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[46px] 1440:text-[54px]"
+              className="pointer-events-none max-w-[13em] text-balance 1080:max-w-none 1080:whitespace-nowrap font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1440:text-[48px]"
             >
               Our projects across Los Angeles
             </h2>

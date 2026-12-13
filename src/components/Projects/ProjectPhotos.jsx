@@ -141,7 +141,7 @@ export function ProjectHero({ title, summary, facts, photos, crumbs }) {
             </nav>
             <h1
               id="project-title"
-              className="mt-3 max-w-[16em] text-balance font-display text-[36px] font-normal leading-[1.04] tracking-[-0.03em] 400:text-[40px] 700:mt-4 700:text-[52px] 1080:text-[60px] 1440:text-[68px]"
+              className="mt-3 max-w-[16em] text-balance font-display text-[33px] font-normal leading-[1.04] tracking-[-0.03em] 400:text-[37px] 700:mt-4 700:text-[48px] 1080:text-[54px] 1440:text-[62px]"
             >
               <span className="hero-mask">
                 <span className="hero-line" style={{ "--d": "550ms" }}>

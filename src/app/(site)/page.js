@@ -28,8 +28,9 @@ import { JsonLd, LAUNCHED, buildFaqSchema, buildPageMetadata } from "@/lib/seo";
 // his jobs in Vista's grid (Home/OurWork); what clients say (Home/Testimonials,
 // samples until his reviews come, only before launch); the request, its
 // questions on the page with the drawing (Home/Contact); where we work, a
-// drawn map of Los Angeles, Ventura and Orange counties and a ZIP check
-// (Home/Areas; after the request since 12-13, the user); the questions people
+// drawn map of Los Angeles, Ventura and Orange counties with a radar going
+// over the places we mean to give pages to (Home/Areas; after the request
+// since 12-13, the user); the questions people
 // ask, for search too (Home/FAQ, with its FAQPage schema); then the site's
 // foot (Footer, in the layout). The Projects
 // pages' band before it isn't here (12-12, the user: "Remove that section

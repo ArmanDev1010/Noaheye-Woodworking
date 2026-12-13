@@ -129,7 +129,7 @@ export default function ProjectsHero({ photos, facts }) {
         <div className={WRAP}>
           <h1
             id="projects-title"
-            className="max-w-[15em] font-display text-[length:min(9vw,36px)] font-medium leading-[1.04] tracking-[-0.03em] [text-shadow:0_2px_28px_rgb(16_12_9/0.55),0_1px_3px_rgb(16_12_9/0.4)] 700:text-[46px] 1080:text-[52px] 1440:text-[62px]"
+            className="max-w-[15em] font-display text-[length:min(8.4vw,33px)] font-medium leading-[1.04] tracking-[-0.03em] [text-shadow:0_2px_28px_rgb(16_12_9/0.55),0_1px_3px_rgb(16_12_9/0.4)] 700:text-[42px] 1080:text-[48px] 1440:text-[56px]"
           >
             <span className="hero-mask">
               <span className="hero-line" style={{ "--d": "650ms" }}>

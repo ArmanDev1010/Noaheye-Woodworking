@@ -90,7 +90,7 @@ export default function Process() {
           <div className="grid grid-cols-[minmax(0,1fr)] 1080:grid-cols-[minmax(0,6.4fr)_minmax(0,5.6fr)] 1080:gap-x-16 1440:gap-x-24">
             <h2
               id="process-title"
-              className="pointer-events-none max-w-[12em] text-balance font-display text-[34px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[46px] 1080:col-start-2 1080:row-start-1 1440:text-[54px]"
+              className="pointer-events-none max-w-[12em] text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1080:col-start-2 1080:row-start-1 1440:text-[48px]"
             >
               From the first call to the install
             </h2>

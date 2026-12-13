@@ -1,8 +1,8 @@
 // The areas map's ground (Home/Areas),
 // in miles from the middle of the three counties (x east, y south;
 // data/areas.js toMiles). Written by scripts/area-map.cjs from public map data
-// (Natural Earth's 10m land, click_that_hood's California counties, GeoNames'
-// ZIP codes); not edited by hand.
+// (Natural Earth's 10m land, click_that_hood's California counties); not
+// edited by hand.
 export const MAP_BOX = {"x0":-150,"x1":150,"y0":-110,"y1":110};
 
 // the three counties without the far islands
