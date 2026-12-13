@@ -20,10 +20,38 @@ import { phoneDisplay, phoneHref, smsHref } from "@/data/business";
 // answered. Its own answers (the dialog keeps its own), straight to the
 // questions; after the thank-you it can start another. On white, the saw
 // faint at the top right.
+//
+// 12-13, the user: "have animation like we have for HB Links". As HB Links'
+// estimate section: each part rises in the first time it's in view (the
+// heading and its line, the ways to reach us one after another, the
+// request), and the drawing is filmed like its blueprint (StartStage
+// `camera`): each answer moves in on what it changed, holds, glides back.
 export default function Contact() {
   const flow = useStart({ idPrefix: "hc" });
   const card = useRef(null);
+  const section = useRef(null);
   const { begin, path } = flow;
+
+  // rise in when in view (`.ct-rise`, globals.css): set on the elements
+  // themselves, so without script they're simply there
+  useEffect(() => {
+    const els = [...(section.current?.querySelectorAll(".ct-rise") ?? [])];
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          e.target.dataset.in = "go";
+          io.unobserve(e.target);
+        }
+      },
+      { rootMargin: "0px 0px -10% 0px" }
+    );
+    for (const el of els) {
+      el.dataset.in = "wait";
+      io.observe(el);
+    }
+    return () => io.disconnect();
+  }, []);
 
   // no choice here: the questions at once
   useEffect(() => {
@@ -49,7 +77,7 @@ export default function Contact() {
   ].filter(Boolean);
 
   return (
-    <section id="contact" className="relative isolate overflow-hidden bg-paper" aria-labelledby="contact-title">
+    <section ref={section} id="contact" className="relative isolate overflow-hidden bg-paper" aria-labelledby="contact-title">
       <Logo
         mark
         className="pointer-events-none absolute -right-28 -top-24 -z-10 h-[420px] w-auto text-bark opacity-[0.035] 1080:-right-20 1080:-top-28 1080:h-[620px]"
@@ -61,18 +89,18 @@ export default function Contact() {
           <div className="[grid-area:intro]">
             <h2
               id="contact-title"
-              className="pointer-events-none max-w-[12em] text-balance font-display text-[34px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[46px] 1440:text-[54px]"
+              className="ct-rise pointer-events-none max-w-[12em] text-balance font-display text-[34px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[46px] 1440:text-[54px]"
             >
               Get a free quote for custom cabinets
             </h2>
-            <p className="pointer-events-none mt-5 max-w-[30em] text-pretty text-[17px] leading-relaxed text-muted 700:text-[18px]">
+            <p className="ct-rise pointer-events-none mt-5 max-w-[30em] text-pretty text-[17px] leading-relaxed text-muted 700:text-[18px]" style={{ "--d": "0.1s" }}>
               Answer five quick questions and watch your cabinets take shape as you go. We call you back, then come and measure your room, free.
             </p>
           </div>
 
           <ul className="grid gap-3 [grid-area:reach]">
-            {lines.map(({ href, Icon, label, value }) => (
-              <li key={label}>
+            {lines.map(({ href, Icon, label, value }, i) => (
+              <li key={label} className="ct-rise" style={{ "--d": `${(0.12 + i * 0.09).toFixed(2)}s` }}>
                 <a
                   href={href}
                   className="group flex items-center gap-4 rounded-[18px] border border-line bg-paper p-3 pr-5 outline-none transition-[border-color,box-shadow] duration-300 hover:border-bark/30 hover:shadow-[0_14px_30px_-18px_rgb(42_33_27/0.35)] focus-visible:ring-4 focus-visible:ring-oak/45"
@@ -82,7 +110,7 @@ export default function Contact() {
                   </span>
                   <span className="pointer-events-none min-w-0">
                     <span className="block font-display text-[13px] font-semibold text-oak-deep">{label}</span>
-                    <span className="block truncate text-[17px] tabular-nums text-ink">{value}</span>
+                    <span className="block text-pretty text-[17px] leading-snug tabular-nums text-ink">{value}</span>
                   </span>
                 </a>
               </li>
@@ -92,9 +120,9 @@ export default function Contact() {
           {/* the request: the drawing beside the questions */}
           <div
             ref={card}
-            className="grid scroll-mt-24 overflow-clip rounded-[28px] border border-line bg-paper shadow-[0_40px_90px_-50px_rgb(42_33_27/0.45)] [grid-area:card] 1080:h-[660px] 1080:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+            className="ct-rise grid scroll-mt-24 overflow-clip rounded-[28px] border border-line bg-paper shadow-[0_40px_90px_-50px_rgb(42_33_27/0.45)] [grid-area:card] 1080:h-[660px] 1080:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
           >
-            <StartStage flow={flow} compact className="h-[200px] border-b border-line 550:h-[260px] 1080:h-full 1080:border-b-0 1080:border-r" />
+            <StartStage flow={flow} compact camera className="h-[200px] border-b border-line 550:h-[260px] 1080:h-full 1080:border-b-0 1080:border-r" />
             <StartSteps flow={flow} page />
           </div>
         </div>

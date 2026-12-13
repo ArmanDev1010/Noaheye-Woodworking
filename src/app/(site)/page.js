@@ -27,10 +27,11 @@ import { JsonLd, LAUNCHED, buildFaqSchema, buildPageMetadata } from "@/lib/seo";
 // the Start dialog's kitchen built step by step beside it (Home/Process);
 // his jobs in Vista's grid (Home/OurWork); what clients say (Home/Testimonials,
 // samples until his reviews come, only before launch); the request, its
-// questions on the page with the drawing (Home/Contact); the questions people
-// ask, for search too (Home/FAQ, with its FAQPage schema); where we work, a
+// questions on the page with the drawing (Home/Contact); where we work, a
 // drawn map of Los Angeles, Ventura and Orange counties and a ZIP check
-// (Home/Areas); then the site's foot (Footer, in the layout). The Projects
+// (Home/Areas; after the request since 12-13, the user); the questions people
+// ask, for search too (Home/FAQ, with its FAQPage schema); then the site's
+// foot (Footer, in the layout). The Projects
 // pages' band before it isn't here (12-12, the user: "Remove that section
 // before the footer").
 // Search (12-05, Google's suggestions for Los Angeles): the most asked are
@@ -131,8 +132,8 @@ export default async function Home() {
       <OurWork jobs={jobs} />
       <Testimonials reviews={TESTIMONIALS.filter((r) => !r.sample || !LAUNCHED)} links={REVIEW_LINKS} />
       <Contact />
-      <FAQ faqs={faqs} />
       <Areas />
+      <FAQ faqs={faqs} />
       <JsonLd data={buildFaqSchema(faqs)} />
     </>
   );

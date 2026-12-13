@@ -27,7 +27,7 @@ function Answer({ text }) {
 // stone, between the request (white) and where we work.
 export default function FAQ({ faqs }) {
   return (
-    <section id="faq" className={`bg-stone ${EDGE} ${SECTION}`} aria-labelledby="faq-title">
+    <section id="faq" className={`bg-paper ${EDGE} ${SECTION}`} aria-labelledby="faq-title">
       <div className={`${WRAP} grid grid-cols-[minmax(0,1fr)] gap-10 700:gap-12 1080:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] 1080:gap-20 1440:gap-28`}>
         <div className="1080:sticky 1080:top-28 1080:self-start">
           <h2

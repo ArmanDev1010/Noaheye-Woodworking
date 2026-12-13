@@ -1044,6 +1044,40 @@ details.faq summary::-webkit-details-marker {
   }
 }
 
+/* The homepage's request (Home/Contact): each part rises in the first
+   time it's in view, as HB Links' estimate section does (its Reveal): the
+   heading and its line, the ways to reach us one after another (--d), the
+   request. data-in is set by script, so without it all is there. Reduce
+   Motion: a third as far. */
+.ct-rise[data-in="wait"] {
+  opacity: 0;
+  transform: translateY(32px);
+}
+.ct-rise[data-in="go"] {
+  animation: ct-rise 1s var(--d, 0s) var(--ease-out-soft) both;
+}
+@keyframes ct-rise {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ct-rise[data-in="wait"] {
+    transform: translateY(11px);
+  }
+  .ct-rise[data-in="go"] {
+    animation-name: ct-rise-calm;
+    animation-duration: 1.2s;
+  }
+  @keyframes ct-rise-calm {
+    from {
+      opacity: 0;
+      transform: translateY(11px);
+    }
+  }
+}
+
 /* Where we work (Home/Areas): once in view, the three counties' land
    borders draw themselves (--d: one after another), each county lights up
    after its borders, its name comes in, then the towns come up, county by

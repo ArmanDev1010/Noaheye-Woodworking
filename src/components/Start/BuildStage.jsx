@@ -31,19 +31,10 @@ const BOOKS = ["#7b4a3a", "#3f5161", "#b89a62", "#56604a", "#8f8578", "#2f2b28",
 // the window stays put through all of them. Without it, as the questions
 // draw it. `plain` (the homepage's rooms, drawn small on a card): no wall,
 // floor or dimension, the drawing filling its box.
-export default function BuildStage({ room, style, finish, phase = null, plain = false, uid = "bs", className = "" }) {
-  const id = uid;
-  const ghost = !room || phase === "dashed";
-  const drawn = phase === "dashed" || phase === "lines";
-  const build = BUILDS[room ?? "kitchen"];
+// the drawing's extent: the boxes, a dimension line over them, some floor
+const FLOOR_Z = 34;
+function viewOf(build, plain) {
   const W = build.width;
-  const doors = Boolean(style);
-  const fin = finish ? FINISHES.find((f) => f.slug === finish) : null;
-  const wood = fin ?? BARE;
-  const gola = style === "gola";
-  const shaker = style === "shaker";
-
-  // the drawing's extent: the boxes, a dimension line over them, some floor
   let minX = -6, maxX = W + 6, minY = 0, maxY = 0;
   let topY = 0;
   for (const p of build.parts) {
@@ -58,15 +49,54 @@ export default function BuildStage({ room, style, finish, phase = null, plain = 
     topY = Math.max(topY, p.y + p.h);
   }
   const dimY = topY + 9;
-  const floorZ = 34;
-  const [fx0, fy1] = P(-14, 0, floorZ);
+  const [fx0, fy1] = P(-14, 0, FLOOR_Z);
   if (!plain) {
     minY = Math.min(minY, -dimY - 8);
     maxY = Math.max(maxY, fy1);
     minX = Math.min(minX, fx0);
   }
   const padX = (maxX - minX) * 0.06;
-  const vb = { x: minX - padX, y: minY - 4, w: maxX - minX + padX * 2, h: maxY - minY + 8 };
+  return { vb: { x: minX - padX, y: minY - 4, w: maxX - minX + padX * 2, h: maxY - minY + 8 }, dimY };
+}
+
+// Where the homepage's request (Home/Contact, StartStage's camera) looks
+// after an answer, as HB Links' blueprint does: [x, y, z, zoom] in the room's
+// inches, on a front. "door": the doors the style just hung (a pull, a
+// Shaker frame, a Gola channel), "wood": a run of them in the finish.
+const FOCUS = {
+  kitchen: { door: [96, 26, 24, 2.6], wood: [96, 44, 20, 1.6] },
+  vanity: { door: [30, 21, 21, 2.3], wood: [42, 30, 21, 1.5] },
+  closet: { door: [48, 30, 24, 2.3], wood: [48, 45, 24, 1.45] },
+  laundry: { door: [93, 28, 24, 2.4], wood: [56, 66, 14, 1.55] },
+  media: { door: [60, 22, 18, 2.4], wood: [72, 34, 16, 1.5] },
+  office: { door: [12, 24, 24, 2.3], wood: [48, 40, 20, 1.45] },
+  other: { door: [36, 28, 18, 2.2], wood: [36, 24, 18, 1.45] },
+};
+
+// that point as a share of the drawing (u across, v down), the drawing's
+// shape and how far in; null for the whole drawing
+export function focusOf(room, shot) {
+  const f = room && FOCUS[room]?.[shot];
+  if (!f) return null;
+  const { vb } = viewOf(BUILDS[room], false);
+  const [x, y] = P(f[0], f[1], f[2]);
+  return { u: (x - vb.x) / vb.w, v: (y - vb.y) / vb.h, aspect: vb.w / vb.h, k: f[3] };
+}
+
+export default function BuildStage({ room, style, finish, phase = null, plain = false, uid = "bs", className = "" }) {
+  const id = uid;
+  const ghost = !room || phase === "dashed";
+  const drawn = phase === "dashed" || phase === "lines";
+  const build = BUILDS[room ?? "kitchen"];
+  const W = build.width;
+  const doors = Boolean(style);
+  const fin = finish ? FINISHES.find((f) => f.slug === finish) : null;
+  const wood = fin ?? BARE;
+  const gola = style === "gola";
+  const shaker = style === "shaker";
+
+  const { vb, dimY } = viewOf(build, plain);
+  const floorZ = FLOOR_Z;
   const fs = Math.max(vb.w, vb.h * 1.35) * 0.026; // labels the same size on screen whatever the room
 
   const finishFill = `url(#${id}-wood)`;

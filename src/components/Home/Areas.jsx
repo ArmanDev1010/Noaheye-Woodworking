@@ -266,7 +266,7 @@ export default function Areas() {
   ].filter(Boolean);
 
   return (
-    <section ref={section} id="areas" data-play={play ?? undefined} className={`areas bg-paper ${EDGE} ${SECTION}`} aria-labelledby="areas-title">
+    <section ref={section} id="areas" data-play={play ?? undefined} className={`areas bg-stone ${EDGE} ${SECTION}`} aria-labelledby="areas-title">
       <div className={WRAP}>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-5 1080:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] 1080:items-end 1080:gap-16">
           <h2
@@ -299,7 +299,7 @@ export default function Areas() {
           </div>
 
           {/* is your home in our area? */}
-          <div className="flex flex-col rounded-[24px] bg-stone p-5 [grid-area:zip] 550:p-6 1080:mb-[30px] 1440:p-7">
+          <div className="flex flex-col rounded-[24px] bg-paper p-5 [grid-area:zip] 550:p-6 1080:mb-[30px] 1440:p-7">
             <h3 className="pointer-events-none font-display text-[20px] font-medium leading-tight tracking-[-0.015em] text-ink 700:text-[22px]">Is your home in our area?</h3>
             <p className="pointer-events-none mt-1.5 text-[15.5px] leading-relaxed text-muted">Type your ZIP code and we&apos;ll find it on the map.</p>
             <form onSubmit={check} className="mt-4 flex gap-2" noValidate>
@@ -314,7 +314,7 @@ export default function Areas() {
                 inputMode="numeric"
                 autoComplete="postal-code"
                 placeholder="ZIP code"
-                className="h-12 min-w-0 flex-1 rounded-full border border-line bg-paper px-5 text-[16px] tabular-nums text-ink outline-none transition-[border-color,box-shadow] duration-300 placeholder:text-muted/80 hover:border-bark/30 focus:border-bark focus-visible:ring-4 focus-visible:ring-oak/45"
+                className="h-12 min-w-0 flex-1 rounded-full border border-line bg-stone/60 px-5 text-[16px] tabular-nums text-ink outline-none transition-[border-color,box-shadow] duration-300 placeholder:text-muted/80 hover:border-bark/30 focus:border-bark focus-visible:ring-4 focus-visible:ring-oak/45"
               />
               <button
                 type="submit"
@@ -364,7 +364,7 @@ export default function Areas() {
             <ul className="pointer-events-none mt-6 grid gap-3.5 border-t border-ink/10 pt-5 text-[15px] leading-snug text-muted 1080:mt-0">
               {facts.map(({ Icon, text }, i) => (
                 <li key={i} className="flex items-center gap-3">
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-paper text-bark">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-stone text-bark">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <span>{text}</span>
