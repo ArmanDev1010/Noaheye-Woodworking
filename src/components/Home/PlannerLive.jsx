@@ -21,8 +21,8 @@ import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
 // moves with them. Every figure is the planner's own estimate for that
 // kitchen, worked out on the server with the prices saved at /admin/prices
 // (page.js): after each cabinet, and for each style and material.
-// Its title has "kitchen cabinets" in it (point 6, search: people look for a
-// "3D kitchen cabinet designer"; the kitchen is what it shows).
+// Its title doesn't name a room (12-13, the user: "we dont just do kitchens…
+// the example can be about kitchen"): "Design your cabinets in 3D".
 // 12-13 (the user): "the 3d section the whole background and the infos…
 // so they dont overlap", and turning it "like in the 3d platform". The
 // frame is the whole section now, on the stone (the planner's own colors
@@ -34,6 +34,15 @@ import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
 // touch screen a swipe that starts sideways turns it and one that starts
 // up or down scrolls the page; two fingers, or a pinch on a trackpad, bring
 // it nearer. Anywhere on the section but the words' buttons turns it.
+// Later the same day (the user): the room smaller and the words' column
+// wider (440px from 1080 to 580 from 1600), so the title takes two rows;
+// Plan · Walls · 3D and how to turn it in the middle of the room, above and
+// under it, the room fitted between them (`inset`); "Draw my room in 3D"
+// under the words, shining, where it reads as the section's button (it was
+// at the foot, under the choices, and looked like one of them). The fade
+// before the words is laid over the frame, not a mask on it: with the mask,
+// Chrome on the user's computer left bands of the room unpainted while it
+// moved.
 // Reduce Motion: the finished kitchen, no build. Without script: a still of
 // it (`poster`) and the estimate.
 
@@ -91,6 +100,12 @@ export default function PlannerLive({ demo, poster }) {
     if (!s || !a) return { l: 0, t: 0, r: 0, b: 0 };
     return { l: a.left - s.left, t: a.top - s.top, r: s.right - a.right, b: s.bottom - a.bottom };
   };
+  // the room inside it: clear of the views' switch above it and the hint
+  // under it, and a little in from its sides
+  const inset = (p) => {
+    const wide = window.innerWidth >= 1080;
+    return { l: p.l + (wide ? 28 : 8), r: p.r + (wide ? 28 : 8), t: p.t + (wide ? 68 : 60), b: p.b + (wide ? 52 : 52) };
+  };
 
   // the planner's frame has loaded: our kitchen in it, waiting to be built
   const init = useCallback(() => {
@@ -103,7 +118,7 @@ export default function PlannerLive({ demo, poster }) {
       b.embed.show(room);
       b.setMaterials?.({ box: start.box, doors: start.doors });
       b.embed.style(start.style);
-      b.embed.frame(pads());
+      b.embed.frame(inset(pads()));
       if (reduced()) {
         b.embed.build(b.embed.count());
         b.embed.settle();
@@ -131,7 +146,7 @@ export default function PlannerLive({ demo, poster }) {
   // the area moves or changes size (the window, the words wrapping): fitted
   // again, and the frame fades out before the words, so a room turned or
   // brought nearer never lies over them (at the left from 1080, above and
-  // under it before)
+  // under it before): the section's stone laid over it
   const [fade, setFade] = useState(null);
   useEffect(() => {
     if (!mounted) return;
@@ -142,10 +157,10 @@ export default function PlannerLive({ demo, poster }) {
         const p = pads();
         setFade(
           p.l > 160
-            ? `linear-gradient(to right, transparent ${Math.round(p.l - 72)}px, #000 ${Math.round(p.l - 12)}px)`
-            : `linear-gradient(to bottom, transparent ${Math.round(p.t - 52)}px, #000 ${Math.round(p.t + 4)}px, #000 calc(100% - ${Math.round(p.b + 4)}px), transparent calc(100% - ${Math.round(p.b - 52)}px))`,
+            ? `linear-gradient(to right, var(--color-stone) ${Math.round(p.l - 72)}px, transparent ${Math.round(p.l - 12)}px)`
+            : `linear-gradient(to bottom, var(--color-stone) ${Math.round(p.t - 52)}px, transparent ${Math.round(p.t + 4)}px, transparent calc(100% - ${Math.round(p.b + 4)}px), var(--color-stone) calc(100% - ${Math.round(p.b - 52)}px))`,
         );
-        embed()?.frame(p);
+        embed()?.frame(inset(p));
       });
     };
     send();
@@ -347,10 +362,10 @@ export default function PlannerLive({ demo, poster }) {
             tabIndex={-1}
             aria-hidden="true"
             onLoad={init}
-            style={fade ? { maskImage: fade, WebkitMaskImage: fade } : undefined}
             className={`pointer-events-none absolute inset-0 h-full w-full border-0 transition-opacity duration-500 ${ready ? "opacity-100" : "opacity-0"}`}
           />
         )}
+        {fade && <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: fade }} />}
         {/* where it's turned (over the frame, so the page's scroll stays the page's) */}
         <div
           role={turnable ? "group" : undefined}
@@ -372,84 +387,92 @@ export default function PlannerLive({ demo, poster }) {
         className={`pointer-events-none relative ${EDGE} ${SECTION} [&_a]:pointer-events-auto [&_button]:pointer-events-auto`}
       >
         <div
-          className={`${WRAP} grid grid-cols-[minmax(0,1fr)] [grid-template-areas:'intro'_'area'_'panel'] 1080:grid-cols-[minmax(0,400px)_minmax(0,1fr)] 1080:grid-rows-[auto_minmax(0,1fr)] 1080:gap-x-12 1080:[grid-template-areas:'intro_area'_'panel_area'] 1440:grid-cols-[minmax(0,460px)_minmax(0,1fr)] 1440:gap-x-16`}
+          className={`${WRAP} grid grid-cols-[minmax(0,1fr)] [grid-template-areas:'intro'_'area'_'panel'] 1080:grid-cols-[minmax(0,440px)_minmax(0,1fr)] 1080:grid-rows-[auto_minmax(0,1fr)] 1080:gap-x-12 1080:[grid-template-areas:'intro_area'_'panel_area'] 1280:grid-cols-[minmax(0,500px)_minmax(0,1fr)] 1440:grid-cols-[minmax(0,540px)_minmax(0,1fr)] 1440:gap-x-16 1600:grid-cols-[minmax(0,580px)_minmax(0,1fr)]`}
         >
           <div className="[grid-area:intro]">
             <h2
               id="planner-title"
               className="pointer-events-none max-w-[13em] text-balance font-display text-[34px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[46px] 1080:text-[44px] 1440:text-[54px]"
             >
-              Design your kitchen cabinets in 3D
+              Design your cabinets in 3D
             </h2>
             <p className="pointer-events-none mt-5 max-w-[30em] text-pretty text-[17px] leading-relaxed text-muted 700:text-[18px]">
-              This is our planner, running. Turn the kitchen, change the doors and the wood, and watch the estimate follow.
+              Lay out any room, from a kitchen to a closet, and see it in 3D with its estimate. Try it on this kitchen: turn it, change its doors and wood.
             </p>
+            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 1080:short:mt-6">
+              <PillButton look="bark" shine href="/design" data-name="3D planner">
+                Draw my room in 3D
+              </PillButton>
+              <p className="pointer-events-none text-[14.5px] text-muted">Free, on a computer or a phone.</p>
+            </div>
           </div>
 
-          {/* the planner's part of the section: what's drawn goes in here */}
-          <div
-            ref={area}
-            className="relative -mx-4 my-6 h-[clamp(340px,100vw,480px)] [grid-area:area] 550:h-[clamp(380px,78vw,560px)] 700:-mx-6 700:my-8 1080:mx-0 1080:my-0 1080:h-auto 1080:min-h-[clamp(520px,calc(100*var(--svh)-224px),780px)]"
-          >
-            {poster && (
-              <Image
-                src={poster.src}
-                width={poster.width}
-                height={poster.height}
-                alt={poster.alt}
-                sizes="(min-width: 1840px) 1150px, (min-width: 1080px) 64vw, 100vw"
-                className={`pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-500 ${ready ? "opacity-0" : "opacity-100"}`}
-              />
-            )}
+          {/* the planner's part of the section; in its middle a box about
+              the room's shape (`area`, the switch above the room and the
+              hint under it), so they stay by the room however tall the
+              words beside it make the section */}
+          <div className="relative -mx-4 my-8 h-[clamp(380px,110vw,520px)] [container-type:size] [grid-area:area] 550:h-[clamp(420px,82vw,580px)] 700:-mx-6 700:my-10 1080:mx-0 1080:my-0 1080:h-auto 1080:min-h-[clamp(500px,calc(100*var(--svh)-240px),720px)]">
+            <div ref={area} className="absolute left-1/2 top-1/2 h-[min(100cqh,calc(min(100cqw,820px)/1.5+124px))] w-full max-w-[820px] -translate-x-1/2 -translate-y-1/2">
+              {poster && (
+                <Image
+                  src={poster.src}
+                  width={poster.width}
+                  height={poster.height}
+                  alt={poster.alt}
+                  sizes="(min-width: 1840px) 1150px, (min-width: 1080px) 64vw, 100vw"
+                  className={`pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-500 ${ready ? "opacity-0" : "opacity-100"}`}
+                />
+              )}
 
-            {/* Plan · Walls · 3D */}
-            <div
-              role="group"
-              aria-label="View"
-              className={`absolute left-4 top-0 flex rounded-full bg-paper p-1 shadow-[0_10px_28px_-14px_rgb(42_33_27/0.45)] transition-opacity duration-300 700:left-6 1080:left-0 ${
-                ready ? "opacity-100" : "pointer-events-none opacity-0"
-              }`}
-            >
-              {VIEWS.map(([v, label]) => (
-                <button key={v} type="button" aria-pressed={view === v} disabled={!ready} onClick={() => showView(v)} className={pill(view === v)}>
-                  {label}
-                </button>
-              ))}
-            </div>
-
-            {/* how to turn it */}
-            {turnable && phase === "done" && (
-              <p className="pointer-events-none absolute bottom-0 left-4 flex items-center gap-2 rounded-full bg-paper/85 px-3.5 py-2 text-[13.5px] font-medium text-ink/80 shadow-[0_10px_28px_-16px_rgb(42_33_27/0.4)] backdrop-blur-sm 700:left-6 1080:left-0">
-                <TurnIcon />
-                <span className="pointer-coarse:hidden">Drag to turn it</span>
-                <span className="hidden pointer-coarse:inline">Swipe sideways to turn it</span>
-              </p>
-            )}
-
-            {/* wall by wall */}
-            {view === "front" && walls.length > 1 && (
-              <div className="absolute bottom-0 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-paper p-1 shadow-[0_10px_28px_-14px_rgb(42_33_27/0.45)]">
-                <button
-                  type="button"
-                  aria-label="Previous wall"
-                  onClick={() => stepWall(-1)}
-                  className="grid h-9 w-9 place-items-center rounded-full text-ink/70 hover:bg-stone hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak"
-                >
-                  <HiChevronLeft className="h-4 w-4" />
-                </button>
-                <span aria-live="polite" className="pointer-events-none min-w-[7.5em] text-center font-display text-[13.5px] font-semibold">
-                  {wallName}
-                </span>
-                <button
-                  type="button"
-                  aria-label="Next wall"
-                  onClick={() => stepWall(1)}
-                  className="grid h-9 w-9 place-items-center rounded-full text-ink/70 hover:bg-stone hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak"
-                >
-                  <HiChevronRight className="h-4 w-4" />
-                </button>
+              {/* Plan · Walls · 3D */}
+              <div
+                role="group"
+                aria-label="View"
+                className={`absolute left-1/2 top-0 flex -translate-x-1/2 rounded-full bg-paper p-1 shadow-[0_10px_28px_-14px_rgb(42_33_27/0.45)] transition-opacity duration-300 ${
+                  ready ? "opacity-100" : "pointer-events-none opacity-0"
+                }`}
+              >
+                {VIEWS.map(([v, label]) => (
+                  <button key={v} type="button" aria-pressed={view === v} disabled={!ready} onClick={() => showView(v)} className={pill(view === v)}>
+                    {label}
+                  </button>
+                ))}
               </div>
-            )}
+
+              {/* how to turn it */}
+              {turnable && phase === "done" && (
+                <p className="pointer-events-none absolute bottom-0 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-paper/85 px-3.5 py-2 text-[13.5px] font-medium text-ink/80 shadow-[0_10px_28px_-16px_rgb(42_33_27/0.4)] backdrop-blur-sm">
+                  <TurnIcon />
+                  <span className="pointer-coarse:hidden">Drag to turn it</span>
+                  <span className="hidden pointer-coarse:inline">Swipe sideways to turn it</span>
+                </p>
+              )}
+
+              {/* wall by wall */}
+              {view === "front" && walls.length > 1 && (
+                <div className="absolute bottom-0 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-paper p-1 shadow-[0_10px_28px_-14px_rgb(42_33_27/0.45)]">
+                  <button
+                    type="button"
+                    aria-label="Previous wall"
+                    onClick={() => stepWall(-1)}
+                    className="grid h-9 w-9 place-items-center rounded-full text-ink/70 hover:bg-stone hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak"
+                  >
+                    <HiChevronLeft className="h-4 w-4" />
+                  </button>
+                  <span aria-live="polite" className="pointer-events-none min-w-[7.5em] text-center font-display text-[13.5px] font-semibold">
+                    {wallName}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Next wall"
+                    onClick={() => stepWall(1)}
+                    className="grid h-9 w-9 place-items-center rounded-full text-ink/70 hover:bg-stone hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak"
+                  >
+                    <HiChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* the estimate, what changes it, and the way to one's own */}
@@ -475,12 +498,6 @@ export default function PlannerLive({ demo, poster }) {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-              <PillButton look="bark" href="/design" data-name="3D planner">
-                Draw your own room
-              </PillButton>
-              <p className="pointer-events-none text-[14.5px] text-muted 1080:hidden">Free, on a computer or a phone.</p>
-            </div>
           </div>
         </div>
       </div>
