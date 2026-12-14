@@ -52,6 +52,11 @@ import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
 // dot rests in the middle and the words stay until they turn it themselves
 // or pick another view. The estimate is a card under the room, the room
 // fitted above it (`inset`, measured), the choices alone in the column.
+// Later the same day (the user: the choices "not fitting where it currently
+// is… find the right place for it"): they're in the card too, as swatches
+// beside the estimate they change (door style, boxes, doors; the name of
+// the one picked under them, of the one pointed at while it's pointed at),
+// so the words' column holds only the words, in the middle of its height.
 // Reduce Motion: the finished kitchen, no build, the cue still. Without
 // script: a still of it (`poster`) and the estimate.
 
@@ -75,14 +80,14 @@ const STYLES = [
   ["regular", "With pulls"],
   ["gola", "Handleless"],
 ];
-// the doors' and boxes' look, beside their names (ids from the price list;
-// one added at /admin/prices gets no swatch)
+// the doors' and boxes' look, as their swatches (ids from the price list;
+// one added at /admin/prices gets a plain gray one)
 const SWATCH = {
   painted: "#f4f0e8",
-  oak: "#d2b384",
-  walnut: "#76513a",
+  oak: "linear-gradient(135deg, #e0c79c, #c9a56f 55%, #d9bb8b)",
+  walnut: "linear-gradient(135deg, #8a6443, #694530 55%, #7e5a3b)",
   melamine: "#ecebe8",
-  plywood: "#dcc39b",
+  plywood: "linear-gradient(135deg, #e6d2aa, #d2b281 55%, #e1c89d)",
 };
 
 export default function PlannerLive({ demo, poster }) {
@@ -455,9 +460,9 @@ export default function PlannerLive({ demo, poster }) {
         className={`pointer-events-none relative ${EDGE} ${SECTION} [&_a]:pointer-events-auto [&_button]:pointer-events-auto`}
       >
         <div
-          className={`${WRAP} grid grid-cols-[minmax(0,1fr)] [grid-template-areas:'intro'_'area'_'panel'] 1080:grid-cols-[minmax(0,440px)_minmax(0,1fr)] 1080:grid-rows-[auto_minmax(0,1fr)] 1080:gap-x-12 1080:[grid-template-areas:'intro_area'_'panel_area'] 1280:grid-cols-[minmax(0,500px)_minmax(0,1fr)] 1440:grid-cols-[minmax(0,540px)_minmax(0,1fr)] 1440:gap-x-16 1600:grid-cols-[minmax(0,580px)_minmax(0,1fr)]`}
+          className={`${WRAP} grid grid-cols-[minmax(0,1fr)] [grid-template-areas:'intro'_'area'] 1080:grid-cols-[minmax(0,380px)_minmax(0,1fr)] 1080:gap-x-12 1080:[grid-template-areas:'intro_area'] 1280:grid-cols-[minmax(0,400px)_minmax(0,1fr)] 1440:grid-cols-[minmax(0,420px)_minmax(0,1fr)] 1440:gap-x-16 1600:grid-cols-[minmax(0,460px)_minmax(0,1fr)]`}
         >
-          <div className="[grid-area:intro]">
+          <div className="[grid-area:intro] 1080:self-center">
             <h2
               id="planner-title"
               className="pointer-events-none max-w-[13em] text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1080:text-[40px] 1440:text-[48px]"
@@ -480,8 +485,8 @@ export default function PlannerLive({ demo, poster }) {
               estimate under it), so they stay by the room however tall the
               words beside it make the section (max-height, not 100cqh: with
               its height from min-height alone Chrome takes 100cqh as 0) */}
-          <div className="relative -mx-4 my-8 h-[clamp(470px,128vw,600px)] [container-type:size] [grid-area:area] 550:h-[clamp(520px,84vw,700px)] 700:-mx-6 700:my-10 1080:mx-0 1080:my-0 1080:h-auto 1080:min-h-[clamp(560px,calc(100*var(--svh)-200px),760px)]">
-            <div ref={area} className="absolute inset-y-0 left-1/2 my-auto h-[calc(min(100cqw,820px)/1.5+236px)] max-h-full w-full max-w-[820px] -translate-x-1/2">
+          <div className="relative -mx-4 my-8 h-[clamp(560px,152vw,680px)] [container-type:size] [grid-area:area] 550:h-[clamp(600px,108vw,720px)] 700:-mx-6 700:my-10 700:h-[clamp(580px,86vw,760px)] 1080:mx-0 1080:my-0 1080:h-auto 1080:min-h-[clamp(640px,calc(100*var(--svh)-160px),760px)]">
+            <div ref={area} className="absolute inset-y-0 left-1/2 my-auto h-full max-h-full 1080:h-[calc(min(100cqw,820px)/1.5+256px)] w-full max-w-[820px] -translate-x-1/2">
               {poster && (
                 <Image
                   src={poster.src}
@@ -555,35 +560,34 @@ export default function PlannerLive({ demo, poster }) {
                 </div>
               )}
 
-              {/* the estimate, under the room */}
+              {/* under the room: what they pick, beside what it does to the
+                  estimate (the choices first, the estimate as its total) */}
               <div
                 ref={card}
-                className="pointer-events-none absolute bottom-0 left-1/2 w-[min(100%,660px)] -translate-x-1/2 rounded-[20px] border border-line bg-paper px-5 py-4 @container 550:px-6 550:py-5"
+                className="pointer-events-none absolute bottom-0 left-1/2 w-full max-w-[760px] -translate-x-1/2 rounded-[22px] border border-line bg-paper @container"
               >
-                <div className="@min-[600px]:flex @min-[600px]:items-center @min-[600px]:gap-6">
-                <div className="shrink-0">
-                  <p className="font-display text-[13px] font-semibold text-oak-deep">Estimate for this kitchen</p>
-                  <p
-                    aria-live={phase === "play" ? "off" : "polite"}
-                    className="mt-1 whitespace-nowrap font-display text-[clamp(27px,7.6vw,34px)] font-semibold leading-tight tracking-[-0.02em] tabular-nums 1440:text-[36px]"
-                  >
-                    {figure}
-                  </p>
-                </div>
-                <p className="mt-1.5 text-balance text-[14px] leading-relaxed text-muted @min-[600px]:mt-0 @min-[600px]:border-l @min-[600px]:border-line @min-[600px]:pl-6">
-                  {count} cabinets, made in our shop, delivered and installed. Countertops and appliances aren&apos;t in it.
-                </p>
+                <div className="grid grid-cols-[minmax(0,1fr)] @min-[700px]:grid-cols-[auto_minmax(0,1fr)]">
+                  <div className="flex flex-wrap gap-x-5 gap-y-3 px-4 pb-3.5 pt-4 @min-[400px]:px-5 @min-[520px]:gap-x-8 @min-[520px]:px-6 @min-[700px]:py-5 @min-[700px]:pr-7">
+                    <Pick label="Door style" kind="style" options={STYLES.map(([value, label]) => ({ value, label }))} value={pick.style} onPick={(v) => choose("style", v)} />
+                    <Pick label="Boxes" options={choices.box} value={pick.box} onPick={(v) => choose("box", v)} />
+                    <Pick label="Doors" options={choices.doors} value={pick.doors} onPick={(v) => choose("doors", v)} />
+                  </div>
+                  <div className="border-t border-line px-4 pb-4 pt-3.5 @min-[400px]:px-5 @min-[520px]:flex @min-[520px]:items-center @min-[520px]:gap-6 @min-[520px]:px-6 @min-[700px]:block @min-[700px]:border-l @min-[700px]:border-t-0 @min-[700px]:py-5 @min-[700px]:pl-7">
+                    <div className="shrink-0">
+                      <p className="font-display text-[13px] font-semibold text-oak-deep">Estimate for this kitchen</p>
+                      <p
+                        aria-live={phase === "play" ? "off" : "polite"}
+                        className="mt-0.5 whitespace-nowrap font-display text-[clamp(26px,7.4vw,32px)] font-semibold leading-tight tracking-[-0.02em] tabular-nums @min-[700px]:text-[clamp(26px,4.1cqw,32px)]"
+                      >
+                        {figure}
+                      </p>
+                    </div>
+                    <p className="mt-1 text-balance text-[13.5px] leading-relaxed text-muted @min-[520px]:mt-0 @min-[700px]:mt-1">
+                      {count} cabinets, made in our shop, delivered and installed. Countertops and appliances aren&apos;t in it.
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
-
-          {/* what changes it */}
-          <div className="min-w-0 [grid-area:panel] 1080:mt-10 1080:flex 1080:flex-col 1080:justify-end 1080:short:mt-7">
-            <div className="flex flex-wrap gap-x-12 gap-y-5 1080:flex-col 1080:gap-6 1080:border-t 1080:border-line 1080:pt-7 1080:short:gap-4 1080:short:pt-5">
-              <Choices label="Door style" options={STYLES.map(([value, label]) => ({ value, label }))} value={pick.style} onPick={(v) => choose("style", v)} icons />
-              <Choices label="Cabinet boxes" options={choices.box} value={pick.box} onPick={(v) => choose("box", v)} swatches />
-              <Choices label="Doors and drawer fronts" options={choices.doors} value={pick.doors} onPick={(v) => choose("doors", v)} swatches />
             </div>
           </div>
         </div>
@@ -592,12 +596,16 @@ export default function PlannerLive({ demo, poster }) {
   );
 }
 
-// a row of choices: the name above, the options as pills
-function Choices({ label, options, value, onPick, swatches = false, icons = false, className = "" }) {
+// one of the kitchen's choices: its name, the options as swatches (or the
+// door styles' two drawings), and under them the name of the one picked, or
+// of the one pointed at while it's pointed at
+function Pick({ label, options, value, onPick, kind = "swatch" }) {
+  const [peek, setPeek] = useState(null);
+  const shown = options.find((o) => o.value === (peek ?? value));
   return (
-    <div role="group" aria-label={label} className={className}>
-      <p className="pointer-events-none font-display text-[13px] font-semibold text-oak-deep">{label}</p>
-      <div className="mt-2 flex flex-wrap gap-2">
+    <div role="group" aria-label={label} className="min-w-0">
+      <p className="pointer-events-none font-display text-[12.5px] font-semibold text-oak-deep">{label}</p>
+      <div className="mt-2 flex gap-1.5">
         {options.map((o) => {
           const on = o.value === value;
           return (
@@ -605,20 +613,25 @@ function Choices({ label, options, value, onPick, swatches = false, icons = fals
               key={o.value}
               type="button"
               aria-pressed={on}
+              aria-label={o.label}
               onClick={() => onPick(o.value)}
-              className={`inline-flex h-10 items-center gap-2 rounded-full border px-3.5 text-[14px] font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oak/45 ${
-                on ? "border-bark bg-bark text-cream" : "border-ink/15 bg-paper/70 text-ink/80 hover:border-ink/40 hover:text-ink"
-              }`}
+              onPointerEnter={(e) => e.pointerType === "mouse" && setPeek(o.value)}
+              onPointerLeave={() => setPeek(null)}
+              onFocus={() => setPeek(o.value)}
+              onBlur={() => setPeek(null)}
+              className={`grid h-8 w-8 shrink-0 place-items-center rounded-full outline-none ring-offset-2 ring-offset-paper transition-[scale,box-shadow,background-color,color] duration-200 focus-visible:ring-2 focus-visible:ring-oak ${
+                kind === "style" ? (on ? "bg-bark text-cream" : "bg-stone text-ink/65 hover:text-ink") : ""
+              } ${on ? "ring-2 ring-bark" : "hover:scale-110"}`}
+              style={kind === "style" ? undefined : { background: SWATCH[o.value] ?? "#d9d6d1" }}
             >
-              {swatches && SWATCH[o.value] && (
-                <span aria-hidden="true" className="pointer-events-none h-3.5 w-3.5 rounded-full ring-1 ring-black/15" style={{ background: SWATCH[o.value] }} />
-              )}
-              {icons && <StyleIcon kind={o.value} />}
-              <span className="pointer-events-none">{o.label}</span>
+              {kind === "style" ? <StyleIcon kind={o.value} /> : <span aria-hidden="true" className="pointer-events-none h-full w-full rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]" />}
             </button>
           );
         })}
       </div>
+      <p aria-hidden="true" className={`pointer-events-none mt-1.5 whitespace-nowrap text-[13.5px] font-medium ${peek && peek !== value ? "text-muted" : "text-ink"}`}>
+        {shown?.label}
+      </p>
     </div>
   );
 }
