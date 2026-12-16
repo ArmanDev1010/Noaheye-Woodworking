@@ -32,7 +32,13 @@ export const BEST_TIMES = [
   { value: "anytime", label: "Anytime", hint: "during the day" },
 ];
 
-// Where the project is: a city and a California ZIP.
+// The questions' ZIP alone (12-16: no city asked; the server names the
+// town from it, lib/zip-towns).
+export function checkZip(values) {
+  return isCaZip(values.zip) ? {} : { zip: "Please enter a California ZIP code." };
+}
+
+// Where the project is: a city and a California ZIP (the 3D planner's send).
 export function checkPlace(values) {
   const errors = {};
   if (!String(values.city ?? "").trim()) errors.city = "Please enter your city.";

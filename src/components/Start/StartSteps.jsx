@@ -22,22 +22,23 @@ import TalkLine from "@/components/Start/TalkLine";
 import NotesBox from "@/components/UI/NotesBox";
 import { useStartDialog } from "@/context/StartContext";
 import LOGO from "@/data/logo.json";
-import { FINISHES, ROOMS, STEPS, STYLES, WHEN, roomOf } from "@/data/start";
+import { FINISHES, ROOMS, STEPS, STYLES, roomOf } from "@/data/start";
 import { phoneDisplay, smsHref } from "@/data/business";
 import { BEST_TIMES } from "@/lib/fields";
 
 const ICONS = { kitchen: TbToolsKitchen2, vanity: PiBathtub, closet: PiCoatHanger, laundry: TbWashMachine, media: PiTelevisionSimple, office: PiDesk, other: PiArmchair };
 const SHOWN = STEPS.length;
 
+// Each title a light lead-in and its key words in bold (12-16, the user,
+// from a screenshot: "Which **layout suits you?**")
 const QUESTIONS = {
-  room: { title: "What are we building?", hint: "Pick one. You'll see it take shape." },
-  style: { title: "Which doors do you like?", hint: "Watch them go on." },
-  finish: { title: "And the finish?", hint: "Wood or paint, we make both in our shop." },
-  where: { title: "Where's the project?", hint: "So we know where to come measure." },
-  you: { title: "How do we reach you?", hint: "Send it, and we call you to talk it through." },
+  room: { title: ["What are we ", "building?"], hint: "Pick one. You'll see it take shape." },
+  style: { title: ["Pick your ", "door style."], hint: "Watch them go on." },
+  finish: { title: ["Choose your ", "finish."], hint: "Wood or paint, we make both in our shop." },
+  you: { title: ["Where can we ", "reach you?"], hint: "Send it, and we call you to talk it through." },
 };
 
-// The five questions and the thank-you (in Start/StartDialog), as the
+// The four questions and the thank-you (in Start/StartDialog), as the
 // dialog's right-hand column. 12-10, the user: "I dont like the fact that I
 // have to scroll to see the rest of the answers": each step fits a laptop
 // (1128×653 up) without scrolling; the buttons sit in a bar at the column's
@@ -72,7 +73,7 @@ export default function StartSteps({ flow, page = false }) {
           Back
         </button>
       )}
-      {(id === "where" || (picked && ["room", "style", "finish"].includes(id))) && (
+      {picked && ["room", "style", "finish"].includes(id) && (
         <button type="button" onClick={flow.next} className="btn btn-bark btn-sm group">
           Continue
           <PiArrowRight className="h-4 w-4 transition-transform group-hover:[transform:translateX(3px)]" aria-hidden="true" />
@@ -95,7 +96,9 @@ export default function StartSteps({ flow, page = false }) {
           <PiArrowRight className="h-4 w-4 transition-transform group-hover:[transform:translateX(3px)]" aria-hidden="true" />
         </button>
       )}
-      <TalkLine round className="ml-auto" />
+      {/* The last step's bar has Send too: on a narrow card the round phone
+          would be pushed past its edge (the navbar's call button stays). */}
+      <TalkLine round className={`ml-auto ${id === "you" ? (page ? "max-550:hidden" : "max-400:hidden") : ""}`} />
     </>
   );
 
@@ -103,14 +106,16 @@ export default function StartSteps({ flow, page = false }) {
     <Column bar={bar}>
       <Progress flow={flow} />
       <div key={id} data-dir={flow.dir} className="step-in mt-6 1080:mt-7">
-        <H className="pointer-events-none font-display text-[24px] font-bold leading-[1.1] tracking-[-0.01em] text-ink 550:text-[28px] 1080:text-[30px]">{q.title}</H>
+        <H className="pointer-events-none font-display text-[24px] font-normal leading-[1.12] tracking-[-0.015em] text-muted 550:text-[28px] 1080:text-[30px]">
+          {q.title[0]}
+          <span className="font-bold whitespace-nowrap text-ink">{q.title[1]}</span>
+        </H>
         <p className="pointer-events-none mt-1.5 text-[15px] text-muted 550:text-[15.5px]">{q.hint}</p>
 
         <div className="mt-5">
           {id === "room" && <Rooms flow={flow} />}
           {id === "style" && <Styles flow={flow} />}
           {id === "finish" && <Finishes flow={flow} />}
-          {id === "where" && <Where flow={flow} />}
           {id === "you" && <You flow={flow} />}
         </div>
       </div>
@@ -136,10 +141,10 @@ function Column({ children, bar }) {
   );
 }
 
-// ── Progress: five steps, tap a reached one to go back ──────────────────
+// ── Progress: four steps, tap a reached one to go back ──────────────────
 function Progress({ flow }) {
   return (
-    <ol className="grid grid-cols-5 gap-1.5 1080:pr-12">
+    <ol className="grid grid-cols-4 gap-1.5 1080:pr-12">
       {STEPS.slice(0, SHOWN).map((s, i) => {
         const done = i < flow.step || flow.locked;
         const now = i === flow.step;
@@ -171,43 +176,47 @@ function Progress({ flow }) {
 }
 
 // ── The picks ──────────────────────────────────────────────────────────
-function Tile({ on, onClick, children, className = "p-3" }) {
+// 12-16, the user, from a phone's screenshot: each option a card, its picture
+// centred over its name, a ring in the corner that fills with a check when
+// it's picked, the card warming as it is.
+function Card({ on, onClick, children, className = "" }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      className={`group relative flex w-full items-center gap-3.5 rounded-[16px] border text-left transition-[border-color,background-color,box-shadow] duration-300 ${
-        on ? "border-bark bg-white shadow-[0_10px_24px_-16px_rgb(42_33_27/0.6)] ring-1 ring-bark" : "border-line bg-white/70 hover:border-bark/45 hover:bg-white"
+      className={`group relative flex w-full flex-col items-center justify-center rounded-[16px] border px-3 pb-3.5 pt-4 text-center transition-[border-color,background-color,box-shadow] duration-300 ${
+        on ? "border-bark/70 bg-[#f7f1e8] shadow-[0_12px_26px_-20px_rgb(42_33_27/0.7)]" : "border-line bg-white hover:border-bark/40 hover:bg-[#fcfaf7]"
       } ${className}`}
     >
       {children}
       <span
         aria-hidden="true"
-        className={`absolute right-3 top-1/2 grid h-5 w-5 -translate-y-1/2 place-items-center rounded-full transition-[opacity,scale] duration-300 ${
-          on ? "scale-100 bg-bark text-cream opacity-100" : "scale-75 opacity-0"
+        className={`absolute right-2.5 top-2.5 grid h-[18px] w-[18px] place-items-center rounded-full border transition-colors duration-300 ${
+          on ? "border-bark bg-bark text-cream" : "border-bark/25 bg-white"
         }`}
       >
-        <PiCheckBold className="h-3 w-3" />
+        <PiCheckBold className={`h-2.5 w-2.5 transition-[opacity,scale] duration-300 ${on ? "scale-100 opacity-100" : "scale-50 opacity-0"}`} />
       </span>
     </button>
   );
 }
 
+const NAME = "pointer-events-none mt-2 block font-display text-[14px] font-semibold leading-tight text-ink 550:text-[15px]";
+const LINE = "pointer-events-none mt-1 block text-[12.5px] leading-snug text-muted 550:text-[13px]";
+
 // the rooms by their names (12-10: their lines made the list scroll)
 function Rooms({ flow }) {
   return (
-    <div className="grid grid-cols-2 gap-2 550:gap-2.5">
+    <div className="grid grid-cols-2 gap-2 550:grid-cols-3 550:gap-2.5">
       {ROOMS.map((r, i) => {
         const Icon = ICONS[r.slug];
         const on = flow.answers.room === r.slug;
         return (
-          <Tile key={r.slug} on={on} onClick={() => flow.pick("room", r.slug)} className={`p-2.5 max-550:gap-2.5 ${i === ROOMS.length - 1 ? "col-span-2" : ""}`}>
-            <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-[10px] transition-colors 550:h-10 550:w-10 550:rounded-[11px] ${on ? "bg-bark text-cream" : "bg-sand text-bark group-hover:bg-oak-soft"}`}>
-              <Icon className="h-5 w-5 550:h-[21px] 550:w-[21px]" aria-hidden="true" />
-            </span>
-            <span className="min-w-0 pr-5 font-display text-[14px] font-semibold leading-tight text-ink 550:pr-6 550:text-[15px]">{r.title}</span>
-          </Tile>
+          <Card key={r.slug} on={on} onClick={() => flow.pick("room", r.slug)} className={`min-h-[82px] 550:min-h-[92px] ${i === ROOMS.length - 1 ? "col-span-2 550:col-span-3" : ""}`}>
+            <Icon className={`h-[26px] w-[26px] transition-colors duration-300 550:h-7 550:w-7 ${on ? "text-bark" : "text-oak-deep"}`} aria-hidden="true" />
+            <span className={NAME}>{r.title}</span>
+          </Card>
         );
       })}
     </div>
@@ -216,15 +225,13 @@ function Rooms({ flow }) {
 
 function Styles({ flow }) {
   return (
-    <div className="grid grid-cols-2 gap-2.5">
+    <div className="grid grid-cols-2 gap-2 550:gap-2.5">
       {STYLES.map((s) => (
-        <Tile key={s.slug} on={flow.answers.style === s.slug} onClick={() => flow.pick("style", s.slug)} className="p-3 max-550:flex-col max-550:items-start max-550:gap-2">
+        <Card key={s.slug} on={flow.answers.style === s.slug} onClick={() => flow.pick("style", s.slug)}>
           <DoorIcon style={s.slug} />
-          <span className="pr-5">
-            <span className="block font-display text-[15px] font-semibold leading-tight text-ink">{s.title}</span>
-            <span className="mt-0.5 block text-[13.5px] leading-snug text-muted">{s.line}</span>
-          </span>
-        </Tile>
+          <span className={NAME}>{s.title}</span>
+          <span className={LINE}>{s.line}</span>
+        </Card>
       ))}
     </div>
   );
@@ -261,20 +268,18 @@ function DoorIcon({ style }) {
 
 function Finishes({ flow }) {
   return (
-    <div className="grid grid-cols-2 gap-2.5">
+    <div className="grid grid-cols-2 gap-2 550:grid-cols-3 550:gap-2.5">
       {FINISHES.map((f, i) => (
-        <Tile
+        <Card
           key={f.slug}
           on={flow.answers.finish === f.slug}
           onClick={() => flow.pick("finish", f.slug)}
-          className={`p-3 ${i === FINISHES.length - 1 ? "col-span-2" : "max-550:flex-col max-550:items-start"}`}
+          className={i === FINISHES.length - 1 ? "col-span-2" : ""}
         >
           <Swatch f={f} />
-          <span className="min-w-0 pr-5">
-            <span className="block font-display text-[15px] font-semibold leading-tight text-ink">{f.title}</span>
-            <span className="mt-0.5 block text-[13.5px] leading-snug text-muted">{f.line}</span>
-          </span>
-        </Tile>
+          <span className={NAME}>{f.title}</span>
+          <span className={LINE}>{f.line}</span>
+        </Card>
       ))}
     </div>
   );
@@ -282,7 +287,7 @@ function Finishes({ flow }) {
 
 function Swatch({ f }) {
   return (
-    <svg viewBox="0 0 44 44" className="h-11 w-11 shrink-0 rounded-[12px] border border-bark/15" aria-hidden="true">
+    <svg viewBox="0 0 44 44" className="h-11 w-11 shrink-0 rounded-[10px] border border-bark/15 shadow-[0_6px_12px_-8px_rgb(42_33_27/0.6)]" aria-hidden="true">
       <rect width="44" height="44" fill={f.slug === "unsure" ? "#efe6d6" : f.fill} />
       {f.grain && f.slug !== "unsure" && (
         <g fill="none" stroke={f.grain} strokeWidth="0.9" strokeOpacity="0.7">
@@ -338,60 +343,17 @@ function Field({ flow, name, label, optional = false, className = "", ...props }
   );
 }
 
-function Where({ flow }) {
-  return (
-    <div>
-      <div className="grid gap-4 550:grid-cols-[1.4fr_1fr]">
-        <Field flow={flow} name="city" label="City" autoComplete="address-level2" placeholder="Pasadena" />
-        <Field flow={flow} name="zip" label="ZIP code" autoComplete="postal-code" inputMode="numeric" placeholder="91101" maxLength={10} />
-      </div>
-      <p className="pointer-events-none mt-5 font-display text-[13px] font-semibold text-ink">
-        When would you like to start? <span className="font-sans text-[12.5px] font-normal text-muted">optional</span>
-      </p>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {WHEN.map((w) => {
-          const on = flow.answers.when === w.slug;
-          return (
-            <button
-              key={w.slug}
-              type="button"
-              aria-pressed={on}
-              onClick={() => flow.choose("when", on ? null : w.slug)}
-              className={`rounded-full border px-4 py-2.5 text-[14.5px] font-medium transition-colors ${
-                on ? "border-bark bg-bark text-cream" : "border-line bg-white text-ink hover:border-bark/50"
-              }`}
-            >
-              {w.title}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
+// 12-16, the user: the last step asks their name, phone, email, the ZIP
+// where the project is (the Place step is gone) and anything else, with
+// files; only that last is optional
 function You({ flow }) {
-  const best = flow.fieldId("best");
   return (
-    <div className="grid gap-x-4 gap-y-3.5 550:grid-cols-2">
-      <Field flow={flow} name="name" label="Full name" autoComplete="name" />
+    <div className="grid grid-cols-2 gap-x-3 gap-y-3.5 550:gap-x-4">
+      <Field flow={flow} name="name" label="Full name" autoComplete="name" className="col-span-2 550:col-span-1" />
+      <Field flow={flow} name="email" label="Email" type="email" autoComplete="email" className="col-span-2 550:col-span-1" />
       <Field flow={flow} name="phone" label="Phone" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="(747) 555-0123" />
-      <Field flow={flow} name="email" label="Email" type="email" autoComplete="email" />
-      <div>
-        <label htmlFor={best} className="flex items-baseline justify-between gap-2 font-display text-[13px] font-semibold text-ink">
-          Best time to call
-          <span className="font-sans text-[12.5px] font-normal text-muted">optional</span>
-        </label>
-        <select id={best} value={flow.answers.best} onChange={flow.set("best")} className={`${INPUT} border-line select-arrow pr-11`}>
-          <option value="">Any time</option>
-          {BEST_TIMES.map((t) => (
-            <option key={t.value} value={t.value}>
-              {t.label}, {t.hint}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div className="550:col-span-2">
+      <Field flow={flow} name="zip" label="ZIP code" autoComplete="postal-code" inputMode="numeric" placeholder="91344" maxLength={10} />
+      <div className="col-span-2">
         <label htmlFor={flow.fieldId("notes")} className="flex items-baseline justify-between gap-2 font-display text-[13px] font-semibold text-ink">
           Anything else?
           <span className="font-sans text-[12.5px] font-normal text-muted">optional</span>

@@ -14,7 +14,7 @@ import { phoneDisplay, phoneHref, smsHref } from "@/data/business";
 // inspiration from Vista. But dont just put info and the form and call it a
 // day"). Vista's: the heading and the ways to reach us (call, text, where we
 // work) over the request itself, on the page. The request is the Start
-// dialog's five questions with its drawing beside them (above them under
+// dialog's four questions with its drawing beside them (above them under
 // 1080px): the room picked drops in as bare boxes, the style hangs the
 // doors, the finish colors them, so the cabinets take shape as they're
 // answered. Its own answers (the dialog keeps its own), straight to the
@@ -94,7 +94,7 @@ export default function Contact() {
               Get a free quote for custom cabinets
             </h2>
             <p className="ct-rise pointer-events-none mt-5 max-w-[30em] text-pretty text-[17px] leading-relaxed text-muted 700:text-[18px]" style={{ "--d": "0.1s" }}>
-              Answer five quick questions and watch your cabinets take shape as you go. We call you back, then come and measure your room, free.
+              Answer four quick questions and watch your cabinets take shape as you go. We call you back, then come and measure your room, free.
             </p>
           </div>
 

@@ -43,12 +43,13 @@ export const WHEN = [
 ];
 
 // The questions (after the choice: draw it, or answer these).
+// (12-16, the user: the Place step is gone, its ZIP asked with the contact
+// details on the last)
 export const STEPS = [
   { id: "room", label: "Project" },
   { id: "style", label: "Style" },
   { id: "finish", label: "Finish" },
-  { id: "where", label: "Place" },
-  { id: "you", label: "You" },
+  { id: "you", label: "Details" },
 ];
 
 export const roomOf = (slug) => ROOMS.find((r) => r.slug === slug) ?? null;

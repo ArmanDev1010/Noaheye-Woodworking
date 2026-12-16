@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { STEPS } from "@/data/start";
 import { forget, sendFiles } from "@/lib/attach-client";
-import { checkContact, checkPlace, shapePhone } from "@/lib/fields";
+import { checkContact, checkZip, shapePhone } from "@/lib/fields";
 
 export const EMPTY = {
   room: null,
@@ -22,11 +22,10 @@ export const EMPTY = {
 
 const ADVANCE_DELAY = 300; // long enough to see the pick land, and the build react
 export const LEAD_KEY = "noaheye-lead"; // the request, for the 3D planner's "Send" (app/design)
-const at = (id) => STEPS.findIndex((s) => s.id === id);
 
 // "Start your project" (round 4): first the choice (`path` null): draw the
 // room in the 3D planner, or answer the questions (`path` "questions").
-// The fifth question sends the request and opens the thank-you (`done`),
+// The last question (their details and ZIP, 12-16) sends the request and opens the thank-you (`done`),
 // which still offers the planner (the request goes with them in
 // sessionStorage, so a design joins it). Once sent, the steps are locked.
 // The files they attach on the last step (UI/NotesBox, 12-11) go right
@@ -80,20 +79,7 @@ export function useStart({ idPrefix, preset = null }) {
     el.scrollIntoView({ block: "center", behavior: "smooth" });
     el.focus({ preventScroll: true });
   };
-  // the place step checks its fields before moving on
-  const leavePlace = () => {
-    const found = checkPlace(answers);
-    setErrors(found);
-    if (Object.keys(found).length) {
-      focusFirst(found);
-      return false;
-    }
-    return true;
-  };
-  const next = () => {
-    if (STEPS[step].id === "where" && !leavePlace()) return;
-    goTo(step + 1);
-  };
+  const next = () => goTo(Math.min(step + 1, STEPS.length - 1));
   // back from the first question is back to the choice
   const back = () => {
     if (locked) return;
@@ -109,16 +95,11 @@ export function useStart({ idPrefix, preset = null }) {
   };
   const jump = (index) => {
     if (locked || index === step || index > reached) return;
-    if (STEPS[step].id === "where" && index > step && !leavePlace()) return;
     goTo(index);
   };
 
   const send = async () => {
-    const found = { ...checkPlace(answers), ...checkContact(answers) };
-    if (found.city || found.zip) {
-      goTo(at("where"));
-      return;
-    }
+    const found = { ...checkContact(answers), ...checkZip(answers) };
     setErrors(found);
     if (Object.keys(found).length) {
       focusFirst(found);
@@ -143,6 +124,9 @@ export function useStart({ idPrefix, preset = null }) {
         throw new Error(data.error || "We couldn't send it. Please try again.");
       }
       const firstName = answers.name.trim().split(/\s+/)[0];
+      // the town, named by the server from their ZIP
+      const city = data.city ?? "";
+      if (city) setAnswers((a) => ({ ...a, city }));
       // (their details too, to fill in the planner's send if they go on to draw)
       const saved = {
         ref: data.ref ?? null,
@@ -151,7 +135,7 @@ export function useStart({ idPrefix, preset = null }) {
         name: answers.name,
         phone: answers.phone,
         email: answers.email,
-        city: answers.city,
+        city,
         zip: answers.zip,
         best: answers.best,
       };

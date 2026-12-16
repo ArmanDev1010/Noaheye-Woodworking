@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { FINISHES, ROOMS, STYLES, WHEN, titleOf } from "@/data/start";
-import { BEST_TIMES, checkContact, checkPlace, digitsOf } from "@/lib/fields";
+import { BEST_TIMES, checkContact, checkPlace, checkZip, digitsOf } from "@/lib/fields";
+import { townOf } from "@/lib/zip-towns";
 import { ATTACH, isLeadId } from "@/lib/lead-fields";
 import { addDesign, createLead, readLead } from "@/lib/lead-store";
 import { DELIVER, createLeadRef, leadText, readLeadRef } from "@/lib/leads";
@@ -101,7 +102,8 @@ export async function POST(req) {
       at: at(),
     };
   } else {
-    const errors = { ...checkPlace(body), ...checkContact(body) };
+    // (since 12-16 the questions ask the ZIP alone: its town is looked up)
+    const errors = { ...checkContact(body), ...checkZip(body) };
     if (Object.keys(errors).length) return NextResponse.json({ error: "Please check the highlighted fields.", errors }, { status: 400 });
     lead = {
       kind: "project",
@@ -112,7 +114,7 @@ export async function POST(req) {
       project: titleOf(ROOMS, known(ROOMS, body.room)),
       style: titleOf(STYLES, known(STYLES, body.style)),
       finish: titleOf(FINISHES, known(FINISHES, body.finish)),
-      city: cut(body.city, 80),
+      city: cut(body.city, 80) || townOf(body.zip) || "",
       zip: cut(body.zip, 10),
       when: titleOf(WHEN, known(WHEN, body.when)),
       notes: cut(body.notes, 2000),
@@ -178,7 +180,7 @@ export async function POST(req) {
   // the reference names the request (its lead) for the design that may
   // follow it and the files they attach; `attach`: files can be kept
   const ref = createLeadRef({ id, name: lead.name, phone: lead.phone, email: lead.email, best: lead.best, project: lead.project });
-  const reply = { ok: true, ref, attach: Boolean(id) };
+  const reply = { ok: true, ref, attach: Boolean(id), city: lead.city || null };
 
   if (!DELIVER) {
     console.log(`[request] delivery off; this would be emailed:\n${subject}\n\n${text}\n`);
