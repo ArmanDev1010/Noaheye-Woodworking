@@ -1157,133 +1157,53 @@ details.faq summary::-webkit-details-marker {
   }
 }
 
-/* Where we work (Home/Areas): once in view, the places come up from the
-   middle of the three counties outward (--d), their names after them. Then
-   the radar: from --t0, a ring sweeps out every
-   half --P (two out at a time), eased out exactly as 1 - (1 - t)² (that's
-   cubic-bezier(1/3, 2/3, 2/3, 1)), fading as it goes; each place lights
-   up as a ring passes it (--pd: when, as a share of --P; --g: how bright),
-   so its light repeats every half --P. The rings stop while the section is
-   out of view (data-radar). Without script it's all there at once, with no
-   rings (no data-play). */
-.areas {
-  --P: 6s;
-  --t0: 1.5s;
-}
-.areas .ar-ring-o,
-.areas .ar-glow,
-.areas .ar-ping {
+/* Where we work (Home/Areas, 12-16): the counties' model settles in once a
+   third of it is in view, then the pins go in one by one (--i) and their
+   names after them. Without script it's all there (no data-play). */
+.am[data-play="wait"] .am-model,
+.am[data-play="wait"] .am-pin,
+.am[data-play="wait"] .am-tag {
   opacity: 0;
 }
-.areas .ar-ring {
-  transform: scale(0);
+.am[data-play="go"] .am-model {
+  animation: am-rise 1s var(--ease-out-soft) both;
 }
-.areas[data-play="wait"] :is(.ar-dot, .ar-fade) {
-  opacity: 0;
+.am[data-play="go"] .am-pin {
+  animation: am-drop 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) calc(0.5s + var(--i) * 90ms) both;
 }
-.areas[data-play="go"] .ar-dot {
-  animation: ar-pop 0.5s var(--d, 0s) var(--ease-out-soft) both;
+.am[data-play="go"] .am-tag {
+  animation: cq-fade 0.5s ease-out calc(0.75s + var(--i) * 90ms) both;
 }
-.areas[data-play="go"] .ar-fade {
-  animation: ar-fade 0.7s var(--d, 0s) ease-out both;
+/* a name shown only while its place is picked (a phone's), and the names
+   it covers meanwhile */
+.am .am-tag {
+  transition: opacity 0.25s ease-out;
 }
-.areas[data-play="go"] .ar-saw {
-  animation: ar-turn 1.6s calc(var(--t0) - 0.6s) cubic-bezier(0.3, 0.6, 0.25, 1) both;
+.am[data-play="go"] .am-pick {
+  animation: cq-fade 0.25s ease-out both;
 }
-.areas[data-play="go"] .ar-ring-o {
-  animation: ar-ring-o var(--P) calc(var(--t0) + var(--k) * var(--P) / 2) linear infinite;
-}
-.areas[data-play="go"] .ar-ring {
-  animation: ar-ring var(--P) calc(var(--t0) + var(--k) * var(--P) / 2) cubic-bezier(0.3333, 0.6667, 0.6667, 1) infinite;
-}
-.areas[data-play="go"] .ar-glow {
-  animation: ar-glow calc(var(--P) / 2) calc(var(--t0) + var(--pd) * var(--P) - var(--P) / 20) ease-out infinite;
-}
-.areas[data-play="go"] .ar-ping {
-  animation: ar-ping calc(var(--P) / 2) calc(var(--t0) + var(--pd) * var(--P) - var(--P) / 20) ease-out infinite;
-}
-.areas[data-radar="off"] :is(.ar-ring-o, .ar-ring, .ar-glow, .ar-ping) {
-  animation-play-state: paused;
-}
-
-@keyframes ar-pop {
+@keyframes am-rise {
   from {
     opacity: 0;
-    transform: scale(0.3);
+    transform: translateY(4px);
   }
 }
-@keyframes ar-fade {
+@keyframes am-drop {
   from {
     opacity: 0;
+    transform: translateY(-5px);
   }
 }
-@keyframes ar-turn {
-  from {
-    rotate: -320deg;
-  }
-}
-@keyframes ar-ring-o {
-  from {
-    opacity: var(--ring, 1);
-  }
-  to {
-    opacity: 0;
-  }
-}
-@keyframes ar-ring {
-  from {
-    transform: scale(0);
-  }
-  to {
-    transform: scale(1);
-  }
-}
-/* the peak at 10%: --P / 20 after the delay, when the ring is there */
-@keyframes ar-glow {
-  0% {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-  10% {
-    opacity: var(--g, 1);
-    transform: scale(1);
-  }
-  42%,
-  100% {
-    opacity: 0;
-    transform: scale(1.7);
-  }
-}
-
-/* and a ping goes out from it */
-@keyframes ar-ping {
-  0% {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  10% {
-    opacity: var(--g, 1);
-    transform: scale(1);
-  }
-  50%,
-  100% {
-    opacity: 0;
-    transform: scale(2.6);
-  }
-}
-
-/* Reduce Motion: the places fade in, the saw stays, the rings sweep at half
-   the pace and fainter */
 @media (prefers-reduced-motion: reduce) {
-  .areas {
-    --P: 12s;
-    --ring: 0.6;
+  @keyframes am-rise {
+    from {
+      opacity: 0;
+    }
   }
-  .areas[data-play="go"] .ar-dot {
-    animation: ar-fade 0.8s calc(var(--d, 0s) * 0.8) ease-out both;
-  }
-  .areas[data-play="go"] .ar-saw {
-    animation: none;
+  @keyframes am-drop {
+    from {
+      opacity: 0;
+    }
   }
 }
 
