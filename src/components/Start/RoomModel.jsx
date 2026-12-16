@@ -1,0 +1,98 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import BuildStage from "@/components/Start/BuildStage";
+import { sceneOf } from "@/components/Start/model/rooms";
+import { createStage } from "@/components/Start/model/stage";
+
+// The room the questions build, in 3D (12-16, the user: a room seen from a
+// corner, cut away on its slab of floor, "as you select the options the
+// kitchen changes accordingly… and its like spinning like we did for Vista
+// form"). The scene comes from model/rooms, the drawing and its motion from
+// model/stage (WebGL). It turns slowly back and forth on its own and a
+// sideways drag turns it; it rests while it's out of view. `shot` moves the
+// camera in on the doors ("door") or a run of them ("wood"); `pad` keeps the
+// model clear of what lies over its frame (px). Where WebGL isn't there, the
+// old drawing (Start/BuildStage) stands in.
+export default function RoomModel({ room = null, style = null, finish = null, shot = null, pad = null, uid = "room", className = "" }) {
+  const canvas = useRef(null);
+  const stage = useRef(null);
+  const first = useRef(true);
+  const [failed, setFailed] = useState(false);
+  const [ready, setReady] = useState(0);
+
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const small = Math.min(window.screen.width, window.screen.height) < 700;
+    let s = null;
+    try {
+      s = createStage(el, { calm, small });
+    } catch (e) {
+      console.warn("RoomModel:", e);
+    }
+    if (!s) {
+      setFailed(true);
+      return;
+    }
+    stage.current = s;
+    first.current = true;
+    setReady((n) => n + 1);
+
+    const size = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = Math.max(1, Math.round(el.clientWidth * dpr));
+      const h = Math.max(1, Math.round(el.clientHeight * dpr));
+      if (el.width !== w || el.height !== h) {
+        el.width = w;
+        el.height = h;
+      }
+    };
+    size();
+    const ro = new ResizeObserver(size);
+    ro.observe(el);
+
+    let seen = false;
+    const sync = () => (seen && !document.hidden ? s.start() : s.stop());
+    const io = new IntersectionObserver(([e]) => {
+      seen = e.isIntersecting;
+      sync();
+    });
+    io.observe(el);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      ro.disconnect();
+      io.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+      s.destroy();
+      stage.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const s = stage.current;
+    if (!s) return;
+    s.set(sceneOf({ room, style, finish }), { first: first.current });
+    first.current = false;
+  }, [room, style, finish, ready]);
+
+  useEffect(() => {
+    stage.current?.focus(shot);
+  }, [shot, ready]);
+
+  const padKey = pad ? `${pad.t ?? 0},${pad.r ?? 0},${pad.b ?? 0},${pad.l ?? 0}` : "";
+  useEffect(() => {
+    const [t, r, b, l] = padKey ? padKey.split(",").map(Number) : [0, 0, 0, 0];
+    stage.current?.setPad({ t, r, b, l });
+  }, [padKey, ready]);
+
+  if (failed)
+    return (
+      <div className={`pointer-events-none ${className}`}>
+        <BuildStage room={room} style={style} finish={finish} uid={uid} className="h-full w-full p-[6%]" />
+      </div>
+    );
+
+  return <canvas ref={canvas} aria-hidden="true" className={`block cursor-grab touch-pan-y select-none active:cursor-grabbing ${className}`} />;
+}

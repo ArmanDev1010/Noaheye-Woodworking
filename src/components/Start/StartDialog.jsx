@@ -52,7 +52,7 @@ export default function StartDialog() {
             <StartStage
               flow={flow}
               compact
-              className="h-[160px] border-b border-line 550:h-[220px] max-1080:short:h-[130px] 1080:h-full 1080:border-b-0 1080:border-r"
+              className="h-[190px] border-b border-line 550:h-[240px] max-1080:short:h-[150px] 1080:h-full 1080:border-b-0 1080:border-r"
             />
             <StartSteps flow={flow} />
           </div>
