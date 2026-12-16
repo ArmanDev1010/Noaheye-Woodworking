@@ -1435,3 +1435,178 @@ details.faq summary::-webkit-details-marker {
     animation: room-fade 1.4s ease-out 1.05s both;
   }
 }
+
+/* The choice's two pictures (Start/ChoicePictures, 12-16): the questions
+   being answered, the planner's plan being drawn. Played once as the choice
+   opens and again when pointed at (a new key). --d: when each part comes. */
+.cq-step,
+.cq-last,
+.cq-pick,
+.cq-check,
+.cq-bar,
+.cp-pop,
+.cp-drop,
+.cp-fade,
+.cp-cursor {
+  transform-box: fill-box;
+}
+.cq-step {
+  animation: cq-step 1.2s var(--d, 0s) both;
+}
+.cq-last {
+  animation: cq-last 0.45s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) both;
+}
+.cq-pick,
+.cp-fade {
+  animation: cq-fade 0.4s ease-out var(--d, 0s) both;
+}
+.cq-check,
+.cp-pop {
+  transform-origin: center;
+  animation: cq-check 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) var(--d, 0s) both;
+}
+.cq-bar {
+  transform-origin: left center;
+  animation: cq-bar 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) both;
+}
+.cp-draw {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  animation: cp-draw 1.05s cubic-bezier(0.45, 0, 0.25, 1) var(--d, 0s) forwards;
+}
+.cp-drop {
+  animation: cp-drop 0.4s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) both;
+}
+.cp-drag {
+  animation: cp-drag 0.85s cubic-bezier(0.6, 0, 0.25, 1) var(--d, 0s) both;
+}
+.cp-cursor {
+  animation: cp-cursor 2.2s var(--d, 0s) both;
+}
+@keyframes cq-step {
+  0% {
+    opacity: 0;
+    transform: translateX(20px);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  25%,
+  83% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+}
+@keyframes cq-last {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+}
+@keyframes cq-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cq-check {
+  from {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+}
+@keyframes cq-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes cp-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes cp-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+}
+@keyframes cp-drag {
+  from {
+    transform: translate(30px, 28px);
+  }
+}
+@keyframes cp-cursor {
+  0% {
+    opacity: 0;
+    transform: translate(60px, 44px);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  24%,
+  84% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes cq-step {
+    0% {
+      opacity: 0;
+    }
+    25%,
+    83% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes cq-last {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes cq-check {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes cp-drop {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes cp-drag {
+    from {
+      transform: translate(10px, 9px);
+    }
+  }
+  @keyframes cp-cursor {
+    0% {
+      opacity: 0;
+    }
+    24%,
+    84% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+}
+
+/* the planner's grid paper, behind its picture */
+.plan-paper {
+  background-color: #f4f4f4;
+  background-image:
+    linear-gradient(#e7e7e7 1px, transparent 1px),
+    linear-gradient(90deg, #e7e7e7 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: center;
+}

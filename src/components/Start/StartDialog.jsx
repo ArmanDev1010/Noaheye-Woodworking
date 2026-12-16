@@ -1,11 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
 import { HiArrowUpRight } from "react-icons/hi2";
 import Dialog from "@/components/UI/Dialog";
-import BuildStage from "@/components/Start/BuildStage";
+import { PLAN_MS, PlannerPicture, QUESTIONS_MS, QuestionsPicture, useReplay } from "@/components/Start/ChoicePictures";
 import StartStage from "@/components/Start/StartStage";
 import StartSteps from "@/components/Start/StartSteps";
 import TalkLine from "@/components/Start/TalkLine";
@@ -66,11 +65,12 @@ export default function StartDialog() {
 // "confusing"): a title, two pictures of where each way leads, a name and
 // one line each, the call line. The questions end in a call from us; the
 // planner shows an estimate as they design (its live price, since 12-07).
-// Both pictures sit on the render's own background (#e8e4de).
+// 12-16 (the questions now build their room in 3D): no two 3D kitchens
+// here, each picture plays what that way is like (Start/ChoicePictures).
 const CARD =
   "group flex flex-col overflow-hidden rounded-[22px] border border-line bg-white text-left transition-[border-color,box-shadow] duration-300 hover:border-bark hover:shadow-[0_24px_50px_-30px_rgb(42_33_27/0.6)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oak/45";
 const PICTURE =
-  "relative block h-[150px] overflow-hidden bg-[#e8e4de] 550:h-[200px] 900:h-[240px] max-1080:short:h-[130px] 1080:h-[320px] 1080:short:h-[250px]";
+  "relative block h-[150px] overflow-hidden 550:h-[200px] 900:h-[240px] max-1080:short:h-[130px] 1080:h-[320px] 1080:short:h-[250px]";
 
 function Option({ title, line }) {
   return (
@@ -92,6 +92,8 @@ function Option({ title, line }) {
 function Choice({ flow, onDraw }) {
   const room = roomOf(flow.answers.room);
   const planner = room ? `/design?room=${room.planner}` : "/design";
+  const [qKey, replayQ] = useReplay(QUESTIONS_MS);
+  const [pKey, replayP] = useReplay(PLAN_MS);
   return (
     <div className="step-in px-5 pb-6 pt-7 550:px-9 550:pb-8 550:pt-10" data-dir={flow.dir}>
       <h2 id="start-title" className="pointer-events-none text-balance pr-12 font-display text-[26px] font-bold leading-[1.15] tracking-[-0.01em] text-ink 700:text-[34px]">
@@ -99,24 +101,30 @@ function Choice({ flow, onDraw }) {
       </h2>
 
       <div className="mt-6 grid gap-3 700:mt-7 900:grid-cols-2 900:gap-4">
-        <button type="button" onClick={flow.begin} className={CARD}>
-          <span className={PICTURE}>
-            <span aria-hidden="true" className="absolute inset-x-5 inset-y-4 block 700:inset-x-8 700:inset-y-6">
-              <BuildStage room={flow.answers.room ?? "kitchen"} style="shaker" finish="oak" uid="choice" className="h-full w-full" />
+        <button type="button" onClick={flow.begin} onPointerEnter={replayQ} className={CARD}>
+          <span className={`${PICTURE} bg-[#f3ede4]`}>
+            <span className="pointer-events-none absolute inset-3 block 700:inset-4">
+              <QuestionsPicture key={qKey} className="h-full w-full" />
             </span>
           </span>
           <Option title="Answer a few questions" line="About a minute. Then we call you." />
         </button>
 
-        <Link href={planner} onClick={onDraw} className={CARD}>
-          <span className={PICTURE}>
-            <Image
-              src="/images/designer/3d-room.png"
-              alt=""
-              fill
-              sizes="(min-width: 900px) 540px, 100vw"
-              className="object-contain [transform:scale(1.08)]"
-            />
+        <Link href={planner} onClick={onDraw} onPointerEnter={replayP} className={CARD}>
+          <span className={`${PICTURE} plan-paper`}>
+            <span className="pointer-events-none absolute inset-3 block 550:top-10 700:inset-4 700:top-11">
+              <PlannerPicture key={pKey} className="h-full w-full" />
+            </span>
+            {/* the planner's own switch, so it reads as the planner (from
+                550px: on a phone it would sit on the room's corner) */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 top-3 hidden items-center gap-0.5 rounded-full border border-line bg-white p-[3px] font-display text-[10.5px] font-semibold shadow-[0_6px_14px_-10px_rgb(42_33_27/0.5)] 550:flex 700:left-4 700:top-4 700:text-[11.5px]"
+            >
+              <span className="rounded-full bg-bark px-2.5 py-1 text-cream">Plan</span>
+              <span className="px-2 py-1 text-muted">Walls</span>
+              <span className="px-2 py-1 text-muted">3D</span>
+            </span>
           </span>
           <Option title="Draw your room in 3D" line="See an estimate as you design." />
         </Link>
