@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRef } from "react";
 import { HiOutlinePhone } from "react-icons/hi2";
 import PillButton from "@/components/UI/PillButton";
-import { EDGE, WRAP } from "@/components/UI/wrap";
+import { EDGE, INSET, WRAP } from "@/components/UI/wrap";
 import { useStartDialog } from "@/context/StartContext";
 import { phoneDisplay, phoneHref } from "@/data/business";
 import { JOBS } from "@/data/jobs";
@@ -73,7 +73,7 @@ export default function Hero() {
     <section
       ref={sectionRef}
       id="hero"
-      className="relative isolate flex min-h-[calc(100*var(--svh))] flex-col overflow-hidden bg-[#100c09] text-cream beside:h-[calc(100*var(--svh))] beside:min-h-[620px]"
+      className={`relative isolate flex min-h-[calc(100*var(--svh)-2*var(--inset))] flex-col overflow-hidden bg-[#100c09] text-cream beside:h-[calc(100*var(--svh)-2*var(--inset))] beside:min-h-[600px] ${INSET}`}
     >
       {/* the picture, its edge fading into the dark beside the words */}
       <div className="hero-stage pointer-events-none absolute inset-0 beside:left-auto beside:w-[min(80%,1320px)]">

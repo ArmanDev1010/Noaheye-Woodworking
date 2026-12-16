@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-import { EDGE, WRAP } from "@/components/UI/wrap";
+import { EDGE, INSET, WRAP } from "@/components/UI/wrap";
 
 // The Projects page's top: a wall of his own photos, every job's, cut as
 // leaning parallelograms with sharp corners (12-10, second round, from the
@@ -80,7 +80,7 @@ export default function ProjectsHero({ photos, facts }) {
   return (
     <section
       ref={root}
-      className="relative h-[var(--hh)] overflow-hidden bg-[#100c09] text-cream [--hh:max(560px,calc(100*var(--svh)))]"
+      className={`relative isolate h-[var(--hh)] overflow-hidden bg-[#100c09] text-cream [--hh:max(540px,calc(100*var(--svh)-2*var(--inset)))] ${INSET}`}
       aria-labelledby="projects-title"
     >
       {/* the wall, leaning, wider than the window by its lean so its sides

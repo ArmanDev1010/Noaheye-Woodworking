@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { PiArrowLeftBold, PiArrowRightBold, PiCaretRight, PiXBold } from "react-icons/pi";
-import { EDGE, WRAP } from "@/components/UI/wrap";
+import { EDGE, INSET, WRAP } from "@/components/UI/wrap";
 import { heroPlan } from "@/components/Projects/heroPlan";
 
 // A job's photos on its page (12-10, the user: "the individual project pages
@@ -82,7 +82,7 @@ export function ProjectHero({ title, summary, facts, photos, crumbs }) {
   }, []);
 
   return (
-    <section className="relative overflow-hidden bg-[#100c09] text-cream" aria-labelledby="project-title">
+    <section className={`relative isolate overflow-hidden bg-[#100c09] text-cream ${INSET}`} aria-labelledby="project-title">
       <div className="relative h-[clamp(600px,calc(88*var(--svh)),780px)] 700:h-[clamp(660px,92vw,calc(86*var(--svh)))] 1080:h-[clamp(600px,calc(88*var(--svh)),920px)]">
         <div ref={band} className="pointer-events-none absolute inset-0 will-change-transform">
           {/* the photos filling the band */}

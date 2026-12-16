@@ -16,3 +16,9 @@ export const WRAP = `${FRAME} px-4 700:px-6`;
 // Neighbours of the same color would double it, so the homepage's sections
 // take turns (white, night, stone).
 export const SECTION = "py-24 700:py-28";
+
+// A hero in the page's white margin, its corners rounded (12-16, the user:
+// the hero "not reaching the end of the screen"): --inset and --inset-r in
+// globals.css, 8-16px and 20-30px. Its height takes 2 x --inset off the
+// window's.
+export const INSET = "m-[var(--inset)] rounded-[var(--inset-r)]";
