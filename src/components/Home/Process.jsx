@@ -1,42 +1,37 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import BuildStage from "@/components/Start/BuildStage";
+import ProcessDrawing from "@/components/Home/ProcessDrawing";
 import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
 
 // How a job goes, from the first call to the install (12-11). Vista's way
 // (the user liked its process): the steps down one side, a drawing held in
 // view beside them (above them on a phone) that follows the step at the
-// window's middle. The drawing is the Start dialog's kitchen
-// (Start/BuildStage) going through the job: the wall and its window, where
-// the cabinets will go, drawn, built as bare boxes in the shop, then
-// installed with their doors (handleless, walnut). A rail fills down to the
+// window's middle. The drawing (Home/ProcessDrawing, 12-16: flat but
+// isometric, "2d but it has 3d aspect") is the kitchen the questions build
+// going through the job: the room, measured, drawn, built as bare boxes in
+// the shop, then installed (handleless, walnut). A rail fills down to the
 // step being read. The words are ours, his to check.
 const STEPS = [
   {
     title: "Tell us about your room",
     line: "Answer a few questions, send a design from the 3D planner, or just call. We call you back to talk it through.",
-    draw: { phase: "room" },
   },
   {
     title: "A free measure at your home",
     line: "We come to you, measure every wall and look at how you'll use the room.",
-    draw: { phase: "dashed" },
   },
   {
     title: "Drawings and your price",
     line: "We draw every cabinet to your measurements and send you the drawings with a price for the whole job.",
-    draw: { phase: "lines" },
   },
   {
     title: "Cut and built in our shop",
     line: "Each part is cut on our CNC from those drawings, then assembled in our Los Angeles shop.",
-    draw: { phase: "built" },
   },
   {
     title: "Delivered and installed",
     line: "We bring it to your home, set it level and fit it to your walls.",
-    draw: { phase: "built", style: "gola", finish: "walnut" },
   },
 ];
 
@@ -82,7 +77,6 @@ export default function Process() {
     return () => window.removeEventListener("resize", set);
   }, [on]);
 
-  const d = STEPS[on].draw;
   return (
     <section className="bg-paper" aria-labelledby="process-title">
       <div className={`${EDGE} ${SECTION}`}>
@@ -97,8 +91,8 @@ export default function Process() {
 
             {/* the drawing, held in view (in the window's middle from 1080px) */}
             <div className="sticky top-[76px] z-10 -mx-1 mt-8 bg-paper px-1 pb-4 pt-3 700:top-[84px] 1080:col-start-1 1080:row-span-2 1080:row-start-1 1080:mx-0 1080:mt-0 1080:h-fit 1080:self-start 1080:px-0 1080:pb-0 1080:pt-0 1080:top-[max(104px,calc(50*var(--svh)-13.9vw))]">
-              <div className="relative h-[clamp(190px,52vw,300px)] overflow-hidden rounded-[20px] bg-stone 1080:aspect-[16/10] 1080:h-auto 1080:rounded-[24px]">
-                <BuildStage room="kitchen" uid="process" {...d} className="pointer-events-none absolute inset-0 h-full w-full p-[5%] 1080:p-[5%]" />
+              <div className="relative h-[clamp(220px,58vw,320px)] overflow-hidden rounded-[20px] bg-stone 1080:aspect-[16/11] 1080:h-auto 1080:rounded-[24px]">
+                <ProcessDrawing phase={on} className="pointer-events-none absolute inset-0 h-full w-full p-[3%]" />
               </div>
             </div>
 
