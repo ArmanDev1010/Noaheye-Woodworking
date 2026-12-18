@@ -76,7 +76,7 @@ function Option({ title, line }) {
   return (
     <span className="flex items-center gap-4 px-5 py-4 700:px-6 700:py-5">
       <span className="min-w-0 flex-1">
-        <span className="block text-balance font-display text-[19px] font-bold leading-tight text-ink 1080:text-[21px]">{title}</span>
+        <span className="block text-balance font-title text-[21px] font-[550] leading-[1.15] text-ink 1080:text-[23px]">{title}</span>
         <span className="mt-1 block text-pretty text-[15px] text-muted">{line}</span>
       </span>
       <span
@@ -96,7 +96,7 @@ function Choice({ flow, onDraw }) {
   const [pKey, replayP] = useReplay(PLAN_MS);
   return (
     <div className="step-in px-5 pb-6 pt-7 550:px-9 550:pb-8 550:pt-10" data-dir={flow.dir}>
-      <h2 id="start-title" className="pointer-events-none text-balance pr-12 font-display text-[26px] font-bold leading-[1.15] tracking-[-0.01em] text-ink 700:text-[34px]">
+      <h2 id="start-title" className="pointer-events-none text-balance pr-12 font-title text-[29px] font-[500] leading-[1.12] tracking-[-0.01em] text-ink 700:text-[37px]">
         How would you like to start?
       </h2>
 

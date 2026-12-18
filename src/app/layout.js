@@ -1,13 +1,16 @@
-import { Hanken_Grotesk, Montserrat } from "next/font/google";
+import { Hanken_Grotesk, Montserrat, Newsreader } from "next/font/google";
 import "./globals.css";
 import PageTransition from "@/components/UI/PageTransition";
 import StableViewport from "@/components/UI/StableViewport";
 import { BUSINESS } from "@/data/business";
 import { BASE_URL, LAUNCHED } from "@/lib/seo";
 
-// Montserrat, the lettering of his logo, for headings and labels (its italic
-// for the hero's "Los Angeles"); Hanken Grotesk for reading.
+// Newsreader for the titles (12-18, the user: Montserrat's "looks very bad
+// especially on mobile"; its italic for the hero's rolling room), Montserrat,
+// the lettering of his logo, for labels and buttons; Hanken Grotesk for
+// reading.
 const montserrat = Montserrat({ subsets: ["latin"], weight: ["300", "400", "500", "600", "700"], style: ["normal", "italic"], variable: "--font-montserrat", display: "swap" });
+const newsreader = Newsreader({ subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"], variable: "--font-newsreader", display: "swap" });
 const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", display: "swap" });
 
 export const metadata = {
@@ -28,7 +31,7 @@ export const viewport = {
 // without them.
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${montserrat.variable} ${hanken.variable}`}>
+    <html lang="en" className={`${montserrat.variable} ${newsreader.variable} ${hanken.variable}`}>
       <head>
         {/* Safari on iPhone turns numbers that look like phone numbers into
             links before React loads, which breaks hydration (LeTara's lesson). */}

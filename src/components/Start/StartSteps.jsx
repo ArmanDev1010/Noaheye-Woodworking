@@ -106,9 +106,9 @@ export default function StartSteps({ flow, page = false }) {
     <Column bar={bar}>
       <Progress flow={flow} />
       <div key={id} data-dir={flow.dir} className="step-in mt-6 1080:mt-7">
-        <H className="pointer-events-none font-display text-[24px] font-normal leading-[1.12] tracking-[-0.015em] text-muted 550:text-[28px] 1080:text-[30px]">
+        <H className="pointer-events-none font-title text-[26px] font-[400] leading-[1.15] tracking-[-0.01em] text-muted 550:text-[30px] 1080:text-[33px]">
           {q.title[0]}
-          <span className="font-bold whitespace-nowrap text-ink">{q.title[1]}</span>
+          <span className="font-[600] whitespace-nowrap text-ink">{q.title[1]}</span>
         </H>
         <p className="pointer-events-none mt-1.5 text-[15px] text-muted 550:text-[15.5px]">{q.hint}</p>
 
@@ -479,7 +479,7 @@ function Done({ flow, page }) {
           <PiCheckBold className="h-[22px] w-[22px]" aria-hidden="true" />
         </span>
         <H
-          className="thanks-rise pointer-events-none font-display text-[26px] font-bold leading-[1.05] tracking-[-0.01em] text-ink 550:text-[32px] 1080:text-[34px]"
+          className="thanks-rise pointer-events-none font-title text-[29px] font-[500] leading-[1.1] tracking-[-0.01em] text-ink 550:text-[35px] 1080:text-[37px]"
           style={{ animationDelay: "0.08s" }}
         >
           You&apos;re all set, {flow.lead.firstName}.
@@ -506,7 +506,7 @@ function Done({ flow, page }) {
             </span>
           )}
         </div>
-        <H2 className="mt-1.5 font-display text-[21px] font-bold leading-tight text-ink 550:text-[23px]">We call you</H2>
+        <H2 className="mt-1.5 font-title text-[23px] font-[550] leading-[1.15] text-ink 550:text-[25px]">We call you</H2>
         <p className="mt-1.5 text-[15px] leading-relaxed text-muted">
           At <span className="font-semibold whitespace-nowrap text-ink">{a.phone}</span>, to talk through your {what}. Then we set a day to
           come measure{a.city ? ` in ${a.city}` : ""}, free.

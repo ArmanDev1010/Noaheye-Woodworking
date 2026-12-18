@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import { HiPlus } from "react-icons/hi2";
 import StartTextButton from "@/components/Start/StartTextButton";
 import Eyebrow from "@/components/UI/Eyebrow";
-import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
+import { EDGE, SECTION, TITLE, WRAP } from "@/components/UI/wrap";
 import { phoneDisplay, phoneHref, smsHref } from "@/data/business";
 
 const LINK =
@@ -34,7 +34,7 @@ export default function FAQ({ faqs }) {
           <Eyebrow>FAQ</Eyebrow>
           <h2
             id="faq-title"
-            className="pointer-events-none mt-4 max-w-[11em] text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1440:text-[48px]"
+            className={`pointer-events-none mt-4 max-w-[11em] text-ink ${TITLE}`}
           >
             Questions about custom cabinets
           </h2>
@@ -57,7 +57,7 @@ export default function FAQ({ faqs }) {
           {faqs.map((f) => (
             <details key={f.q} name="faq" className="faq group border-b border-ink/12">
               <summary className="flex cursor-pointer list-none items-center gap-5 py-5 text-left outline-none focus-visible:ring-4 focus-visible:ring-oak/45 700:gap-8 700:py-6 1440:py-7">
-                <h3 className="pointer-events-none flex-1 font-display text-[17px] font-medium leading-snug tracking-[-0.01em] text-ink transition-colors duration-300 group-hover:text-bark 700:text-[20px] 1440:text-[22px]">
+                <h3 className="pointer-events-none flex-1 font-title text-[19px] font-[500] leading-[1.3] tracking-[-0.005em] text-ink transition-colors duration-300 group-hover:text-bark 700:text-[22px] 1440:text-[24px]">
                   {f.q}
                 </h3>
                 <span

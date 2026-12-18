@@ -514,7 +514,7 @@ function SendDesign({ shot, lead, price, choices, onSent, onClose, onFix }) {
         <span className="pointer-events-none grid h-12 w-12 place-items-center rounded-full bg-bark text-cream">
           <PiCheckBold className="h-6 w-6" aria-hidden="true" />
         </span>
-        <h2 id="send-title" className="pointer-events-none mt-5 font-display text-[28px] font-bold leading-tight text-ink">
+        <h2 id="send-title" className="pointer-events-none mt-5 font-title text-[30px] font-[500] leading-[1.12] text-ink">
           Your design is in, {values.name.trim().split(/\s+/)[0]}.
         </h2>
         <p className="pointer-events-none mt-2 max-w-[34em] text-[16px] leading-relaxed text-muted">
@@ -548,7 +548,7 @@ function SendDesign({ shot, lead, price, choices, onSent, onClose, onFix }) {
       <p className="pointer-events-none pr-12 font-display text-[11.5px] font-semibold uppercase tracking-[0.22em] text-oak-deep">
         {lead ? "Joins your request" : "Send your design"}
       </p>
-      <h2 id="send-title" className="pointer-events-none mt-2 pr-12 font-display text-[28px] font-bold leading-[1.1] text-ink 550:text-[32px]">
+      <h2 id="send-title" className="pointer-events-none mt-2 pr-12 font-title text-[30px] font-[500] leading-[1.12] text-ink 550:text-[35px]">
         Almost done. Where do we send your exact price?
       </h2>
       <p className="pointer-events-none mt-3 max-w-[38em] text-[16px] leading-relaxed text-muted">

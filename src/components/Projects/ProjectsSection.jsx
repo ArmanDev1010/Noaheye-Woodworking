@@ -24,7 +24,7 @@ export default async function ProjectsSection({ service, area, title, className 
         <div className="flex items-end justify-between gap-6">
           <div>
             <Eyebrow>Our work</Eyebrow>
-            <h2 id={`projects-${service ?? area}`} className="pointer-events-none mt-3.5 font-display text-[26px] font-normal tracking-[-0.02em] text-ink 700:text-[33px]">
+            <h2 id={`projects-${service ?? area}`} className="pointer-events-none mt-3.5 font-title text-[29px] font-[450] leading-[1.1] tracking-[-0.01em] text-ink 700:text-[36px]">
               {title}
             </h2>
           </div>

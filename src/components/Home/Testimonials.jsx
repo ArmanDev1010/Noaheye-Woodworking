@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { HiArrowUpRight, HiStar } from "react-icons/hi2";
 import PillButton from "@/components/UI/PillButton";
 import Eyebrow from "@/components/UI/Eyebrow";
-import { EDGE, WRAP } from "@/components/UI/wrap";
+import { EDGE, TITLE, WRAP } from "@/components/UI/wrap";
 import { useStartDialog } from "@/context/StartContext";
 import { CABINET } from "./cabinetDrawing";
 
@@ -185,7 +185,7 @@ export default function Testimonials({ reviews, links: where = {} }) {
             <Eyebrow dark>Reviews</Eyebrow>
             <h2
               id="reviews-title"
-              className="pointer-events-none mt-4 max-w-[11em] text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] [overflow-wrap:break-word] 700:text-[42px] 1440:text-[48px]"
+              className={`pointer-events-none mt-4 max-w-[11em] ${TITLE}`}
             >
               What our clients say
             </h2>

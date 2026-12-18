@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { HiChevronLeft, HiChevronRight } from "react-icons/hi2";
 import PillButton from "@/components/UI/PillButton";
 import Eyebrow from "@/components/UI/Eyebrow";
-import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
+import { EDGE, SECTION, TITLE, WRAP } from "@/components/UI/wrap";
 
 // The 3D planner on the homepage, live (12-12; the user, point 2: the
 // screenshots were "nothing special… think of very creative ideas", maybe
@@ -467,7 +467,7 @@ export default function PlannerLive({ demo, poster }) {
             <Eyebrow>3D planner</Eyebrow>
             <h2
               id="planner-title"
-              className="pointer-events-none mt-4 max-w-[13em] text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1080:text-[40px] 1440:text-[48px]"
+              className={`pointer-events-none mt-4 max-w-[13em] text-ink ${TITLE}`}
             >
               Design your cabinets in 3D
             </h2>

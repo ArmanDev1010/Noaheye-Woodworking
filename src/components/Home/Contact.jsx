@@ -7,7 +7,7 @@ import StartSteps from "@/components/Start/StartSteps";
 import { useStart } from "@/components/Start/useStart";
 import Logo from "@/components/UI/Logo";
 import Eyebrow from "@/components/UI/Eyebrow";
-import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
+import { EDGE, SECTION, TITLE, WRAP } from "@/components/UI/wrap";
 import { COUNTIES_TEXT } from "@/data/areas";
 import { phoneDisplay, phoneHref, smsHref } from "@/data/business";
 
@@ -91,7 +91,7 @@ export default function Contact() {
             <Eyebrow className="ct-rise">Free quote</Eyebrow>
             <h2
               id="contact-title"
-              className="ct-rise pointer-events-none mt-4 max-w-[12em] text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1440:text-[48px]"
+              className={`ct-rise pointer-events-none mt-4 max-w-[12em] text-ink ${TITLE}`}
             >
               Get a free quote for custom cabinets
             </h2>

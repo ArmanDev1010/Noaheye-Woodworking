@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import ProcessDrawing from "@/components/Home/ProcessDrawing";
 import Eyebrow from "@/components/UI/Eyebrow";
-import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
+import { EDGE, SECTION, TITLE, WRAP } from "@/components/UI/wrap";
 
 // How a job goes, from the first call to the install (12-11). Vista's way
 // (the user liked its process): the steps down one side, a drawing held in
@@ -87,7 +87,7 @@ export default function Process() {
               <Eyebrow>How it works</Eyebrow>
               <h2
                 id="process-title"
-                className="pointer-events-none mt-4 max-w-[12em] text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1440:text-[48px]"
+                className={`pointer-events-none mt-4 max-w-[12em] text-ink ${TITLE}`}
               >
                 From the first call to the install
               </h2>
@@ -132,7 +132,7 @@ export default function Process() {
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       <div className={`transition-opacity duration-500 ${dim ? "opacity-35" : "opacity-100"}`}>
-                        <h3 className="font-display text-[24px] font-medium leading-tight tracking-[-0.02em] text-ink 700:text-[28px] 1440:text-[32px]">
+                        <h3 className="font-title text-[26px] font-[500] leading-[1.15] tracking-[-0.01em] text-ink 700:text-[30px] 1440:text-[34px]">
                           {s.title}
                         </h3>
                         <p className="mt-3 max-w-[30em] text-pretty text-[16px] leading-relaxed text-muted 700:text-[17px]">{s.line}</p>

@@ -16,3 +16,9 @@ export const WRAP = `${FRAME} px-4 700:px-6`;
 // Neighbours of the same color would double it, so the homepage's sections
 // take turns (white, night, stone).
 export const SECTION = "py-24 700:py-28";
+
+// A section's title (12-18, the user: Montserrat "looks very bad especially
+// on mobile… the spacing between the rows is too little"): Newsreader, its
+// rows 1.1 apart (Montserrat's were 1.05), a size up since a serif of the
+// same size reads smaller.
+export const TITLE = "text-balance font-title text-[34px] font-[450] leading-[1.1] tracking-[-0.015em] [overflow-wrap:break-word] 700:text-[44px] 1440:text-[52px]";

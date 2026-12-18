@@ -75,15 +75,15 @@ export default function PlannerStart({ step, kind, canBack, onRoom, onLayout, on
           id="ps-title"
           ref={titleRef}
           tabIndex={-1}
-          className="pointer-events-none mt-2 max-w-[22em] text-balance pr-12 font-display text-[26px] font-normal leading-[1.15] tracking-[-0.015em] text-muted outline-none 550:text-[30px] 1080:text-[34px]"
+          className="pointer-events-none mt-2 max-w-[22em] text-balance pr-12 font-title text-[28px] font-[400] leading-[1.15] tracking-[-0.01em] text-muted outline-none 550:text-[32px] 1080:text-[37px]"
         >
           {step === "rooms" ? (
             <>
-              What are you <span className="font-bold text-ink">designing?</span>
+              What are you <span className="font-[600] text-ink">designing?</span>
             </>
           ) : (
             <>
-              Which layout is <span className="font-bold text-ink">closest to your {NOUN[kind] ?? "room"}?</span>
+              Which layout is <span className="font-[600] text-ink">closest to your {NOUN[kind] ?? "room"}?</span>
             </>
           )}
         </h2>
@@ -104,7 +104,7 @@ export default function PlannerStart({ step, kind, canBack, onRoom, onLayout, on
                   </span>
                   <span className="flex items-center gap-3 px-3.5 py-3 550:px-4 550:py-3.5">
                     <span className="min-w-0 flex-1">
-                      <span className="block font-display text-[15px] font-bold leading-tight text-ink 550:text-[16.5px]">{r.title}</span>
+                      <span className="block font-title text-[17px] font-[550] leading-tight text-ink 550:text-[18.5px]">{r.title}</span>
                       <span className="mt-0.5 hidden text-[13.5px] leading-snug text-muted 550:block">{r.line}</span>
                     </span>
                     <span aria-hidden="true" className={`${ARROW} max-550:hidden`}>
@@ -152,7 +152,7 @@ function Caption({ name, line, meta }) {
   return (
     <span className="flex items-center gap-3 px-4 py-3.5 700:px-5 700:py-4">
       <span className="min-w-0 flex-1">
-        <span className="block font-display text-[16.5px] font-bold leading-tight text-ink 700:text-[18px]">{name}</span>
+        <span className="block font-title text-[18.5px] font-[550] leading-tight text-ink 700:text-[20px]">{name}</span>
         <span className="mt-1 block text-pretty text-[14px] leading-snug text-muted">{line}</span>
         <span className="mt-2 block font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-oak-deep">{meta}</span>
       </span>

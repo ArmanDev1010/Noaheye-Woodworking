@@ -4,7 +4,7 @@ import { HiArrowUpRight } from "react-icons/hi2";
 import Logo from "@/components/UI/Logo";
 import PillButton from "@/components/UI/PillButton";
 import Eyebrow from "@/components/UI/Eyebrow";
-import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
+import { EDGE, SECTION, TITLE, WRAP } from "@/components/UI/wrap";
 import { placeAndYear, serviceOf } from "@/lib/projects/fields";
 
 // His jobs on the homepage (12-12; the user, point 5: "something similar to
@@ -33,7 +33,7 @@ export default function OurWork({ jobs }) {
               <Eyebrow>Our work</Eyebrow>
               <h2
                 id="work-title"
-                className="pointer-events-none mt-4 max-w-[13em] text-balance 1080:max-w-none 1080:whitespace-nowrap font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1440:text-[48px]"
+                className={`pointer-events-none mt-4 max-w-[13em] 1080:max-w-none 1080:whitespace-nowrap text-ink ${TITLE}`}
               >
                 Our projects across Los Angeles
               </h2>
@@ -74,7 +74,7 @@ export default function OurWork({ jobs }) {
                             </span>
                           ))}
                         </p>
-                        <h3 className={`mt-3 font-display font-normal leading-tight tracking-[-0.015em] ${place.big ? "text-[28px] 700:text-[36px]" : "text-[22px] 1440:text-[24px]"}`}>
+                        <h3 className={`mt-3 font-title font-[450] leading-[1.15] tracking-[-0.01em] ${place.big ? "text-[30px] 700:text-[39px]" : "text-[24px] 1440:text-[26px]"}`}>
                           {p.title}
                         </h3>
                         {place.big && p.summary && <p className="mt-2 max-w-[34em] text-[15.5px] leading-relaxed text-cream/75 max-550:hidden">{p.summary}</p>}

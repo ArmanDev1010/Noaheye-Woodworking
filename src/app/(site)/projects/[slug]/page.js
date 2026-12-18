@@ -63,7 +63,7 @@ export default async function ProjectPage({ params }) {
               <div className="min-w-0">
                 {story.length > 0 && (
                   <div className="max-w-[36em] text-[17px] leading-[1.75] text-ink/90 700:text-[18px]">
-                    <p className="max-w-[24em] text-pretty font-display text-[23px] font-normal leading-[1.35] tracking-[-0.015em] text-ink 700:text-[28px] 1440:text-[31px]">{story[0]}</p>
+                    <p className="max-w-[24em] text-pretty font-title text-[25px] font-[400] leading-[1.38] tracking-[-0.01em] text-ink 700:text-[30px] 1440:text-[33px]">{story[0]}</p>
                     {story.slice(1).map((t, i) => (
                       <p key={i} className={i === 0 ? "mt-7 700:mt-9" : "mt-5"}>
                         {t}
@@ -95,7 +95,7 @@ export default async function ProjectPage({ params }) {
               <div className="flex items-end justify-between gap-6">
                 <div>
                   <Eyebrow>Keep looking</Eyebrow>
-                  <h2 id="more-title" className="pointer-events-none mt-3.5 font-display text-[26px] font-normal tracking-[-0.02em] text-ink 700:text-[33px]">
+                  <h2 id="more-title" className="pointer-events-none mt-3.5 font-title text-[29px] font-[450] leading-[1.1] tracking-[-0.01em] text-ink 700:text-[36px]">
                     More projects
                   </h2>
                 </div>

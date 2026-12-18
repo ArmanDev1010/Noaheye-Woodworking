@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Eyebrow from "@/components/UI/Eyebrow";
-import { EDGE, WRAP } from "@/components/UI/wrap";
+import { EDGE, TITLE, WRAP } from "@/components/UI/wrap";
 import { COUNTIES, COUNTY_LINES, LAND } from "@/data/areaMap";
 import { AREA_TARGETS, COUNTIES_TEXT, SERVICE_COUNTIES } from "@/data/areas";
 import { phoneDisplay, phoneHref } from "@/data/business";
@@ -432,7 +432,7 @@ export default function Areas() {
               <Eyebrow>Where we work</Eyebrow>
               <h2
                 id="areas-title"
-                className="pointer-events-none mt-4 max-w-[17em] scroll-mt-28 text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1440:text-[48px]"
+                className={`pointer-events-none mt-4 max-w-[17em] scroll-mt-28 text-ink ${TITLE}`}
               >
                 Serving Los Angeles, Ventura and Orange counties
               </h2>

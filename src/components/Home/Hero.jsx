@@ -110,7 +110,7 @@ export default function Hero() {
                 room has the third line to itself. Readers get the sentence
                 whole (the rolling word is for the eye) */}
             <div className="@container 1080:max-w-[min(860px,52vw)]">
-              <h1 className="pointer-events-none font-display text-[length:min(9.4cqi,42px)] font-normal leading-[0.98] tracking-[-0.035em] 700:text-[length:clamp(36px,min(7.1cqi,calc(9*var(--vh))),78px)]">
+              <h1 className="pointer-events-none font-title text-[length:min(10.6cqi,47px)] font-[420] leading-[1.04] tracking-[-0.02em] 700:text-[length:clamp(40px,min(8cqi,calc(10*var(--vh))),88px)]">
                 <span className="sr-only">Cabinets &amp; closets built for kitchens, bathrooms, bedrooms, laundry rooms, home offices and living rooms</span>
                 <span aria-hidden="true">
                   <span className="hero-mask">
@@ -123,7 +123,7 @@ export default function Hero() {
                   <span className="hero-mask">
                     <span className="hero-line" style={{ "--d": "300ms" }}>
                       <span className="max-700:hidden">built for </span>
-                      <RollingWord words={ROOMS} waitFor="[data-words]" className="italic tracking-[-0.025em] text-oak" />
+                      <RollingWord words={ROOMS} waitFor="[data-words]" className="italic tracking-[-0.01em] text-oak" />
                     </span>
                   </span>
                 </span>

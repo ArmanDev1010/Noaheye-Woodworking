@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useRef } from "react";
 import { HiArrowUpRight } from "react-icons/hi2";
 import Eyebrow from "@/components/UI/Eyebrow";
-import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
+import { EDGE, SECTION, TITLE, WRAP } from "@/components/UI/wrap";
 import { useStartDialog } from "@/context/StartContext";
 import { roomOf } from "@/data/start";
 
@@ -87,17 +87,16 @@ export default function Rooms({ rooms }) {
     <section className="bg-paper" aria-labelledby="rooms-title">
       <div className={`${EDGE} ${SECTION}`}>
         <div className={WRAP}>
-          <div className="grid gap-5 1080:grid-cols-[minmax(0,1fr)_auto] 1080:items-end 1080:gap-10">
-            <div>
-              <Eyebrow>What we build</Eyebrow>
-              <h2
-                id="rooms-title"
-                className="pointer-events-none mt-4 max-w-[13em] text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1440:text-[48px]"
-              >
-                Custom cabinets for every room
-              </h2>
-            </div>
-            <p className="pointer-events-none max-w-[30em] text-pretty text-[17px] leading-relaxed text-muted 700:text-[18px] 1080:mb-1.5 1080:max-w-[540px] 1080:text-balance">
+          {/* centred (12-18, the user: the titles not always on the left) */}
+          <div className="flex flex-col items-center text-center">
+            <Eyebrow center>What we build</Eyebrow>
+            <h2
+              id="rooms-title"
+              className={`pointer-events-none mt-4 max-w-[13em] text-ink ${TITLE}`}
+            >
+              Custom cabinets for every room
+            </h2>
+            <p className="pointer-events-none mt-5 max-w-[34em] text-balance text-[17px] leading-relaxed text-muted 700:text-[18px]">
               Each one drawn for its room and built to its measurements in our Los Angeles shop. Pick a room to start planning yours.
             </p>
           </div>
@@ -140,7 +139,7 @@ export default function Rooms({ rooms }) {
 
                     <div className="pointer-events-none relative z-[2] flex items-end justify-between gap-5">
                       <div className="min-w-0">
-                        <h3 className="pointer-events-none font-display text-[25px] font-medium leading-[1.1] tracking-[-0.02em] text-cream 1080:text-[22px] 1280:text-[26px] 1600:text-[30px]">
+                        <h3 className="pointer-events-none font-title text-[27px] font-[500] leading-[1.12] tracking-[-0.01em] text-cream 1080:text-[24px] 1280:text-[28px] 1600:text-[32px]">
                           {r.title}
                         </h3>
                         <p className="pointer-events-none mt-1.5 text-[15px] leading-relaxed text-cream/75 1440:text-[16px]">{r.line}</p>

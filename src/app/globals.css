@@ -40,8 +40,9 @@
   --color-oak-deep: #8a6236; /* oak words on paper: 5:1 */
   --color-error: #b0412c;
 
-  /* Montserrat, the logo's lettering, for headings and labels; Hanken
-     Grotesk for reading */
+  /* Newsreader for titles (font-title); Montserrat, the logo's lettering,
+     for labels and buttons; Hanken Grotesk for reading */
+  --font-title: var(--font-newsreader), Georgia, serif;
   --font-display: var(--font-montserrat), system-ui, sans-serif;
   --font-sans: var(--font-hanken), system-ui, sans-serif;
 
