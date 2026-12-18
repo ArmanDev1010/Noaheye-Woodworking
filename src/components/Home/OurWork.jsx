@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { HiArrowUpRight } from "react-icons/hi2";
 import Logo from "@/components/UI/Logo";
-import PillButton from "@/components/UI/PillButton";
 import Eyebrow from "@/components/UI/Eyebrow";
 import { EDGE, SECTION, TITLE, WRAP } from "@/components/UI/wrap";
 import { placeAndYear, serviceOf } from "@/lib/projects/fields";
@@ -14,7 +13,9 @@ import { placeAndYear, serviceOf } from "@/lib/projects/fields";
 // count, with Vista's border and a little bigger): two rows from 1080px,
 // the large one beside one as tall, then two and the card into the Projects
 // page; on a tablet two a row (the large one across), on a phone one.
-// Nothing when there are none.
+// Nothing when there are none. 12-18 (the user: "I dont like the title…
+// at all. Also remove the All Project btn"): a plainer title, centred, with
+// a line under it; the oak card at the end is the way to all of them.
 const PLACES = [
   { cls: "700:col-span-2 1080:col-span-7", big: true, sizes: "(min-width: 1840px) 1050px, (min-width: 1080px) 58vw, 100vw" },
   { cls: "1080:col-span-5", sizes: "(min-width: 1840px) 750px, (min-width: 1080px) 42vw, (min-width: 700px) 50vw, 100vw" },
@@ -28,19 +29,14 @@ export default function OurWork({ jobs }) {
     <section className="bg-stone" aria-labelledby="work-title">
       <div className={`${EDGE} ${SECTION}`}>
         <div className={WRAP}>
-          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-            <div>
-              <Eyebrow>Our work</Eyebrow>
-              <h2
-                id="work-title"
-                className={`pointer-events-none mt-4 max-w-[13em] 1080:max-w-none 1080:whitespace-nowrap text-ink ${TITLE}`}
-              >
-                Our projects across Los Angeles
-              </h2>
-            </div>
-            <PillButton look="line" href="/projects" data-name="Projects" className="1080:mb-1">
-              All projects
-            </PillButton>
+          <div className="flex flex-col items-center text-center">
+            <Eyebrow center>Our work</Eyebrow>
+            <h2 id="work-title" className={`pointer-events-none mt-4 max-w-[13em] text-ink ${TITLE}`}>
+              A few rooms we&rsquo;ve built
+            </h2>
+            <p className="pointer-events-none mt-5 max-w-[34em] text-balance text-[17px] leading-relaxed text-muted 700:text-[18px]">
+              Real kitchens, closets and baths from homes around Los Angeles, every cabinet in them built in our own shop.
+            </p>
           </div>
 
           <ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-3 550:gap-4 700:mt-14 700:grid-cols-[repeat(2,minmax(0,1fr))] 1080:grid-cols-[repeat(12,minmax(0,1fr))] 1080:grid-rows-[clamp(380px,32vw,540px)_300px] 1280:grid-rows-[clamp(380px,32vw,540px)_330px] 1440:mt-16">
@@ -105,7 +101,7 @@ export default function OurWork({ jobs }) {
                   Each one with its story, its details and every photo.
                 </span>
                 <span className="pointer-events-none relative flex items-end justify-between gap-4">
-                  <span className="font-display text-[32px] font-normal leading-[1.05] tracking-[-0.02em] 1440:text-[36px]">See all projects</span>
+                  <span className="font-title text-[34px] font-[450] leading-[1.08] tracking-[-0.015em] 1440:text-[39px]">See all projects</span>
                   <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-bark text-oak transition-transform duration-500 ease-[var(--ease-out-soft)] group-hover:rotate-45 group-focus-visible:rotate-45">
                     <HiArrowUpRight className="h-5 w-5" aria-hidden="true" />
                   </span>
