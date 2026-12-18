@@ -6471,6 +6471,64 @@ const nbNeeds = (c) => (shapeOf(c) ? "goes where two walls meet" : kindOf(c) ===
     camera: () => (cam3 ? { yaw: cam3.yaw, pitch: cam3.pitch, dist: cam3.dist, sx: cam3.sx, sy: cam3.sy } : null),
   };
 })();
+/* ===== a lost WebGL context (12-18) =====
+   His 3D view draws with WebGL (glInit keeps the context in GLX) and never
+   looks whether the browser took it back. Browsers do: a tab put away for a
+   while, the computer asleep, the graphics driver resetting, or a page with
+   too many 3D views (the oldest one goes). Then the room went blank and
+   stayed blank (the user, 12-18: "the 3d build is not showing up" after
+   leaving the site). Now, the moment it's lost, his flat 3D draws the room
+   (GLX false is his own "no WebGL"); if the browser doesn't give the
+   context back soon, a fresh canvas takes the old one's place (his code
+   finds it by its id every time) and his WebGL is made again on it (GLX
+   null); if the browser gives no WebGL at all, the flat 3D stays. Coming
+   back to the tab, or to the page with Back, it's drawn again. */
+(function keepGL() {
+  if (!$("gl")) return;
+  let wait = 0;
+  const redraw = () => requestAnimationFrame(() => { try { draw(); } catch (e) {} });
+  const fresh = () => {
+    clearTimeout(wait);
+    wait = 0;
+    const old = $("gl");
+    if (!old || !(GLX === false && old.getContext("webgl") && old.getContext("webgl").isContextLost())) return;
+    const next = old.cloneNode(false);
+    old.replaceWith(next);
+    watch(next);
+    GLX = null;
+    redraw();
+  };
+  const soon = () => {
+    clearTimeout(wait);
+    wait = setTimeout(() => { if (document.visibilityState === "visible") fresh(); }, 400);
+  };
+  function watch(cvs) {
+    cvs.addEventListener("webglcontextlost", (e) => {
+      e.preventDefault(); // so the browser may give it back
+      if (cvs !== $("gl")) return;
+      GLX = false;
+      redraw();
+      soon();
+    });
+    cvs.addEventListener("webglcontextrestored", () => {
+      if (cvs !== $("gl")) return;
+      clearTimeout(wait);
+      GLX = null;
+      redraw();
+    });
+  }
+  watch($("gl"));
+  // a context found lost without its event (seen after a long sleep), or
+  // one lost while the tab was away: put right on coming back
+  const back = () => {
+    if (document.visibilityState !== "visible") return;
+    if (GLX && GLX.gl && GLX.gl.isContextLost && GLX.gl.isContextLost()) GLX = false;
+    if (GLX === false) fresh();
+    redraw();
+  };
+  document.addEventListener("visibilitychange", back);
+  window.addEventListener("pageshow", back);
+})();
 /* ===== end of the website bridge ===== */
 
 })();

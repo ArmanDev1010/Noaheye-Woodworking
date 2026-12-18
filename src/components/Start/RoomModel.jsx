@@ -20,6 +20,8 @@ export default function RoomModel({ room = null, style = null, finish = null, sh
   const first = useRef(true);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(0);
+  // a fresh canvas when the browser takes the drawing's context away (12-18)
+  const [gen, setGen] = useState(0);
 
   useEffect(() => {
     const el = canvas.current;
@@ -61,14 +63,38 @@ export default function RoomModel({ room = null, style = null, finish = null, sh
     });
     io.observe(el);
     document.addEventListener("visibilitychange", sync);
+
+    // the browser can take a WebGL context back (a tab away for long, the
+    // computer asleep, too many 3D views on a page): the room is made again
+    // on a fresh canvas (twice at most; then the drawing stands in)
+    let again = 0;
+    const lost = (e) => {
+      e.preventDefault();
+      s.stop();
+      clearTimeout(again);
+      again = setTimeout(() => (gen < 2 ? setGen((g) => g + 1) : setFailed(true)), 250);
+    };
+    el.addEventListener("webglcontextlost", lost);
     return () => {
       ro.disconnect();
       io.disconnect();
+      clearTimeout(again);
+      el.removeEventListener("webglcontextlost", lost);
       document.removeEventListener("visibilitychange", sync);
       s.destroy();
       stage.current = null;
+      // its context let go once the canvas has really left the page, so
+      // they don't pile up as the dialog opens and closes (the oldest one
+      // on a page is lost past a browser's limit: it was the homepage's
+      // planner, 12-18); React's second mount in development keeps it
+      setTimeout(() => {
+        if (el.isConnected) return;
+        try {
+          el.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
+        } catch {}
+      }, 0);
     };
-  }, []);
+  }, [gen]);
 
   useEffect(() => {
     const s = stage.current;
@@ -94,5 +120,5 @@ export default function RoomModel({ room = null, style = null, finish = null, sh
       </div>
     );
 
-  return <canvas ref={canvas} aria-hidden="true" className={`block cursor-grab touch-pan-y select-none active:cursor-grabbing ${className}`} />;
+  return <canvas key={gen} ref={canvas} aria-hidden="true" className={`block cursor-grab touch-pan-y select-none active:cursor-grabbing ${className}`} />;
 }
