@@ -187,7 +187,7 @@ export default function Testimonials({ reviews, links: where = {} }) {
               id="reviews-title"
               className={`pointer-events-none mt-4 max-w-[11em] ${TITLE}`}
             >
-              What our clients say
+              Ask the people we&rsquo;ve built for
             </h2>
             <p className="pointer-events-none mt-5 max-w-[26em] text-pretty text-[17px] leading-relaxed text-cream/70 700:text-[18px]">
               Kitchens, closets and vanities across Los Angeles, in the words of the people who open them every day.

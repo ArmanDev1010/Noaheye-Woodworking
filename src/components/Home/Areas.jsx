@@ -144,7 +144,7 @@ export default function Areas() {
             <div>
               <Eyebrow dark>Where we work</Eyebrow>
               <h2 id="areas-title" className={`pointer-events-none mt-4 scroll-mt-36 text-cream ${TITLE}`}>
-                From Thousand Oaks to Irvine
+                From Thousand&nbsp;Oaks to Irvine
               </h2>
             </div>
             <p className="pointer-events-none max-w-[33em] text-pretty text-[17px] leading-relaxed text-cream/70 700:text-[18px] 1080:mb-1.5">

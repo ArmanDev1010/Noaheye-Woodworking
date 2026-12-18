@@ -89,7 +89,7 @@ export default function Process() {
                 id="process-title"
                 className={`pointer-events-none mt-4 max-w-[12em] text-ink ${TITLE}`}
               >
-                From the first call to the install
+                We do every step ourselves
               </h2>
             </div>
 

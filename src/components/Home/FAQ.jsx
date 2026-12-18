@@ -36,7 +36,7 @@ export default function FAQ({ faqs }) {
             id="faq-title"
             className={`pointer-events-none mt-4 max-w-[11em] text-ink ${TITLE}`}
           >
-            Questions about custom cabinets
+            What people ask us
           </h2>
           {phoneHref() && (
             <p className="pointer-events-none mt-5 max-w-[24em] text-pretty text-[17px] leading-relaxed text-muted 700:text-[18px]">

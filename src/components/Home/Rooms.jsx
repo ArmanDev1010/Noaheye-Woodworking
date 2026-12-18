@@ -94,10 +94,10 @@ export default function Rooms({ rooms }) {
               id="rooms-title"
               className={`pointer-events-none mt-4 max-w-[13em] text-ink ${TITLE}`}
             >
-              Custom cabinets for every room
+              Made for the room it goes in
             </h2>
             <p className="pointer-events-none mt-5 max-w-[34em] text-balance text-[17px] leading-relaxed text-muted 700:text-[18px]">
-              Each one drawn for its room and built to its measurements in our Los Angeles shop. Pick a room to start planning yours.
+              Kitchens, closets, vanities, laundry rooms and bars, each one drawn for its room and built to its measurements in our Los Angeles shop. Pick a room to start planning yours.
             </p>
           </div>
 

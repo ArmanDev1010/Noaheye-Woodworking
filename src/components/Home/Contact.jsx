@@ -93,10 +93,10 @@ export default function Contact() {
               id="contact-title"
               className={`ct-rise pointer-events-none mt-4 max-w-[12em] text-ink ${TITLE}`}
             >
-              Get a free quote for custom cabinets
+              Four questions, then we call you
             </h2>
             <p className="ct-rise pointer-events-none mt-5 max-w-[30em] text-pretty text-[17px] leading-relaxed text-muted 700:text-[18px]" style={{ "--d": "0.1s" }}>
-              Answer four quick questions and watch your cabinets take shape as you go. We call you back, then come and measure your room, free.
+              Pick a room, a door style and a finish, and watch your cabinets take shape as you answer. Then we come and measure, free.
             </p>
           </div>
 
