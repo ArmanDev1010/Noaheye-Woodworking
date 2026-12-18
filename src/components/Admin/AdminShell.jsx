@@ -44,7 +44,7 @@ export default async function AdminShell({ active, children }) {
       <header className="sticky top-0 z-30 bg-bark text-cream">
         <div className="mx-auto flex h-14 max-w-[1280px] items-center gap-3 px-3 700:h-16 700:px-6">
           <Link href="/admin" className="flex shrink-0 items-center rounded-full py-1 pl-1 pr-2" aria-label="Noaheye admin">
-            <Logo className="h-[32px] w-auto 700:h-[38px]" />
+            <Logo className="h-[24px] w-auto 700:h-[28px]" />
           </Link>
           <span className="pointer-events-none shrink-0 border-l border-cream/20 pl-3 font-display text-[11px] font-semibold uppercase tracking-[0.22em] text-oak">
             Admin

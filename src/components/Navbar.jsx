@@ -119,7 +119,7 @@ export default function Navbar() {
 
         <div className="relative flex h-[60px] items-center justify-between gap-4 pl-4 pr-2 text-cream 700:h-16 700:pl-6 1080:h-[68px] 1080:pr-2.5">
           <Link href="/" aria-label={`${BUSINESS.name}, home`} className={`logo-link relative z-10 shrink-0 rounded-lg ${RING}`}>
-            <Logo className="h-[50px] w-auto 700:h-[54px] 1080:h-[58px]" />
+            <Logo className="h-[34px] w-auto 700:h-[37px] 1080:h-[40px]" />
           </Link>
 
           <div

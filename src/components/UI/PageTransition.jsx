@@ -179,7 +179,7 @@ export default function PageTransition() {
       ))}
       <div className="pt-mark">
         <div className="flex flex-col items-center px-6 text-cream">
-          <Logo className="h-[64px] w-auto 700:h-[84px]" />
+          <Logo className="h-[44px] w-auto 700:h-[56px]" />
           {name && <p className="pt-name mt-5 max-w-[24em] truncate text-center font-display text-[14px] font-medium tracking-[0.01em] text-cream/70 700:text-[15px]">{name}</p>}
         </div>
       </div>

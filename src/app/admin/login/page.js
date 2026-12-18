@@ -16,7 +16,7 @@ export default async function LoginPage({ searchParams }) {
   return (
     <main className="grid min-h-[100svh] place-items-center px-4 py-10">
       <div className="w-full max-w-[400px]">
-        <Logo className="mx-auto h-[64px] w-auto text-bark" title="Noaheye Woodworking" />
+        <Logo className="mx-auto h-[44px] w-auto text-bark [--logo-accent:#b08d5e]" title="Noaheye Woodworking" />
         <div className="mt-8 rounded-[22px] border border-line bg-paper px-6 pb-7 pt-6 shadow-[0_12px_40px_-24px_rgb(42_33_27/0.35)] 550:px-8">
           <p className="font-display text-[11.5px] font-semibold uppercase tracking-[0.22em] text-oak-deep">Admin</p>
           <h1 className="mt-1.5 font-display text-[26px] font-bold leading-tight text-ink">Sign in</h1>

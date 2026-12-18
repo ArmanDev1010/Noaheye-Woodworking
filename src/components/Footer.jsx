@@ -86,7 +86,7 @@ export default function Footer() {
           <div className="grid grid-cols-[minmax(0,1fr)] gap-px border border-cream/[0.13] bg-cream/[0.13] 550:grid-cols-[repeat(2,minmax(0,1fr))] 1080:grid-cols-[minmax(0,1.55fr)_minmax(0,0.85fr)_minmax(0,1fr)_minmax(0,1.15fr)]">
             <div className={`${CELL} flex flex-col justify-between gap-8 550:col-span-2 1080:col-span-1`}>
               <Link href="/" aria-label={`${BUSINESS.name}, home`} data-name="Home" className="logo-link inline-block self-start rounded-md outline-none focus-visible:ring-4 focus-visible:ring-oak/45">
-                <Logo className="h-[64px] w-auto 1080:h-[84px]" />
+                <Logo className="h-[42px] w-auto 1080:h-[52px]" />
               </Link>
               <p className="pointer-events-none max-w-[340px] text-pretty text-[16px] leading-relaxed text-cream/65">
                 Custom cabinets and closets, drawn for your room, cut on our CNC and built in our Los Angeles shop.
