@@ -3,21 +3,26 @@
 import { useEffect, useMemo, useState } from "react";
 import { PiArrowCounterClockwise, PiCheckBold, PiCheckCircle, PiPlusBold, PiTrash, PiWarningCircle } from "react-icons/pi";
 import { estimate, money } from "@/lib/pricing/estimate";
-import { KINDS, LISTS, MATERIAL, RATE_FIELDS, RATE_GROUPS, checkPrices, toNumber } from "@/lib/pricing/fields";
+import { BASE, BASES, ITEM, ITEM_LISTS, KINDS, LISTS, MATERIAL, RATE_FIELDS, RATE_GROUPS, UNITS, checkPrices, toNumber } from "@/lib/pricing/fields";
 
 // The admin's price list (app/admin/prices): the materials (names and
-// lines the customer sees, a price a sq ft, offered or not, the default),
-// then every rate in plain words with its unit. A sample kitchen beside it
-// shows what the changes do before they're saved. Saving checks it all
-// (lib/pricing/fields, here and on the server) and the planner prices with
-// it from then on; every save is kept as a version to load again.
+// lines the customer sees, a price by the sq ft or by the piece, offered or
+// not, the default), then every group of rates as a list he can rename,
+// add to and remove from, each item a price for each of something the
+// planner counts (12-18), and the few fixed numbers. A sample kitchen
+// beside it shows what the changes do before they're saved. Saving checks
+// it all (lib/pricing/fields, here and on the server) and the planner
+// prices with it from then on; every save is kept as a version to load
+// again.
 
 const finite = (n) => (Number.isFinite(n) ? n : 0);
 // the list as typed: numbers as strings, so "4." can be typed
 const toDraft = (p) => ({
+  v: 2,
   ...Object.fromEntries(RATE_FIELDS.map((f) => [f.key, String(p[f.key])])),
   boxes: p.boxes.map((m) => ({ ...m, rate: String(m.rate) })),
   fronts: p.fronts.map((m) => ({ ...m, rate: String(m.rate) })),
+  ...Object.fromEntries(ITEM_LISTS.map((g) => [g.list, (p[g.list] ?? []).map((it) => ({ ...it, rate: String(it.rate) }))])),
   defaults: { ...p.defaults },
 });
 // and as numbers (what isn't one yet counts as 0), for the sample
@@ -26,6 +31,7 @@ const fromDraft = (d) => ({
   ...Object.fromEntries(RATE_FIELDS.map((f) => [f.key, finite(toNumber(d[f.key]))])),
   boxes: d.boxes.map((m) => ({ ...m, rate: finite(toNumber(m.rate)) })),
   fronts: d.fronts.map((m) => ({ ...m, rate: finite(toNumber(m.rate)) })),
+  ...Object.fromEntries(ITEM_LISTS.map((g) => [g.list, d[g.list].map((it) => ({ ...it, rate: finite(toNumber(it.rate)) }))])),
 });
 const sameAs = (d) => JSON.stringify(fromDraft(d), (k, v) => (typeof v === "string" ? v.trim() : v));
 
@@ -107,8 +113,18 @@ export default function PricesEditor({ initial, savedAt, starting, versions: fir
     remove: (list, i) => edit(list, (d) => keepDefault({ ...d, [list]: d[list].filter((_, j) => j !== i) }, list)),
     add: (list) => {
       const id = `new-${Math.random().toString(36).slice(2, 8)}`;
-      edit(list, (d) => ({ ...d, [list]: [...d[list], { id, name: "", hint: "", rate: "", on: true }] }));
+      edit(list, (d) => ({ ...d, [list]: [...d[list], { id, name: "", hint: "", rate: "", unit: "sqft", on: true }] }));
       setTimeout(() => document.getElementById(`m-${id}-name`)?.focus(), 30);
+    },
+  };
+  // the groups' items: rename, price, what it's counted by, remove, add
+  const item = {
+    set: (list, i, field, value) => edit(`${list}.${i}.${field}`, (d) => ({ ...d, [list]: d[list].map((it, j) => (j === i ? { ...it, [field]: value } : it)) })),
+    remove: (list, i) => edit(list, (d) => ({ ...d, [list]: d[list].filter((_, j) => j !== i) })),
+    add: (g) => {
+      const id = `new-${Math.random().toString(36).slice(2, 8)}`;
+      edit(g.list, (d) => ({ ...d, [g.list]: [...d[g.list], { id, name: "", rate: "", per: g.per }] }));
+      setTimeout(() => document.getElementById(`i-${id}-name`)?.focus(), 30);
     },
   };
 
@@ -220,6 +236,7 @@ export default function PricesEditor({ initial, savedAt, starting, versions: fir
                     radio={`default-${L.key}`}
                     errorAt={errorAt}
                     example={L.example}
+                    piece={L.piece}
                     onSet={(field, value) => mat.set(L.key, i, field, value)}
                     onToggle={() => mat.toggle(L.key, i)}
                     onDefault={() => mat.makeDefault(L.key, i)}
@@ -249,18 +266,67 @@ export default function PricesEditor({ initial, savedAt, starting, versions: fir
           {RATE_GROUPS.map((g) => (
             <section key={g.id} id={g.id} className={CARD} aria-labelledby={`h-${g.id}`}>
               <SectionHead id={`h-${g.id}`} title={g.title} note={g.note} />
-              <div className="divide-y divide-line/70 border-t border-line/70">
-                {g.fields.map((f) => (
-                  <RateRow
-                    key={f.key}
-                    f={f}
-                    value={draft[f.key]}
-                    was={saved.prices[f.key]}
-                    error={errorAt(f.key)}
-                    onChange={(v) => setRate(f.key, v)}
-                  />
-                ))}
-              </div>
+              {g.fixed && (
+                <div className="divide-y divide-line/70 border-t border-line/70">
+                  {g.fixed.map((f) => (
+                    <RateRow
+                      key={f.key}
+                      f={f}
+                      value={draft[f.key]}
+                      was={saved.prices[f.key]}
+                      error={errorAt(f.key)}
+                      onChange={(v) => setRate(f.key, v)}
+                    />
+                  ))}
+                </div>
+              )}
+              {g.list && (
+                <div data-path={g.list} tabIndex={-1} className="border-t border-line/70 outline-none">
+                  {g.fixed && (
+                    <p className="px-4 pb-1 pt-4 font-display text-[12px] font-semibold uppercase tracking-[0.16em] text-muted 700:px-6">
+                      {g.once ? "Added once, after the markup" : "The hours for each part"}
+                    </p>
+                  )}
+                  <div className="hidden px-6 pb-1 pt-3 font-display text-[12px] font-semibold text-muted 700:grid 700:grid-cols-[minmax(0,1fr)_minmax(0,230px)_176px_40px] 700:gap-3" aria-hidden="true">
+                    <span>Name</span>
+                    <span>{g.once ? "" : "For each"}</span>
+                    <span>{g.kind === "hours" ? "Hours" : "Price"}</span>
+                    <span />
+                  </div>
+                  <ul className="divide-y divide-line/70">
+                    {draft[g.list].map((it, i) => (
+                      <ItemRow
+                        key={it.id}
+                        it={it}
+                        g={g}
+                        at={`${g.list}.${i}`}
+                        was={saved.prices[g.list]?.find((s) => s.id === it.id)}
+                        errorAt={errorAt}
+                        onSet={(field, value) => item.set(g.list, i, field, value)}
+                        onRemove={() => item.remove(g.list, i)}
+                      />
+                    ))}
+                  </ul>
+                  {errors[g.list] && (
+                    <p role="alert" className="flex items-center gap-1.5 px-4 pb-2 text-[14px] font-medium text-error 700:px-6">
+                      <PiWarningCircle className="h-[18px] w-[18px]" aria-hidden="true" />
+                      {errors[g.list]}
+                    </p>
+                  )}
+                  {draft[g.list].length < ITEM.most && (
+                    <div className="px-3 pb-4 pt-1 700:px-6 700:pb-6">
+                      <button
+                        type="button"
+                        onClick={() => item.add(g)}
+                        className="flex h-12 w-full items-center justify-center gap-2 rounded-[14px] border border-dashed border-bark/30 font-display text-[14px] font-semibold text-bark transition-colors hover:border-bark hover:bg-white"
+                      >
+                        <PiPlusBold className="h-4 w-4" aria-hidden="true" />
+                        {g.add}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
             </section>
           ))}
 
@@ -342,7 +408,9 @@ export default function PricesEditor({ initial, savedAt, starting, versions: fir
                   <Line label="Installation" value={now.parts.install} />
                   <Line label="Cost" value={now.cost} strong rule />
                   <Line label={`Markup ${draftPrices.markupPct}%`} value={now.markup} plus />
-                  <Line label="Delivery" value={now.delivery} plus />
+                  {now.charges.map((c, i) => (
+                    <Line key={`${c.id}-${i}`} label={c.name.trim() || "(no name yet)"} value={c.amount} plus />
+                  ))}
                   <Line label="Total" value={now.total} strong rule />
                 </dl>
                 <p className="mt-2 text-[13px] text-muted">Shown as a range, {draftPrices.rangePct}% below and above.</p>
@@ -436,6 +504,81 @@ function RateRow({ f, value, was, error, onChange }) {
   );
 }
 
+// an item of a group: its name, what it's counted by (the whole job's are
+// once), its price or hours for each, and Remove
+function ItemRow({ it, g, at, was, errorAt, onSet, onRemove }) {
+  const err = (field) => errorAt(`${at}.${field}`);
+  const basis = BASE[g.once ? "job" : it.per] ?? BASE[g.per];
+  const n = toNumber(it.rate);
+  const changed = was && Number.isFinite(n) && (n !== was.rate || (!g.once && it.per !== was.per));
+  const unit = g.kind === "hours" ? `h / ${basis.one}` : `/ ${basis.one}`;
+  const groups = [...new Set(BASES.map((b) => b.group))].filter((x) => x !== "Once");
+  return (
+    <li className="px-4 py-3 700:px-6">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-2 700:grid-cols-[minmax(0,1fr)_minmax(0,230px)_176px_40px] 700:gap-x-3">
+        <div className="min-w-0">
+          <input
+            id={`i-${it.id}-name`}
+            data-path={`${at}.name`}
+            value={it.name}
+            maxLength={ITEM.name + 10}
+            placeholder={`e.g. ${g.example}`}
+            onChange={(e) => onSet("name", e.target.value)}
+            aria-label="Name"
+            aria-invalid={err("name") ? "true" : undefined}
+            className={`${TEXT} ${err("name") ? "border-error" : "border-line"}`}
+          />
+          {err("name") && <p className="mt-1 text-[12.5px] font-medium text-error">{err("name")}</p>}
+        </div>
+        <button
+          type="button"
+          onClick={onRemove}
+          className="grid h-11 w-10 place-items-center rounded-full text-muted transition-colors hover:bg-error/10 hover:text-error 700:order-last"
+          aria-label={`Remove ${it.name.trim() || "this one"}`}
+        >
+          <PiTrash className="h-[18px] w-[18px]" aria-hidden="true" />
+        </button>
+        <div className="col-span-2 flex items-start gap-2 700:contents">
+          <div className="min-w-0 flex-1">
+            {g.once ? (
+              <p className="flex h-11 items-center text-[14px] text-muted">Once, on the job</p>
+            ) : (
+              <select
+                data-path={`${at}.per`}
+                value={it.per}
+                onChange={(e) => onSet("per", e.target.value)}
+                aria-label="For each"
+                className={`block h-11 w-full select-arrow rounded-[12px] border bg-white bg-[length:16px] bg-[position:right_10px_center] pl-3 pr-8 text-[15px] text-ink outline-none focus:border-bark ${err("per") ? "border-error" : "border-line"}`}
+              >
+                {groups.map((gr) => (
+                  <optgroup key={gr} label={gr}>
+                    {BASES.filter((b) => b.group === gr).map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            )}
+          </div>
+          <div className="w-[150px] shrink-0 700:w-auto">
+            <NumberInput id={`i-${it.id}-rate`} path={`${at}.rate`} kind={g.kind} unit={unit} value={it.rate} invalid={Boolean(err("rate"))} onChange={(v) => onSet("rate", v)} />
+            {err("rate") ? (
+              <p className="mt-1 text-[12.5px] font-medium text-error">{err("rate")}</p>
+            ) : changed ? (
+              <p className="mt-1 text-right text-[12.5px] text-oak-deep">
+                was {g.kind === "hours" ? `${was.rate} h` : `$${was.rate}`} / {BASE[was.per]?.one ?? basis.one}
+              </p>
+            ) : null}
+          </div>
+        </div>
+      </div>
+      {!g.once && basis.help && <p className="mt-1.5 text-[13px] leading-snug text-muted">{basis.help}</p>}
+    </li>
+  );
+}
+
 function NumberInput({ id, path, kind, unit, value, invalid, onChange }) {
   const k = KINDS[kind] ?? KINDS.money;
   const suffix = unit ?? k.suffix;
@@ -460,9 +603,10 @@ function NumberInput({ id, path, kind, unit, value, invalid, onChange }) {
   );
 }
 
-function Material({ m, at, was, isDefault, radio, errorAt, example, onSet, onToggle, onDefault, onRemove }) {
+function Material({ m, at, was, isDefault, radio, errorAt, example, piece, onSet, onToggle, onDefault, onRemove }) {
   const n = toNumber(m.rate);
-  const changed = was && Number.isFinite(n) && n !== was.rate;
+  const changed = was && Number.isFinite(n) && (n !== was.rate || m.unit !== was.unit);
+  const per = (unit) => (unit === "each" ? `/ ${piece}` : "/ sq ft");
   const err = (field) => errorAt(`${at}.${field}`);
   return (
     <div className={`rounded-[16px] border p-3.5 transition-colors 700:p-4 ${m.on ? "border-line bg-white" : "border-dashed border-line bg-stone/60"}`}>
@@ -489,12 +633,14 @@ function Material({ m, at, was, isDefault, radio, errorAt, example, onSet, onTog
             Price
           </label>
           <div className="mt-1">
-            <NumberInput id={`m-${m.id}-rate`} path={`${at}.rate`} kind="money" unit="/ sq ft" value={m.rate} invalid={Boolean(err("rate"))} onChange={(v) => onSet("rate", v)} />
+            <NumberInput id={`m-${m.id}-rate`} path={`${at}.rate`} kind="money" unit={per(m.unit)} value={m.rate} invalid={Boolean(err("rate"))} onChange={(v) => onSet("rate", v)} />
           </div>
           {err("rate") ? (
             <p className="mt-1 text-[12.5px] font-medium text-error">{err("rate")}</p>
           ) : changed ? (
-            <p className="mt-1 text-right text-[12.5px] text-oak-deep">was ${was.rate}</p>
+            <p className="mt-1 text-right text-[12.5px] text-oak-deep">
+              was ${was.rate} {per(was.unit)}
+            </p>
           ) : null}
         </div>
       </div>
@@ -512,7 +658,24 @@ function Material({ m, at, was, isDefault, radio, errorAt, example, onSet, onTog
         className={`${TEXT} mt-1 ${err("hint") ? "border-error" : "border-line"}`}
       />
       {err("hint") && <p className="mt-1 text-[12.5px] font-medium text-error">{err("hint")}</p>}
-      <div className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-2">
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2" role="group" aria-label={`How ${m.name || "it"} is priced`}>
+        <span className="font-display text-[12.5px] font-semibold text-ink">Priced</span>
+        <span className="inline-flex rounded-full border border-line bg-stone/70 p-[3px]">
+          {Object.entries(UNITS).map(([u, label]) => (
+            <button
+              key={u}
+              type="button"
+              aria-pressed={m.unit === u}
+              onClick={() => onSet("unit", u)}
+              className={`rounded-full px-3.5 py-1.5 text-[13.5px] font-medium transition-colors ${m.unit === u ? "bg-bark text-cream" : "text-ink hover:bg-white"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </span>
+        <span className="text-[13px] text-muted">{m.unit === "each" ? `each ${piece}, one price` : "by its size"}</span>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
         <button type="button" role="switch" aria-checked={m.on} onClick={onToggle} className="flex min-h-[36px] items-center gap-2.5 text-[14px] font-medium text-ink">
           <span className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${m.on ? "bg-bark" : "bg-sand"}`}>
             <span className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${m.on ? "translate-x-4" : ""}`} />
