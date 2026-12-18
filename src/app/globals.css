@@ -605,6 +605,56 @@ body {
   margin-bottom: -0.14em;
 }
 
+/* a word that rolls to the next (UI/RollingWord): the new one up from
+   below, tipping upright; the old one out at the top */
+.roll {
+  display: inline-grid;
+  overflow: clip;
+  /* room for descenders and the italic's lean inside the clip */
+  padding: 0 0.1em 0.14em 0;
+  margin: 0 -0.1em -0.14em 0;
+}
+
+.roll > * {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+.roll-in {
+  transform-origin: 0 100%;
+  animation: roll-in 0.8s cubic-bezier(0.25, 0.1, 0.26, 1) both;
+}
+
+.roll-out {
+  transform-origin: 0 0;
+  animation: roll-out 0.8s cubic-bezier(0.25, 0.1, 0.26, 1) both;
+}
+
+@keyframes roll-in {
+  from {
+    transform: translateY(105%) rotate(5deg);
+  }
+}
+
+@keyframes roll-out {
+  to {
+    transform: translateY(-105%) rotate(-3deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes roll-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes roll-out {
+    to {
+      opacity: 0;
+    }
+  }
+}
+
 .hero-line {
   display: block;
   animation: hero-line 1.2s var(--ease-out-soft) var(--d, 0ms) both;
