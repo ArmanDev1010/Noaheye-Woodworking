@@ -97,8 +97,11 @@ export default function StartSteps({ flow, page = false }) {
         </button>
       )}
       {/* The last step's bar has Send too: on a narrow card the round phone
-          would be pushed past its edge (the navbar's call button stays). */}
-      <TalkLine round className={`ml-auto ${id === "you" ? (page ? "max-550:hidden" : "max-400:hidden") : ""}`} />
+          would be pushed past its edge (the navbar's call button stays). On
+          the homepage a phone gets none at all (12-18, the user: "On mobile
+          remove that phone icon from the form section… not from the
+          modal"): the section's Call us is right above the form. */}
+      <TalkLine round className={`ml-auto ${page ? "max-550:hidden" : id === "you" ? "max-400:hidden" : ""}`} />
     </>
   );
 
