@@ -582,14 +582,16 @@ body {
   white-space: nowrap;
 }
 
+/* it rolls with Reduce Motion on too, as HB Links' does (the user, 12-18:
+   on a phone it only faded, "make it so it rotates in any case") */
 .roll-in {
   transform-origin: 0 100%;
-  animation: roll-in 0.8s cubic-bezier(0.25, 0.1, 0.26, 1) both;
+  animation: roll-in 0.7s cubic-bezier(0.25, 0.1, 0.26, 1) both;
 }
 
 .roll-out {
   transform-origin: 0 0;
-  animation: roll-out 0.8s cubic-bezier(0.25, 0.1, 0.26, 1) both;
+  animation: roll-out 0.7s cubic-bezier(0.25, 0.1, 0.26, 1) both;
 }
 
 @keyframes roll-in {
@@ -601,19 +603,6 @@ body {
 @keyframes roll-out {
   to {
     transform: translateY(-105%) rotate(-3deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  @keyframes roll-in {
-    from {
-      opacity: 0;
-    }
-  }
-  @keyframes roll-out {
-    to {
-      opacity: 0;
-    }
   }
 }
 

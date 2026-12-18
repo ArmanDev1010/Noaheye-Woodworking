@@ -4,12 +4,14 @@ import { useEffect, useRef, useState } from "react";
 
 // A word that rolls to the next one now and then, as the HB Links about
 // section's: the new one comes up from below, tipping upright, as the old
-// one rolls out at the top (`.roll`, globals.css; Reduce Motion: they fade).
+// one rolls out at the top (`.roll`, globals.css). It rolls with Reduce
+// Motion on too, as HB Links' does (the user, 12-18: on a phone it only
+// faded, "make it so it rotates in any case").
 // `waitFor`: a selector it must be inside before it starts (the hero's
 // words wait for its play: [data-words]); it holds still out of view and in
 // a hidden tab. The words are for the eye: give the sentence to readers
 // another way (the hero's sr-only title).
-export default function RollingWord({ words, every = 2600, waitFor, className = "" }) {
+export default function RollingWord({ words, every = 2200, waitFor, className = "" }) {
   const ref = useRef(null);
   const [s, setS] = useState({ at: 0, was: null, n: 0 });
 
