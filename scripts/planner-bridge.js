@@ -9,8 +9,6 @@
      startRoom(kind)  opens a room of that kind (kitchen, vanity, closet,
                       laundry, office, ent, other) unless the visitor already
                       drew something, which is never put away
-     startFrom(t)     fills the empty room with a ready layout (Undo empties it)
-     setKind(kind)    makes the room that kind, in place (Undo keeps working)
      open(json)       opens a design file the website emailed (design.json)
      startOver()      the designer's own "erase drawing" (Undo brings it back)
      priceInput()     each cabinet as parts and the materials, for the
@@ -126,60 +124,10 @@ window.noaheyeBridge = (function () {
     return true;
   }
 
-  // A ready layout (src/data/plannerLayouts.js, the start picker of 12-18)
-  // put into the empty room the visitor has: its walls, open sides,
-  // islands, cabinets (made by his own newCab, then placed and sized as the
-  // layout says), windows and doors. In place, after pushUndo, so Undo
-  // gives the empty room back (and before it whatever Start over cleared).
-  // the room's kind changed in place, as his own room-type buttons do
-  function kindTo(r, kind) {
-    if (!kind || !KINDS.includes(kind) || rtypeOf(r) === kind) return false;
-    r.rtype = kind;
-    if (isAutoName(r.name)) r.name = autoName(kind, r);
-    return true;
-  }
-  const quick = () => { try { renderQuick(); } catch (e) {} };
-
-  function startFrom(t) {
-    const r = room();
-    if (!t || !Array.isArray(t.points) || t.points.length < 3 || !blank(r)) return false;
-    pushUndo();
-    const changed = kindTo(r, t.kind);
-    r.points = t.points.map((p) => ({ x: p.x, y: p.y }));
-    r.closed = true;
-    r.openW = (t.openW || []).slice();
-    if (t.ceiling) r.ceiling = t.ceiling;
-    r.islands = (t.islands || []).map((s) => Object.assign({}, s, { id: uid() }));
-    r.cabs = (t.cabs || []).filter((s) => TYPES[s.type]).map((s) => Object.assign(newCab(s.type, s.W), s, { id: uid() }));
-    r.openings = (t.openings || []).map((o) => Object.assign({}, o, { id: uid() }));
-    sel = -1; selDot = -1; selCab = null; selOp = null; selIsl = null;
-    closeSheet();
-    if (tab !== "top") setTab("top");
-    fit();
-    commit();
-    if (changed) quick();
-    if (t.name) flash(`Started from “${t.name}”. Tap a wall's size to make it your room's, then change anything you like.`);
-    return true;
-  }
-
-  // an empty room of another kind (the start picker's room, with no layout)
-  function setKind(kind) {
-    const r = room();
-    if (!KINDS.includes(kind)) return false;
-    if (rtypeOf(r) === kind) return true;
-    pushUndo();
-    kindTo(r, kind);
-    commit();
-    quick();
-    return true;
-  }
-
   return {
     summary,
     snapshot,
     startRoom,
-    startFrom,
-    setKind,
     open,
     startOver: () => wipeCurrent(),
     hasWork: () => !blank(room()),
