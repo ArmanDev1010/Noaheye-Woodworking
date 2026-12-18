@@ -606,6 +606,32 @@ body {
   }
 }
 
+/* the homepage planner's estimate as a choice changes it (Home/PlannerLive):
+   the new figure comes up in oak and settles into cream */
+.pl-tick {
+  animation: pl-tick 0.5s var(--ease-out-soft) both;
+}
+
+@keyframes pl-tick {
+  from {
+    opacity: 0.35;
+    transform: translateY(0.22em);
+    color: var(--color-oak);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-tick {
+    animation-name: pl-tick-still;
+  }
+
+  @keyframes pl-tick-still {
+    from {
+      color: var(--color-oak);
+    }
+  }
+}
+
 .hero-line {
   display: block;
   animation: hero-line 1.2s var(--ease-out-soft) var(--d, 0ms) both;

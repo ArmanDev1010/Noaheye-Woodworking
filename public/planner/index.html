@@ -6369,7 +6369,8 @@ const nbNeeds = (c) => (shapeOf(c) ? "goes where two walls meet" : kindOf(c) ===
     const s0 = Math.max(0.05, Math.min((W - left - right) / L, (H - top - bottom) / Hc));
     const x0f = left + ((W - left - right) - L * s0) / 2, y0f = top + ((H - top - bottom) - Hc * s0) / 2;
     const a = area();
-    const ml = 24, mr = Math.min(96, a.w * 0.2), mt = 28, mb = Math.min(64, a.h * 0.16);
+    // under the floor: the widths and the wall's length badge (≥ 52px on a phone's short stage)
+    const ml = 24, mr = Math.min(96, a.w * 0.2), mt = 28, mb = Math.min(64, Math.max(52, a.h * 0.16));
     const aw = a.w - ml - mr, ah = a.h - mt - mb;
     const sc = Math.max(0.02, Math.min(aw / L, ah / Hc));
     const z = sc / s0;

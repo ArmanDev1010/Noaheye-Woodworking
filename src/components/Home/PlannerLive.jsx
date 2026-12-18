@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HiChevronLeft, HiChevronRight } from "react-icons/hi2";
-import { PiArrowClockwise, PiArrowCounterClockwise } from "react-icons/pi";
 import Eyebrow from "@/components/UI/Eyebrow";
 import PillButton from "@/components/UI/PillButton";
 import { EDGE, TITLE, WRAP } from "@/components/UI/wrap";
@@ -43,6 +42,19 @@ import { EDGE, TITLE, WRAP } from "@/components/UI/wrap";
 // under the room. After the build the room turns a little each way by
 // itself while the dot of "Drag to rotate" slides along its arc (twice),
 // then waits for them.
+// 12-18 again (the user: "as the number is bottom right and as you pick the
+// different options you dont see the number change, make the layout so you
+// see the 3d modal, the estimated number and the options"; "Drag to rotate"
+// and the line under the estimate out; the boxes among the options; on a
+// phone every option on the screen, none past its edge): a configurator. The
+// room, and beside it from 900px (under it before) a panel with the estimate
+// at its top and the choices under it, the doors' finishes as swatches, the
+// door style and the boxes as two-way switches, so the room, the figure and
+// what changes it are in view together; a new figure comes up into place
+// from oak. On a phone the room is as tall as the window leaves, the choices
+// sit in rows beside their names and the swatches go without theirs (the
+// picked one is named under "Doors"); on a tablet the card is two by two.
+// All of it fits one screen, the floating button clear of the choices.
 // Reduce Motion: the finished kitchen, no build, no turning by itself.
 // Without script: a still of it (`poster`) and the estimate.
 
@@ -53,25 +65,12 @@ const smooth = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 // the turn after the build: twice back and forth, the room turned as a drag
 // of CUE.px each way would turn it (back where it was at the end)
 const CUE = { wait: 450, ms: 4600, px: 46 };
-// a turn button: an eighth of a turn (his 0.008 rad a px), in TURN.ms
-const TURN = { px: Math.PI / 4 / 0.008, ms: 560 };
-// the little arc beside "Drag to rotate": the front of a turntable seen from
-// above it, its dot from -deg to +deg
-const ARC = { r: 19, ry: 6, deg: 72 };
 const lerp = (a, b, t) => a + (b - a) * t;
 
 // where the room is drawn in the frame: clear of the views' switch above it
-// and, from 900px, of the turn buttons and the estimate at its foot (under
-// it on a phone). Once it's built, the 3D room may come down between them
-// (`roomy`, 0 to 1): its lowest point is its front corner, in the middle,
-// and its sides rise from there, clear of the corners; the plan and the
-// walls are rectangles, and while it builds it's seen from above, so they
-// keep clear of them.
-function padsFor(top, foot, roomy = 0) {
+function padsFor(top) {
   const w = window.innerWidth >= 900;
-  const t = (top?.offsetHeight ?? 0) + (w ? 22 : 14);
-  const b = w ? lerp((foot?.offsetHeight ?? 0) + 14, 48, roomy) : 8;
-  return { l: w ? 24 : 6, r: w ? 24 : 6, t, b };
+  return { l: w ? 24 : 6, r: w ? 24 : 6, t: (top?.offsetHeight ?? 0) + (w ? 22 : 14), b: w ? 28 : 26 };
 }
 
 const VIEWS = [
@@ -94,11 +93,10 @@ const SWATCH = {
 };
 
 export default function PlannerLive({ demo, poster }) {
-  const { room, choices, table, steps, start, count } = demo;
+  const { room, choices, table, steps, start } = demo;
   const section = useRef(null);
   const stage = useRef(null);
   const topBar = useRef(null);
-  const footBar = useRef(null);
   const frame = useRef(null);
   const bridge = useRef(null);
   const raf = useRef(0);
@@ -115,15 +113,12 @@ export default function PlannerLive({ demo, poster }) {
   // the turn after the build: off, play, rest (still, until they turn it)
   const [cue, setCue] = useState("off");
   const turned = useRef(false);
-  const viewNow = useRef("3d");
-  const dot = useRef(null);
 
   useEffect(() => setMounted(true), []);
 
   const embed = () => bridge.current?.embed;
   const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const roomy = useRef(0);
-  const pads = () => padsFor(topBar.current, footBar.current, viewNow.current === "3d" ? roomy.current : 0);
+  const pads = () => padsFor(topBar.current);
 
   // the planner's frame has loaded: our kitchen in it, waiting to be built
   const init = useCallback(() => {
@@ -161,8 +156,8 @@ export default function PlannerLive({ demo, poster }) {
     if (f?.contentDocument?.readyState === "complete") init();
   }, [mounted, init]);
 
-  // the stage or its bars change size (the window, a wall's switch coming
-  // in, the estimate's line wrapping): fitted again
+  // the stage or its bar change size (the window, a wall's switch coming
+  // in): fitted again
   useEffect(() => {
     if (!mounted) return;
     let f = 0;
@@ -172,7 +167,7 @@ export default function PlannerLive({ demo, poster }) {
     };
     send();
     const ro = new ResizeObserver(send);
-    [stage.current, topBar.current, footBar.current].forEach((el) => el && ro.observe(el));
+    [stage.current, topBar.current].forEach((el) => el && ro.observe(el));
     return () => {
       ro.disconnect();
       cancelAnimationFrame(f);
@@ -230,23 +225,6 @@ export default function PlannerLive({ demo, poster }) {
     [],
   );
 
-  // once built, the 3D room comes down between the foot's two ends (a
-  // moment, eased; at once with Reduce Motion)
-  useEffect(() => {
-    if (phase !== "done" || roomy.current) return;
-    let f = 0;
-    let t0 = 0;
-    const tick = (now) => {
-      t0 ||= now;
-      const u = reduced() ? 1 : Math.min(1, (now - t0) / 700);
-      roomy.current = smooth(u) || 0.0001;
-      embed()?.frame(pads());
-      if (u < 1) f = requestAnimationFrame(tick);
-    };
-    f = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(f);
-  }, [phase]);
-
   // the turn after the build (unless they've turned it already)
   const dismiss = () => {
     turned.current = true;
@@ -266,23 +244,17 @@ export default function PlannerLive({ demo, poster }) {
     let f = 0;
     let t0 = 0;
     let prev = 0;
-    const el = dot.current;
     const tick = (now) => {
       t0 ||= now;
       const u = Math.min(1, (now - t0) / CUE.ms);
       const p = Math.sin(4 * Math.PI * smooth(u));
-      placeDot(el, p);
       push((p - prev) * CUE.px, 0);
       prev = p;
       if (u < 1) f = requestAnimationFrame(tick);
       else setCue("rest");
     };
     f = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(f);
-      // stopped half way (they took over): the dot back in the middle
-      placeDot(el, 0);
-    };
+    return () => cancelAnimationFrame(f);
     // push only reads refs
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cue]);
@@ -302,7 +274,6 @@ export default function PlannerLive({ demo, poster }) {
         e.settle();
         return;
       }
-      viewNow.current = v;
       e.view(v);
       e.frame(pads());
       setView(v);
@@ -326,23 +297,6 @@ export default function PlannerLive({ demo, poster }) {
       else bridge.current.setMaterials?.({ [key]: value });
       setPick((p) => ({ ...p, [key]: value }));
     })();
-  // a turn button: an eighth of a turn, eased
-  const rotate = (dir) =>
-    act(() => {
-      dismiss();
-      cancelAnimationFrame(spin.current);
-      const t0 = performance.now();
-      let done = 0;
-      const tick = (now) => {
-        const u = Math.min(1, (now - t0) / (reduced() ? 1 : TURN.ms));
-        const want = dir * TURN.px * smooth(u);
-        push(want - done, 0);
-        done = want;
-        if (u < 1) spin.current = requestAnimationFrame(tick);
-      };
-      spin.current = requestAnimationFrame(tick);
-    })();
-
   // turning it, as his 3D turns: a drag (both ways; on a touch screen one
   // that starts sideways, up and down scrolling the page), two fingers or a
   // trackpad's pinch to come nearer, the arrow keys; drawn once a frame
@@ -456,36 +410,16 @@ export default function PlannerLive({ demo, poster }) {
             </p>
           </div>
 
-          {/* the ways it can look: the doors' finish, the door style (one
-              row sliding sideways on a phone, its ends fading) */}
-          <div className="-mx-4 mt-8 flex items-center gap-2 overflow-x-auto px-4 pb-1 [mask-image:linear-gradient(to_right,transparent,#000_16px,#000_calc(100%-16px),transparent)] [scrollbar-width:none] 700:mx-0 700:mt-10 700:flex-wrap 700:justify-center 700:gap-x-3 700:gap-y-2.5 700:overflow-visible 700:px-0 700:pb-0 700:[mask-image:none]">
-            <div role="group" aria-label="Doors" className="flex shrink-0 gap-2 700:shrink 700:flex-wrap 700:justify-center">
-              {choices.doors.map((o) => (
-                <Chip key={o.value} on={pick.doors === o.value} onClick={() => choose("doors", o.value)}>
-                  <span aria-hidden="true" className="h-3.5 w-3.5 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.18)]" style={{ background: SWATCH[o.value] ?? "#d9d6d1" }} />
-                  {o.label}
-                </Chip>
-              ))}
-            </div>
-            <span aria-hidden="true" className="mx-1 hidden h-6 w-px shrink-0 bg-white/15 1080:block" />
-            <div role="group" aria-label="Door style" className="flex shrink-0 justify-center gap-2">
-              {STYLES.map((o) => (
-                <Chip key={o.value} on={pick.style === o.value} onClick={() => choose("style", o.value)}>
-                  <StyleIcon kind={o.value} />
-                  {o.label}
-                </Chip>
-              ))}
-            </div>
-          </div>
         </div>
 
-        {/* the room, and from here to the section's end the button floating
-            at the window's foot (sticky in this box) */}
-        <div className={`${WRAP} mt-6 700:mt-8`}>
-          <div className="relative">
+        {/* the room and, beside it from 900px (under it before), the
+            estimate and the choices; from here to the section's end the
+            button floating at the window's foot (sticky in this box) */}
+        <div className={`${WRAP} mt-8 700:mt-10`}>
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 550:gap-5 900:grid-cols-[minmax(0,1fr)_clamp(320px,30vw,420px)] 900:items-center 900:gap-6 1280:gap-10">
             <div
               ref={stage}
-              className="relative -mx-4 h-[clamp(340px,100vw,470px)] 550:h-[clamp(420px,84vw,560px)] 700:-mx-6 900:h-[clamp(520px,calc(100*var(--svh)-200px),720px)] 1080:mx-0"
+              className="relative -mx-4 h-[clamp(200px,min(78vw,calc(100*var(--svh)-458px)),360px)] 550:h-[clamp(300px,min(66vw,calc(100*var(--svh)-520px)),500px)] 700:-mx-6 900:mx-0 900:h-[clamp(480px,calc(100*var(--svh)-200px),680px)]"
             >
               {poster && (
                 <Image
@@ -494,7 +428,7 @@ export default function PlannerLive({ demo, poster }) {
                   height={poster.height}
                   alt={poster.alt}
                   sizes="(min-width: 1080px) 1000px, 100vw"
-                  className={`pointer-events-none absolute inset-x-1.5 bottom-2 top-[68px] h-[calc(100%-76px)] w-[calc(100%-12px)] object-contain 900:inset-x-6 900:bottom-[124px] 900:top-[72px] 900:h-[calc(100%-196px)] 900:w-[calc(100%-48px)] transition-opacity duration-500 ${ready ? "opacity-0" : "opacity-100"}`}
+                  className={`pointer-events-none absolute inset-x-1.5 bottom-2.5 top-[60px] h-[calc(100%-70px)] w-[calc(100%-12px)] object-contain 900:inset-x-6 900:bottom-7 900:top-[72px] 900:h-[calc(100%-100px)] 900:w-[calc(100%-48px)] transition-opacity duration-500 ${ready ? "opacity-0" : "opacity-100"}`}
                 />
               )}
               {mounted && (
@@ -530,7 +464,7 @@ export default function PlannerLive({ demo, poster }) {
               {/* Plan · Walls · 3D, and in Walls the wall shown */}
               <div
                 ref={topBar}
-                className={`pointer-events-none absolute inset-x-3 top-2 flex flex-wrap items-center gap-2 transition-opacity duration-300 700:inset-x-5 1080:inset-x-0 ${
+                className={`pointer-events-none absolute inset-x-3 top-2 flex flex-wrap items-center gap-2 transition-opacity duration-300 700:inset-x-5 900:inset-x-0 ${
                   ready ? "opacity-100" : "opacity-0"
                 }`}
               >
@@ -566,61 +500,67 @@ export default function PlannerLive({ demo, poster }) {
               </div>
             </div>
 
-            {/* its foot: how to turn it at the left, the estimate at the right
-                (over the room's foot from 900px, under it before) */}
-            <div
-              ref={footBar}
-              className="pointer-events-none relative mt-5 flex flex-col gap-5 550:flex-row 550:items-end 550:justify-between 900:absolute 900:inset-x-0 900:bottom-0 900:mt-0 900:px-5 900:pb-4 1080:px-0 1080:pb-2"
-            >
-              <div className={`flex items-center gap-3.5 transition-opacity duration-300 ${turnable ? "opacity-100" : "opacity-40"}`}>
-                <div className="flex gap-1.5">
-                  <button type="button" aria-label="Turn it left" disabled={!turnable} onClick={() => rotate(-1)} className={ROUND}>
-                    <PiArrowCounterClockwise className="h-[18px] w-[18px]" />
-                  </button>
-                  <button type="button" aria-label="Turn it right" disabled={!turnable} onClick={() => rotate(1)} className={ROUND}>
-                    <PiArrowClockwise className="h-[18px] w-[18px]" />
-                  </button>
-                </div>
-                <div aria-hidden="true" className="flex items-center gap-2.5">
-                  <TurnArc dot={dot} />
-                  <p className="font-display text-[13px] font-semibold text-cream/75">
-                    <span className="pointer-coarse:hidden">Drag to rotate</span>
-                    <span className="hidden pointer-coarse:inline">Swipe to rotate</span>
+            {/* the estimate, and under it what changes it; in a card 560px wide
+                or more (a tablet, where it runs the width) two by two: the
+                estimate over the doors, the style over the boxes */}
+            <div className="@container rounded-[20px] border border-white/10 bg-white/[0.035] p-4 550:p-5 900:p-6 1440:p-7">
+              <div className="@min-[560px]:grid @min-[560px]:grid-flow-col @min-[560px]:grid-cols-2 @min-[560px]:grid-rows-[auto_auto] @min-[560px]:gap-x-10 @min-[560px]:gap-y-5">
+                {/* its own container: the figure takes this column's width */}
+                <div className="@container min-w-0">
+                  <p className="pointer-events-none font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-oak 550:text-[11.5px]">Estimate for this kitchen</p>
+                  <p
+                    aria-live={phase === "play" ? "off" : "polite"}
+                    className="pointer-events-none mt-2 whitespace-nowrap font-display text-[clamp(24px,9.2cqi,36px)] font-semibold leading-none tracking-[-0.02em] tabular-nums text-cream 900:mt-2.5"
+                  >
+                    <span key={phase === "done" ? figure : "build"} className={phase === "done" ? "pl-tick inline-block" : "inline-block"}>
+                      {figure}
+                    </span>
                   </p>
                 </div>
-              </div>
-
-              <div className="550:text-right">
-                <p className="font-display text-[11.5px] font-semibold uppercase tracking-[0.2em] text-oak">Estimate for this kitchen</p>
-                <p
-                  aria-live={phase === "play" ? "off" : "polite"}
-                  className="mt-1.5 whitespace-nowrap font-display text-[30px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-cream 1440:text-[34px]"
-                >
-                  {figure}
-                </p>
-                <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2 550:justify-end">
-                  <p className="text-[13.5px] text-cream/55">
-                    {count} cabinets, built and installed. Boxes in
-                  </p>
-                  <div role="group" aria-label="Boxes" className={`pointer-events-auto flex p-0.5 ${glass}`}>
-                    {choices.box.map((o) => (
-                      <button
-                        key={o.value}
-                        type="button"
-                        aria-pressed={pick.box === o.value}
-                        onClick={() => choose("box", o.value)}
-                        className={`h-7 rounded-full px-3 font-display text-[12px] font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak ${
-                          pick.box === o.value ? "bg-cream text-ink" : "text-cream/65 hover:text-cream"
-                        }`}
-                      >
-                        {o.label}
-                      </button>
-                    ))}
-                  </div>
+                <div className="mt-3 border-t border-white/10 550:mt-4 900:mt-6 @min-[560px]:contents">
+                  <Row label="Doors" note={choices.doors.find((o) => o.value === pick.doors)?.label}>
+                    <div className="grid grid-cols-4 gap-1">
+                      {choices.doors.map((o) => {
+                        const on = pick.doors === o.value;
+                        return (
+                          <button
+                            key={o.value}
+                            type="button"
+                            aria-pressed={on}
+                            onClick={() => choose("doors", o.value)}
+                            className="group flex min-w-0 flex-col items-center gap-1.5 rounded-[12px] py-1 max-550:py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={`h-8 w-8 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.2)] ring-2 ring-offset-2 ring-offset-[#18140f] transition-shadow duration-200 550:h-9 550:w-9 ${
+                                on ? "ring-oak" : "ring-transparent group-hover:ring-white/25"
+                              }`}
+                              style={{ background: SWATCH[o.value] ?? "#d9d6d1" }}
+                            />
+                            <span className={`max-w-full truncate font-display text-[12px] font-semibold transition-colors duration-200 max-550:sr-only ${on ? "text-cream" : "text-cream/55 group-hover:text-cream/80"}`}>
+                              {o.label}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </Row>
+                  <Row label="Style">
+                    <Switch options={STYLES} value={pick.style} onPick={(v) => choose("style", v)} mark={(o) => <StyleIcon kind={o.value} />} />
+                  </Row>
+                  <Row label="Boxes">
+                    <Switch
+                      options={choices.box}
+                      value={pick.box}
+                      onPick={(v) => choose("box", v)}
+                      mark={(o) => (
+                        <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.25)]" style={{ background: SWATCH[o.value] ?? "#d9d6d1" }} />
+                      )}
+                    />
+                  </Row>
                 </div>
               </div>
             </div>
-
           </div>
 
           {/* the way in: at the window's foot while the room is in view,
@@ -642,24 +582,54 @@ export default function PlannerLive({ demo, poster }) {
   );
 }
 
-const ROUND =
-  "pointer-events-auto grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-white/[0.04] text-cream/85 transition-colors duration-200 hover:border-cream/50 hover:bg-white/10 hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak disabled:pointer-events-none";
 const ROUND_SM =
   "grid h-8 w-8 place-items-center rounded-full text-cream/70 transition-colors hover:bg-white/10 hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak";
 
-// a choice over the room: its swatch or drawing, and its name
-function Chip({ on, onClick, children }) {
+// one of the panel's choices: its name, and the choice beside it (over it
+// from 900px, where the panel is narrow)
+function Row({ label, note, children }) {
   return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={onClick}
-      className={`inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border pl-3 pr-4 font-display text-[13px] font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak ${
-        on ? "border-cream bg-cream text-ink" : "border-white/15 text-cream/75 hover:border-cream/45 hover:text-cream"
-      }`}
+    <div
+      role="group"
+      aria-label={label}
+      className="grid grid-cols-[60px_minmax(0,1fr)] items-center gap-2.5 border-b border-white/10 py-2.5 last:border-b-0 last:pb-0 550:grid-cols-[64px_minmax(0,1fr)] 550:gap-3 550:py-3 900:grid-cols-[minmax(0,1fr)] 900:gap-2.5 900:py-4 @min-[560px]:grid-cols-[minmax(0,1fr)] @min-[560px]:gap-2.5 @min-[560px]:border-b-0 @min-[560px]:py-0"
     >
+      <div className="pointer-events-none min-w-0">
+        <p className="font-display text-[10.5px] font-semibold uppercase tracking-[0.18em] text-cream/50 550:text-[11px]">{label}</p>
+        {/* on a phone the swatches go without their names: the picked one here */}
+        {note && (
+          <p aria-hidden="true" className="mt-1 font-display text-[11.5px] font-semibold leading-tight text-cream 550:hidden">
+            {note}
+          </p>
+        )}
+      </div>
       {children}
-    </button>
+    </div>
+  );
+}
+
+// a choice of two (or more, two to a row): the door style, the boxes
+function Switch({ options, value, onPick, mark }) {
+  return (
+    <div className="grid grid-cols-2 gap-1 rounded-[14px] border border-white/12 bg-white/[0.04] p-1">
+      {options.map((o) => {
+        const on = value === o.value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onPick(o.value)}
+            className={`flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-[10px] px-2 font-display text-[12px] font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak 550:gap-2 550:text-[13px] ${
+              on ? "bg-cream text-ink" : "text-cream/70 hover:bg-white/[0.06] hover:text-cream"
+            }`}
+          >
+            <span className="contents max-400:hidden">{mark(o)}</span>
+            <span className="truncate">{o.label}</span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -670,58 +640,5 @@ function StyleIcon({ kind }) {
       <rect x="5" y="3" width="14" height="18" rx="1" fill="none" stroke="currentColor" strokeWidth="1.7" />
       {kind === "gola" ? <path d="M5 7.5h14" stroke="currentColor" strokeWidth="2.6" /> : <path d="M15.5 9v6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />}
     </svg>
-  );
-}
-
-// a point on the little arc, p from -1 (its left end) to 1 (its right)
-const onArc = (p) => {
-  const a = (p * ARC.deg * Math.PI) / 180;
-  return [ARC.r * Math.sin(a), ARC.ry * Math.cos(a)];
-};
-// an arrowhead at an end of the arc, pointing on along it
-const head = (side) => {
-  const a = (side * ARC.deg * Math.PI) / 180;
-  const [x, y] = onArc(side);
-  const tx = side * ARC.r * Math.cos(a);
-  const ty = -side * ARC.ry * Math.sin(a);
-  const n = Math.hypot(tx, ty);
-  const [ux, uy] = [tx / n, ty / n];
-  const w = 3.6;
-  return `M${x - ux * w - uy * w * 0.8} ${y - uy * w + ux * w * 0.8}L${x} ${y}L${x - ux * w + uy * w * 0.8} ${y - uy * w - ux * w * 0.8}`;
-};
-const ARC_PATH = (() => {
-  const [x0, y0] = onArc(-1);
-  const [x1, y1] = onArc(1);
-  return `M${x0} ${y0}A${ARC.r} ${ARC.ry} 0 0 0 ${x1} ${y1}`;
-})();
-function placeDot(el, p) {
-  if (!el) return;
-  const [x, y] = onArc(p);
-  el.style.translate = `${x}px ${y}px`;
-}
-
-// the arc the dot slides along while the room turns by itself
-function TurnArc({ dot }) {
-  const pad = 6;
-  const w = ARC.r * 2 + pad * 2;
-  const h = ARC.ry + pad * 2;
-  return (
-    <div className="relative" style={{ width: w, height: h }}>
-      <svg viewBox={`${-w / 2} ${-pad} ${w} ${h}`} width={w} height={h} className="absolute inset-0 overflow-visible">
-        <g fill="none" stroke="currentColor" strokeOpacity="0.5" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d={ARC_PATH} />
-          <path d={head(-1)} />
-          <path d={head(1)} />
-        </g>
-      </svg>
-      <span
-        ref={(el) => {
-          dot.current = el;
-          placeDot(el, 0);
-        }}
-        className="absolute left-1/2 top-0 -ml-[5px] h-[10px] w-[10px] rounded-full bg-oak shadow-[0_0_0_4px_rgb(203_165_113/0.25)]"
-        style={{ marginTop: pad - 5 }}
-      />
-    </div>
   );
 }
