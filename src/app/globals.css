@@ -1221,50 +1221,99 @@ details.faq summary::-webkit-details-marker {
   }
 }
 
-/* Where we work (Home/Areas, 12-16): the counties' model settles in once a
-   third of it is in view, then the pins go in one by one (--i) and their
-   names after them. Without script it's all there (no data-play). */
-.am[data-play="wait"] .am-model,
-.am[data-play="wait"] .am-pin,
-.am[data-play="wait"] .am-tag {
-  opacity: 0;
+/* Where we work (Home/Areas, 12-18): the ten places' tiles come up one
+   after another once a quarter of the section is in view; Google's map,
+   warmed and darkened to the bark, the rest of it dimmed and the three
+   counties left clear with an oak line round each, which draws itself once
+   40% of the map is in view (county after county, --r), their names after.
+   A town pointed at in the tiles pops up on it and lights its county.
+   Without script it's all there (no data-play). */
+.ar .ar-google {
+  filter: grayscale(1) invert(0.9) sepia(0.45) contrast(0.85) brightness(0.92);
 }
-.am[data-play="go"] .am-model {
-  animation: am-rise 1s var(--ease-out-soft) both;
+.ar .ar-dim {
+  fill: #1a130d;
+  fill-opacity: 0.5;
 }
-.am[data-play="go"] .am-pin {
-  animation: am-drop 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) calc(0.5s + var(--i) * 90ms) both;
+.ar .ar-county {
+  fill: rgb(203 165 113 / 0.1);
+  stroke: var(--color-oak);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: fill 0.35s ease-out;
 }
-.am[data-play="go"] .am-tag {
-  animation: cq-fade 0.5s ease-out calc(0.75s + var(--i) * 90ms) both;
+.ar .ar-county[data-on] {
+  fill: rgb(203 165 113 / 0.24);
 }
-/* a name shown only while its place is picked (a phone's), and the names
-   it covers meanwhile */
-.am .am-tag {
-  transition: opacity 0.25s ease-out;
+.ar .ar-label {
+  transition: opacity 0.3s ease-out;
 }
-.am[data-play="go"] .am-pick {
-  animation: cq-fade 0.25s ease-out both;
+.ar .ar-label[data-off] {
+  opacity: 0.35;
 }
-@keyframes am-rise {
+.ar .ar-pin {
+  animation: ar-pop 0.35s var(--ease-out-soft) both;
+}
+@keyframes ar-pop {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    scale: 0.6;
   }
 }
-@keyframes am-drop {
+.ar[data-play="wait"] .ar-cell {
+  opacity: 0;
+}
+.ar[data-play="go"] .ar-cell {
+  animation: ar-up 0.7s var(--ease-out-soft) calc(0.1s + var(--i) * 45ms) both;
+}
+.ar .ar-map[data-play="wait"] :is(.ar-dim, .ar-label) {
+  opacity: 0;
+}
+.ar .ar-map[data-play="wait"] .ar-county {
+  stroke-dashoffset: 1;
+  fill-opacity: 0;
+}
+.ar .ar-map[data-play="go"] .ar-dim {
+  animation: ar-fade 0.9s ease-out 0.15s both;
+}
+.ar .ar-map[data-play="go"] .ar-county {
+  animation: ar-draw 1.6s var(--ease-out-soft) calc(0.35s + var(--r) * 220ms) both;
+}
+.ar .ar-map[data-play="go"] .ar-label {
+  animation: ar-fade 0.7s ease-out 1.5s both;
+}
+@keyframes ar-up {
   from {
     opacity: 0;
-    transform: translateY(-5px);
+    transform: translateY(12px);
+  }
+}
+@keyframes ar-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ar-draw {
+  from {
+    stroke-dashoffset: 1;
+    fill-opacity: 0;
+  }
+  60% {
+    fill-opacity: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  @keyframes am-rise {
+  .ar .ar-map[data-play="go"] .ar-county {
+    animation: ar-fade 1.2s ease-out 0.3s both;
+  }
+  @keyframes ar-up {
     from {
       opacity: 0;
     }
   }
-  @keyframes am-drop {
+  @keyframes ar-pop {
     from {
       opacity: 0;
     }

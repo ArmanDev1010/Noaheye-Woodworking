@@ -27,9 +27,9 @@ import { JsonLd, LAUNCHED, buildFaqSchema, buildPageMetadata } from "@/lib/seo";
 // the Start dialog's kitchen built step by step beside it (Home/Process);
 // his jobs in Vista's grid (Home/OurWork); what clients say (Home/Testimonials,
 // samples until his reviews come, only before launch); the request, its
-// questions on the page with the drawing (Home/Contact); where we work, a
-// drawn map of Los Angeles, Ventura and Orange counties with a radar going
-// over the places we mean to give pages to (Home/Areas; after the request
+// questions on the page with the drawing (Home/Contact); where we work, on
+// the bark as LeTara's and HB Links': the places side by side, then Google's
+// map with the three counties shaded on it (Home/Areas; after the request
 // since 12-13, the user); the questions people
 // ask, for search too (Home/FAQ, with its FAQPage schema); then the site's
 // foot (Footer, in the layout). The Projects
