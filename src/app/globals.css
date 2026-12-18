@@ -54,32 +54,6 @@
 :root {
   --vh: 1vh;
   --svh: 1svh;
-  /* the heroes stand in a white margin, their corners rounded (12-16, the
-     user, from a phone's screenshot: the hero "not reaching the end of the
-     screen… there is like padding"); the navbar sits inside it */
-  --inset: 8px;
-  --inset-r: 20px;
-}
-
-@media (min-width: 550px) {
-  :root {
-    --inset: 10px;
-    --inset-r: 24px;
-  }
-}
-
-@media (min-width: 1080px) {
-  :root {
-    --inset: 14px;
-    --inset-r: 28px;
-  }
-}
-
-@media (min-width: 1440px) {
-  :root {
-    --inset: 16px;
-    --inset-r: 30px;
-  }
 }
 
 html {

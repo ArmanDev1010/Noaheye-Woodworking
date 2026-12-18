@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { HiArrowRight, HiArrowUpRight, HiChevronDown, HiOutlineChatBubbleOvalLeftEllipsis, HiOutlinePhone } from "react-icons/hi2";
 import Logo from "@/components/UI/Logo";
 import PillButton from "@/components/UI/PillButton";
-import { FRAME } from "@/components/UI/wrap";
+import { EDGE, FRAME } from "@/components/UI/wrap";
 import { useStartDialog } from "@/context/StartContext";
 import { BUSINESS, phoneDisplay, phoneHref, smsHref } from "@/data/business";
 import { NAV_LINKS } from "@/data/navigation";
@@ -106,7 +106,7 @@ export default function Navbar() {
   const link = `relative flex items-center gap-1.5 rounded-full px-3.5 py-2.5 1280:px-[18px] font-display text-[14.5px] font-medium text-cream/85 transition-colors duration-300 hover:text-cream ${RING}`;
 
   return (
-    <header className={`pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-[calc(var(--inset)+8px)] 550:px-[18px] 1080:px-8 1080:pt-[calc(var(--inset)+12px)] 1440:px-12`}>
+    <header className={`pointer-events-none fixed inset-x-0 top-0 z-50 pt-2 700:pt-2.5 1080:pt-3 ${EDGE}`}>
       <nav aria-label="Main" className={`pointer-events-auto relative ${FRAME}`}>
         <div
           aria-hidden="true"
@@ -117,7 +117,7 @@ export default function Navbar() {
           }`}
         />
 
-        <div className="relative flex h-[60px] items-center justify-between gap-4 pl-3 pr-2 text-cream 550:pl-3.5 700:h-16 700:pl-[22px] 1080:h-[68px] 1080:pl-6 1080:pr-2.5">
+        <div className="relative flex h-[60px] items-center justify-between gap-4 pl-4 pr-2 text-cream 700:h-16 700:pl-6 1080:h-[68px] 1080:pr-2.5">
           <Link href="/" aria-label={`${BUSINESS.name}, home`} className={`logo-link relative z-10 shrink-0 rounded-lg ${RING}`}>
             <Logo className="h-[50px] w-auto 700:h-[54px] 1080:h-[58px]" />
           </Link>
