@@ -6,8 +6,10 @@ import { PiArrowCounterClockwise, PiArrowLeft, PiCaretRight, PiCheckBold, PiPape
 import Dialog from "@/components/UI/Dialog";
 import Logo from "@/components/UI/Logo";
 import NotesBox from "@/components/UI/NotesBox";
+import PlannerStart from "@/components/Design/PlannerStart";
 import { LEAD_KEY } from "@/components/Start/useStart";
 import { phoneDisplay, phoneHref, smsHref } from "@/data/business";
+import { LAYOUT_KINDS, layoutRoom } from "@/data/plannerLayouts";
 import { sendFiles } from "@/lib/attach-client";
 import { BEST_TIMES, checkContact, checkPlace, shapePhone } from "@/lib/fields";
 
@@ -18,6 +20,10 @@ import { BEST_TIMES, checkContact, checkPlace, shapePhone } from "@/lib/fields";
 //
 //   ?room=vanity   opens a room of that kind, unless the visitor already
 //                  drew something
+//
+// An empty planner opens under its start (Design/PlannerStart, 12-18):
+// what they're designing, then a layout to start from (straight to the
+// layouts with ?room=), or an empty room. Start over brings it back.
 //   ?import=1      shows "Open a design file", for Tigran to open a design
 //                  the website emailed him (design.json)
 //   ?join=1        they came from the questions' thank-you ("Want a price
@@ -50,6 +56,8 @@ export default function DesignApp() {
   const [open, setOpen] = useState(false);
   const [problem, setProblem] = useState("");
   const [priceOpen, setPriceOpen] = useState(false);
+  // the start: null, or { step: "rooms" | "layouts", kind, back }
+  const [pick, setPick] = useState(null);
   const [price, setMaterial] = usePrice(frameRef, ready);
   const choices = useChoices(frameRef, ready);
 
@@ -70,6 +78,11 @@ export default function DesignApp() {
     // a customer's design from its lead in the admin
     const leadId = params.get("lead");
     const file = params.get("file");
+    // an empty planner (not Tigran's opening of a design) starts with a layout
+    if (!b.hasWork?.() && params.get("import") !== "1" && !leadId) {
+      if (!room) setPick({ step: "rooms" });
+      else if (LAYOUT_KINDS.includes(room)) setPick({ step: "layouts", kind: room, back: true });
+    }
     if (leadId && file && /^[A-Za-z0-9_-]{12}$/.test(leadId) && /^[a-f0-9]{24}$/.test(file)) {
       fetch(`/api/admin/leads/${leadId}/files/${file}`, { cache: "no-store" })
         .then((res) => {
@@ -118,6 +131,33 @@ export default function DesignApp() {
     setOpen(true);
   };
 
+  // the start's choices: a room (its layouts, or an empty room of its kind
+  // when it has none), a layout, or an empty room as it is
+  const chooseRoom = (kind) => {
+    if (LAYOUT_KINDS.includes(kind)) setPick({ step: "layouts", kind, back: true });
+    else {
+      bridge()?.setKind?.(kind);
+      setPick(null);
+    }
+  };
+  const chooseLayout = (layout) => {
+    const kind = pick?.kind;
+    bridge()?.startFrom?.({ ...layoutRoom(kind, layout), name: layout.name });
+    setPick(null);
+  };
+  const chooseEmpty = () => {
+    if (pick?.step === "layouts") bridge()?.setKind?.(pick.kind);
+    setPick(null);
+  };
+  const startOver = () => {
+    const b = bridge();
+    if (!b) return;
+    b.startOver();
+    if (b.hasWork?.()) return;
+    const kind = b.summary?.().kind;
+    setPick(LAYOUT_KINDS.includes(kind) ? { step: "layouts", kind, back: true } : { step: "rooms" });
+  };
+
   const priceText = price?.count ? `${money(price.low)} – ${money(price.high)}` : "Add cabinets";
   const matText = price && choices ? `${labelOf(choices.box, price.box)} · ${labelOf(choices.doors, price.doors)}` : "";
 
@@ -134,7 +174,7 @@ export default function DesignApp() {
   };
 
   return (
-    <div className="fixed inset-0 flex flex-col bg-bark">
+    <main className="fixed inset-0 flex flex-col bg-bark">
       <header className="flex h-14 shrink-0 items-center gap-2 border-b border-cream/10 px-2.5 text-cream 700:h-16 700:gap-3 700:px-5">
         <Link
           href="/"
@@ -168,7 +208,7 @@ export default function DesignApp() {
           )}
           <button
             type="button"
-            onClick={() => bridge()?.startOver()}
+            onClick={startOver}
             disabled={!ready}
             className="btn btn-sm border border-cream/25 px-3 text-cream hover:bg-cream/10 550:px-4"
             aria-label="Start over (Undo brings it back)"
@@ -203,7 +243,20 @@ export default function DesignApp() {
         </span>
       </button>
 
-      <iframe ref={frameRef} src="/planner/index.html" title="3D room planner" className="block min-h-0 w-full flex-1 border-0 bg-[#e9e9eb]" />
+      <div className="relative min-h-0 flex-1">
+        <iframe ref={frameRef} src="/planner/index.html" title="3D room planner" className="block h-full w-full border-0 bg-[#e9e9eb]" />
+        {pick && (
+          <PlannerStart
+            step={pick.step}
+            kind={pick.kind}
+            canBack={pick.back}
+            onRoom={chooseRoom}
+            onLayout={chooseLayout}
+            onEmpty={chooseEmpty}
+            onBack={() => setPick({ step: "rooms" })}
+          />
+        )}
+      </div>
 
       <Dialog open={priceOpen} onClose={() => setPriceOpen(false)} labelId="price-title">
         <PriceDetails price={price} priceText={priceText} choices={choices} onPick={setMaterial} onSend={send} onClose={() => setPriceOpen(false)} />
@@ -226,7 +279,7 @@ export default function DesignApp() {
           />
         )}
       </Dialog>
-    </div>
+    </main>
   );
 }
 

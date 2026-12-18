@@ -284,6 +284,45 @@ body {
   }
 }
 
+/* the 3D planner's start (Design/PlannerStart): the cards come up in turn,
+   and each little model's cabinets drop into its room, far to near */
+.ps-card {
+  animation: ps-card 0.6s var(--ease-out-soft) both;
+  animation-delay: calc(var(--c, 0) * 60ms);
+}
+
+.ps-card .lm-part {
+  animation: lm-drop 0.5s var(--ease-out-soft) both;
+  animation-delay: calc(var(--c, 0) * 60ms + 220ms + var(--i, 0) * 26ms);
+}
+
+@keyframes ps-card {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes lm-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes ps-card {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes lm-drop {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
 /* the steps' own transitions */
 .step-in {
   animation: step-in 0.45s var(--ease-out-soft) both;
