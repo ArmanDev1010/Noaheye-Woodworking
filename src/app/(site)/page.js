@@ -93,8 +93,8 @@ function plannerDemo(prices) {
 
 const POSTER = {
   src: "/images/home/planner-live.jpg",
-  width: 1680,
-  height: 1400,
+  width: 1227,
+  height: 987,
   alt: "A kitchen drawn in our 3D planner: an L of handleless cabinets with the sink under a window, the range under its hood, and an island",
 };
 

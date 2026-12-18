@@ -274,11 +274,13 @@ html .inline-dim input,html .inline-dim span{font-family:var(--font-display)}
   html .nview-tabs button svg{display:none}
 }
 /* the homepage's copy (?embed=1, scripts/planner-embed.js): the drawing
-   alone, filling the frame; the homepage has its own buttons. The frame is
-   the whole section there (12-13), so its colors are the section's: the
-   stone, the room's floor white on it in the plan (the bridge gives the 3D
-   render the same background) */
-html.nb-embed:root[data-theme]{--canvas:#f4f4f4;--grid:#ebebeb;--grid-major:#e0e0e0;--floor:#ffffff}
+   alone, filling the frame; the homepage has its own buttons. Its colors are
+   the section's: since 12-18 the footer's night (the user: "give the
+   background a color. Like the one in the footer"), so the plan and the
+   walls are drawn light on it, as his own dark theme draws them (the bridge
+   gives the 3D render the same background; the render keeps its own light
+   walls and wood floor, a lit model on the night) */
+html.nb-embed:root[data-theme]{--canvas:#100c09;--grid:#1a1511;--grid-major:#29211a;--floor:#1d1813;--wall:#efe7dc;--ink:#efe7dc;--muted:#a3978a;--line:#3b3129;--surface:#1d1813;--cab:#cdb47c;--cab-tall:#bba167;--cab-line:#3e2f19;--cab-upper:#5a4b30;--cab-front:#d6be86;color-scheme:dark}
 html.nb-embed,html.nb-embed body{height:100%;overflow:hidden;background:var(--canvas)}
 html.nb-embed .app{display:block!important;height:100%!important;min-height:0!important}
 html.nb-embed .bar,html.nb-embed .sub,html.nb-embed .actbar,html.nb-embed .vcol,html.nb-embed .hint,html.nb-embed .nstatus,html.nb-embed .nview,html.nb-embed .nclash,html.nb-embed .zoom,html.nb-embed .readout,html.nb-embed .frontbar,html.nb-embed .sheet,html.nb-embed .inline-dim{display:none!important}
