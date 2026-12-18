@@ -26,6 +26,9 @@ function Answer({ text }) {
 // time, all closed at first; a question is an h3, its answer in the page's
 // HTML either way (and in the FAQPage schema, app/(site)/page.js). On the
 // stone, between the request (white) and where we work.
+// The questions are in the reading font, semibold, not the titles' Newsreader
+// (the user, 12-18: "dont make it the same as the title, just do the regular
+// font").
 export default function FAQ({ faqs }) {
   return (
     <section id="faq" className={`bg-paper ${EDGE} ${SECTION}`} aria-labelledby="faq-title">
@@ -57,7 +60,7 @@ export default function FAQ({ faqs }) {
           {faqs.map((f) => (
             <details key={f.q} name="faq" className="faq group border-b border-ink/12">
               <summary className="flex cursor-pointer list-none items-center gap-5 py-5 text-left outline-none focus-visible:ring-4 focus-visible:ring-oak/45 700:gap-8 700:py-6 1440:py-7">
-                <h3 className="pointer-events-none flex-1 font-title text-[19px] font-[500] leading-[1.3] tracking-[-0.005em] text-ink transition-colors duration-300 group-hover:text-bark 700:text-[22px] 1440:text-[24px]">
+                <h3 className="pointer-events-none flex-1 font-sans text-[17px] font-semibold leading-[1.4] text-ink transition-colors duration-300 group-hover:text-bark 700:text-[19px] 1440:text-[20px]">
                   {f.q}
                 </h3>
                 <span
