@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HiChevronLeft, HiChevronRight } from "react-icons/hi2";
 import PillButton from "@/components/UI/PillButton";
+import Eyebrow from "@/components/UI/Eyebrow";
 import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
 
 // The 3D planner on the homepage, live (12-12; the user, point 2: the
@@ -463,9 +464,10 @@ export default function PlannerLive({ demo, poster }) {
           className={`${WRAP} grid grid-cols-[minmax(0,1fr)] [grid-template-areas:'intro'_'area'] 1080:grid-cols-[minmax(0,380px)_minmax(0,1fr)] 1080:gap-x-12 1080:[grid-template-areas:'intro_area'] 1280:grid-cols-[minmax(0,400px)_minmax(0,1fr)] 1440:grid-cols-[minmax(0,420px)_minmax(0,1fr)] 1440:gap-x-16 1600:grid-cols-[minmax(0,460px)_minmax(0,1fr)]`}
         >
           <div className="[grid-area:intro] 1080:self-center">
+            <Eyebrow>3D planner</Eyebrow>
             <h2
               id="planner-title"
-              className="pointer-events-none max-w-[13em] text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1080:text-[40px] 1440:text-[48px]"
+              className="pointer-events-none mt-4 max-w-[13em] text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1080:text-[40px] 1440:text-[48px]"
             >
               Design your cabinets in 3D
             </h2>

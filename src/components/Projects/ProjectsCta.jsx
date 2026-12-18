@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { HiOutlinePhone } from "react-icons/hi2";
 import RoomSketch from "@/components/Projects/RoomSketch";
 import PillButton from "@/components/UI/PillButton";
+import Eyebrow from "@/components/UI/Eyebrow";
 import { EDGE, WRAP } from "@/components/UI/wrap";
 import { useStartDialog } from "@/context/StartContext";
 import { phoneDisplay, phoneHref } from "@/data/business";
@@ -54,7 +55,8 @@ export default function ProjectsCta({ room = null, style = null, title }) {
       <div className={`${EDGE} pb-[clamp(120px,34vw,170px)] pt-16 700:pb-32 700:pt-20 1080:py-[72px] 1440:py-20`}>
         <div className={WRAP}>
           <div className="pointer-events-none 1080:max-w-[44%]">
-            <h2 id="cta-title" className="max-w-[14em] text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] 700:text-[42px] 1440:text-[48px]">
+            <Eyebrow dark>Your project</Eyebrow>
+            <h2 id="cta-title" className="mt-4 max-w-[14em] text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] 700:text-[42px] 1440:text-[48px]">
               {title}
             </h2>
             <p className="mt-4 max-w-[28em] text-pretty text-[17px] leading-relaxed text-cream/80 700:text-[18px]">

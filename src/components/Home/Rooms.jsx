@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useMemo, useRef } from "react";
 import { HiArrowUpRight } from "react-icons/hi2";
+import Eyebrow from "@/components/UI/Eyebrow";
 import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
 import { useStartDialog } from "@/context/StartContext";
 import { roomOf } from "@/data/start";
@@ -87,12 +88,15 @@ export default function Rooms({ rooms }) {
       <div className={`${EDGE} ${SECTION}`}>
         <div className={WRAP}>
           <div className="grid gap-5 1080:grid-cols-[minmax(0,1fr)_auto] 1080:items-end 1080:gap-10">
-            <h2
-              id="rooms-title"
-              className="pointer-events-none max-w-[13em] text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1440:text-[48px]"
-            >
-              Custom cabinets for every room
-            </h2>
+            <div>
+              <Eyebrow>What we build</Eyebrow>
+              <h2
+                id="rooms-title"
+                className="pointer-events-none mt-4 max-w-[13em] text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1440:text-[48px]"
+              >
+                Custom cabinets for every room
+              </h2>
+            </div>
             <p className="pointer-events-none max-w-[30em] text-pretty text-[17px] leading-relaxed text-muted 700:text-[18px] 1080:mb-1.5 1080:max-w-[540px] 1080:text-balance">
               Each one drawn for its room and built to its measurements in our Los Angeles shop. Pick a room to start planning yours.
             </p>

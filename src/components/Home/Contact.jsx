@@ -6,6 +6,7 @@ import StartStage from "@/components/Start/StartStage";
 import StartSteps from "@/components/Start/StartSteps";
 import { useStart } from "@/components/Start/useStart";
 import Logo from "@/components/UI/Logo";
+import Eyebrow from "@/components/UI/Eyebrow";
 import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
 import { COUNTIES_TEXT } from "@/data/areas";
 import { phoneDisplay, phoneHref, smsHref } from "@/data/business";
@@ -87,9 +88,10 @@ export default function Contact() {
           className={`${WRAP} grid grid-cols-[minmax(0,1fr)] gap-8 [grid-template-areas:'intro'_'card'_'reach'] 1080:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] 1080:items-end 1080:gap-x-16 1080:gap-y-12 1080:[grid-template-areas:'intro_reach'_'card_card'] 1440:gap-y-14`}
         >
           <div className="[grid-area:intro]">
+            <Eyebrow className="ct-rise">Free quote</Eyebrow>
             <h2
               id="contact-title"
-              className="ct-rise pointer-events-none max-w-[12em] text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1440:text-[48px]"
+              className="ct-rise pointer-events-none mt-4 max-w-[12em] text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1440:text-[48px]"
             >
               Get a free quote for custom cabinets
             </h2>

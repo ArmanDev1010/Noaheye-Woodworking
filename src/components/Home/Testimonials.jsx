@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { HiArrowUpRight, HiStar } from "react-icons/hi2";
 import PillButton from "@/components/UI/PillButton";
+import Eyebrow from "@/components/UI/Eyebrow";
 import { EDGE, WRAP } from "@/components/UI/wrap";
 import { useStartDialog } from "@/context/StartContext";
 import { CABINET } from "./cabinetDrawing";
@@ -181,9 +182,10 @@ export default function Testimonials({ reviews, links: where = {} }) {
       <div className={`${EDGE} py-20 700:py-24`}>
         <div className={`${WRAP} grid grid-cols-[minmax(0,1fr)] gap-12 1080:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] 1080:items-center 1080:gap-16`}>
           <div>
+            <Eyebrow dark>Reviews</Eyebrow>
             <h2
               id="reviews-title"
-              className="pointer-events-none max-w-[11em] text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] [overflow-wrap:break-word] 700:text-[42px] 1440:text-[48px]"
+              className="pointer-events-none mt-4 max-w-[11em] text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] [overflow-wrap:break-word] 700:text-[42px] 1440:text-[48px]"
             >
               What our clients say
             </h2>

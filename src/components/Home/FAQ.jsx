@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { HiPlus } from "react-icons/hi2";
 import StartTextButton from "@/components/Start/StartTextButton";
+import Eyebrow from "@/components/UI/Eyebrow";
 import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
 import { phoneDisplay, phoneHref, smsHref } from "@/data/business";
 
@@ -30,9 +31,10 @@ export default function FAQ({ faqs }) {
     <section id="faq" className={`bg-paper ${EDGE} ${SECTION}`} aria-labelledby="faq-title">
       <div className={`${WRAP} grid grid-cols-[minmax(0,1fr)] gap-10 700:gap-12 1080:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] 1080:gap-20 1440:gap-28`}>
         <div className="1080:sticky 1080:top-28 1080:self-start">
+          <Eyebrow>FAQ</Eyebrow>
           <h2
             id="faq-title"
-            className="pointer-events-none max-w-[11em] text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1440:text-[48px]"
+            className="pointer-events-none mt-4 max-w-[11em] text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1440:text-[48px]"
           >
             Questions about custom cabinets
           </h2>

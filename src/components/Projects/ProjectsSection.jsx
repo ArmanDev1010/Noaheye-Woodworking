@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ProjectTile from "@/components/Projects/ProjectTile";
+import Eyebrow from "@/components/UI/Eyebrow";
 import { EDGE, WRAP } from "@/components/UI/wrap";
 import { projectsForArea, projectsForService } from "@/lib/projects";
 import { tileOf } from "@/lib/projects/fields";
@@ -21,9 +22,12 @@ export default async function ProjectsSection({ service, area, title, className 
     <section className={`${EDGE} ${className}`} aria-labelledby={`projects-${service ?? area}`}>
       <div className={WRAP}>
         <div className="flex items-end justify-between gap-6">
-          <h2 id={`projects-${service ?? area}`} className="pointer-events-none font-display text-[26px] font-normal tracking-[-0.02em] text-ink 700:text-[33px]">
-            {title}
-          </h2>
+          <div>
+            <Eyebrow>Our work</Eyebrow>
+            <h2 id={`projects-${service ?? area}`} className="pointer-events-none mt-3.5 font-display text-[26px] font-normal tracking-[-0.02em] text-ink 700:text-[33px]">
+              {title}
+            </h2>
+          </div>
           <Link
             href={href}
             className="mb-1 shrink-0 font-display text-[14px] font-semibold text-ink underline decoration-oak decoration-2 underline-offset-[5px] transition-colors hover:text-bark"

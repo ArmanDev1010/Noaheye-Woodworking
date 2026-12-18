@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Eyebrow from "@/components/UI/Eyebrow";
 import { EDGE, WRAP } from "@/components/UI/wrap";
 import { COUNTIES, COUNTY_LINES, LAND } from "@/data/areaMap";
 import { AREA_TARGETS, COUNTIES_TEXT, SERVICE_COUNTIES } from "@/data/areas";
@@ -427,12 +428,15 @@ export default function Areas() {
         <div className={WRAP}>
           {/* the title across the top; the lede beside it from 1280 */}
           <div className="grid grid-cols-[minmax(0,1fr)] gap-5 1280:grid-cols-[minmax(0,1fr)_auto] 1280:items-end 1280:gap-14">
-            <h2
-              id="areas-title"
-              className="pointer-events-none max-w-[17em] scroll-mt-28 text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1440:text-[48px]"
-            >
-              Serving Los Angeles, Ventura and Orange counties
-            </h2>
+            <div>
+              <Eyebrow>Where we work</Eyebrow>
+              <h2
+                id="areas-title"
+                className="pointer-events-none mt-4 max-w-[17em] scroll-mt-28 text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1440:text-[48px]"
+              >
+                Serving Los Angeles, Ventura and Orange counties
+              </h2>
+            </div>
             <p className="pointer-events-none max-w-[30em] text-pretty text-[17px] leading-relaxed text-muted 700:text-[18px] 1280:mb-1.5 1280:max-w-[360px]">
               We come to measure for free, then build and install, in homes across all three counties.
             </p>

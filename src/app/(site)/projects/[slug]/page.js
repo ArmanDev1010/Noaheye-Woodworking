@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import ProjectPhotos, { PhotosProvider, ProjectHero } from "@/components/Projects/ProjectPhotos";
 import ProjectsCta from "@/components/Projects/ProjectsCta";
 import ProjectTile from "@/components/Projects/ProjectTile";
+import Eyebrow from "@/components/UI/Eyebrow";
 import { EDGE, WRAP } from "@/components/UI/wrap";
 import { roomOf } from "@/data/start";
 import { getProject, getProjects, relatedProjects } from "@/lib/projects";
@@ -92,9 +93,12 @@ export default async function ProjectPage({ params }) {
           {more.length > 0 && (
             <section className="mt-24 700:mt-28" aria-labelledby="more-title">
               <div className="flex items-end justify-between gap-6">
-                <h2 id="more-title" className="pointer-events-none font-display text-[26px] font-normal tracking-[-0.02em] text-ink 700:text-[33px]">
-                  More projects
-                </h2>
+                <div>
+                  <Eyebrow>Keep looking</Eyebrow>
+                  <h2 id="more-title" className="pointer-events-none mt-3.5 font-display text-[26px] font-normal tracking-[-0.02em] text-ink 700:text-[33px]">
+                    More projects
+                  </h2>
+                </div>
                 <Link
                   href="/projects"
                   className="mb-1 shrink-0 font-display text-[14px] font-semibold text-ink underline decoration-oak decoration-2 underline-offset-[5px] transition-colors hover:text-bark"

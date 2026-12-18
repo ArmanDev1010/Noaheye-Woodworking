@@ -3,6 +3,7 @@ import Link from "next/link";
 import { HiArrowUpRight } from "react-icons/hi2";
 import Logo from "@/components/UI/Logo";
 import PillButton from "@/components/UI/PillButton";
+import Eyebrow from "@/components/UI/Eyebrow";
 import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
 import { placeAndYear, serviceOf } from "@/lib/projects/fields";
 
@@ -28,12 +29,15 @@ export default function OurWork({ jobs }) {
       <div className={`${EDGE} ${SECTION}`}>
         <div className={WRAP}>
           <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-            <h2
-              id="work-title"
-              className="pointer-events-none max-w-[13em] text-balance 1080:max-w-none 1080:whitespace-nowrap font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1440:text-[48px]"
-            >
-              Our projects across Los Angeles
-            </h2>
+            <div>
+              <Eyebrow>Our work</Eyebrow>
+              <h2
+                id="work-title"
+                className="pointer-events-none mt-4 max-w-[13em] text-balance 1080:max-w-none 1080:whitespace-nowrap font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1440:text-[48px]"
+              >
+                Our projects across Los Angeles
+              </h2>
+            </div>
             <PillButton look="line" href="/projects" data-name="Projects" className="1080:mb-1">
               All projects
             </PillButton>

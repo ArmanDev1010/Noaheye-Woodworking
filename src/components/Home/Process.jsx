@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import ProcessDrawing from "@/components/Home/ProcessDrawing";
+import Eyebrow from "@/components/UI/Eyebrow";
 import { EDGE, SECTION, WRAP } from "@/components/UI/wrap";
 
 // How a job goes, from the first call to the install (12-11). Vista's way
@@ -82,12 +83,15 @@ export default function Process() {
       <div className={`${EDGE} ${SECTION}`}>
         <div className={WRAP}>
           <div className="grid grid-cols-[minmax(0,1fr)] 1080:grid-cols-[minmax(0,6.4fr)_minmax(0,5.6fr)] 1080:gap-x-16 1440:gap-x-24">
-            <h2
-              id="process-title"
-              className="pointer-events-none max-w-[12em] text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1080:col-start-2 1080:row-start-1 1440:text-[48px]"
-            >
-              From the first call to the install
-            </h2>
+            <div className="1080:col-start-2 1080:row-start-1">
+              <Eyebrow>How it works</Eyebrow>
+              <h2
+                id="process-title"
+                className="pointer-events-none mt-4 max-w-[12em] text-balance font-display text-[31px] font-normal leading-[1.05] tracking-[-0.025em] text-ink [overflow-wrap:break-word] 700:text-[42px] 1440:text-[48px]"
+              >
+                From the first call to the install
+              </h2>
+            </div>
 
             {/* the drawing, held in view (in the window's middle from 1080px) */}
             <div className="sticky top-[76px] z-10 -mx-1 mt-8 bg-paper px-1 pb-4 pt-3 700:top-[84px] 1080:col-start-1 1080:row-span-2 1080:row-start-1 1080:mx-0 1080:mt-0 1080:h-fit 1080:self-start 1080:px-0 1080:pb-0 1080:pt-0 1080:top-[max(104px,calc(50*var(--svh)-13.9vw))]">

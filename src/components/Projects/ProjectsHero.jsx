@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef } from "react";
+import Eyebrow from "@/components/UI/Eyebrow";
 import { EDGE, WRAP } from "@/components/UI/wrap";
 
 // The Projects page's top: a wall of his own photos, every job's, cut as
@@ -127,6 +128,9 @@ export default function ProjectsHero({ photos, facts }) {
 
       <div className={`pointer-events-none absolute inset-x-0 bottom-0 ${EDGE} pb-9 700:pb-12 1440:pb-14`}>
         <div className={WRAP}>
+          <Eyebrow dark className="hero-rise mb-4 700:mb-5 [text-shadow:0_1px_10px_rgb(16_12_9/0.6)]" style={{ "--d": "520ms" }}>
+            Our work
+          </Eyebrow>
           <h1
             id="projects-title"
             className="max-w-[15em] font-display text-[length:min(8.4vw,33px)] font-medium leading-[1.04] tracking-[-0.03em] [text-shadow:0_2px_28px_rgb(16_12_9/0.55),0_1px_3px_rgb(16_12_9/0.4)] 700:text-[42px] 1080:text-[48px] 1440:text-[56px]"
