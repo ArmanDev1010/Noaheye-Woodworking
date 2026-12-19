@@ -37,8 +37,10 @@ const STAGGER_MS = 170;
 // moment before they go, so the drawing lands on the cabinets it drew.
 // Pointed at with a mouse (or reached with the keyboard), the drawing comes
 // back over the photo. The small oblique drawings of the 12-12 version are
-// gone ("the drawn structures dont look that great"). Reduce Motion: the
-// lines and the photo fade in place, nothing is drawn or moves.
+// gone ("the drawn structures dont look that great"). The lines draw
+// themselves with Reduce Motion on too (12-19, the user, on their phone,
+// which has it on: "you dont see the lines actually being drawn"; as the
+// hero's rolling word).
 export default function Rooms({ rooms }) {
   const { openStart } = useStartDialog();
   const list = useRef(null);

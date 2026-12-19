@@ -60,7 +60,9 @@ import { EDGE, TITLE, WRAP } from "@/components/UI/wrap";
 // was put back in place a moment late as the toolbar slid, and shook),
 // shown from when the room comes into view until its own place under the
 // card comes up to it, where the one resting there takes over.
-// Reduce Motion: the finished kitchen, no build, no turning by itself.
+// It builds and turns with Reduce Motion on too (12-19, the user: on their
+// phone, which has it on, "the 3d is just there and not animating as it
+// should when we reach it like it is on desktop"; as the hero's rolling word).
 // Without script: a still of it (`poster`) and the estimate.
 
 const PLAY = { first: 350, per: 120, tilt: 3800 }; // ms
@@ -112,7 +114,6 @@ export default function PlannerLive({ demo, poster }) {
   useEffect(() => setMounted(true), []);
 
   const embed = () => bridge.current?.embed;
-  const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const pads = () => padsFor();
 
   // the planner's frame has loaded: our kitchen in it, waiting to be built
@@ -127,15 +128,9 @@ export default function PlannerLive({ demo, poster }) {
       b.setMaterials?.({ box: start.box, doors: start.doors });
       b.embed.style(start.style);
       b.embed.frame(pads());
-      if (reduced()) {
-        b.embed.build(b.embed.count());
-        b.embed.settle();
-        setPhase("done");
-      } else {
-        b.embed.build(0);
-        b.embed.look(FROM.yaw, FROM.pitch);
-        setBuilt(0);
-      }
+      b.embed.build(0);
+      b.embed.look(FROM.yaw, FROM.pitch);
+      setBuilt(0);
       setReady(true);
     } catch (error) {
       // the planner changed under us: the still stays
@@ -226,10 +221,6 @@ export default function PlannerLive({ demo, poster }) {
   };
   useEffect(() => {
     if (phase !== "done" || cue !== "off" || turned.current) return;
-    if (reduced()) {
-      setCue("rest");
-      return;
-    }
     const t = setTimeout(() => !turned.current && setCue("play"), CUE.wait);
     return () => clearTimeout(t);
   }, [phase, cue]);

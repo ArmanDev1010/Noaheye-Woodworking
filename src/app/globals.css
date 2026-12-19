@@ -1402,28 +1402,6 @@ details.faq summary::-webkit-details-marker {
     opacity: 0;
   }
 }
-@keyframes room-lines-calm {
-  0% {
-    opacity: 0;
-    stroke: var(--color-oak);
-  }
-  12%,
-  31% {
-    opacity: 1;
-    stroke: var(--color-oak);
-  }
-  50% {
-    stroke: #fff;
-  }
-  68% {
-    opacity: 1;
-  }
-  97%,
-  100% {
-    opacity: 0;
-    stroke: #fff;
-  }
-}
 @keyframes room-fade {
   from {
     opacity: 0;
@@ -1432,22 +1410,6 @@ details.faq summary::-webkit-details-marker {
     opacity: 1;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .room-card[data-draw="go"] .room-lines path,
-  .room-card:not([data-draw="wait"], [data-draw="go"]):hover .room-lines path {
-    animation: none;
-  }
-  .room-card[data-draw="wait"] .room-lines path {
-    stroke-dashoffset: 0;
-  }
-  .room-card[data-draw="go"] .room-lines {
-    animation: room-lines-calm 3.4s linear both;
-  }
-  .room-card[data-draw="go"] .room-photo {
-    animation: room-fade 1.4s ease-out 1.05s both;
-  }
-}
-
 /* The choice's two pictures (Start/ChoicePictures, 12-16): the questions
    being answered, the planner's plan being drawn. Played once as the choice
    opens and again when pointed at (a new key). --d: when each part comes. */
