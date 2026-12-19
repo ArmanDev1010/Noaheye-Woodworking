@@ -138,11 +138,11 @@ export default function Hero() {
               {/* the choice (questions or the 3D planner), then the phone, as
                   LeTara's hero (the user, 12-06) */}
               <div className="hero-rise mt-6 flex flex-wrap gap-3 max-550:flex-col 700:mt-10" style={{ "--d": "600ms" }}>
-                <PillButton shine onClick={() => openStart()} aria-haspopup="dialog" className="max-550:justify-between">
+                <PillButton shine center="phone" onClick={() => openStart()} aria-haspopup="dialog">
                   Plan my cabinets
                 </PillButton>
                 {phoneHref() && (
-                  <PillButton look="ghost" href={phoneHref()} icon={HiOutlinePhone} className="max-550:justify-between">
+                  <PillButton look="ghost" center="phone" href={phoneHref()} icon={HiOutlinePhone}>
                     Call <span className="tabular-nums">{phoneDisplay()}</span>
                   </PillButton>
                 )}

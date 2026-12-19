@@ -8,7 +8,9 @@ import { HiArrowUpRight } from "react-icons/hi2";
 // with an oak circle (`bark`, on light); `ghost`, an outline on the dark
 // (the hero's call button); `line`, Vista's outline on light. `shine`: Vista's band of light sweeping across
 // it now and then (globals.css .shine). `center` puts the words in the
-// middle of a full-width button. `icon` takes the arrow's place (the phone
+// middle of a full-width button; `center="phone"` only under 550px, where
+// buttons stack full width (the hero's, 12-19, the user: "when the 2 call to
+// action buttons are stacked… center it"). `icon` takes the arrow's place (the phone
 // on a call button; only the arrow turns on hover). With `href` it's a
 // link: the site's own through Next's Link, tel: and the rest plain.
 const LOOKS = {
@@ -28,13 +30,14 @@ const SIZES = {
 export default function PillButton({ children, look = "oak", size = "md", shine = false, center = false, icon: Icon, href, className = "", type = "button", ...rest }) {
   const l = LOOKS[look];
   const z = SIZES[size];
+  const phone = center === "phone";
   const cls = `group relative inline-flex items-center gap-3 overflow-hidden rounded-full font-display font-semibold uppercase tracking-[0.1em] transition-[background-color,border-color,color,box-shadow] duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oak/45 ${
     shine ? "shine" : ""
-  } ${center ? z.center : z.button} ${l.button} ${className}`;
+  } ${center && !phone ? z.center : z.button} ${phone ? "max-550:pl-2" : ""} ${l.button} ${className}`;
   const inside = (
     <>
-      {center && <span aria-hidden="true" className={`shrink-0 ${z.dot}`} />}
-      <span className={`relative z-[1] whitespace-nowrap ${center ? "flex-1 text-center" : ""}`}>{children}</span>
+      {center && <span aria-hidden="true" className={`shrink-0 ${phone ? "hidden max-550:block" : ""} ${z.dot}`} />}
+      <span className={`relative z-[1] whitespace-nowrap ${center ? (phone ? "max-550:flex-1 max-550:text-center" : "flex-1 text-center") : ""}`}>{children}</span>
       <span
         aria-hidden="true"
         className={`relative z-[1] grid shrink-0 place-items-center rounded-full transition-[transform,translate,scale,rotate,background-color,color] duration-500 ease-[var(--ease-out-soft)] ${Icon ? "" : "group-hover:rotate-45"} ${z.dot} ${l.dot}`}
