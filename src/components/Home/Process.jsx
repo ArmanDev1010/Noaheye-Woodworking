@@ -38,25 +38,62 @@ const STEPS = [
 
 const useIsoLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
+// Under 1080px the drawing is held above the steps: the next step lights as
+// the last line of the one before it reaches the drawing's foot (LEAD px
+// before), so the step left uncovered is always the lit one.
+const LEAD = 20;
+
 export default function Process() {
   const [on, setOn] = useState(0);
   const [live, setLive] = useState(false);
   const items = useRef([]);
   const list = useRef(null);
   const fill = useRef(null);
+  const stage = useRef(null);
 
-  // the step crossing the window's middle (a little lower on a phone, where
-  // the drawing takes the top)
+  // which step is being read. From 1080px (the drawing beside the steps) the
+  // one crossing the window's middle. Under it (the drawing above them) the
+  // first one the drawing doesn't cover, measured from where the drawing
+  // really ends: a share of the window's height put that line elsewhere on
+  // an iPhone than in a desktop browser (Safari counts its window
+  // differently), so a step was lit only after it had gone under the
+  // drawing (12-19, the user's phone; Chrome's phone view was right).
   useEffect(() => {
     setLive(true);
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setOn(Number(e.target.dataset.i));
-      },
-      { rootMargin: "-52% 0px -47% 0px" },
-    );
-    items.current.forEach((el) => el && io.observe(el));
-    return () => io.disconnect();
+    const wide = window.matchMedia("(min-width: 1080px)");
+    let f = 0;
+    const pick = () => {
+      f = 0;
+      const els = items.current;
+      let next = 0;
+      if (wide.matches) {
+        const line = window.innerHeight * 0.52;
+        els.forEach((el, i) => {
+          if (el && el.getBoundingClientRect().top <= line) next = i;
+        });
+      } else {
+        const edge = stage.current?.getBoundingClientRect().bottom ?? 0;
+        // each step's words (its first child), not the space under them
+        for (let i = 0; i < els.length - 1; i++) {
+          const words = els[i]?.firstElementChild;
+          if (words && words.getBoundingClientRect().bottom <= edge + LEAD) next = i + 1;
+        }
+      }
+      setOn(next);
+    };
+    const soon = () => {
+      if (!f) f = requestAnimationFrame(pick);
+    };
+    pick();
+    window.addEventListener("scroll", soon, { passive: true });
+    window.addEventListener("resize", soon);
+    wide.addEventListener("change", soon);
+    return () => {
+      cancelAnimationFrame(f);
+      window.removeEventListener("scroll", soon);
+      window.removeEventListener("resize", soon);
+      wide.removeEventListener("change", soon);
+    };
   }, []);
 
   // the rail, from the first step's mark to the last, filled down to the
@@ -94,7 +131,7 @@ export default function Process() {
             </div>
 
             {/* the drawing, held in view (in the window's middle from 1080px) */}
-            <div className="sticky top-[76px] z-10 -mx-1 mt-8 bg-paper px-1 pb-4 pt-3 700:top-[84px] 1080:col-start-1 1080:row-span-2 1080:row-start-1 1080:mx-0 1080:mt-0 1080:h-fit 1080:self-start 1080:px-0 1080:pb-0 1080:pt-0 1080:top-[max(104px,calc(50*var(--svh)-13.9vw))]">
+            <div ref={stage} className="sticky top-[76px] z-10 -mx-1 mt-8 bg-paper px-1 pb-4 pt-3 700:top-[84px] 1080:col-start-1 1080:row-span-2 1080:row-start-1 1080:mx-0 1080:mt-0 1080:h-fit 1080:self-start 1080:px-0 1080:pb-0 1080:pt-0 1080:top-[max(104px,calc(50*var(--svh)-13.9vw))]">
               <div className="relative h-[clamp(220px,58vw,320px)] overflow-hidden rounded-[20px] bg-stone 1080:aspect-[16/11] 1080:h-auto 1080:rounded-[24px]">
                 <ProcessDrawing phase={on} className="pointer-events-none absolute inset-0 h-full w-full p-[3%]" />
               </div>
