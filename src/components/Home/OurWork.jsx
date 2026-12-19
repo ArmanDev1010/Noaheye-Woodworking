@@ -4,7 +4,6 @@ import { HiArrowUpRight } from "react-icons/hi2";
 import Logo from "@/components/UI/Logo";
 import Eyebrow from "@/components/UI/Eyebrow";
 import { EDGE, SECTION, TITLE, WRAP } from "@/components/UI/wrap";
-import { placeAndYear, serviceOf } from "@/lib/projects/fields";
 
 // His jobs on the homepage (12-12; the user, point 5: "something similar to
 // Vista one"; point 6, search: "Our projects across Los Angeles"). Vista's
@@ -16,6 +15,9 @@ import { placeAndYear, serviceOf } from "@/lib/projects/fields";
 // Nothing when there are none. 12-18 (the user: "I dont like the title…
 // at all. Also remove the All Project btn"): a plainer title, centred, with
 // a line under it; the oak card at the end is the way to all of them.
+// 12-19 (the user: "remove the bubble like things in the pojects section
+// cards… like \"Kitchen\" or \"Van Nuys, 2023\". emove those completely"):
+// a card is its photo, its name (and on the large one its line) and the arrow.
 const PLACES = [
   { cls: "700:col-span-2 1080:col-span-7", big: true, sizes: "(min-width: 1840px) 1050px, (min-width: 1080px) 58vw, 100vw" },
   { cls: "1080:col-span-5", sizes: "(min-width: 1840px) 750px, (min-width: 1080px) 42vw, (min-width: 700px) 50vw, 100vw" },
@@ -42,7 +44,6 @@ export default function OurWork({ jobs }) {
           <ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-3 550:gap-4 700:mt-14 700:grid-cols-[repeat(2,minmax(0,1fr))] 1080:grid-cols-[repeat(12,minmax(0,1fr))] 1080:grid-rows-[clamp(380px,32vw,540px)_300px] 1280:grid-rows-[clamp(380px,32vw,540px)_330px] 1440:mt-16">
             {jobs.map(({ project: p, photo, pos }, i) => {
               const place = PLACES[i] ?? PLACES[PLACES.length - 1];
-              const room = serviceOf(p.services?.[0])?.one;
               return (
                 <li key={p.id} className={place.cls}>
                   <Link
@@ -63,14 +64,7 @@ export default function OurWork({ jobs }) {
                     <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#100c09]/85 via-[#100c09]/10 to-transparent" />
                     <div className="pointer-events-none relative flex items-end justify-between gap-4 p-5 550:p-6 1440:p-7">
                       <div className="min-w-0">
-                        <p className="flex flex-wrap gap-2">
-                          {[room, placeAndYear(p)].filter(Boolean).map((t) => (
-                            <span key={t} className="rounded-full bg-white/15 px-3 py-1 text-[13px] backdrop-blur-sm">
-                              {t}
-                            </span>
-                          ))}
-                        </p>
-                        <h3 className={`mt-3 font-title font-[450] leading-[1.15] tracking-[-0.01em] ${place.big ? "text-[30px] 700:text-[39px]" : "text-[24px] 1440:text-[26px]"}`}>
+                        <h3 className={`font-title font-[450] leading-[1.15] tracking-[-0.01em] ${place.big ? "text-[30px] 700:text-[39px]" : "text-[24px] 1440:text-[26px]"}`}>
                           {p.title}
                         </h3>
                         {place.big && p.summary && <p className="mt-2 max-w-[34em] text-[15.5px] leading-relaxed text-cream/75 max-550:hidden">{p.summary}</p>}
