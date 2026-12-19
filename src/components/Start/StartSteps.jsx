@@ -51,7 +51,7 @@ export default function StartSteps({ flow, page = false }) {
   const H = page ? "h3" : "h2";
   if (flow.done) {
     return (
-      <Column bar={<DoneBar flow={flow} page={page} />}>
+      <Column page={page} bar={<DoneBar flow={flow} page={page} />}>
         <Done flow={flow} page={page} />
       </Column>
     );
@@ -111,7 +111,7 @@ export default function StartSteps({ flow, page = false }) {
   const empty = page && flow.step === 0 && !picked;
 
   return (
-    <Column bar={bar} barClass={empty ? "max-550:hidden" : ""}>
+    <Column page={page} bar={bar} barClass={empty ? "max-550:hidden" : ""}>
       <Progress flow={flow} />
       <div key={id} data-dir={flow.dir} className="step-in mt-6 1080:mt-7">
         <H className="pointer-events-none font-title text-[26px] font-[400] leading-[1.15] tracking-[-0.01em] text-muted 550:text-[30px] 1080:text-[33px]">
@@ -137,10 +137,13 @@ export default function StartSteps({ flow, page = false }) {
 }
 
 // The column: what scrolls (only when it must) and the bar at its foot
-// (sticky: on a phone the dialog's body is what scrolls).
-function Column({ children, bar, barClass = "" }) {
+// (sticky: on a phone the dialog's body is what scrolls). In the dialog a
+// scroll stays in it; on the homepage it goes on to the page (12-19, the
+// user: with the pointer over the questions the page wouldn't scroll: a
+// column that doesn't even overflow still kept the wheel to itself).
+function Column({ children, bar, barClass = "", page = false }) {
   return (
-    <div className="flex min-w-0 flex-col px-5 pt-5 550:px-8 550:pt-7 1080:min-h-0 1080:overflow-y-auto 1080:overscroll-contain">
+    <div className={`flex min-w-0 flex-col px-5 pt-5 550:px-8 550:pt-7 1080:min-h-0 1080:overflow-y-auto ${page ? "" : "1080:overscroll-contain"}`}>
       <div className="pb-6">{children}</div>
       <div className={`sticky bottom-0 z-10 -mx-5 mt-auto flex items-center gap-2.5 border-t border-line bg-paper px-5 py-3 550:-mx-8 550:gap-3 550:px-8 550:py-4 ${barClass}`}>
         {bar}
