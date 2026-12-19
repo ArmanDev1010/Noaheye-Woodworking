@@ -23,6 +23,10 @@ import { phoneDisplay, phoneHref, smsHref } from "@/data/business";
 // of the area, not a tool: out of reach of the pointer, its buttons past the
 // card's sides. As it comes into view the tiles come up one after another;
 // the map's outline draws itself once the map is in view.
+//
+// Its title (12-19, the user: "I dont like the title… Lets name it
+// something else"; "From Thousand Oaks to Irvine" before it): "We'll come
+// to you", the line under it saying from where (our shop) and how far.
 
 // The counties' outlines (data/areaMap.js) are in miles from ORIGIN, x east,
 // y south (data/areas.js once had toMiles): back to latitude and longitude,
@@ -144,7 +148,7 @@ export default function Areas() {
             <div>
               <Eyebrow dark>Where we work</Eyebrow>
               <h2 id="areas-title" className={`pointer-events-none mt-4 scroll-mt-36 text-cream ${TITLE}`}>
-                From Thousand&nbsp;Oaks to Irvine
+                We&rsquo;ll come to you
               </h2>
             </div>
             <p className="pointer-events-none max-w-[33em] text-pretty text-[17px] leading-relaxed text-cream/70 700:text-[18px] 1080:mb-1.5">
