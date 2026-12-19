@@ -637,9 +637,12 @@ body {
   animation: hero-line 1.2s var(--ease-out-soft) var(--d, 0ms) both;
 }
 
+/* far enough down that no letter shows in the mask's room for descenders
+   before it rises (108% left the tops of Newsreader's tall letters peeking
+   out while the words waited for the play: the user, 12-19) */
 @keyframes hero-line {
   from {
-    transform: translateY(108%);
+    transform: translateY(calc(100% + 0.42em));
   }
 }
 
