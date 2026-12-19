@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { HiChevronLeft, HiChevronRight } from "react-icons/hi2";
 import Eyebrow from "@/components/UI/Eyebrow";
 import PillButton from "@/components/UI/PillButton";
 import { EDGE, TITLE, WRAP } from "@/components/UI/wrap";
@@ -17,10 +16,9 @@ import { EDGE, TITLE, WRAP } from "@/components/UI/wrap";
 // from above like a plan, the cabinets go in one by one along the walls
 // while the estimate follows each one, and the camera comes down into the
 // 3D room (a few seconds, once). Then it's theirs: turn it (a drag, a swipe
-// sideways, the arrow keys, the turn buttons), see it as the plan or wall
-// by wall, switch the doors' finish, the door style and the boxes, and the
-// estimate moves with them. Every figure is the planner's own estimate for
-// that kitchen, worked out on the server with the prices saved at
+// sideways, the arrow keys), switch the doors' finish, the door style and
+// the boxes, and the estimate moves with them. Every figure is the
+// planner's own estimate for that kitchen, worked out on the server with the prices saved at
 // /admin/prices (page.js): after each cabinet, and for each style and
 // material. A drag turns it as his 3D does (his orbit, his rates); on a
 // touch screen a swipe that starts sideways turns it and one that starts up
@@ -55,6 +53,13 @@ import { EDGE, TITLE, WRAP } from "@/components/UI/wrap";
 // sit in rows beside their names and the swatches go without theirs (the
 // picked one is named under "Doors"); on a tablet the card is two by two.
 // All of it fits one screen, the floating button clear of the choices.
+// 12-19 (the user: "lets remove the \"Plan, Walls 3d\". I think having the 3d
+// only visible is good"; "on mobile when I scroll the floating button…
+// vibrates or twitches"): the room only in 3D, its switch gone; the button
+// floats as a fixed one (a phone moves it with its toolbar; a sticky one
+// was put back in place a moment late as the toolbar slid, and shook),
+// shown from when the room comes into view until its own place under the
+// card comes up to it, where the one resting there takes over.
 // Reduce Motion: the finished kitchen, no build, no turning by itself.
 // Without script: a still of it (`poster`) and the estimate.
 
@@ -67,17 +72,11 @@ const smooth = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 const CUE = { wait: 450, ms: 4600, px: 46 };
 const lerp = (a, b, t) => a + (b - a) * t;
 
-// where the room is drawn in the frame: clear of the views' switch above it
-function padsFor(top) {
+// where the room is drawn in the frame
+function padsFor() {
   const w = window.innerWidth >= 900;
-  return { l: w ? 24 : 6, r: w ? 24 : 6, t: (top?.offsetHeight ?? 0) + (w ? 22 : 14), b: w ? 28 : 26 };
+  return { l: w ? 24 : 6, r: w ? 24 : 6, t: w ? 28 : 18, b: w ? 28 : 26 };
 }
-
-const VIEWS = [
-  ["top", "Plan"],
-  ["front", "Walls"],
-  ["3d", "3D"],
-];
 const STYLES = [
   { value: "regular", label: "With pulls" },
   { value: "gola", label: "Handleless" },
@@ -96,7 +95,6 @@ export default function PlannerLive({ demo, poster }) {
   const { room, choices, table, steps, start } = demo;
   const section = useRef(null);
   const stage = useRef(null);
-  const topBar = useRef(null);
   const frame = useRef(null);
   const bridge = useRef(null);
   const raf = useRef(0);
@@ -106,9 +104,6 @@ export default function PlannerLive({ demo, poster }) {
   // wait (not built yet), play (building), done
   const [phase, setPhase] = useState("wait");
   const [built, setBuilt] = useState(steps.length);
-  const [view, setView] = useState("3d");
-  const [walls, setWalls] = useState([]);
-  const [wall, setWall] = useState(-1);
   const [pick, setPick] = useState(start);
   // the turn after the build: off, play, rest (still, until they turn it)
   const [cue, setCue] = useState("off");
@@ -118,7 +113,7 @@ export default function PlannerLive({ demo, poster }) {
 
   const embed = () => bridge.current?.embed;
   const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const pads = () => padsFor(topBar.current);
+  const pads = () => padsFor();
 
   // the planner's frame has loaded: our kitchen in it, waiting to be built
   const init = useCallback(() => {
@@ -156,8 +151,7 @@ export default function PlannerLive({ demo, poster }) {
     if (f?.contentDocument?.readyState === "complete") init();
   }, [mounted, init]);
 
-  // the stage or its bar change size (the window, a wall's switch coming
-  // in): fitted again
+  // the stage changes size (the window): fitted again
   useEffect(() => {
     if (!mounted) return;
     let f = 0;
@@ -167,7 +161,7 @@ export default function PlannerLive({ demo, poster }) {
     };
     send();
     const ro = new ResizeObserver(send);
-    [stage.current, topBar.current].forEach((el) => el && ro.observe(el));
+    if (stage.current) ro.observe(stage.current);
     return () => {
       ro.disconnect();
       cancelAnimationFrame(f);
@@ -266,31 +260,6 @@ export default function PlannerLive({ demo, poster }) {
     fn(embed());
   };
 
-  const showView = (v) =>
-    act((e) => {
-      dismiss();
-      // 3D again: back to where it opened
-      if (v === "3d" && view === "3d") {
-        e.settle();
-        return;
-      }
-      e.view(v);
-      e.frame(pads());
-      setView(v);
-      if (v === "front") {
-        const list = e.walls();
-        setWalls(list);
-        setWall(list[0]?.i ?? -1);
-      }
-    })();
-  const stepWall = (d) =>
-    act((e) => {
-      const at = walls.findIndex((w) => w.i === wall);
-      const next = walls[(at + d + walls.length) % walls.length];
-      if (!next) return;
-      e.wall(next.i);
-      setWall(next.i);
-    })();
   const choose = (key, value) =>
     act((e) => {
       if (key === "style") e.style(value);
@@ -317,7 +286,7 @@ export default function PlannerLive({ demo, poster }) {
       pending.current = { x: 0, y: 0, z: 1, f: 0 };
     });
   };
-  const turnable = ready && view === "3d";
+  const turnable = ready;
   const spread = () => {
     const [a, b] = [...pointers.current.values()];
     return Math.hypot(a.x - b.x, a.y - b.y) || 1;
@@ -387,11 +356,41 @@ export default function PlannerLive({ demo, poster }) {
     return () => el.removeEventListener("wheel", onWheel);
   }, []);
 
+  // the floating button: off (the room not yet in view), on (floating at
+  // the window's foot), rest (its own place under the card has come up to
+  // it: the one there takes over). Between on and rest at once, so the two
+  // never show apart; in from off with a fade.
+  const box = useRef(null);
+  const restAt = useRef(null);
+  const [float, setFloat] = useState({ mode: "off", instant: false });
+  useEffect(() => {
+    let f = 0;
+    const check = () => {
+      f = 0;
+      const b = box.current?.getBoundingClientRect();
+      const r = restAt.current?.getBoundingClientRect();
+      if (!b || !r) return;
+      const vh = window.innerHeight;
+      const gap = window.innerWidth >= 700 ? 24 : 16;
+      const next = b.top > vh - 160 ? "off" : r.bottom <= vh - gap + 0.5 ? "rest" : "on";
+      setFloat((cur) => (cur.mode === next ? cur : { mode: next, instant: next === "rest" || cur.mode === "rest" }));
+    };
+    const on = () => {
+      if (!f) f = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => {
+      cancelAnimationFrame(f);
+      window.removeEventListener("scroll", on);
+      window.removeEventListener("resize", on);
+    };
+  }, []);
+
   // the estimate shown: after each cabinet while it builds, then for what's picked
   const now = phase === "done" || !ready ? table[`${pick.style} ${pick.box} ${pick.doors}`] : null;
   const figure = now ? now.text : built > 0 ? steps[built - 1] : "$0";
-  const wallName = walls.find((w) => w.i === wall)?.name ?? "";
-  const glass = "rounded-full border border-white/12 bg-white/[0.06] backdrop-blur-md";
 
   return (
     <section ref={section} className="relative isolate overflow-x-clip bg-[#100c09] text-cream" aria-labelledby="planner-title">
@@ -414,8 +413,8 @@ export default function PlannerLive({ demo, poster }) {
 
         {/* the room and, beside it from 900px (under it before), the
             estimate and the choices; from here to the section's end the
-            button floating at the window's foot (sticky in this box) */}
-        <div className={`${WRAP} mt-8 700:mt-10`}>
+            button floating at the window's foot */}
+        <div ref={box} className={`${WRAP} mt-8 700:mt-10`}>
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 550:gap-5 900:grid-cols-[minmax(0,1fr)_clamp(320px,30vw,420px)] 900:items-center 900:gap-6 1280:gap-10">
             <div
               ref={stage}
@@ -428,7 +427,7 @@ export default function PlannerLive({ demo, poster }) {
                   height={poster.height}
                   alt={poster.alt}
                   sizes="(min-width: 1080px) 1000px, 100vw"
-                  className={`pointer-events-none absolute inset-x-1.5 bottom-2.5 top-[60px] h-[calc(100%-70px)] w-[calc(100%-12px)] object-contain 900:inset-x-6 900:bottom-7 900:top-[72px] 900:h-[calc(100%-100px)] 900:w-[calc(100%-48px)] transition-opacity duration-500 ${ready ? "opacity-0" : "opacity-100"}`}
+                  className={`pointer-events-none absolute inset-x-1.5 bottom-2.5 top-[18px] h-[calc(100%-44px)] w-[calc(100%-12px)] object-contain 900:inset-x-6 900:bottom-7 900:top-7 900:h-[calc(100%-56px)] 900:w-[calc(100%-48px)] transition-opacity duration-500 ${ready ? "opacity-0" : "opacity-100"}`}
                 />
               )}
               {mounted && (
@@ -460,44 +459,6 @@ export default function PlannerLive({ demo, poster }) {
                   turnable ? "cursor-grab active:cursor-grabbing" : ""
                 }`}
               />
-
-              {/* Plan · Walls · 3D, and in Walls the wall shown */}
-              <div
-                ref={topBar}
-                className={`pointer-events-none absolute inset-x-3 top-2 flex flex-wrap items-center gap-2 transition-opacity duration-300 700:inset-x-5 900:inset-x-0 ${
-                  ready ? "opacity-100" : "opacity-0"
-                }`}
-              >
-                <div role="group" aria-label="View" className={`pointer-events-auto flex p-1 ${glass}`}>
-                  {VIEWS.map(([v, label]) => (
-                    <button
-                      key={v}
-                      type="button"
-                      aria-pressed={view === v}
-                      disabled={!ready}
-                      onClick={() => showView(v)}
-                      className={`h-9 rounded-full px-4 font-display text-[13px] font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak ${
-                        view === v ? "bg-cream text-ink" : "text-cream/70 hover:text-cream"
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                {view === "front" && walls.length > 1 && (
-                  <div className={`pointer-events-auto flex items-center gap-0.5 p-1 ${glass}`}>
-                    <button type="button" aria-label="Previous wall" onClick={() => stepWall(-1)} className={ROUND_SM}>
-                      <HiChevronLeft className="h-4 w-4" />
-                    </button>
-                    <span aria-live="polite" className="pointer-events-none min-w-[6.5em] text-center font-display text-[13px] font-semibold">
-                      {wallName}
-                    </span>
-                    <button type="button" aria-label="Next wall" onClick={() => stepWall(1)} className={ROUND_SM}>
-                      <HiChevronRight className="h-4 w-4" />
-                    </button>
-                  </div>
-                )}
-              </div>
             </div>
 
             {/* the estimate, and under it what changes it; in a card 560px wide
@@ -563,27 +524,38 @@ export default function PlannerLive({ demo, poster }) {
             </div>
           </div>
 
-          {/* the way in: at the window's foot while the room is in view,
-              resting under it at the section's end */}
-          <div className="pointer-events-none sticky bottom-4 z-30 mt-10 flex justify-center 700:bottom-6 700:mt-12">
-            <PillButton
-              look="oak"
-              shine
-              href="/design"
-              data-name="3D planner"
-              className="pointer-events-auto shadow-[0_18px_44px_-12px_rgb(0_0_0/0.8),0_0_0_1px_rgb(255_255_255/0.06)]"
-            >
+          {/* the way in, resting under the room at the section's end */}
+          <div ref={restAt} className="pointer-events-none mt-10 flex justify-center 700:mt-12">
+            <PillButton look="oak" shine href="/design" data-name="3D planner" className={`pointer-events-auto ${FLOAT_SHADOW}`}>
               Draw my room in 3D
             </PillButton>
           </div>
+        </div>
+        {/* and floating at the window's foot on the way there (a copy: the
+            one above is the one read out and reached by Tab) */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none fixed inset-x-0 bottom-[calc(16px+env(safe-area-inset-bottom))] z-30 flex justify-center transition-opacity ease-out 700:bottom-[calc(24px+env(safe-area-inset-bottom))] ${
+            float.mode === "on" ? "opacity-100" : "opacity-0"
+          } ${float.instant ? "duration-0" : "duration-300"}`}
+        >
+          <PillButton
+            look="oak"
+            shine
+            href="/design"
+            data-name="3D planner"
+            tabIndex={-1}
+            className={`${float.mode === "on" ? "pointer-events-auto" : "pointer-events-none"} ${FLOAT_SHADOW}`}
+          >
+            Draw my room in 3D
+          </PillButton>
         </div>
       </div>
     </section>
   );
 }
 
-const ROUND_SM =
-  "grid h-8 w-8 place-items-center rounded-full text-cream/70 transition-colors hover:bg-white/10 hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak";
+const FLOAT_SHADOW = "shadow-[0_18px_44px_-12px_rgb(0_0_0/0.8),0_0_0_1px_rgb(255_255_255/0.06)]";
 
 // one of the panel's choices: its name, and the choice beside it (over it
 // from 900px, where the panel is narrow)
