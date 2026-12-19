@@ -24,9 +24,9 @@ import { phoneDisplay, phoneHref, smsHref } from "@/data/business";
 // card's sides. As it comes into view the tiles come up one after another;
 // the map's outline draws itself once the map is in view.
 //
-// Its title (12-19, the user: "I dont like the title… Lets name it
-// something else"; "From Thousand Oaks to Irvine" before it): "We'll come
-// to you", the line under it saying from where (our shop) and how far.
+// Its title names the counties (12-19, the user: "include the counties";
+// "From Thousand Oaks to Irvine" and then "We'll come to you" were turned
+// down), as he'd say it, not "Serving A, B and C counties" (12-18).
 
 // The counties' outlines (data/areaMap.js) are in miles from ORIGIN, x east,
 // y south (data/areas.js once had toMiles): back to latitude and longitude,
@@ -148,11 +148,11 @@ export default function Areas() {
             <div>
               <Eyebrow dark>Where we work</Eyebrow>
               <h2 id="areas-title" className={`pointer-events-none mt-4 scroll-mt-36 text-cream ${TITLE}`}>
-                We&rsquo;ll come to you
+                Anywhere in Los&nbsp;Angeles, Ventura or Orange&nbsp;County
               </h2>
             </div>
             <p className="pointer-events-none max-w-[33em] text-pretty text-[17px] leading-relaxed text-cream/70 700:text-[18px] 1080:mb-1.5">
-              Every cabinet is built in our Los Angeles shop, then brought to your home and installed, anywhere in Los Angeles, Ventura and Orange counties.
+              Every cabinet is built in our Los Angeles shop, then brought to your home and installed, wherever you are in the three counties.
             </p>
           </div>
 
