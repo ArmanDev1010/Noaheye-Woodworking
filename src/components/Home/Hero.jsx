@@ -106,23 +106,24 @@ export default function Hero() {
         <div className={EDGE}>
           <div className={WRAP}>
             {/* the headline sized to its column: "Cabinets & closets" over
-                "built for" and the room rolling by from 700px; on a phone the
-                room has the third line to itself. Readers get the sentence
-                whole (the rolling word is for the eye) */}
+                "built for" and the room rolling by, on a phone too (12-19,
+                the user: "I dont like thats its 3 rows. Figure out a way to
+                make it 2"; there it's sized so "built for laundry rooms",
+                the longest, fits the width: about as large as the three rows
+                were). Readers get the sentence whole (the rolling word is
+                for the eye) */}
             <div className="@container 1080:max-w-[min(860px,52vw)]">
-              <h1 className="pointer-events-none font-title text-[length:min(10.6cqi,47px)] font-[420] leading-[1.04] tracking-[-0.02em] 700:text-[length:clamp(40px,min(8cqi,calc(10*var(--vh))),88px)]">
+              <h1 className="pointer-events-none font-title text-[length:min(10.2cqi,47px)] font-[420] leading-[1.04] tracking-[-0.02em] 700:text-[length:clamp(40px,min(8cqi,calc(10*var(--vh))),88px)]">
                 <span className="sr-only">Cabinets &amp; closets built for kitchens, bathrooms, bedrooms, laundry rooms, home offices and living rooms</span>
                 <span aria-hidden="true">
                   <span className="hero-mask">
                     <span className="hero-line" style={{ "--d": "200ms" }}>
-                      Cabinets &amp;
-                      <br className="700:hidden" /> closets
-                      <span className="700:hidden"> built for</span>
+                      Cabinets &amp; closets
                     </span>
                   </span>
                   <span className="hero-mask">
                     <span className="hero-line" style={{ "--d": "300ms" }}>
-                      <span className="max-700:hidden">built for </span>
+                      built for{" "}
                       <RollingWord words={ROOMS} waitFor="[data-words]" className="italic tracking-[-0.01em] text-oak" />
                     </span>
                   </span>
