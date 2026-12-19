@@ -117,9 +117,12 @@ export default function Navbar() {
           }`}
         />
 
-        <div className="relative flex h-[60px] items-center justify-between gap-4 pl-4 pr-2 text-cream 700:h-16 700:pl-6 1080:h-[68px] 1080:pr-2.5">
+        {/* under 400px the logo and the round buttons a little smaller, so
+            the three buttons stay inside the bar (12-19: at 360 the menu's
+            was cut off by the window's edge once the wider mark came in) */}
+        <div className="relative flex h-[60px] items-center justify-between gap-4 pl-4 pr-2 text-cream max-400:gap-2.5 700:h-16 700:pl-6 1080:h-[68px] 1080:pr-2.5">
           <Link href="/" aria-label={`${BUSINESS.name}, home`} className={`logo-link relative z-10 shrink-0 rounded-lg ${RING}`}>
-            <Logo className="h-[34px] w-auto 700:h-[37px] 1080:h-[40px]" />
+            <Logo className="h-[34px] w-auto max-400:h-[28px] max-360:h-[24px] 700:h-[37px] 1080:h-[40px]" />
           </Link>
 
           <div
@@ -192,7 +195,7 @@ export default function Navbar() {
                     <a
                       href={r.href()}
                       aria-label={`${r.verb} ${phoneDisplay()}`}
-                      className={`grid h-11 w-11 place-items-center rounded-full border transition-colors hover:border-oak hover:bg-oak hover:text-ink 700:h-12 700:w-12 ${RING} ${
+                      className={`grid h-11 w-11 place-items-center rounded-full border transition-colors hover:border-oak hover:bg-oak hover:text-ink max-400:h-10 max-400:w-10 700:h-12 700:w-12 ${RING} ${
                         panel === r.id ? "border-oak bg-oak text-ink" : "border-cream/25"
                       }`}
                     >
@@ -212,7 +215,7 @@ export default function Navbar() {
               aria-expanded={open}
               aria-controls="menu"
               aria-label={open ? "Close the menu" : "Open the menu"}
-              className="grid h-11 w-11 place-items-center rounded-full border border-cream/25 transition-colors hover:bg-cream/10 700:h-12 700:w-12 1080:hidden"
+              className="grid h-11 w-11 place-items-center rounded-full border border-cream/25 transition-colors hover:bg-cream/10 max-400:h-10 max-400:w-10 700:h-12 700:w-12 1080:hidden"
             >
               <span aria-hidden="true" className="relative block h-[14px] w-[18px]">
                 <span className={`absolute left-0 top-0 h-[2px] w-full rounded-full bg-current transition-transform duration-300 ${open ? "translate-y-[6px] rotate-45" : ""}`} />
