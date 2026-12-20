@@ -71,6 +71,16 @@ const PROCESS = {
       ["Delivered and installed", "We bring it in, fix it to the wall, and fit its shelves, doors and drawers."],
     ],
   },
+  office: {
+    title: "How we build your home office, step by step",
+    steps: [
+      ["Tell us about your office", `${ASK} Tell us how you work: what goes on the desk, what you keep in drawers, how many books.`],
+      ["A free measure at your home", "We measure the walls, the window and the ceiling, and where the outlets are for the screen and the lamp."],
+      ["Drawings and your price", "We draw the desk, its drawers and the shelves over it to your measurements, and send you the drawings with a price."],
+      ["Cut and built in our shop", "Each side, shelf, drawer and door is cut on our CNC from those drawings, then assembled in our Los Angeles shop."],
+      ["Delivered and installed", "We bring it in, set the desk level, fix the shelves and cabinets to the wall and fit the drawers."],
+    ],
+  },
 };
 
 // { title, room, steps: [{ title, line }] } for a page's room (null: any)

@@ -54,6 +54,8 @@ const ROOMS = {
   laundry: { props: /^l\.(basket|linen|j\d|p\d)/, notBuilt: /^l\.(m\d|mc\d|dr\d|dg\d|sink|tap|spout)$/, style: "shaker", finish: "white" },
   // books, vases, the rug, the table, the sofa, a plant; the TV
   media: { props: /^m\.((L|R)\.(bk|v)|rug|tbl|sofa|vase|p\d)/, notBuilt: /^m\.(tv|scr)$/, style: "gola", finish: "walnut" },
+  // books, the screen, the lamp, the chair, the rug, a plant; nothing that isn't ours (the desk top too)
+  office: { props: /^o\.(ub|bb|scr|stand|lamp|seat|back|post|base|rug|p0)/, notBuilt: /^$/, style: "slab", finish: "oak" },
 };
 
 // 192 → 16′ 0″

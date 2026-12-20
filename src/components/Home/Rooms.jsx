@@ -23,6 +23,11 @@ const PLACES = [
 ];
 // four (a room's page, the other rooms): one row of four from 1080px
 const FOUR = { cls: "1080:col-span-3", sizes: "(min-width: 1080px) 25vw, (min-width: 700px) 50vw, 100vw" };
+// six (the homepage and a town's page, since the home office, 12-20): the
+// kitchen wide beside the closet, then a row of four; on a tablet three rows
+// of two (the kitchen no longer across both columns, so none is left alone)
+const SIX = [{ ...PLACES[0], cls: "1080:col-span-7", sizes: "(min-width: 1080px) 58vw, (min-width: 700px) 50vw, 100vw" }, PLACES[1], FOUR, FOUR, FOUR, FOUR];
+const placeOf = (n, i) => (n === 4 ? FOUR : n === 6 ? SIX[i] : PLACES[i]);
 
 // The play's length (globals.css, .room-card) and the wait between cards
 // that come into view together
@@ -54,7 +59,7 @@ export default function Rooms({
   links = {},
   eyebrow = "What we build",
   title = "Made for the room it goes in",
-  line = "Kitchens, closets, vanities, laundry rooms and bars, each one drawn for its room and built to its measurements in our Los Angeles shop. Pick a room to see more.",
+  line = "Kitchens, closets, vanities, laundry rooms, bars and home offices, each one drawn for its room and built to its measurements in our Los Angeles shop. Pick a room to see more.",
   id = "rooms-title",
   className = "bg-paper",
 }) {
@@ -127,7 +132,7 @@ export default function Rooms({
           >
             {rooms.map((r, i) => {
               const noun = roomOf(r.room)?.noun ?? "project";
-              const place = rooms.length === 4 ? FOUR : PLACES[i];
+              const place = placeOf(rooms.length, i);
               const href = links[r.room];
               return (
                 <li key={r.room} className={`min-w-0 ${place?.cls ?? "1080:col-span-4"}`}>

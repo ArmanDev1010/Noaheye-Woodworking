@@ -66,6 +66,12 @@ export const PLANNER_POSTERS = {
     height: 986,
     alt: "A TV wall and bar drawn in our 3D planner: the TV between two shelf towers over a console, a bar with a beverage fridge, a sink and glass-door cabinets",
   },
+  office: {
+    src: "/images/planner/office.jpg",
+    width: 1177,
+    height: 987,
+    alt: "A home office drawn in our 3D planner: a desk between two stacks of drawers, a bookshelf tower at each end and cabinets with open shelves over the desk",
+  },
 };
 export const PLANNER_POSTER = PLANNER_POSTERS.kitchen;
 

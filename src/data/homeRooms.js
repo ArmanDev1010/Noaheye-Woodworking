@@ -2,9 +2,9 @@
 // Tigran's own photos. The kitchen, closet and vanity are jobs on the
 // Projects page. The laundry room and the bar wall are from the photos he
 // sent through Dropbox (IMG_7656, IMG_1016): sRGB, 2000px, no location data
-// (the scratchpad's home/convert.cjs). Home offices and media walls wait for
-// a photo of his that shows only the work (the desk photos show the client's
-// family pictures). `room`: the Start dialog's room it opens with. The titles
+// (the scratchpad's home/convert.cjs). The home office (12-20) is his oak
+// desk in Burbank (IMG_2057), with the clients' framed photos and letter on
+// it blurred (the scratchpad's gal/conv.mjs). `room`: the Start dialog's room it opens with. The titles
 // are what people search for ("kitchen cabinets los angeles", "custom
 // closets los angeles"…). `focus`: where the photo is cropped round, on a
 // computer and on a phone.
@@ -117,6 +117,29 @@ export const HOME_ROOMS = [
       [1789, 788, 2000, 790], [1436, 980, 1788, 970], [1788, 970, 2000, 984], [1791, 491, 1786, 1480], [328, 362, 1791, 491], [335, 1045, 1155, 1010],
       [332, 1111, 1305, 1049], [330, 1256, 1305, 1159], [710, 1087, 707, 1218], [1033, 1067, 1033, 1186], [850, 1204, 846, 1500], [1092, 1180, 1088, 1500],
       [332, 1111, 330, 1256], [337, 1279, 576, 1256], [576, 1266, 572, 1500], [1305, 1056, 1305, 1500], [1155, 1010, 1306, 1050],
+    ],
+  },
+  {
+    room: "office",
+    title: "Home offices",
+    line: "Desks, drawers and bookshelves",
+    photo: {
+      src: "/images/rooms/office.jpg",
+      w: 1500,
+      h: 2000,
+      focus: "50% 74%",
+      phone: "50% 66%",
+      alt: "A light oak desk with four drawers in each pedestal, a wide drawer over the knee space and brass knobs",
+    },
+    lines: [
+      [5, 1152, 1500, 1210], [135, 1050, 1355, 1083], [5, 1151, 135, 1048], [1355, 1083, 1500, 1211], [5, 1172, 32, 1825], [452, 1305, 450, 1840],
+      [1488, 1232, 1415, 1875], [30, 1182, 433, 1190], [435, 1190, 435, 1290], [32, 1283, 433, 1290], [27, 1182, 31, 1287], [35, 1300, 432, 1309],
+      [435, 1305, 434, 1440], [38, 1432, 432, 1439], [32, 1300, 37, 1438], [40, 1451, 432, 1459], [432, 1458, 432, 1597], [42, 1589, 432, 1598],
+      [37, 1453, 43, 1596], [45, 1607, 432, 1615], [432, 1612, 432, 1820], [50, 1813, 432, 1824], [43, 1605, 52, 1815], [438, 1191, 1065, 1213],
+      [1069, 1205, 1062, 1305], [438, 1291, 1065, 1313], [435, 1192, 435, 1293], [1068, 1212, 1482, 1232], [1476, 1232, 1465, 1330], [1068, 1311, 1475, 1331],
+      [1068, 1214, 1061, 1317], [1061, 1333, 1466, 1354], [1460, 1350, 1447, 1485], [1056, 1477, 1457, 1495], [1059, 1335, 1049, 1478], [1045, 1481, 1440, 1502],
+      [1441, 1500, 1425, 1638], [1042, 1621, 1432, 1639], [1048, 1488, 1038, 1628], [1028, 1637, 1422, 1655], [1425, 1652, 1402, 1855], [1025, 1847, 1412, 1858],
+      [1038, 1640, 1022, 1848],
     ],
   },
 ];

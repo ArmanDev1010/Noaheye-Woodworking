@@ -7,14 +7,17 @@ import { SERVICE_NAV } from "@/data/serviceNav";
 // words people search for (Google's suggestions, 12-20: "custom kitchen
 // cabinets los angeles", "custom closets los angeles", "custom bathroom
 // vanities los angeles", "custom laundry room cabinets", "custom built ins
-// los angeles"), by app/(site)/[slug] (Services/ServicePage).
+// los angeles"; 12-20 the home office: "custom home office cabinets"), by
+// app/(site)/[slug] (Services/ServicePage).
 //
 // Each hero is the photo of his the homepage's card for that room shows
 // (data/homeRooms.js), from his original at 3200px (public/images/services,
 // sRGB, no metadata), with the same traced lines: they're in the 2000px
-// copy's pixels, and the shape is the same. Home offices wait for a photo of
-// an office he built that shows only the work (the desk photos show the
-// client's family pictures; IMG_2173 is a render).
+// copy's pixels, and the shape is the same. The home office's (12-20, the
+// user: "Why doesnt the Home office not have a dedicated page?") is his oak
+// desk in Burbank, the clients' framed photos and letter on it blurred: it's
+// the only office in his photos (IMG_2173 is a render, IMG_7326 has no
+// camera data).
 //
 // The words are ours, written from what the site already says is true (the
 // CNC, the shop, the free measure, the planner, the materials he offers at
@@ -181,6 +184,34 @@ const PAGES = [
     projectsTitle: "Built-ins we've built",
     planner: { what: "TV wall and bar", cost: "the TV wall and bar", without: "the TV, the beverage fridge, countertops and the sink aren't in it", cta: "Draw my built-ins in 3D" },
   },
+  {
+    room: "office",
+    service: "office",
+    noun: "home office",
+    plural: "home offices",
+    kind: "office",
+    meta: {
+      title: "Custom Home Office Cabinets in Los Angeles | Noaheye",
+      description:
+        "Custom home office desks, drawers, bookshelves and cabinets, drawn to your room and the way you work, built in our Los Angeles shop and installed by us.",
+    },
+    h1: "Custom home office cabinets",
+    lede: "Desks with drawers each side, bookshelves and cabinets over the desk: drawn to your room and the way you work, built in our Los Angeles shop and installed by us.",
+    photo: {
+      src: "/images/services/office.jpg",
+      alt: "A light oak desk we built in Burbank, with four drawers in each pedestal, a wide drawer over the knee space and brass knobs",
+    },
+    layouts: {
+      title: "Two ways to lay out a home office",
+      line: "A home office is drawn to its own walls and the way you work, but most start as one of these.",
+      notes: {
+        "desk-wall": "The desk between two stacks of drawers, a tall cabinet at each end and shelves over the desk: one wall that does it all.",
+        "desk-books": "The desk on one wall and open bookshelves on the next, for a room that's an office and a library.",
+      },
+    },
+    projectsTitle: "Home offices we've built",
+    planner: { what: "home office", cost: "the home office", without: "the desk top isn't in it" },
+  },
 ];
 
 // the hero's photo: his original at 3200px, the card's lines and crops
@@ -251,6 +282,12 @@ export function serviceFaqs(page, { example = null, choices = null } = {}) {
         ? `${guide("It depends on the size of the room, how many cabinets it takes and what they're made of.")} {{Draw your own laundry room|${design}}} to see an estimate for yours, and after a free measure we confirm your exact price.`
         : `It depends on the size of the room, how many cabinets it takes and what they're made of. {{Draw your laundry room in our 3D planner|${design}}} to see an estimate as you design, and after a free measure we confirm your exact price.`,
     },
+    office: {
+      q: "How much does a custom home office cost?",
+      a: example
+        ? `${guide("It depends on the size of the wall, how many drawers, shelves and cabinets it takes and what they're made of.")} {{Draw your own home office|${design}}} to see an estimate for yours, and after a free measure we confirm your exact price.`
+        : `It depends on the size of the wall, how many drawers, shelves and cabinets it takes and what they're made of. {{Draw your home office in our 3D planner|${design}}} to see an estimate as you design, and after a free measure we confirm your exact price.`,
+    },
     media: {
       q: "How much does a custom built-in cost?",
       a: example
@@ -320,6 +357,20 @@ export function serviceFaqs(page, { example = null, choices = null } = {}) {
       {
         q: "What goes into a TV wall?",
         a: "A console under the TV for what plugs into it, tall cabinets or open shelves each side, and cabinets over it: doors where you want things out of sight, shelves where you want them shown.",
+      },
+    ],
+    office: [
+      {
+        q: "Can you build a desk with drawers on both sides?",
+        a: "Yes, like the oak desk at the top of this page: a stack of drawers at each end, a wide drawer over the knee space, made to the width of your wall.",
+      },
+      {
+        q: "Can a home office have bookshelves and cabinets too?",
+        a: "Yes: open shelves or cabinets over the desk, bookshelves beside it and tall cabinets for paper and a printer, in the same doors and finish. Tell us how you work and we draw it in.",
+      },
+      {
+        q: "Can you fit a desk into a nook or a closet?",
+        a: "Yes. Every desk is drawn to the measurements we take at your home, so it's made for the nook, closet or wall it goes in.",
       },
     ],
   }[page.room];

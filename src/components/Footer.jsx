@@ -110,7 +110,7 @@ export default function Footer() {
             <div className={CELL}>
               <h2 className={LABEL}>We build</h2>
               <ul className="mt-5 space-y-3">
-                {/* a room with its own page goes to it (12-20); the office opens the questions */}
+                {/* a room with its own page goes to it (12-20); one without opens the questions */}
                 {ROOMS.filter((r) => r.slug !== "other").map((r) => {
                   const page = SERVICE_NAV[r.slug];
                   return (

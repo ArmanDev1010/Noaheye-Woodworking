@@ -5,7 +5,9 @@
 // page (the user: "this also allows us to have a 3d planner section in the
 // service pages"): a walk-in closet with a dresser island, a bathroom with a
 // double vanity and two linen towers, a laundry room with the washer and
-// dryer side by side, a TV wall with a bar beside it. Each has its cabinets
+// dryer side by side, a TV wall with a bar beside it, and a desk wall
+// with drawers each side of the knee space and bookshelves at its ends
+// (12-20, with the home office page). Each has its cabinets
 // in the order they're built as it comes into view (along wall A, wall B,
 // the island, then what hangs) and each one's part of the planner's
 // priceInput (null: an appliance, a mirror or a basin, which aren't
@@ -2788,6 +2790,385 @@ export const PLANNER_DEMOS = {
         "rows": [
           {
             "k": "glass",
+            "h": 36
+          }
+        ]
+      }
+    ]
+  },
+  "office": {
+    "doors": "oak",
+    "room": {
+      "name": "Home office",
+      "rtype": "office",
+      "ceiling": 96,
+      "closed": true,
+      "style": "regular",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 144,
+          "y": 0
+        },
+        {
+          "x": 144,
+          "y": 96
+        },
+        {
+          "x": 0,
+          "y": 96
+        }
+      ],
+      "cabs": [
+        {
+          "id": "cshelf-0",
+          "type": "cshelf",
+          "W": 24,
+          "H": 90,
+          "D": 24,
+          "legs": 4,
+          "elev": 0,
+          "hinge": "L",
+          "rows": [
+            {
+              "k": "open",
+              "h": 12
+            },
+            {
+              "k": "open",
+              "h": null
+            }
+          ],
+          "wall": 0,
+          "x": 0
+        },
+        {
+          "id": "deskd-1",
+          "type": "deskd",
+          "W": 18,
+          "H": 29,
+          "D": 24,
+          "legs": 4,
+          "elev": 0,
+          "hinge": "L",
+          "rows": [
+            {
+              "k": "drawer",
+              "h": 6
+            },
+            {
+              "k": "drawer",
+              "h": null
+            },
+            {
+              "k": "drawer",
+              "h": null
+            }
+          ],
+          "wall": 0,
+          "x": 24
+        },
+        {
+          "id": "deskk-2",
+          "type": "deskk",
+          "W": 36,
+          "H": 4,
+          "D": 24,
+          "legs": 0,
+          "elev": 25,
+          "hinge": "L",
+          "rows": [
+            {
+              "k": "drawer",
+              "h": null
+            }
+          ],
+          "wall": 0,
+          "x": 42
+        },
+        {
+          "id": "deskd-3",
+          "type": "deskd",
+          "W": 18,
+          "H": 29,
+          "D": 24,
+          "legs": 4,
+          "elev": 0,
+          "hinge": "L",
+          "rows": [
+            {
+              "k": "drawer",
+              "h": 6
+            },
+            {
+              "k": "drawer",
+              "h": null
+            },
+            {
+              "k": "drawer",
+              "h": null
+            }
+          ],
+          "wall": 0,
+          "x": 78
+        },
+        {
+          "id": "cshelf-4",
+          "type": "cshelf",
+          "W": 24,
+          "H": 90,
+          "D": 24,
+          "legs": 4,
+          "elev": 0,
+          "hinge": "L",
+          "rows": [
+            {
+              "k": "open",
+              "h": 12
+            },
+            {
+              "k": "open",
+              "h": null
+            }
+          ],
+          "wall": 0,
+          "x": 96
+        },
+        {
+          "id": "wall-5",
+          "type": "wall",
+          "W": 18,
+          "H": 36,
+          "D": 12.875,
+          "legs": 0,
+          "elev": 57,
+          "hinge": "L",
+          "rows": [
+            {
+              "k": "door",
+              "h": null
+            }
+          ],
+          "wall": 0,
+          "x": 24
+        },
+        {
+          "id": "wopen-6",
+          "type": "wopen",
+          "W": 36,
+          "H": 36,
+          "D": 12.875,
+          "legs": 0,
+          "elev": 57,
+          "hinge": "L",
+          "rows": [
+            {
+              "k": "open",
+              "h": null
+            }
+          ],
+          "wall": 0,
+          "x": 42
+        },
+        {
+          "id": "wall-7",
+          "type": "wall",
+          "W": 18,
+          "H": 36,
+          "D": 12.875,
+          "legs": 0,
+          "elev": 57,
+          "hinge": "L",
+          "rows": [
+            {
+              "k": "door",
+              "h": null
+            }
+          ],
+          "wall": 0,
+          "x": 78
+        }
+      ],
+      "openings": [
+        {
+          "id": "window-0",
+          "kind": "window",
+          "wall": 1,
+          "W": 36,
+          "H": 40,
+          "sill": 42,
+          "x": 30
+        }
+      ]
+    },
+    "items": [
+      {
+        "type": "cshelf",
+        "kind": "tall",
+        "W": 24,
+        "H": 90,
+        "D": 24,
+        "legs": 4,
+        "shape": null,
+        "pan": null,
+        "gola": 0,
+        "doors": 2,
+        "rows": [
+          {
+            "k": "open",
+            "h": 12
+          },
+          {
+            "k": "open",
+            "h": 73.88
+          }
+        ]
+      },
+      {
+        "type": "deskd",
+        "kind": "base",
+        "W": 18,
+        "H": 29,
+        "D": 24,
+        "legs": 4,
+        "shape": null,
+        "pan": null,
+        "gola": 0,
+        "doors": 1,
+        "rows": [
+          {
+            "k": "drawer",
+            "h": 6
+          },
+          {
+            "k": "drawer",
+            "h": 9.38
+          },
+          {
+            "k": "drawer",
+            "h": 9.38
+          }
+        ]
+      },
+      {
+        "type": "deskk",
+        "kind": "base",
+        "W": 36,
+        "H": 4,
+        "D": 24,
+        "legs": 0,
+        "shape": null,
+        "pan": null,
+        "gola": 0,
+        "doors": 2,
+        "rows": [
+          {
+            "k": "drawer",
+            "h": 4
+          }
+        ]
+      },
+      {
+        "type": "deskd",
+        "kind": "base",
+        "W": 18,
+        "H": 29,
+        "D": 24,
+        "legs": 4,
+        "shape": null,
+        "pan": null,
+        "gola": 0,
+        "doors": 1,
+        "rows": [
+          {
+            "k": "drawer",
+            "h": 6
+          },
+          {
+            "k": "drawer",
+            "h": 9.38
+          },
+          {
+            "k": "drawer",
+            "h": 9.38
+          }
+        ]
+      },
+      {
+        "type": "cshelf",
+        "kind": "tall",
+        "W": 24,
+        "H": 90,
+        "D": 24,
+        "legs": 4,
+        "shape": null,
+        "pan": null,
+        "gola": 0,
+        "doors": 2,
+        "rows": [
+          {
+            "k": "open",
+            "h": 12
+          },
+          {
+            "k": "open",
+            "h": 73.88
+          }
+        ]
+      },
+      {
+        "type": "wall",
+        "kind": "wall",
+        "W": 18,
+        "H": 36,
+        "D": 12.875,
+        "legs": 0,
+        "shape": null,
+        "pan": null,
+        "gola": 0,
+        "doors": 1,
+        "rows": [
+          {
+            "k": "door",
+            "h": 36
+          }
+        ]
+      },
+      {
+        "type": "wopen",
+        "kind": "wall",
+        "W": 36,
+        "H": 36,
+        "D": 12.875,
+        "legs": 0,
+        "shape": null,
+        "pan": null,
+        "gola": 0,
+        "doors": 2,
+        "rows": [
+          {
+            "k": "open",
+            "h": 36
+          }
+        ]
+      },
+      {
+        "type": "wall",
+        "kind": "wall",
+        "W": 18,
+        "H": 36,
+        "D": 12.875,
+        "legs": 0,
+        "shape": null,
+        "pan": null,
+        "gola": 0,
+        "doors": 1,
+        "rows": [
+          {
+            "k": "door",
             "h": 36
           }
         ]

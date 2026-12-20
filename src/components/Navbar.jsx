@@ -280,8 +280,8 @@ function ReachPanel({ open, label, href }) {
 }
 
 // Services: what we build. A room with its own page (data/serviceNav, since
-// 12-20) goes to it; the home office (no page yet) opens the project form
-// with that room picked.
+// 12-20; every room since the home office's) goes to it; one without would
+// open the project form with that room picked.
 function ServicesPanel({ open, onPick, onNavigate }) {
   const item = "group flex w-full items-start gap-3 rounded-[14px] px-3 py-2.5 text-left transition-colors hover:bg-sand/60 focus-visible:bg-sand/60 focus-visible:outline-none";
   return (
