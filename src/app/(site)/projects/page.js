@@ -34,11 +34,15 @@ export default async function ProjectsPage({ searchParams }) {
   // the facts under the title, from his list
   const two = (n) => String(n).padStart(2, "0");
   const places = new Set(projects.map((p) => p.place).filter(Boolean)).size;
-  const rooms = SERVICES.filter((s) => projects.some((p) => p.services.includes(s.slug))).map((s, i) => (i ? s.label.toLowerCase() : s.label));
+  // the rooms with the most jobs, three at most ("& more" past them), so the row stays one line
+  const count = (s) => projects.filter((p) => p.services.includes(s.slug)).length;
+  const used = SERVICES.filter((s) => count(s) > 0).sort((a, b) => count(b) - count(a));
+  const rooms = used.slice(0, 3).map((s, i) => (i ? s.label.toLowerCase() : s.label));
+  const roomsValue = used.length > 3 ? `${rooms.join(", ")} & more` : rooms.length > 1 ? `${rooms.slice(0, -1).join(", ")} & ${rooms.at(-1)}` : rooms[0];
   const facts = [
     projects.length > 0 && { label: "Projects", value: two(projects.length) },
     places > 1 && { label: "Areas", value: two(places) },
-    rooms.length > 0 && { label: "Rooms", value: rooms.length > 1 ? `${rooms.slice(0, -1).join(", ")} & ${rooms.at(-1)}` : rooms[0] },
+    rooms.length > 0 && { label: "Rooms", value: roomsValue },
     { label: "Built in", value: "Our own shop" },
   ].filter(Boolean);
 

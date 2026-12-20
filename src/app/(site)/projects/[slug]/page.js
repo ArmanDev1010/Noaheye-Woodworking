@@ -5,6 +5,7 @@ import ProjectPhotos, { PhotosProvider, ProjectHero } from "@/components/Project
 import ProjectTile from "@/components/Projects/ProjectTile";
 import Eyebrow from "@/components/UI/Eyebrow";
 import { EDGE, WRAP } from "@/components/UI/wrap";
+import { servicePageFor } from "@/data/servicePages";
 import { roomOf } from "@/data/start";
 import { getProject, getProjects, relatedProjects } from "@/lib/projects";
 import { paragraphs, serviceOf, styleOf, tileOf } from "@/lib/projects/fields";
@@ -49,6 +50,8 @@ export default async function ProjectPage({ params }) {
   ].filter((f) => f.value);
   const story = paragraphs(p.story);
   const room = roomOf(p.services[0]);
+  // its room page's word when it has one ("built-in", not "media wall")
+  const noun = servicePageFor(room?.slug)?.noun ?? room?.noun;
 
   const crumbs = [{ label: "Projects", href: "/projects" }, ...(first ? [{ label: first.label, href: `/projects?service=${first.slug}` }] : [])];
 
@@ -106,7 +109,7 @@ export default async function ProjectPage({ params }) {
                   See all
                 </Link>
               </div>
-              <ul className="mt-6 grid gap-x-5 gap-y-8 700:mt-8 700:grid-cols-2 1080:grid-cols-3 1280:gap-x-6">
+              <ul className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-x-5 gap-y-8 700:mt-8 700:grid-cols-2 1080:grid-cols-3 1280:gap-x-6">
                 {more.map((m, i) => (
                   <li key={m.id} className={i === 2 ? "700:max-1080:hidden" : ""}>
                     <ProjectTile project={tileOf(m)} sizes="(min-width: 1080px) 31vw, (min-width: 700px) 47vw, 100vw" />
@@ -121,8 +124,8 @@ export default async function ProjectPage({ params }) {
       {room && room.slug !== "other" ? (
         <Contact
           room={room.slug}
-          title={`Tell us about your ${room.noun}`}
-          line={`Pick a door style and a finish, and watch your ${room.noun} take shape as you answer. Then we call you and come to measure, free.`}
+          title={`Tell us about your ${noun}`}
+          line={`Pick a door style and a finish, and watch your ${noun} take shape as you answer. Then we call you and come to measure, free.`}
           className="bg-stone"
         />
       ) : (

@@ -19,15 +19,17 @@
 //   check      written by us from his photos: his to check (the editor
 //              shows it; the website never does)
 
-// The rooms, as Start's (data/start.js ROOMS), plus commercial work
+// The rooms, as Start's (data/start.js ROOMS), plus commercial work. "media"
+// is the Built-ins & bars page's room (TV walls, bars, bookcases, storage);
+// "other" what's none of these.
 export const SERVICES = [
   { slug: "kitchen", label: "Kitchens", one: "Kitchen" },
   { slug: "closet", label: "Closets", one: "Closet" },
   { slug: "vanity", label: "Vanities", one: "Bathroom vanity" },
   { slug: "laundry", label: "Laundry rooms", one: "Laundry room" },
-  { slug: "media", label: "Media walls", one: "TV & media wall" },
+  { slug: "media", label: "Built-ins & bars", one: "Built-in or bar" },
   { slug: "office", label: "Home offices", one: "Home office" },
-  { slug: "other", label: "Built-ins", one: "Built-in" },
+  { slug: "other", label: "Other", one: "Other" },
   { slug: "commercial", label: "Commercial", one: "Commercial" },
 ];
 

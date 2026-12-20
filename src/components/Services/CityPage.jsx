@@ -38,6 +38,8 @@ export default async function CityPage({ city }) {
   const dist = (p) => city.near[placeSlug(p.place ?? "")] ?? Infinity;
   const nearest = [...all].sort((a, b) => dist(a) - dist(b)).slice(0, 3);
   const near = nearest.length && dist(nearest[0]) <= NEAR_MILES;
+  // none near (Irvine, Long Beach): his first three, not the closest of the far ones
+  const shown = near ? nearest : all.slice(0, 3);
 
   return (
     <>
@@ -80,7 +82,7 @@ export default async function CityPage({ city }) {
         line="Vanities, laundry rooms, bars and home offices too, each drawn for its room, built to its measurements in our Los Angeles shop and installed by us. Pick a room to see more."
       />
       <ProjectsSection
-        projects={nearest}
+        projects={shown}
         href="/projects"
         title={near ? `Our work near ${city.inName}` : "Some of our work"}
         className={`bg-stone ${SECTION}`}

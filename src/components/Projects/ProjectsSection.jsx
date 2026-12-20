@@ -38,7 +38,7 @@ export default async function ProjectsSection({ service, area, projects = null, 
             See all
           </Link>
         </div>
-        <ul className="mt-6 grid gap-x-5 gap-y-8 700:mt-8 700:grid-cols-2 1080:grid-cols-3 1280:gap-x-6">
+        <ul className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-x-5 gap-y-8 700:mt-8 700:grid-cols-2 1080:grid-cols-3 1280:gap-x-6">
           {list.map((p, i) => (
             <li key={p.id} className={i === 2 ? "700:max-1080:hidden" : ""}>
               <ProjectTile project={tileOf(p)} sizes="(min-width: 1080px) 31vw, (min-width: 700px) 47vw, 100vw" />

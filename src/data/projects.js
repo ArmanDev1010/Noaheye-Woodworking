@@ -5,6 +5,9 @@
 // year when. All marked `check` for Tigran: he corrects them at
 // /admin/projects, and from his first save the website goes by his list
 // (lib/projects). Fields: lib/projects/fields.js.
+// 12-20: 13 more of his jobs with the strongest photos (the user: "display
+// only 20 projects, just pick whichever ones you think deserve a spot"):
+// the clients' framed photos and two TVs blurred in them.
 export const SEED_PROJECTS = [
   {
     id: "white-charcoal-kitchen",
@@ -247,6 +250,416 @@ export const SEED_PROJECTS = [
         w: 1500,
         h: 2000,
         alt: "The galley from its end, with the oven wall on the left and the lit cooktop run on the right",
+      },
+    ],
+    featured: false,
+    published: true,
+    check: true,
+  },
+  {
+    id: "warm-oak-kitchen",
+    slug: "warm-oak-kitchen",
+    title: "Warm oak U-shaped kitchen",
+    services: ["kitchen"],
+    place: "Reseda",
+    year: 2025,
+    summary:
+      "A U-shaped kitchen in warm oak with brass pulls, a paneled refrigerator, two wall ovens and light along the floor.",
+    story:
+      "A U-shaped kitchen in a warm oak wood grain, with long brass pulls on every door and drawer. One side is a wall of tall cabinets: the refrigerator hides behind matching panels, and two black wall ovens are built in beside it.\n\nThe cooktop sits under a wood hood between the wall cabinets, and the sink under the window. Strips of light run under the wall cabinets and along the toe kicks, so the base cabinets seem to float off the floor.",
+    style: "slab",
+    finish: "Warm oak wood grain",
+    features: ["Paneled refrigerator", "Two wall ovens built in", "Wood hood cover", "Lit toe kicks", "Lights under the wall cabinets", "Brass pulls"],
+    photos: [
+      {
+        src: "/images/projects/warm-oak-kitchen/1.jpg",
+        w: 2000,
+        h: 2667,
+        alt: "A warm oak U-shaped kitchen with two black wall ovens, a cooktop under a wood hood and a strip of light glowing along the floor",
+      },
+      {
+        src: "/images/projects/warm-oak-kitchen/2.jpg",
+        w: 2000,
+        h: 2667,
+        alt: "The wall of tall oak cabinets, the refrigerator behind matching panels and the wall ovens beside it",
+      },
+      {
+        src: "/images/projects/warm-oak-kitchen/3.jpg",
+        w: 2000,
+        h: 2667,
+        alt: "The kitchen from its open end: the sink under the window, the cooktop wall and light along the toe kicks",
+      },
+      {
+        src: "/images/projects/warm-oak-kitchen/4.jpg",
+        w: 2000,
+        h: 2667,
+        alt: "The tall cabinets and wall ovens on the left, the cooktop wall at the back and the sink counter in front",
+      },
+    ],
+    featured: false,
+    published: true,
+    check: true,
+  },
+  {
+    id: "black-glass-wardrobe",
+    slug: "black-glass-wardrobe",
+    title: "Black glass wardrobe wall",
+    services: ["closet"],
+    place: "Studio City",
+    year: 2025,
+    summary:
+      "Black-framed glass doors over lit oak shelves and hanging, with rows of oak drawers along the foot.",
+    story:
+      "A wardrobe wall of tall glass doors in thin black frames, lit from inside, so the light oak behind them glows: hanging for coats and shirts, and shelves for shoes and folded things.\n\nAlong the foot, two rows of wide oak drawers with black pulls run the whole length under the glass.",
+    style: "glass",
+    finish: "Light oak, black-framed glass",
+    features: ["Black-framed glass doors", "Lit inside", "Drawers along the foot"],
+    photos: [
+      {
+        src: "/images/projects/black-glass-wardrobe/1.jpg",
+        w: 2000,
+        h: 2667,
+        alt: "A wardrobe wall of tall black-framed glass doors lit from inside, oak shelves and hanging clothes behind them, and oak drawers with black pulls along the foot",
+      },
+    ],
+    featured: false,
+    published: true,
+    check: true,
+  },
+  {
+    id: "walnut-bar-bookcase",
+    slug: "walnut-bar-bookcase",
+    title: "Walnut bar wall and bookcase",
+    services: ["media"],
+    place: "Burbank",
+    year: 2025,
+    summary:
+      "A wall of walnut shelves for bottles and books round a framed TV, and a built-in bookcase to match.",
+    story:
+      "A built-in wall in a walnut wood grain for a sitting room: open shelves for bottles on one side and books on the other, round a TV set into a walnut frame, over a run of cabinets with doors along the bottom. At the top, the shelves follow the slope of the ceiling.\n\nIn another room, a built-in bookcase in the same walnut, with lit open shelves over two doors.",
+    style: "open",
+    finish: "Walnut wood grain",
+    features: ["Bottle shelves", "TV set into the wall", "Cabinets below", "Shelves following the ceiling", "Lit bookcase"],
+    photos: [
+      {
+        src: "/images/projects/walnut-bar-bookcase/1.jpg",
+        w: 2000,
+        h: 1500,
+        alt: "A walnut wall of open shelves full of bottles and books around a framed TV, cabinets with doors along the bottom, under a sloped ceiling",
+      },
+      {
+        src: "/images/projects/walnut-bar-bookcase/2.jpg",
+        w: 2000,
+        h: 2667,
+        alt: "A walnut built-in bookcase with lit open shelves over two doors",
+      },
+    ],
+    featured: false,
+    published: true,
+    check: true,
+  },
+  {
+    id: "black-marble-kitchen",
+    slug: "black-marble-kitchen",
+    title: "White kitchen with black stone",
+    services: ["kitchen"],
+    place: "North Hills",
+    year: 2025,
+    summary:
+      "Pale handleless cabinets to the ceiling against black stone counters and backsplash, lit from below.",
+    story:
+      "Pale gray-white handleless cabinets run to the ceiling round this L-shaped kitchen, with black channels in place of pulls. Against them, the counters and the full backsplash are a black stone with white veins, lit by strips under the wall cabinets.\n\nTall cabinets frame the refrigerator, the range sits under the wall cabinets with its hood built in, and crystal pendants hang over the counter that faces the living room.",
+    style: "gola",
+    finish: "Pale gray-white matte",
+    features: ["Handleless throughout", "Cabinets to the ceiling", "Lights under the wall cabinets", "Tall cabinets round the refrigerator"],
+    photos: [
+      {
+        src: "/images/projects/black-marble-kitchen/1.jpg",
+        w: 2000,
+        h: 2667,
+        alt: "A pale handleless kitchen with black stone counters and backsplash, crystal pendants and the sink under a window",
+      },
+      {
+        src: "/images/projects/black-marble-kitchen/2.jpg",
+        w: 2000,
+        h: 1500,
+        alt: "The range wall: pale handleless cabinets to the ceiling, a white refrigerator between tall cabinets and lights under the wall cabinets on black stone",
+      },
+      {
+        src: "/images/projects/black-marble-kitchen/3.jpg",
+        w: 2000,
+        h: 1500,
+        alt: "The whole L of the kitchen at night, the black stone lit along the counter and under the wall cabinets",
+      },
+    ],
+    featured: false,
+    published: true,
+    check: true,
+  },
+  {
+    id: "oak-wardrobe-wall",
+    slug: "oak-wardrobe-wall",
+    title: "Oak wardrobes under a slope",
+    services: ["closet"],
+    place: "Bel Air",
+    year: 2026,
+    summary:
+      "Flush light oak wardrobe doors cut to follow a sloped ceiling, with open shelves by the window.",
+    story:
+      "Wardrobes in a light oak for a bedroom with a sloped ceiling. The doors have no pulls and sit flush, and the top row is cut to follow the slope, so the wall reads as one surface up to the ceiling.\n\nAt the end, beside the window, a column of open shelves.",
+    style: "slab",
+    finish: "Light oak",
+    features: ["Doors cut to the slope", "No pulls", "Open shelves by the window"],
+    photos: [
+      {
+        src: "/images/projects/oak-wardrobe-wall/1.jpg",
+        w: 2000,
+        h: 1500,
+        alt: "A light oak wardrobe wall with flush doors, the top row cut to follow the sloped ceiling, and open shelves by the window",
+      },
+      {
+        src: "/images/projects/oak-wardrobe-wall/2.jpg",
+        w: 2000,
+        h: 1500,
+        alt: "The oak wardrobes rising with the ceiling, open shelves at the end beside the window",
+      },
+    ],
+    featured: false,
+    published: true,
+    check: true,
+  },
+  {
+    id: "copper-gloss-vanity",
+    slug: "copper-gloss-vanity",
+    title: "Copper gloss floating vanity",
+    services: ["vanity"],
+    place: "North Hills",
+    year: 2025,
+    summary:
+      "A floating vanity in a copper-brown high gloss, with black handleless channels under a white stone top.",
+    story:
+      "A wall-hung vanity in a copper-brown high gloss, with two rows of drawers and no pulls: black channels run under the top and between the rows, so each front opens from its edge.\n\nIt floats over the stone floor, under a white stone top and a wide mirror.",
+    style: "gola",
+    finish: "Copper-brown high gloss",
+    features: ["Wall-hung", "Black handleless channels", "Two rows of drawers"],
+    photos: [
+      {
+        src: "/images/projects/copper-gloss-vanity/1.jpg",
+        w: 2000,
+        h: 2667,
+        alt: "A copper-brown high gloss floating vanity with black handleless channels, a white stone top and a wide mirror above",
+      },
+      {
+        src: "/images/projects/copper-gloss-vanity/2.jpg",
+        w: 2000,
+        h: 2667,
+        alt: "The vanity from the side, floating over the stone floor, its drawers opening from the black channels",
+      },
+    ],
+    featured: false,
+    published: true,
+    check: true,
+  },
+  {
+    id: "taupe-island-kitchen",
+    slug: "taupe-island-kitchen",
+    title: "Taupe gloss island kitchen",
+    services: ["kitchen"],
+    place: "Eagle Rock",
+    year: 2025,
+    summary:
+      "Taupe high-gloss handleless cabinets round the room and an island with a stone top running down its ends.",
+    story:
+      "An L-shaped kitchen in a taupe high gloss, with no pulls: the doors and drawers open from channels. Wall cabinets run along the back over a gray stone backsplash, with the hood built in under them and the sink under the window.\n\nIn front, an island in the same gloss with a stone top that runs down both its ends, under three looped glass pendants.",
+    style: "gola",
+    finish: "Taupe high gloss",
+    features: ["Handleless throughout", "Waterfall island", "Hood built in", "Stone backsplash"],
+    photos: [
+      {
+        src: "/images/projects/taupe-island-kitchen/1.jpg",
+        w: 2000,
+        h: 1500,
+        alt: "A taupe high-gloss handleless kitchen with an island whose stone top runs down its ends, under three looped pendants, the sink under a window at the back",
+      },
+    ],
+    featured: false,
+    published: true,
+    check: true,
+  },
+  {
+    id: "beauty-salon",
+    slug: "beauty-salon",
+    title: "Beauty salon stations",
+    services: ["commercial"],
+    place: "Studio City",
+    year: 2025,
+    summary:
+      "A row of light oak station cabinets with drawers for a beauty salon, one beside each chair.",
+    story:
+      "Stations for a beauty salon: a row of tall cabinets in a light oak wood grain, each with drawers and a top at counter height, set between tall curved mirrors lit from behind.\n\nThe row runs the length of the salon, so every chair gets its own station and storage.",
+    style: "slab",
+    finish: "Light oak wood grain",
+    features: ["Station cabinets with drawers", "One for each chair"],
+    photos: [
+      {
+        src: "/images/projects/beauty-salon/1.jpg",
+        w: 2000,
+        h: 2667,
+        alt: "A row of light oak station cabinets with drawers in a beauty salon, each between tall curved mirrors lit from behind, salon chairs in front",
+      },
+    ],
+    featured: false,
+    published: true,
+    check: true,
+  },
+  {
+    id: "oak-walk-in",
+    slug: "oak-walk-in",
+    title: "Light oak walk-in closet",
+    services: ["closet"],
+    place: "Burbank",
+    year: 2026,
+    summary:
+      "A walk-in closet in light oak with tall doors and drawers on three sides, every front with a long black pull.",
+    story:
+      "A walk-in closet lined on three sides with light oak wood-grain cabinets up to the ceiling.\n\nTall doors close off the hanging, banks of drawers sit at waist height, and every front has a long black pull.",
+    style: "slab",
+    finish: "Light oak wood grain",
+    features: ["Cabinets on three sides", "Up to the ceiling", "Banks of drawers", "Long black pulls"],
+    photos: [
+      {
+        src: "/images/projects/oak-walk-in/1.jpg",
+        w: 2000,
+        h: 2667,
+        alt: "A light oak walk-in closet with tall doors and banks of drawers on three sides, each with a long black pull",
+      },
+    ],
+    featured: false,
+    published: true,
+    check: true,
+  },
+  {
+    id: "black-and-oak-vanities",
+    slug: "black-and-oak-vanities",
+    title: "Oak and black vanities",
+    services: ["vanity"],
+    place: "Reseda",
+    year: 2025,
+    summary:
+      "Two bathrooms in one home: a long light oak double vanity, and a black floating vanity over an open shelf.",
+    story:
+      "Two vanities for the same home. In the main bathroom, a long double vanity in a light oak wood grain, with drawers in three rows under a white top with two sinks.\n\nIn the second bathroom, a wall-hung vanity in black: three drawers with black pulls over an open shelf, under a gray stone top with its sink cut into it.",
+    style: "slab",
+    finish: "Light oak wood grain, black matte",
+    features: ["Double vanity", "Floating vanity", "Open shelf below"],
+    photos: [
+      {
+        src: "/images/projects/black-and-oak-vanities/1.jpg",
+        w: 2000,
+        h: 2667,
+        alt: "A long light oak double vanity with rows of drawers under a white top with two sinks, brass faucets and wall lights",
+      },
+      {
+        src: "/images/projects/black-and-oak-vanities/2.jpg",
+        w: 2000,
+        h: 2667,
+        alt: "A black floating vanity with three drawers over an open shelf and a gray stone top with its sink, under an organic-shaped mirror",
+      },
+    ],
+    featured: false,
+    published: true,
+    check: true,
+  },
+  {
+    id: "walnut-reception-desk",
+    slug: "walnut-reception-desk",
+    title: "Walnut reception desk",
+    services: ["commercial"],
+    place: "Sherman Oaks",
+    year: 2025,
+    summary:
+      "An L-shaped reception desk with rounded corners in a dark walnut wood grain, under a gray stone top.",
+    story:
+      "A reception desk for an office, in a dark walnut wood grain. Its front wraps round in an L with rounded corners, the walnut bent round each curve, and a gray stone top follows it.\n\nBehind the front, a lower work surface in the same stone runs the length of the desk.",
+    style: "slab",
+    finish: "Dark walnut wood grain, gray stone",
+    features: ["Rounded corners", "Stone top", "Lower work surface behind"],
+    photos: [
+      {
+        src: "/images/projects/walnut-reception-desk/1.jpg",
+        w: 2000,
+        h: 2667,
+        alt: "A dark walnut L-shaped reception desk with rounded corners and a gray stone top, in an office with paneled walls",
+      },
+      {
+        src: "/images/projects/walnut-reception-desk/2.jpg",
+        w: 2000,
+        h: 2667,
+        alt: "Behind the desk: the stone top over the walnut front and a lower work surface along its length",
+      },
+    ],
+    featured: false,
+    published: true,
+    check: true,
+  },
+  {
+    id: "white-shaker-island-kitchen",
+    slug: "white-shaker-island-kitchen",
+    title: "White Shaker island kitchen",
+    services: ["kitchen"],
+    place: "Granada Hills",
+    year: 2022,
+    summary:
+      "White Shaker cabinets with brass knobs, a big seating island and a stone backsplash up to the ceiling.",
+    story:
+      "A white Shaker kitchen round three sides of the room, with brass knobs and pulls and tall cabinets on each side of the refrigerator.\n\nThe island in the middle seats four, under glass pendants, with drawers and doors on the kitchen side. The backsplash is a white stone with soft gray veins, up to the ceiling behind the stainless hood.",
+    style: "shaker",
+    finish: "White Shaker, brass knobs",
+    features: ["Island seating four", "Tall cabinets round the refrigerator", "Stone backsplash to the ceiling"],
+    photos: [
+      {
+        src: "/images/projects/white-shaker-island-kitchen/1.jpg",
+        w: 2000,
+        h: 1500,
+        alt: "A white Shaker kitchen with brass knobs, a large stone island with four stools under glass pendants and a stainless hood",
+      },
+      {
+        src: "/images/projects/white-shaker-island-kitchen/2.jpg",
+        w: 2000,
+        h: 1500,
+        alt: "The white Shaker cabinets round the sink under a window, with the range and a stone backsplash to the ceiling",
+      },
+    ],
+    featured: false,
+    published: true,
+    check: true,
+  },
+  {
+    id: "oak-laundry",
+    slug: "oak-laundry",
+    title: "Oak laundry room",
+    services: ["laundry"],
+    place: "Encino",
+    year: 2025,
+    summary:
+      "The washer and dryer stacked between tall oak cabinets, and a sink cabinet with a stone top.",
+    story:
+      "A laundry room in a warm oak grain on two walls. On one, the washer and dryer stacked in a tower, with tall cabinets on both sides and a cabinet over them to the ceiling.\n\nOn the other, a sink set into a white stone top with gray veins, over doors and drawers, and a row of wall cabinets above it.",
+    style: "slab",
+    finish: "Oak",
+    features: ["Stacked washer and dryer", "Tall cabinets on both sides", "Sink cabinet with a stone top"],
+    photos: [
+      {
+        src: "/images/projects/oak-laundry/1.jpg",
+        w: 2000,
+        h: 2667,
+        alt: "A stacked washer and dryer between tall oak cabinets in a laundry room, with a cabinet over them to the ceiling",
+      },
+      {
+        src: "/images/projects/oak-laundry/2.jpg",
+        w: 2000,
+        h: 2667,
+        alt: "An oak sink cabinet with a white stone top and wall cabinets above it",
       },
     ],
     featured: false,
