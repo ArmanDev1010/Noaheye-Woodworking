@@ -18,8 +18,16 @@ export async function readProjects() {
   return { projects: checkProjects(saved.value).projects, savedAt: saved.savedAt };
 }
 
-// kept between requests (an hour at most), dropped on each save
-const cached = unstable_cache(async () => (await readProjects()).projects, ["projects-v1"], { tags: [KEY], revalidate: 3600 });
+// kept between requests (an hour at most), dropped on each save. Keyed to the
+// starting list too: the data cache outlives a deploy (Vercel's, and a local
+// build's .next/cache), so a new starting list would wait out the hour (12-20:
+// a build prerendered only the old seven jobs).
+const seedKey = (() => {
+  let h = 5381;
+  for (const c of JSON.stringify(SEED_PROJECTS)) h = ((h << 5) + h + c.charCodeAt(0)) | 0;
+  return (h >>> 0).toString(36);
+})();
+const cached = unstable_cache(async () => (await readProjects()).projects, ["projects-v1", seedKey], { tags: [KEY], revalidate: 3600 });
 
 async function all() {
   try {
