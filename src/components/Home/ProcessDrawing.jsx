@@ -17,6 +17,10 @@ import { sceneOf } from "@/components/Start/model/rooms";
 // The room stays put; each step's cabinets come in over it (a fade, a small
 // settle; Reduce Motion: the fade). The drawing is made once it's mounted
 // (the page's HTML stays light), the empty room until then.
+// 12-20: a room page draws its own room (`room`: the questions' closet,
+// vanity, laundry room or media wall), measured to its own size, its
+// cabinets' places dashed where they go, built bare, then installed in a
+// finish that suits it. The kitchen keeps its drawing as it was.
 
 const YAW = Math.PI / 4;
 const PITCH = Math.PI / 6;
@@ -28,9 +32,6 @@ const SP = Math.sin(PITCH);
 const DIR = [SY * CP, SP, CY * CP];
 const P = (x, y, z) => [x * CY - z * SY, x * SY * SP - y * CP + z * CY * SP];
 
-const W = 192; // the kitchen's back wall (16′)
-const D = 156; // its left wall (13′)
-const H = 104; // its height (8′ 8″)
 const T = 5;
 
 const INK = "#2a211b";
@@ -39,8 +40,24 @@ const MARK = "#8a6236"; // the measurements (oak-deep)
 const GLASS = "#cfdee3";
 
 const SHELL = /^(slab|floor|wall-|win\.)/;
-const PROPS = /^k\.(j\d|p\d|lemon|bowl|s\d|l\d)/; // jars, plants, lemons, stools, pendants
-const NOT_BUILT = /^k\.(top|itop|sink|tap|spout|hob|hood|chim)$/; // not the shop's: counters, fittings, the plastered hood
+// each room: what's only there to make it lived in (props: left out of the
+// line drawing and the shop), what isn't the shop's (counters, fittings,
+// appliances, mirrors: left out of the shop), and how it's finished
+const ROOMS = {
+  // jars, plants, lemons, stools, pendants; the counters, the sink, the plastered hood
+  kitchen: { props: /^k\.(j\d|p\d|lemon|bowl|s\d|l\d)/, notBuilt: /^k\.(top|itop|sink|tap|spout|hob|hood|chim)$/, style: "gola", finish: "walnut" },
+  // the towel and its bar, the mat, the soap, a plant; the top, the sinks and taps, the mirrors
+  vanity: { props: /^v\.(bar|towel|mat|soap|p\d)/, notBuilt: /^v\.(top|sink\d|tap\d|sp\d|mr\d|m\d)$/, style: "gola", finish: "walnut" },
+  // the clothes, shoes, rug, tray, a plant; the island's stone top
+  closet: { props: /^c\.(h\d\.g|shoe|rug|tray|p\d)/, notBuilt: /^c\.itop$/, style: "slab", finish: "oak" },
+  // the basket, the linen, a jar, a plant; the machines, the sink and tap
+  laundry: { props: /^l\.(basket|linen|j\d|p\d)/, notBuilt: /^l\.(m\d|mc\d|dr\d|dg\d|sink|tap|spout)$/, style: "shaker", finish: "white" },
+  // books, vases, the rug, the table, the sofa, a plant; the TV
+  media: { props: /^m\.((L|R)\.(bk|v)|rug|tbl|sofa|vase|p\d)/, notBuilt: /^m\.(tv|scr)$/, style: "gola", finish: "walnut" },
+};
+
+// 192 → 16′ 0″
+const feet = (n) => `${Math.floor(n / 12)}′ ${Math.round(n % 12)}″`;
 
 // ── colors ─────────────────────────────────────────────────────────────
 function rgb(hex) {
@@ -173,14 +190,17 @@ function drawParts(parts, mode, prefix) {
   return inOrder(parts).flatMap((p, i) => shapesOf(p, mode, `${prefix}${i}`));
 }
 
-// the floor's boards, along the back wall
-function Boards() {
+// the floor's boards, along the back wall (tiles: a grid of 12″ squares)
+function Boards({ W, D, tile = false }) {
   const lines = [];
-  for (let z = 5.5; z < D; z += 5.5) {
-    const [x0, y0] = P(-T, 0, z);
-    const [x1, y1] = P(W, 0, z);
+  const step = tile ? 12 : 5.5;
+  const line = (a, b) => {
+    const [x0, y0] = P(...a);
+    const [x1, y1] = P(...b);
     lines.push(`M${x0.toFixed(2)} ${y0.toFixed(2)} L${x1.toFixed(2)} ${y1.toFixed(2)}`);
-  }
+  };
+  for (let z = step; z < D; z += step) line([-T, 0, z], [W, 0, z]);
+  if (tile) for (let x = step; x < W; x += step) line([x, 0, -T], [x, 0, D]);
   return <path d={lines.join(" ")} stroke="#000" strokeOpacity="0.07" strokeWidth="0.6" vectorEffect="non-scaling-stroke" fill="none" />;
 }
 
@@ -224,36 +244,79 @@ function Dim({ from, to, label, tick, up = 0 }) {
   );
 }
 
-function Dims() {
+function Dims({ W, D, H }) {
   return (
     <>
-      <Dim from={[0, H + 14, -T]} to={[W, H + 14, -T]} tick={[0, 3.5, 0]} label="16′ 0″" up={-3.5} />
-      <Dim from={[-T, H + 14, 0]} to={[-T, H + 14, D]} tick={[0, 3.5, 0]} label="13′ 0″" up={-3.5} />
-      <Dim from={[W + 13, 0, -T / 2]} to={[W + 13, H, -T / 2]} tick={[3.5, 0, 0]} label="8′ 8″" up={-3.5} />
+      <Dim from={[0, H + 14, -T]} to={[W, H + 14, -T]} tick={[0, 3.5, 0]} label={feet(W)} up={-3.5} />
+      <Dim from={[-T, H + 14, 0]} to={[-T, H + 14, D]} tick={[0, 3.5, 0]} label={feet(D)} up={-3.5} />
+      <Dim from={[W + 13, 0, -T / 2]} to={[W + 13, H, -T / 2]} tick={[3.5, 0, 0]} label={feet(H)} up={-3.5} />
     </>
   );
 }
 
-// where the cabinets go, dashed: on the back wall and on the floor
-function Marks() {
+const DASH = { fill: "rgb(203 165 113 / 0.12)", stroke: MARK, strokeWidth: 1, strokeDasharray: "4 3", vectorEffect: "non-scaling-stroke" };
+
+// where the kitchen's cabinets go, dashed: on the back wall and on the floor
+function KitchenMarks({ W }) {
   const wall = (x0, x1, y0, y1) => pts([[x0, y0, 0.2], [x1, y0, 0.2], [x1, y1, 0.2], [x0, y1, 0.2]]);
   const floor = (x0, x1, z0, z1) => pts([[x0, 0.2, z0], [x1, 0.2, z0], [x1, 0.2, z1], [x0, 0.2, z1]]);
-  const dash = { fill: "rgb(203 165 113 / 0.12)", stroke: MARK, strokeWidth: 1, strokeDasharray: "4 3", vectorEffect: "non-scaling-stroke" };
   return (
     <g>
-      <polygon points={floor(0, W, 0, 24)} {...dash} />
-      <polygon points={floor(64, 160, 76, 100)} {...dash} />
-      <polygon points={wall(0, 54, 0, 90)} {...dash} />
-      <polygon points={wall(54, W, 0, 34.5)} {...dash} />
-      <polygon points={wall(54, 105, 54, 90)} {...dash} />
-      <polygon points={wall(166, W, 56, 72.5)} {...dash} />
+      <polygon points={floor(0, W, 0, 24)} {...DASH} />
+      <polygon points={floor(64, 160, 76, 100)} {...DASH} />
+      <polygon points={wall(0, 54, 0, 90)} {...DASH} />
+      <polygon points={wall(54, W, 0, 34.5)} {...DASH} />
+      <polygon points={wall(54, 105, 54, 90)} {...DASH} />
+      <polygon points={wall(166, W, 56, 72.5)} {...DASH} />
+    </g>
+  );
+}
+
+// another room's, from what the shop builds in it: the pieces that touch
+// joined into whole units (a run, an island, a row of wall cabinets), each
+// marked once: what stands on the floor as its footprint, what hangs as its
+// outline on its wall (the back one or the left one)
+function marksOf(built) {
+  const boxes = built
+    .filter((p) => p.shape !== "sph" && p.shape !== "cyl")
+    .map((p) => [p.c.map((c, k) => c - p.s[k] / 2), p.c.map((c, k) => c + p.s[k] / 2)]);
+  const up = boxes.map((_, i) => i);
+  const root = (i) => (up[i] === i ? i : (up[i] = root(up[i])));
+  const tol = 1.5;
+  for (let i = 0; i < boxes.length; i++)
+    for (let j = i + 1; j < boxes.length; j++) {
+      const [a0, a1] = boxes[i];
+      const [b0, b1] = boxes[j];
+      if ([0, 1, 2].every((k) => a0[k] <= b1[k] + tol && b0[k] <= a1[k] + tol)) up[root(i)] = root(j);
+    }
+  const units = new Map();
+  boxes.forEach(([lo, hi], i) => {
+    const r = root(i);
+    const u = units.get(r);
+    units.set(r, u ? [lo.map((v, k) => Math.min(v, u[0][k])), hi.map((v, k) => Math.max(v, u[1][k]))] : [lo, hi]);
+  });
+  const floor = [];
+  const walls = [];
+  units.forEach(([[x0, y0, z0], [x1, y1, z1]]) => {
+    if (y0 <= 6) floor.push(pts([[x0, 0.2, z0], [x1, 0.2, z0], [x1, 0.2, z1], [x0, 0.2, z1]]));
+    else if (z0 <= tol) walls.push(pts([[x0, y0, 0.2], [x1, y0, 0.2], [x1, y1, 0.2], [x0, y1, 0.2]]));
+    else if (x0 <= tol) walls.push(pts([[0.2, y0, z0], [0.2, y0, z1], [0.2, y1, z1], [0.2, y1, z0]]));
+  });
+  return { floor, walls };
+}
+function Marks({ marks }) {
+  return (
+    <g>
+      {[...marks.floor, ...marks.walls].map((p, i) => (
+        <polygon key={i} points={p} {...DASH} />
+      ))}
     </g>
   );
 }
 
 // ── the drawing ────────────────────────────────────────────────────────
 const PAD = 10;
-function viewBox() {
+function viewBox(W, D, H) {
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   for (const x of [-T, W + 20])
     for (const y of [-7, H + 22])
@@ -266,36 +329,45 @@ function viewBox() {
       }
   return `${(x0 - PAD).toFixed(1)} ${(y0 - PAD).toFixed(1)} ${(x1 - x0 + PAD * 2).toFixed(1)} ${(y1 - y0 + PAD * 2).toFixed(1)}`;
 }
-const VIEW = viewBox();
-
-export default function ProcessDrawing({ phase = 0, className = "" }) {
+export default function ProcessDrawing({ phase = 0, room = null, className = "" }) {
+  const key = ROOMS[room] ? room : "kitchen";
+  const look = ROOMS[key];
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
 
-  // the room: slab, floor (its boards over it, under the walls), walls, window
-  const shell = useMemo(
-    () =>
-      inOrder(sceneOf({ room: "kitchen" }).parts.filter((p) => SHELL.test(p.id))).flatMap((p, i) =>
-        p.id === "floor" ? [...shapesOf(p, "flat", `s${i}`), <Boards key="boards" />] : shapesOf(p, "flat", `s${i}`),
+  // the room: slab, floor (its boards over it, under the walls), walls,
+  // window; its size from the questions' room
+  const { shell, W, D, H, view } = useMemo(() => {
+    const scene = sceneOf({ room: key });
+    const [, , , w, h, d] = scene.bounds;
+    const tile = scene.parts.some((p) => p.id === "floor" && p.mat === "tile");
+    return {
+      W: w,
+      D: d,
+      H: h,
+      view: viewBox(w, d, h),
+      shell: inOrder(scene.parts.filter((p) => SHELL.test(p.id))).flatMap((p, i) =>
+        p.id === "floor" ? [...shapesOf(p, "flat", `s${i}`), <Boards key="boards" W={w} D={d} tile={tile} />] : shapesOf(p, "flat", `s${i}`),
       ),
-    [],
-  );
+    };
+  }, [key]);
 
   const layers = useMemo(() => {
     if (!ready) return null;
-    const done = sceneOf({ room: "kitchen", style: "gola", finish: "walnut" }).parts.filter((p) => !SHELL.test(p.id));
-    const bare = sceneOf({ room: "kitchen" }).parts.filter((p) => !SHELL.test(p.id) && !PROPS.test(p.id) && !NOT_BUILT.test(p.id));
-    const drawn = done.filter((p) => !PROPS.test(p.id));
+    const done = sceneOf({ room: key, style: look.style, finish: look.finish }).parts.filter((p) => !SHELL.test(p.id));
+    const bare = sceneOf({ room: key }).parts.filter((p) => !SHELL.test(p.id) && !look.props.test(p.id) && !look.notBuilt.test(p.id));
+    const drawn = done.filter((p) => !look.props.test(p.id));
     return {
       lines: drawParts(drawn, "line", "l"),
       built: drawParts(bare, "flat", "b"),
       done: drawParts(done, "flat", "d"),
+      marks: key === "kitchen" ? null : marksOf(bare),
     };
-  }, [ready]);
+  }, [ready, key, look]);
 
   const show = (k) => `pd-layer ${phase === k ? "pd-on" : ""}`;
   return (
-    <svg viewBox={VIEW} className={className} aria-hidden="true">
+    <svg viewBox={view} className={className} aria-hidden="true">
       {/* the slab's soft shadow on the table */}
       <defs>
         <filter id="pd-soft" x="-20%" y="-20%" width="140%" height="140%">
@@ -315,9 +387,7 @@ export default function ProcessDrawing({ phase = 0, className = "" }) {
         filter="url(#pd-soft)"
       />
       <g>{shell}</g>
-      <g className={show(1)}>
-        <Marks />
-      </g>
+      <g className={show(1)}>{key === "kitchen" ? <KitchenMarks W={W} /> : layers?.marks && <Marks marks={layers.marks} />}</g>
       {layers && (
         <>
           <g className={show(2)}>{layers.lines}</g>
@@ -326,7 +396,7 @@ export default function ProcessDrawing({ phase = 0, className = "" }) {
         </>
       )}
       <g className={`pd-layer ${phase === 1 || phase === 2 ? "pd-on" : ""}`}>
-        <Dims />
+        <Dims W={W} D={D} H={H} />
       </g>
     </svg>
   );

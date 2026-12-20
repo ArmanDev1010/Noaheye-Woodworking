@@ -20,7 +20,7 @@ import { JsonLd, buildBreadcrumbSchema, buildFaqSchema, buildServiceSchema } fro
 //   the hero, his photo of that room drawing itself in (Services/ServiceHero);
 //   the layouts the room usually takes, as models (Services/Layouts);
 //   its room in the live planner, priced (Home/PlannerLive, lib/plannerDemo);
-//   how a job goes (the homepage's Process);
+//   how a job goes, told and drawn for that room (the homepage's Process);
 //   his jobs of that room (Projects/ProjectsSection; none: nothing);
 //   the request, the room picked (the homepage's Contact);
 //   the room's questions (the homepage's FAQ, with its FAQPage schema);
@@ -90,7 +90,7 @@ export default async function ServicePage({ page }) {
           }}
         />
       )}
-      <Process />
+      <Process room={page.room} />
       <ProjectsSection service={page.service} projects={projects} title={page.projectsTitle} className={`bg-stone ${SECTION}`} />
       <Contact
         room={page.room}

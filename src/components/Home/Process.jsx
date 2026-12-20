@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import ProcessDrawing from "@/components/Home/ProcessDrawing";
+import { processOf } from "@/data/process";
 import Eyebrow from "@/components/UI/Eyebrow";
 import { EDGE, SECTION, TITLE, WRAP } from "@/components/UI/wrap";
 
@@ -13,28 +14,13 @@ import { EDGE, SECTION, TITLE, WRAP } from "@/components/UI/wrap";
 // going through the job: the room, measured, drawn, built as bare boxes in
 // the shop, then installed (handleless, walnut). A rail fills down to the
 // step being read. The words are ours, his to check.
-const STEPS = [
-  {
-    title: "Tell us about your room",
-    line: "Answer a few questions, send a design from the 3D planner, or just call. We call you back to talk it through.",
-  },
-  {
-    title: "A free measure at your home",
-    line: "We come to you, measure every wall and look at how you'll use the room.",
-  },
-  {
-    title: "Drawings and your price",
-    line: "We draw every cabinet to your measurements and send you the drawings with a price for the whole job.",
-  },
-  {
-    title: "Cut and built in our shop",
-    line: "Each part is cut on our CNC from those drawings, then assembled in our Los Angeles shop.",
-  },
-  {
-    title: "Delivered and installed",
-    line: "We bring it to your home, set it level and fit it to your walls.",
-  },
-];
+// 12-20 (the user: "For every service… that section is the same texts same
+// kitchen same everything. Lets tailor that section specifically to that
+// service"; "We do every step ourselves" out, "make it so people understand
+// what that section is"): the title, the steps and the drawing are the
+// page's room's (data/process.js): a closet's page tells a closet's job and
+// draws a closet going through it. The homepage and the town pages tell it
+// for any room, with the kitchen drawn.
 
 const useIsoLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -43,7 +29,17 @@ const useIsoLayout = typeof window === "undefined" ? useEffect : useLayoutEffect
 // before), so the step left uncovered is always the lit one.
 const LEAD = 20;
 
-export default function Process() {
+// a word with a hyphen ("built-ins") stays whole in a title
+const whole = (text) =>
+  text.split(" ").map((w, i) => (
+    <span key={i}>
+      {i > 0 && " "}
+      {w.includes("-") ? <span className="whitespace-nowrap">{w}</span> : w}
+    </span>
+  ));
+
+export default function Process({ room = null }) {
+  const { title, steps: STEPS } = processOf(room);
   const [on, setOn] = useState(0);
   const [live, setLive] = useState(false);
   const items = useRef([]);
@@ -124,16 +120,16 @@ export default function Process() {
               <Eyebrow>How it works</Eyebrow>
               <h2
                 id="process-title"
-                className={`pointer-events-none mt-4 max-w-[12em] text-ink ${TITLE}`}
+                className={`pointer-events-none mt-4 max-w-[13em] text-balance text-ink ${TITLE}`}
               >
-                We do every step ourselves
+                {whole(title)}
               </h2>
             </div>
 
             {/* the drawing, held in view (in the window's middle from 1080px) */}
             <div ref={stage} className="sticky top-[76px] z-10 -mx-1 mt-8 bg-paper px-1 pb-4 pt-3 700:top-[84px] 1080:col-start-1 1080:row-span-2 1080:row-start-1 1080:mx-0 1080:mt-0 1080:h-fit 1080:self-start 1080:px-0 1080:pb-0 1080:pt-0 1080:top-[max(104px,calc(50*var(--svh)-13.9vw))]">
               <div className="relative h-[clamp(220px,58vw,320px)] overflow-hidden rounded-[20px] bg-stone 1080:aspect-[16/11] 1080:h-auto 1080:rounded-[24px]">
-                <ProcessDrawing phase={on} className="pointer-events-none absolute inset-0 h-full w-full p-[3%]" />
+                <ProcessDrawing phase={on} room={room} className="pointer-events-none absolute inset-0 h-full w-full p-[3%]" />
               </div>
             </div>
 
