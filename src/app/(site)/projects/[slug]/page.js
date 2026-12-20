@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Contact from "@/components/Home/Contact";
 import ProjectPhotos, { PhotosProvider, ProjectHero } from "@/components/Projects/ProjectPhotos";
-import ProjectsCta from "@/components/Projects/ProjectsCta";
 import ProjectTile from "@/components/Projects/ProjectTile";
 import Eyebrow from "@/components/UI/Eyebrow";
 import { EDGE, WRAP } from "@/components/UI/wrap";
@@ -117,7 +117,17 @@ export default async function ProjectPage({ params }) {
           )}
         </div>
       </article>
-      <ProjectsCta room={room?.slug ?? null} style={p.style} title={room && room.slug !== "other" ? `Planning a ${room.noun}?` : "Planning something like this?"} />
+      {/* the request (12-20, in place of the Projects foot): the job's room picked, so it starts on the door style */}
+      {room && room.slug !== "other" ? (
+        <Contact
+          room={room.slug}
+          title={`Tell us about your ${room.noun}`}
+          line={`Pick a door style and a finish, and watch your ${room.noun} take shape as you answer. Then we call you and come to measure, free.`}
+          className="bg-stone"
+        />
+      ) : (
+        <Contact className="bg-stone" />
+      )}
       <JsonLd
         data={buildBreadcrumbSchema([
           { name: "Home", path: "/" },

@@ -1,6 +1,5 @@
 // The doors and drawers of a cabinet's face, each with where its pull goes:
-// the Start drawings (Start/BuildStage) and the Projects foot's sketch
-// (Projects/sketchScene) lay out their fronts with it. `p` is the cabinet
+// the Start drawings (Start/BuildStage) lay out their fronts with it. `p` is the cabinet
 // (its front kind, hinge side, height off the floor), `f` its face as
 // {x, y, w, h} with y running down.
 

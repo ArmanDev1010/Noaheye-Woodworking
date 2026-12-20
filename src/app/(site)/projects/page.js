@@ -1,5 +1,5 @@
+import Contact from "@/components/Home/Contact";
 import ProjectsBrowser from "@/components/Projects/ProjectsBrowser";
-import ProjectsCta from "@/components/Projects/ProjectsCta";
 import ProjectsHero from "@/components/Projects/ProjectsHero";
 import { EDGE, WRAP } from "@/components/UI/wrap";
 import { getProjects } from "@/lib/projects";
@@ -11,7 +11,10 @@ import { JsonLd, buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo";
 // his jobs by room, each opening its own page. He changes them at
 // /admin/projects. The address can carry a room and a place
 // (?service=kitchen&place=studio-city): a service's or an area's page links
-// here that way; every one of them counts as this page for search.
+// here that way; every one of them counts as this page for search. At its
+// foot the homepage's request (Home/Contact) since 12-20, on the stone (the
+// user: "instead of that 'Your Project' section lets have the contact us
+// section").
 export const metadata = buildPageMetadata({
   title: "Custom Cabinet Projects in Los Angeles",
   description:
@@ -53,7 +56,7 @@ export default async function ProjectsPage({ searchParams }) {
           )}
         </div>
       </div>
-      <ProjectsCta title="Planning a kitchen, a closet or a vanity?" />
+      <Contact className="bg-stone" />
       <JsonLd
         data={buildBreadcrumbSchema([
           { name: "Home", path: "/" },
