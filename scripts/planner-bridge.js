@@ -9,6 +9,8 @@
      startRoom(kind)  opens a room of that kind (kitchen, vanity, closet,
                       laundry, office, ent, other) unless the visitor already
                       drew something, which is never put away
+     setKind(kind), kind()   the room's kind, changed in place (its own
+                      cabinets in the strip: the room kits part)
      open(json)       opens a design file the website emailed (design.json)
      startOver()      the designer's own "erase drawing" (Undo brings it back)
      priceInput()     each cabinet as parts and the materials, for the
@@ -412,6 +414,331 @@ const nbNeeds = (c) => (shapeOf(c) ? "goes where two walls meet" : kindOf(c) ===
   }
 })();
 
+// what other parts paint over his 3D, as the island's empty sides are
+// (each adds {z, paint} items; what stands nearer is cut out of them)
+const over3 = [];
+/* ===== each room its own cabinets (12-20) =====
+   The user: "when people go into the planner we ask them what are you
+   designing… After they pick, the options they would have would be
+   tailored to that room. So the furniture or other things would be
+   dedicated for that room." His planner already knew a room's kind (his
+   room-type buttons) and gave a vanity and a closet their own tabs; a
+   laundry room, an office and a media wall got the kitchen's (a range, an
+   oven, a microwave cabinet). Now each kind has its own list, in his strip
+   of tabs (renderQuick) and in his "+" sheet on a wall (renderAddGrid):
+     kitchen   appliances, base, wall, tall, panels (as his, no vanity or
+               closet units)
+     vanity    vanities, wall, tall, panels
+     closet    closet towers, base (drawers, a dresser island), wall, panels
+     laundry   a washer, a dryer, a stacked pair and a sink; base, wall,
+               tall, panels (no kitchen appliances or their cabinets)
+     office    a desk (drawers and a knee drawer), base, wall, tall (a shelf
+               tower), panels
+     ent       a TV, a beverage fridge, a bar sink; base, wall, tall,
+               panels
+     other     everything, as his
+   The new pieces are his own kinds of thing (TYPES entries like his: an
+   appliance is a steel box in his 3D and its letters in his plan); their
+   fronts in his wall view and in his 3D (a screen, a glass door, a round
+   door, painted on his steel box) and their icons are drawn here. The
+   washer, dryer, TV and fridge aren't ours to make, so like his appliances
+   they're left out of the price; the desk's drawers are cabinets and are
+   priced. setKind() changes the room's kind in place, as his room-type
+   buttons do (Undo keeps working). The room kinds' names read as the
+   website's rooms ("Built-ins & bars" for his "Entertainment"). */
+(function roomKits() {
+  try {
+    if (![renderQuick, renderAddGrid, appIcon, drawAppFront, room, golaRoom, draw].every((f) => typeof f === "function") || !TYPES || !QTAB_SETS) return;
+  } catch (e) {
+    return;
+  }
+  const NAMES = { vanity: "Bathroom", laundry: "Laundry room", office: "Home office", ent: "Built-ins & bars" };
+  ROOM_TYPES.forEach((t) => { if (NAMES[t[0]]) t[1] = NAMES[t[0]]; });
+
+  // the new pieces (never over his own)
+  const add = (id, t) => { if (!TYPES[id]) TYPES[id] = t; };
+  add("washer", { name: "Washer", kind: "base", app: "washer", abbr: "WASH", size: { W: 27, H: 38, D: 30, legs: 0, elev: 0 }, rows: [["door", null]] });
+  add("dryer", { name: "Dryer", kind: "base", app: "dryer", abbr: "DRY", size: { W: 27, H: 38, D: 30, legs: 0, elev: 0 }, rows: [["door", null]] });
+  add("wdstack", { name: "Stacked Washer & Dryer", kind: "tall", app: "wdstack", abbr: "W/D", size: { W: 27, H: 77, D: 30, legs: 0, elev: 0 }, rows: [["door", null]] });
+  add("tv", { name: "TV", kind: "wall", app: "tv", abbr: "TV", size: { W: 57, H: 33, D: 2.5, legs: 0, elev: 36 }, rows: [["door", null]] });
+  add("bev", { name: "Beverage Fridge", kind: "base", app: "bev", abbr: "BEV", size: { W: 24, H: 34.5, D: 24, legs: 0, elev: 0 }, rows: [["door", null]] });
+  add("deskd", { name: "Desk Drawers", kind: "base", size: { W: 18, H: 29, D: 24, legs: 4, elev: 0 }, rows: [["drawer", 6], ["drawer", null], ["drawer", null]] });
+  add("deskk", { name: "Desk Knee Drawer", kind: "base", size: { W: 30, H: 4, D: 24, legs: 0, elev: 25 }, rows: [["drawer", null]] });
+
+  // his lists, by kind, without some (his sheet's take his appliance cabinets too)
+  const gola = (t) => !TYPES[t].gola || golaRoom(room());
+  const ofKind = (k, but = []) => TYPE_ORDER.filter((t) => TYPES[t].kind === k && !TYPES[t].app && gola(t) && !but.includes(t));
+  const hisSheet = (k) => () => TYPE_ORDER.filter((t) => TYPES[t].kind === k && gola(t));
+  const KITCHENISH = ["bmicro", "spice", "wmicro", "wfridge", "oven2", "oven1"];
+  // each kind's tabs: [his tab key (his styles and his "+" sheet's), label,
+  // the strip's list, the sheet's list if not the same]. The kitchen keeps
+  // his lists exactly (the sheet's appliances are his: a sink or cooktop on
+  // its own for an island); it only loses the vanity and closet units.
+  const KITS = {
+    kitchen: [
+      ["app", "Appliances", () => QUICK_APPS.map((a) => a[0]), () => APP_ORDER],
+      ["base", "Base", () => ofKind("base"), hisSheet("base")],
+      ["wall", "Wall", () => ofKind("wall"), hisSheet("wall")],
+      ["tall", "Tall", () => ofKind("tall"), hisSheet("tall")],
+      ["panel", "Panels & fillers", () => PANEL_ORDER],
+    ],
+    vanity: [
+      ["van", "Vanity", () => [...VAN_ORDER, "sinkT"]],
+      ["wall", "Wall", () => ["wall", "wall1", "wglass", "wopen", "wlift"]],
+      ["tall", "Tall", () => ["tall1", "tall3", "tall"]],
+      ["panel", "Panels & fillers", () => PANEL_ORDER],
+    ],
+    closet: [
+      ["closet", "Closet", () => CLOSET_ORDER],
+      ["base", "Drawers", () => ["base4", "base3", "base2", "ddoor", "door", "bopen"]],
+      ["wall", "Wall", () => ["wall", "wglass", "wopen", "wlift"]],
+      ["panel", "Panels & fillers", () => PANEL_ORDER],
+    ],
+    laundry: [
+      ["app", "Washer & sink", () => ["washer", "dryer", "wdstack", "sink"], () => ["washer", "dryer", "wdstack", "sink", "sinkT"]],
+      ["base", "Base", () => ofKind("base", KITCHENISH)],
+      ["wall", "Wall", () => ofKind("wall", KITCHENISH)],
+      ["tall", "Tall", () => ofKind("tall", KITCHENISH)],
+      ["panel", "Panels & fillers", () => PANEL_ORDER],
+    ],
+    office: [
+      ["desk", "Desk", () => ["deskd", "deskk", "bopen"]],
+      ["base", "Base", () => ofKind("base", [...KITCHENISH, "trash"])],
+      ["wall", "Wall", () => ofKind("wall", KITCHENISH)],
+      ["tall", "Tall", () => [...ofKind("tall", KITCHENISH), "cshelf"]],
+      ["panel", "Panels & fillers", () => PANEL_ORDER],
+    ],
+    ent: [
+      ["app", "TV & bar", () => ["tv", "bev", "sink"], () => ["tv", "bev", "sink", "sinkT"]],
+      ["base", "Base", () => ofKind("base", [...KITCHENISH, "trash"])],
+      ["wall", "Wall", () => ofKind("wall", KITCHENISH)],
+      ["tall", "Tall", () => [...ofKind("tall", KITCHENISH), "cshelf"]],
+      ["panel", "Panels & fillers", () => PANEL_ORDER],
+    ],
+  };
+  const kitOf = (r) => KITS[rtypeOf(r)] || null;
+  // his draw() redraws the strip when the room's tabs change (qtabsFor)
+  Object.keys(KITS).forEach((k) => { QTAB_SETS[k] = KITS[k].map((t) => t[0]); });
+  QTAB_LABEL.desk = "Desk";
+
+  // a button as his strip and sheet make them
+  const SHORT = Object.fromEntries(QUICK_APPS);
+  // (in his strip's appliances an oven cabinet has his oven's icon)
+  const iconOf = (t, apps) => (TYPES[t].app ? appIcon(TYPES[t].app) : apps ? appIcon("oven") : TYPES[t].mw ? appIcon("microcab") : typeIcon(t));
+  const button = (t, apps) => `<button type="button" data-t="${t}" title="${TYPES[t].name}">${iconOf(t, apps)}<span>${(apps && SHORT[t]) || TYPES[t].name}</span></button>`;
+
+  // his strip of tabs, by the room's kind (his own for "other")
+  // (two kinds can have the same tabs under other names: the kind shown is kept too)
+  const hisQuick = renderQuick;
+  let shown = "";
+  renderQuick = function () {
+    let r = null;
+    try { r = room(); } catch (e) {}
+    const kit = kitOf(r);
+    if (!kit) {
+      shown = "";
+      return hisQuick.apply(this, arguments);
+    }
+    const row = $("appRow"), tabs = $("qTabs"), keys = kit.map((t) => t[0]);
+    if (keys.join() !== quickSet || shown !== rtypeOf(r) || tabs.children.length !== keys.length) {
+      quickSet = keys.join();
+      shown = rtypeOf(r);
+      tabs.innerHTML = kit.map(([g, label]) => `<button type="button" role="tab" data-g="${g}">${label}</button>`).join("");
+    }
+    if (!keys.includes(quickGrp)) quickGrp = keys[0];
+    [...tabs.children].forEach((b) => { const on = b.dataset.g === quickGrp; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+    const [, label, list] = kit.find((t) => t[0] === quickGrp);
+    row.classList.toggle("cabs", quickGrp !== "app");
+    row.setAttribute("aria-label", label);
+    row.innerHTML = list().filter((t) => TYPES[t]).map((t) => button(t, quickGrp === "app")).join("");
+    row.scrollLeft = 0;
+  };
+
+  // his draw() redraws the strip only when the tabs' keys change, and a
+  // laundry room's are a kitchen's: a room of another kind (opened, or its
+  // kind changed) gets its own strip here
+  const hisDraw = draw;
+  draw = function () {
+    const out = hisDraw.apply(this, arguments);
+    try {
+      const r = room();
+      if ((kitOf(r) ? rtypeOf(r) : "") !== shown) renderQuick();
+    } catch (e) {}
+    return out;
+  };
+
+  // his "+" sheet on a wall: his tabs that the kind has (windows and doors
+  // always), and the kind's list in each; the desk's pieces under Base
+  const hisGrid = renderAddGrid;
+  renderAddGrid = function () {
+    let r = null;
+    try { r = room(); } catch (e) {}
+    const kit = kitOf(r);
+    if (!kit) return hisGrid.apply(this, arguments);
+    const lists = {};
+    kit.forEach(([g, , list, sheet]) => {
+      const key = g === "desk" ? "base" : g;
+      lists[key] = [...(lists[key] || []), ...(sheet || list)()];
+    });
+    const keys = [...Object.keys(lists), "open"];
+    if (!keys.includes(addCat)) addCat = keys[0];
+    const out = hisGrid.apply(this, arguments);
+    [...$("addTabs").children].forEach((b) => { if (!keys.includes(b.dataset.cat)) b.remove(); });
+    if (addCat !== "open" && lists[addCat]) $("addGrid").innerHTML = [...new Set(lists[addCat])].filter((t) => TYPES[t]).map((t) => button(t, false)).join("");
+    // (his tabs' order is his: the kind's first tab is the one picked)
+    return out;
+  };
+
+  // the new pieces' icons, as his appliances' are drawn
+  const hisIcon = appIcon;
+  appIcon = function (app) {
+    const ink = 'stroke="var(--ink)" stroke-width="1.4" fill="none"';
+    const st = 'fill="url(#ngSt)" stroke="var(--ink)" stroke-width="1.1" filter="url(#ngSh)"';
+    const drum = (cy, r) => `<circle cx="27" cy="${cy}" r="${r}" fill="#9fb3bd" fill-opacity=".55" stroke="var(--ink)" stroke-width="1.4"/><circle cx="27" cy="${cy}" r="${r - 3.2}" ${ink}/>`;
+    const m = {
+      washer: `<rect x="10" y="8" width="34" height="40" rx="2" ${st}/><path d="M10 15h34" ${ink}/><circle cx="16" cy="11.5" r="1.4" fill="var(--ink)"/><rect x="31" y="10.5" width="9" height="2.2" fill="var(--ink)" opacity=".5"/>${drum(31.5, 11)}`,
+      dryer: `<rect x="10" y="8" width="34" height="40" rx="2" ${st}/><path d="M10 15h34" ${ink}/><circle cx="16" cy="11.5" r="1.4" fill="var(--ink)"/><circle cx="21" cy="11.5" r="1.4" fill="var(--ink)"/>${drum(31.5, 10)}<path d="M22 31.5h10" stroke="var(--ink)" stroke-width="1.2"/>`,
+      wdstack: `<rect x="13" y="3" width="28" height="48" rx="2" ${st}/><path d="M13 27h28M13 7.5h28M13 31.5h28" ${ink}/><circle cx="27" cy="17" r="7" fill="#9fb3bd" fill-opacity=".45" stroke="var(--ink)" stroke-width="1.2"/><circle cx="27" cy="41" r="7" fill="#9fb3bd" fill-opacity=".55" stroke="var(--ink)" stroke-width="1.2"/>`,
+      tv: `<rect x="5" y="11" width="44" height="27" rx="1.5" fill="#1d2023" stroke="var(--ink)" stroke-width="1.4" filter="url(#ngSh)"/><path d="M9 14l14 0M9 14l0 8" stroke="#ffffff" stroke-opacity=".25" stroke-width="1.4"/><path d="M21 44h12M27 38v6" ${ink}/>`,
+      bev: `<rect x="11" y="6" width="32" height="42" ${st}/><rect x="15" y="10" width="24" height="34" fill="#2a3237" fill-opacity=".85" stroke="var(--ink)" stroke-width="1"/><path d="M17 19h20M17 27h20M17 35h20" stroke="#c7d3d9" stroke-opacity=".7" stroke-width="1.2"/><path d="M40 14v26" stroke="var(--ink)" stroke-width="2"/>`,
+    };
+    if (!m[app]) return hisIcon.apply(this, arguments);
+    try { iconDefs(); } catch (e) {}
+    return `<svg viewBox="0 0 54 54" aria-hidden="true">${m[app]}</svg>`;
+  };
+
+  // and their fronts in his wall view (the plan shows their letters; his
+  // 3D, a steel box as his appliances)
+  const hisFront = drawAppFront;
+  drawAppFront = function (c, l, rgt, t, b, s) {
+    const a = appOf(c);
+    if (!/^(washer|dryer|wdstack|tv|bev)$/.test(a || "")) return hisFront.apply(this, arguments);
+    const w = rgt - l, h = b - t;
+    const line = (x1, y1, x2, y2, color, lw) => { ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+    const ring = (cx, cy, r, glass) => {
+      ctx.fillStyle = "#d9dcde"; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.stroke();
+      const g = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.35, r * 0.1, cx, cy, r * 0.78);
+      g.addColorStop(0, glass ? "#7d929c" : "#8d989e"); g.addColorStop(1, glass ? "#2b3439" : "#3a4246");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r * 0.78, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = Math.max(1, r * 0.06); ctx.beginPath(); ctx.arc(cx, cy, r * 0.62, Math.PI * 1.1, Math.PI * 1.45); ctx.stroke();
+    };
+    // a front-loader: its control strip, its door
+    const machine = (top, bot, dryer) => {
+      const hh = bot - top, panel = Math.min(hh * 0.16, 6 * s);
+      steelFill(l, top, w, hh, C.ink);
+      ctx.fillStyle = "rgba(0,0,0,.07)"; ctx.fillRect(l, top, w, panel);
+      line(l, top + panel, rgt, top + panel, "rgba(0,0,0,.35)", 1);
+      const k = Math.max(1.5, panel * 0.22);
+      ctx.fillStyle = "#5b6166"; ctx.beginPath(); ctx.arc(l + w * 0.2, top + panel / 2, k, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#2b3135"; ctx.fillRect(l + w * 0.55, top + panel * 0.35, w * 0.28, panel * 0.3);
+      const r = Math.min(w * 0.36, (hh - panel) * 0.36);
+      ring(l + w / 2, top + panel + (hh - panel) * 0.5, r, !dryer);
+      if (dryer) line(l + w / 2 - r * 0.45, top + panel + (hh - panel) * 0.5, l + w / 2 + r * 0.45, top + panel + (hh - panel) * 0.5, "rgba(255,255,255,.4)", Math.max(1, r * 0.08));
+    };
+    if (a === "washer" || a === "dryer") machine(t, b, a === "dryer");
+    else if (a === "wdstack") {
+      const m = t + h / 2;
+      machine(t, m, true);
+      machine(m, b, false);
+    } else if (a === "tv") {
+      ctx.fillStyle = "#16191c"; ctx.fillRect(l, t, w, h);
+      const bz = Math.max(1, 0.4 * s), g = ctx.createLinearGradient(l, t, rgt, b);
+      g.addColorStop(0, "#2c3237"); g.addColorStop(0.45, "#15181b"); g.addColorStop(1, "#0d0f11");
+      ctx.fillStyle = g; ctx.fillRect(l + bz, t + bz, w - 2 * bz, h - 2 * bz);
+      ctx.fillStyle = "rgba(255,255,255,.06)"; ctx.beginPath(); ctx.moveTo(l + bz, t + bz); ctx.lineTo(l + w * 0.42, t + bz); ctx.lineTo(l + w * 0.18, b - bz); ctx.lineTo(l + bz, b - bz); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.strokeRect(l + 0.5, t + 0.5, w - 1, h - 1);
+    } else if (a === "bev") {
+      steelFill(l, t, w, h, C.ink);
+      const f = Math.max(2, 1.6 * s), toe = 3 * s;
+      ctx.fillStyle = "#222a2f"; ctx.fillRect(l + f, t + f, w - 2 * f, h - f - toe);
+      ctx.strokeStyle = "rgba(205,218,224,.55)"; ctx.lineWidth = Math.max(1, 0.35 * s);
+      for (let k = 1; k <= 4; k++) { const y = t + f + ((h - f - toe) * k) / 5; ctx.beginPath(); ctx.moveTo(l + f + 1.5 * s, y); ctx.lineTo(rgt - f - 1.5 * s, y); ctx.stroke(); }
+      ctx.fillStyle = "rgba(255,255,255,.08)"; ctx.fillRect(l + f, t + f, (w - 2 * f) * 0.35, h - f - toe);
+      ctx.fillStyle = "#1c1f22"; ctx.fillRect(l + 1.5 * s, b - toe + 0.6 * s, w - 3 * s, toe - 1.2 * s);
+      steelBar(rgt - f - 1.6 * s, t + h * 0.12, rgt - f - 1.6 * s, t + h * 0.62, s);
+    }
+  };
+
+  // their fronts in his 3D, on the front of his steel box (only when it
+  // faces you)
+  const FRONTS = /^(washer|dryer|wdstack|tv|bev)$/;
+  over3.push((r, items) => {
+    cabsOf(r).forEach((c) => {
+      const a = appOf(c);
+      if (!FRONTS.test(a || "") || !validWall(r, c.wall)) return;
+      const f = wallFrame(r, c.wall), v = (c.out || 0) + c.D + 0.05, W = c.W;
+      const at = (u, y, dv = 0) => proj3(f.A.x + f.d.x * (c.x + u) + f.n.x * (v + dv), y, f.A.y + f.d.y * (c.x + u) + f.n.y * (v + dv));
+      const y0 = (c.elev || 0) + (c.legs || 0), y1 = (c.elev || 0) + c.H;
+      const m = at(W / 2, (y0 + y1) / 2), ahead = at(W / 2, (y0 + y1) / 2, 10);
+      if (!m || !ahead || !(m.w > 0) || !(ahead.w < m.w)) return;
+      const q = [at(0, y0), at(W, y0), at(W, y1), at(0, y1)];
+      if (q.some((p) => !p || !(p.w > 0))) return;
+      const s = Math.hypot(q[1].x - q[0].x, q[1].y - q[0].y) / W; // px an inch, across
+      const poly = (x, pts) => { x.beginPath(); pts.forEach((p, k) => (k ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y))); x.closePath(); };
+      const rect = (x, u0, u1, ya, yb) => poly(x, [at(u0, ya), at(u1, ya), at(u1, yb), at(u0, yb)]);
+      const circle = (cu, cy, rad, a0 = 0, a1 = Math.PI * 2) => {
+        const pts = [];
+        for (let k = 0; k <= 32; k++) { const t = a0 + ((a1 - a0) * k) / 32; pts.push(at(cu + rad * Math.cos(t), cy + rad * Math.sin(t))); }
+        return pts;
+      };
+      const line = (x, p1, p2, color, lw) => { x.strokeStyle = color; x.lineWidth = lw; x.beginPath(); x.moveTo(p1.x, p1.y); x.lineTo(p2.x, p2.y); x.stroke(); };
+      const grad = (x, p1, p2, stops) => { const g = x.createLinearGradient(p1.x, p1.y, p2.x, p2.y); stops.forEach((c2, k) => g.addColorStop(k / (stops.length - 1), c2)); return g; };
+      // a front-loader between two heights: its control strip, its door
+      const machine = (x, ya, yb, dryer) => {
+        const hh = yb - ya, panel = Math.min(hh * 0.16, 6);
+        rect(x, 0, W, yb - panel, yb); x.fillStyle = "rgba(0,0,0,.08)"; x.fill();
+        line(x, at(0, yb - panel), at(W, yb - panel), "rgba(0,0,0,.3)", Math.max(0.6, 0.12 * s));
+        poly(x, circle(W * 0.2, yb - panel / 2, Math.max(0.6, panel * 0.2))); x.fillStyle = "#5b6166"; x.fill();
+        rect(x, W * 0.55, W * 0.83, yb - panel * 0.65, yb - panel * 0.35); x.fillStyle = "#2b3135"; x.fill();
+        const cy = ya + (hh - panel) / 2, rad = Math.min(W * 0.36, (hh - panel) * 0.36);
+        poly(x, circle(W / 2, cy, rad)); x.fillStyle = "#d9dcde"; x.fill(); x.strokeStyle = "rgba(0,0,0,.45)"; x.lineWidth = Math.max(0.6, 0.1 * s); x.stroke();
+        poly(x, circle(W / 2, cy, rad * 0.78));
+        x.fillStyle = grad(x, at(W / 2 - rad * 0.5, cy + rad * 0.6), at(W / 2 + rad * 0.4, cy - rad * 0.5), dryer ? ["#8d989e", "#3a4246"] : ["#7d929c", "#2b3439"]);
+        x.fill();
+        const arc = circle(W / 2, cy, rad * 0.62, Math.PI * 0.55, Math.PI * 0.9);
+        x.beginPath(); arc.forEach((p, k) => (k ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y)));
+        x.strokeStyle = "rgba(255,255,255,.35)"; x.lineWidth = Math.max(0.8, rad * 0.06 * s); x.stroke();
+        if (dryer) line(x, at(W / 2 - rad * 0.45, cy), at(W / 2 + rad * 0.45, cy), "rgba(255,255,255,.4)", Math.max(0.8, rad * 0.08 * s));
+      };
+      const paint = (x) => {
+        if (a === "washer" || a === "dryer") machine(x, y0, y1, a === "dryer");
+        else if (a === "wdstack") { machine(x, y0, (y0 + y1) / 2, false); machine(x, (y0 + y1) / 2, y1, true); }
+        else if (a === "tv") {
+          poly(x, q); x.fillStyle = "#16191c"; x.fill();
+          const bz = 0.5;
+          rect(x, bz, W - bz, y0 + bz, y1 - bz); x.fillStyle = grad(x, at(0, y1), at(W, y0), ["#2c3237", "#15181b", "#0d0f11"]); x.fill();
+          poly(x, [at(bz, y1 - bz), at(W * 0.42, y1 - bz), at(W * 0.18, y0 + bz), at(bz, y0 + bz)]); x.fillStyle = "rgba(255,255,255,.06)"; x.fill();
+        } else if (a === "bev") {
+          const fr = 1.6, toe = 3, H = y1 - y0;
+          rect(x, fr, W - fr, y0 + toe, y1 - fr); x.fillStyle = "rgba(30,37,42,.94)"; x.fill();
+          for (let k = 1; k <= 4; k++) { const y = y1 - fr - ((H - fr - toe) * k) / 5; line(x, at(fr + 1.5, y), at(W - fr - 1.5, y), "rgba(205,218,224,.5)", Math.max(0.6, 0.3 * s)); }
+          rect(x, fr, fr + (W - 2 * fr) * 0.35, y0 + toe, y1 - fr); x.fillStyle = "rgba(255,255,255,.07)"; x.fill();
+          rect(x, 1.5, W - 1.5, y0 + 0.6, y0 + toe - 0.6); x.fillStyle = "#1c1f22"; x.fill();
+          line(x, at(W - fr - 1.6, y0 + H * 0.38), at(W - fr - 1.6, y0 + H * 0.88), "#e3e7ea", Math.max(1, 0.9 * s));
+        }
+      };
+      items.push({ z: (q[0].w + q[1].w + q[2].w + q[3].w) / 4, paint });
+    });
+  });
+
+  window.renderQuick = renderQuick;
+
+  // the room's kind, in place (Undo keeps working)
+  window.noaheyeBridge.setKind = function (kind) {
+    const r = room();
+    if (!ROOM_TYPES.some((t) => t[0] === kind)) return false;
+    if (rtypeOf(r) === kind) return true;
+    pushUndo();
+    r.rtype = kind;
+    if (isAutoName(r.name)) r.name = autoName(kind, r);
+    commit();
+    try { renderQuick(); } catch (e) {}
+    return true;
+  };
+  window.noaheyeBridge.kind = () => rtypeOf(room());
+  try { renderQuick(); } catch (e) {}
+})();
 /* ===== the island (12-07) =====
    The user: "I dont get the island thing. Should I be able to add stuff or
    elements there". It is for that (a run standing free, cabinets on its
@@ -517,6 +844,7 @@ const nbNeeds = (c) => (shapeOf(c) ? "goes where two walls meet" : kindOf(c) ===
       const c = empty.length === 2 && proj3(s.cx, 0.3, s.cy);
       if (c && c.w > 0) items.push({ z: c.w, paint: (x) => word(x, "ISLAND", c, 0, 11) });
     });
+    over3.forEach((fn) => { try { fn(r, items); } catch (e) {} });
     if (!items.length) return;
     const boxes = [];
     cabsOf(r).forEach((c) => {

@@ -1,22 +1,25 @@
-import { PLANNER_DEMO } from "@/data/plannerDemo";
+import { PLANNER_DEMOS } from "@/data/plannerDemo";
 import { getPrices } from "@/lib/prices";
 import { estimate } from "@/lib/pricing/estimate";
 import { publicChoices } from "@/lib/pricing/fields";
 
-// The live planner's kitchen (Home/PlannerLive), priced on the server as the
-// planner prices it, with the prices saved now: after each cabinet of its
+// The live planners' rooms (Home/PlannerLive), priced on the server as the
+// planner prices them, with the prices saved now: after each cabinet of its
 // build (for the materials it starts on), and whole, for each door style and
-// the materials offered. The homepage and the kitchen cabinets page show it;
-// the questions quote it as the cost's example. Server only.
+// the materials offered. The homepage and the kitchen page show the kitchen,
+// each room page its own room (12-20); the questions quote them as the
+// cost's example. Server only.
 
 const money = (n) => `$${Math.round(n).toLocaleString("en-US")}`;
 
-function demoOf(prices) {
-  const { room, items } = PLANNER_DEMO;
+function demoOf(prices, kind) {
+  const { room, items, doors } = PLANNER_DEMOS[kind];
   const choices = publicChoices(prices);
   const priced = items.filter(Boolean);
   const range = (e) => `${money(e.low)} – ${money(e.high)}`;
-  const first = estimate({ items: priced, box: choices.defaults.box, doors: choices.defaults.doors, style: room.style }, prices);
+  // the doors it opens in, if they're offered now
+  const startDoors = doors && choices.doors.some((d) => d.value === doors) ? doors : choices.defaults.doors;
+  const first = estimate({ items: priced, box: choices.defaults.box, doors: startDoors, style: room.style }, prices);
   if (!first.count) return null;
   const start = { style: room.style, box: first.box, doors: first.doors };
   const table = {};
@@ -27,28 +30,58 @@ function demoOf(prices) {
     const e = estimate({ items: items.slice(0, k + 1).filter(Boolean), ...start }, prices);
     return e.count ? range(e) : "$0";
   });
-  return { room, choices, table, steps, start, count: first.count };
+  return { kind, room, choices, table, steps, start, count: first.count };
 }
 
-export const PLANNER_POSTER = {
-  src: "/images/home/planner-live.jpg",
-  width: 1227,
-  height: 987,
-  alt: "A kitchen drawn in our 3D planner: an L of handleless cabinets with the sink under a window, the range under its hood, and an island",
+// each room's still, until the planner's frame has loaded (written by the
+// scratchpad's poster.mjs: the room built and settled on the night)
+export const PLANNER_POSTERS = {
+  kitchen: {
+    src: "/images/home/planner-live.jpg",
+    width: 1227,
+    height: 987,
+    alt: "A kitchen drawn in our 3D planner: an L of handleless cabinets with the sink under a window, the range under its hood, and an island",
+  },
+  closet: {
+    src: "/images/planner/closet.jpg",
+    width: 1160,
+    height: 991,
+    alt: "A walk-in closet drawn in our 3D planner: hanging, shelf and drawer towers round two walls and a dresser island of drawers",
+  },
+  vanity: {
+    src: "/images/planner/vanity.jpg",
+    width: 1151,
+    height: 987,
+    alt: "A bathroom drawn in our 3D planner: a double vanity with two sinks under two mirrors, a linen tower at each end, a window beside",
+  },
+  laundry: {
+    src: "/images/planner/laundry.jpg",
+    width: 1133,
+    height: 986,
+    alt: "A laundry room drawn in our 3D planner: the washer and dryer side by side under wall cabinets, a sink cabinet and a tall cabinet",
+  },
+  ent: {
+    src: "/images/planner/ent.jpg",
+    width: 1215,
+    height: 986,
+    alt: "A TV wall and bar drawn in our 3D planner: the TV between two shelf towers over a console, a bar with a beverage fridge, a sink and glass-door cabinets",
+  },
 };
+export const PLANNER_POSTER = PLANNER_POSTERS.kitchen;
 
-// { demo, choices, example }: the priced kitchen (null if it can't be
-// priced), the materials offered, and the kitchen as the questions' example
-// ({ count, box, doors, range }, or null)
-export async function plannerDemo() {
+// { demo, choices, example } for a room's kind (kitchen, closet, vanity,
+// laundry, ent): the priced room (null if it can't be priced), the
+// materials offered, and the room as the questions' example ({ count, box,
+// doors, range }, or null)
+export async function plannerDemo(kind = "kitchen") {
   let demo = null;
   let choices = null;
   try {
     const prices = await getPrices();
     choices = publicChoices(prices);
-    demo = demoOf(prices);
+    if (PLANNER_DEMOS[kind]) demo = demoOf(prices, kind);
   } catch (error) {
-    console.error("[planner demo] couldn't price the planner's kitchen", error);
+    console.error(`[planner demo] couldn't price the planner's ${kind}`, error);
   }
   const name = (list, id) => list.find((m) => m.value === id)?.label.toLowerCase();
   const example = demo && {

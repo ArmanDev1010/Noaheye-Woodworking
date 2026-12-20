@@ -63,6 +63,13 @@ import { EDGE, TITLE, WRAP } from "@/components/UI/wrap";
 // It builds and turns with Reduce Motion on too (12-19, the user: on their
 // phone, which has it on, "the 3d is just there and not animating as it
 // should when we reach it like it is on desktop"; as the hero's rolling word).
+// 12-20 (the user: "this also allows us to have a 3d planner section in the
+// service pages"): each room page has its own room in it (lib/plannerDemo:
+// a walk-in closet, a bathroom's double vanity, a laundry room, a TV wall
+// and bar) and its own words (`words`): "See your closet before we build
+// it", "Turn this closet…", "Estimate for this closet", and the button opens
+// the planner on that room's cabinets (/design?room=closet). The homepage
+// keeps its kitchen and its words.
 // Without script: a still of it (`poster`) and the estimate.
 
 const PLAY = { first: 350, per: 120, tilt: 3800 }; // ms
@@ -93,7 +100,17 @@ const SWATCH = {
   plywood: "linear-gradient(135deg, #e6d2aa, #d2b281 55%, #e1c89d)",
 };
 
-export default function PlannerLive({ demo, poster }) {
+// the homepage's words; a room page gives its own
+const HOME_WORDS = {
+  title: "See it before we build it",
+  line: "Turn this kitchen, try other doors, and watch the estimate follow.",
+  what: "kitchen",
+  cta: "Draw my room in 3D",
+  href: "/design",
+};
+
+export default function PlannerLive({ demo, poster, words = HOME_WORDS }) {
+  const { title, line, what, cta, href } = { ...HOME_WORDS, ...words };
   const { room, choices, table, steps, start } = demo;
   const section = useRef(null);
   const stage = useRef(null);
@@ -393,10 +410,16 @@ export default function PlannerLive({ demo, poster }) {
               3D planner
             </Eyebrow>
             <h2 id="planner-title" className={`pointer-events-none mt-4 max-w-[14em] text-cream ${TITLE}`}>
-              See it before we build it
+              {/* a word with a hyphen ("built-in") stays whole */}
+              {title.split(" ").map((w, i) => (
+                <span key={i}>
+                  {i > 0 && " "}
+                  {w.includes("-") ? <span className="whitespace-nowrap">{w}</span> : w}
+                </span>
+              ))}
             </h2>
             <p className="pointer-events-none mt-4 max-w-[34em] text-balance text-[17px] leading-relaxed text-cream/65 700:text-[18px]">
-              Turn this kitchen, try other doors, and watch the estimate follow.
+              {line}
             </p>
           </div>
 
@@ -439,7 +462,7 @@ export default function PlannerLive({ demo, poster }) {
               <div
                 role={turnable ? "group" : undefined}
                 aria-roledescription={turnable ? "3D view" : undefined}
-                aria-label={turnable ? "The kitchen in 3D. The arrow keys turn it, plus and minus bring it nearer or farther." : undefined}
+                aria-label={turnable ? `The ${what} in 3D. The arrow keys turn it, plus and minus bring it nearer or farther.` : undefined}
                 tabIndex={turnable ? 0 : -1}
                 onPointerDown={onDown}
                 onPointerMove={onMove}
@@ -459,7 +482,7 @@ export default function PlannerLive({ demo, poster }) {
               <div className="@min-[560px]:grid @min-[560px]:grid-flow-col @min-[560px]:grid-cols-2 @min-[560px]:grid-rows-[auto_auto] @min-[560px]:gap-x-10 @min-[560px]:gap-y-5">
                 {/* its own container: the figure takes this column's width */}
                 <div className="@container min-w-0">
-                  <p className="pointer-events-none font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-oak 550:text-[11.5px]">Estimate for this kitchen</p>
+                  <p className="pointer-events-none font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-oak 550:text-[11.5px]">Estimate for this {what}</p>
                   <p
                     aria-live={phase === "play" ? "off" : "polite"}
                     className="pointer-events-none mt-2 whitespace-nowrap font-display text-[clamp(24px,9.2cqi,36px)] font-semibold leading-none tracking-[-0.02em] tabular-nums text-cream 900:mt-2.5"
@@ -517,8 +540,8 @@ export default function PlannerLive({ demo, poster }) {
 
           {/* the way in, resting under the room at the section's end */}
           <div ref={restAt} className="pointer-events-none mt-10 flex justify-center 700:mt-12">
-            <PillButton look="oak" shine href="/design" data-name="3D planner" className={`pointer-events-auto ${FLOAT_SHADOW}`}>
-              Draw my room in 3D
+            <PillButton look="oak" shine href={href} data-name="3D planner" className={`pointer-events-auto ${FLOAT_SHADOW}`}>
+              {cta}
             </PillButton>
           </div>
         </div>
@@ -533,12 +556,12 @@ export default function PlannerLive({ demo, poster }) {
           <PillButton
             look="oak"
             shine
-            href="/design"
+            href={href}
             data-name="3D planner"
             tabIndex={-1}
             className={`${float.mode === "on" ? "pointer-events-auto" : "pointer-events-none"} ${FLOAT_SHADOW}`}
           >
-            Draw my room in 3D
+            {cta}
           </PillButton>
         </div>
       </div>

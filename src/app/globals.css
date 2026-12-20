@@ -1504,6 +1504,33 @@ details.faq summary::-webkit-details-marker {
     opacity: 1;
   }
 }
+
+/* the planner's room picker (Design/RoomPicker): the cards come up in turn
+   and each little room's cabinets drop into it, far to near */
+.rp-card {
+  animation: rp-card 0.55s var(--ease-out-soft) both;
+  animation-delay: calc(var(--c, 0) * 55ms);
+}
+.rp-card .lm-part {
+  animation: lm-drop 0.5s var(--ease-out-soft) both;
+  animation-delay: calc(var(--c, 0) * 55ms + 220ms + var(--i, 0) * 26ms);
+}
+@keyframes rp-card {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rp-card {
+    animation-name: rp-fade;
+  }
+}
+@keyframes rp-fade {
+  from {
+    opacity: 0;
+  }
+}
 /* The choice's two pictures (Start/ChoicePictures, 12-16): the questions
    being answered, the planner's plan being drawn. Played once as the choice
    opens and again when pointed at (a new key). --d: when each part comes. */

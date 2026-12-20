@@ -28,6 +28,10 @@ import { SERVICE_NAV } from "@/data/serviceNav";
 //   meta      the tab's title (whole, 60 characters at most) and Google's
 //             description (160 at most)
 //   photo     the hero's photo; `lines` come from the homepage's card
+//   planner   its live planner's words (Home/PlannerLive, its room from
+//             lib/plannerDemo by `kind`): `what` it shows ("Turn this…",
+//             "Estimate for this…"), `cost` (the cost question's example),
+//             `without` (what that estimate leaves out)
 
 const roomCard = (room) => HOME_ROOMS.find((r) => r.room === room);
 
@@ -61,7 +65,7 @@ const PAGES = [
       },
     },
     projectsTitle: "Kitchens we've built",
-    planner: true,
+    planner: { what: "kitchen", cost: "the kitchen", without: "countertops and appliances aren't in it" },
   },
   {
     room: "closet",
@@ -90,6 +94,7 @@ const PAGES = [
       },
     },
     projectsTitle: "Closets we've built",
+    planner: { what: "closet", cost: "the walk-in closet", without: null },
   },
   {
     room: "vanity",
@@ -118,6 +123,7 @@ const PAGES = [
       },
     },
     projectsTitle: "Vanities we've built",
+    planner: { what: "vanity", cost: "the double vanity", without: "countertops, sinks, faucets and mirrors aren't in it" },
   },
   {
     room: "laundry",
@@ -145,6 +151,7 @@ const PAGES = [
       },
     },
     projectsTitle: "Laundry rooms we've built",
+    planner: { what: "laundry room", cost: "the laundry room", without: "the washer, the dryer, countertops and the sink aren't in it" },
   },
   {
     room: "media",
@@ -172,6 +179,7 @@ const PAGES = [
       },
     },
     projectsTitle: "Built-ins we've built",
+    planner: { what: "TV wall and bar", cost: "the TV wall and bar", without: "the TV, the beverage fridge, countertops and the sink aren't in it", cta: "Draw my built-ins in 3D" },
   },
 ];
 
@@ -206,12 +214,17 @@ const list = (names) =>
   names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}`;
 const lower = (items) => items.map((m) => m.label.toLowerCase());
 
-// `example`: the live planner's kitchen as priced ({ count, box, doors,
+// `example`: the page's live planner room as priced ({ count, box, doors,
 // range }) or null; `choices`: the materials offered, or null
 export function serviceFaqs(page, { example = null, choices = null } = {}) {
   const boxes = choices?.box?.length ? lower(choices.box) : null;
   const doors = choices?.doors?.length ? lower(choices.doors) : null;
   const design = `/design?room=${page.room === "media" ? "ent" : page.room}`;
+  // "As a guide, the walk-in closet in our 3D planner on this page…"
+  const guide = (start) =>
+    example && page.planner
+      ? `${start} As a guide, ${page.planner.cost} in our 3D planner on this page, ${example.count} cabinets with ${example.box} boxes and ${example.doors} doors, comes to about ${example.range} made in our shop, delivered and installed${page.planner.without ? `; ${page.planner.without}` : ""}.`
+      : start;
 
   const cost = {
     kitchen: {
@@ -222,19 +235,27 @@ export function serviceFaqs(page, { example = null, choices = null } = {}) {
     },
     closet: {
       q: "How much does a custom closet cost?",
-      a: `It depends on its size, what goes in it (drawers take more work than hanging) and what it's made of. {{Draw your closet in our 3D planner|${design}}} to see an estimate as you design, and after a free measure we confirm your exact price.`,
+      a: example
+        ? `${guide("It depends on its size, what goes in it (drawers take more work than hanging) and what it's made of.")} {{Draw your own closet|${design}}} to see an estimate for yours, and after a free measure we confirm your exact price.`
+        : `It depends on its size, what goes in it (drawers take more work than hanging) and what it's made of. {{Draw your closet in our 3D planner|${design}}} to see an estimate as you design, and after a free measure we confirm your exact price.`,
     },
     vanity: {
       q: "How much does a custom bathroom vanity cost?",
-      a: `It depends on its width, how many drawers and doors it has and what it's made of. {{Draw your vanity in our 3D planner|${design}}} to see an estimate as you design, and after a free measure we confirm your exact price.`,
+      a: example
+        ? `${guide("It depends on its width, how many drawers and doors it has and what it's made of.")} {{Draw your own vanity|${design}}} to see an estimate for yours, and after a free measure we confirm your exact price.`
+        : `It depends on its width, how many drawers and doors it has and what it's made of. {{Draw your vanity in our 3D planner|${design}}} to see an estimate as you design, and after a free measure we confirm your exact price.`,
     },
     laundry: {
       q: "How much do custom laundry room cabinets cost?",
-      a: `It depends on the size of the room, how many cabinets it takes and what they're made of. {{Draw your laundry room in our 3D planner|${design}}} to see an estimate as you design, and after a free measure we confirm your exact price.`,
+      a: example
+        ? `${guide("It depends on the size of the room, how many cabinets it takes and what they're made of.")} {{Draw your own laundry room|${design}}} to see an estimate for yours, and after a free measure we confirm your exact price.`
+        : `It depends on the size of the room, how many cabinets it takes and what they're made of. {{Draw your laundry room in our 3D planner|${design}}} to see an estimate as you design, and after a free measure we confirm your exact price.`,
     },
     media: {
       q: "How much does a custom built-in cost?",
-      a: `It depends on the wall's size, how many cabinets and shelves it takes and what they're made of. {{Draw yours in our 3D planner|${design}}} to see an estimate as you design, and after a free measure we confirm your exact price.`,
+      a: example
+        ? `${guide("It depends on the wall's size, how many cabinets and shelves it takes and what they're made of.")} {{Draw your own|${design}}} to see an estimate for yours, and after a free measure we confirm your exact price.`
+        : `It depends on the wall's size, how many cabinets and shelves it takes and what they're made of. {{Draw yours in our 3D planner|${design}}} to see an estimate as you design, and after a free measure we confirm your exact price.`,
     },
   }[page.room];
 

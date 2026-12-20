@@ -11,7 +11,7 @@ import { SECTION } from "@/components/UI/wrap";
 import { cityLinks } from "@/data/cityPages";
 import { HOME_ROOMS } from "@/data/homeRooms";
 import { serviceFaqs, serviceLinks } from "@/data/servicePages";
-import { PLANNER_POSTER, plannerDemo } from "@/lib/plannerDemo";
+import { PLANNER_POSTERS, plannerDemo } from "@/lib/plannerDemo";
 import { projectsForService } from "@/lib/projects";
 import { JsonLd, buildBreadcrumbSchema, buildFaqSchema, buildServiceSchema } from "@/lib/seo";
 
@@ -19,7 +19,7 @@ import { JsonLd, buildBreadcrumbSchema, buildFaqSchema, buildServiceSchema } fro
 // most, as LeTara's and HB Links' service pages (the user liked theirs):
 //   the hero, his photo of that room drawing itself in (Services/ServiceHero);
 //   the layouts the room usually takes, as models (Services/Layouts);
-//   the kitchen's: the homepage's live planner, priced (Home/PlannerLive);
+//   its room in the live planner, priced (Home/PlannerLive, lib/plannerDemo);
 //   how a job goes (the homepage's Process);
 //   his jobs of that room (Projects/ProjectsSection; none: nothing);
 //   the request, the room picked (the homepage's Contact);
@@ -39,8 +39,8 @@ const FACTS = [
 
 export default async function ServicePage({ page }) {
   const projects = await projectsForService(page.service, 3);
-  const { demo, choices, example } = await plannerDemo();
-  const faqs = serviceFaqs(page, { example: page.planner ? example : null, choices });
+  const { demo, choices, example } = await plannerDemo(page.kind);
+  const faqs = serviceFaqs(page, { example, choices });
   const path = `/${page.slug}`;
   const others = HOME_ROOMS.filter((r) => r.room !== page.room);
   // white and stone in turn after the dark ones
@@ -77,7 +77,19 @@ export default async function ServicePage({ page }) {
         facts={FACTS}
       />
       <Layouts kind={page.kind} noun={page.noun} title={page.layouts.title} line={page.layouts.line} notes={page.layouts.notes} />
-      {page.planner && demo && <PlannerLive demo={demo} poster={PLANNER_POSTER} />}
+      {demo && (
+        <PlannerLive
+          demo={demo}
+          poster={PLANNER_POSTERS[page.kind]}
+          words={{
+            title: `See your ${page.noun} before we build it`,
+            line: `Turn this ${page.planner.what}, try other doors, and watch the estimate follow.`,
+            what: page.planner.what,
+            cta: page.planner.cta ?? `Draw my ${page.noun} in 3D`,
+            href: `/design?room=${page.kind}`,
+          }}
+        />
+      )}
       <Process />
       <ProjectsSection service={page.service} projects={projects} title={page.projectsTitle} className={`bg-stone ${SECTION}`} />
       <Contact

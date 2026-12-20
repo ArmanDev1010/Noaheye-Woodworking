@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { PiArrowCounterClockwise, PiArrowLeft, PiCaretRight, PiCheckBold, PiPaperPlaneTilt } from "react-icons/pi";
+import { PiArrowCounterClockwise, PiArrowLeft, PiCaretDown, PiCaretRight, PiCheckBold, PiPaperPlaneTilt } from "react-icons/pi";
+import RoomPicker, { kindName } from "@/components/Design/RoomPicker";
 import Dialog from "@/components/UI/Dialog";
 import Logo from "@/components/UI/Logo";
 import NotesBox from "@/components/UI/NotesBox";
@@ -18,6 +19,12 @@ import { BEST_TIMES, checkContact, checkPlace, shapePhone } from "@/lib/fields";
 //
 //   ?room=vanity   opens a room of that kind, unless the visitor already
 //                  drew something
+//
+// Without ?room=, an empty planner opens under "What are you designing?"
+// (Design/RoomPicker, 12-20): the room picked gives the planner that room's
+// cabinets and appliances. Start over asks again; the bar's room button
+// (from 900px; the strip under it before) changes it later, keeping what's
+// drawn.
 //   ?import=1      shows "Open a design file", for Tigran to open a design
 //                  the website emailed him (design.json)
 //   ?join=1        they came from the questions' thank-you ("Want a price
@@ -50,6 +57,10 @@ export default function DesignApp() {
   const [open, setOpen] = useState(false);
   const [problem, setProblem] = useState("");
   const [priceOpen, setPriceOpen] = useState(false);
+  // the room's kind, and the picker: null, "start" (it opened empty),
+  // "again" (after Start over) or "change" (from the bar)
+  const [kind, setKind] = useState(null);
+  const [picker, setPicker] = useState(null);
   const [price, setMaterial] = usePrice(frameRef, ready);
   const choices = useChoices(frameRef, ready);
 
@@ -67,9 +78,12 @@ export default function DesignApp() {
     if (room) b.startRoom(room);
     setImporting(params.get("import") === "1");
     setReady(true);
+    setKind(b.kind?.() ?? null);
     // a customer's design from its lead in the admin
     const leadId = params.get("lead");
     const file = params.get("file");
+    // an empty planner asks what it's for (not when Tigran opens a design)
+    if (!room && !b.hasWork?.() && params.get("import") !== "1" && !leadId && b.setKind) setPicker("start");
     if (leadId && file && /^[A-Za-z0-9_-]{12}$/.test(leadId) && /^[a-f0-9]{24}$/.test(file)) {
       fetch(`/api/admin/leads/${leadId}/files/${file}`, { cache: "no-store" })
         .then((res) => {
@@ -96,6 +110,31 @@ export default function DesignApp() {
     }
     return () => frame.removeEventListener("load", start);
   }, [start]);
+
+  // the room's kind follows the planner (a design opened, Undo)
+  useEffect(() => {
+    const b = frameRef.current?.contentWindow?.noaheyeBridge;
+    if (!ready || !b?.onChange || !b.kind) return;
+    return b.onChange(() => setKind(b.kind()));
+  }, [ready]);
+
+  const pickRoom = (next) => {
+    const b = bridge();
+    if (!b) return;
+    // an empty room opens as one of that kind (a vanity's is smaller, with
+    // an open side); after Start over or from the bar, the room stays and
+    // its kind changes (Undo keeps working)
+    if (picker !== "start" || !b.startRoom(next)) b.setKind?.(next);
+    setKind(b.kind?.() ?? next);
+    setPicker(null);
+  };
+  const closePicker = useCallback(() => setPicker(null), []);
+  const startOver = () => {
+    const b = bridge();
+    if (!b) return;
+    b.startOver();
+    if (!b.hasWork?.() && b.setKind) setPicker("again");
+  };
 
   const send = () => {
     const b = bridge();
@@ -134,7 +173,7 @@ export default function DesignApp() {
   };
 
   return (
-    <div className="fixed inset-0 flex flex-col bg-bark">
+    <main className="fixed inset-0 flex flex-col bg-bark">
       <header className="flex h-14 shrink-0 items-center gap-2 border-b border-cream/10 px-2.5 text-cream 700:h-16 700:gap-3 700:px-5">
         <Link
           href="/"
@@ -144,9 +183,28 @@ export default function DesignApp() {
           <PiArrowLeft className="h-5 w-5 text-cream/70" aria-hidden="true" />
           <Logo className="h-[26px] w-auto 700:h-[30px]" />
         </Link>
-        <span className="pointer-events-none ml-2 hidden border-l border-cream/15 pl-4 font-display text-[12px] font-semibold uppercase tracking-[0.22em] text-cream/60 900:block">
+        <span className="pointer-events-none ml-2 hidden border-l border-cream/15 pl-4 font-display text-[12px] font-semibold uppercase tracking-[0.22em] text-cream/60 1440:block">
           3D planner
         </span>
+        {/* what it's for: opens the picker to change it */}
+        {kind && (
+          <button
+            type="button"
+            onClick={() => setPicker("change")}
+            disabled={!ready}
+            className="ml-1 hidden h-11 items-center gap-3 rounded-[14px] border border-cream/20 pl-3.5 pr-3 text-left leading-none transition-colors hover:bg-cream/[0.08] 900:flex 1440:ml-2"
+            aria-label={`Designing: ${kindName(kind)}. Change the room`}
+          >
+            <span className="flex flex-col">
+              <span className="font-display text-[10px] font-semibold uppercase tracking-[0.2em] text-oak">Designing</span>
+              <span className="mt-1 text-[15px] font-semibold text-cream">
+                <span className="1280:hidden">{kindName(kind, true)}</span>
+                <span className="hidden 1280:inline">{kindName(kind)}</span>
+              </span>
+            </span>
+            <PiCaretDown className="h-4 w-4 text-cream/60" aria-hidden="true" />
+          </button>
+        )}
 
         <div className="ml-auto flex items-center gap-2">
           {problem && <span className="pointer-events-none hidden text-[14px] font-medium text-[#f0a39b] 700:block">{problem}</span>}
@@ -154,7 +212,7 @@ export default function DesignApp() {
             type="button"
             onClick={() => setPriceOpen(true)}
             disabled={!ready}
-            className={`mr-1 hidden h-11 flex-col items-start justify-center rounded-[14px] border border-cream/20 px-3.5 text-left leading-none transition-[background-color,opacity] hover:bg-cream/[0.08] 700:flex ${price?.busy ? "opacity-75" : ""}`}
+            className={`mr-1 hidden h-11 flex-col items-start justify-center rounded-[14px] border border-cream/20 px-3.5 text-left leading-none transition-[background-color,opacity] hover:bg-cream/[0.08] 900:flex ${price?.busy ? "opacity-75" : ""}`}
             aria-label={`Estimate: ${priceText}. ${matText}. See what's in it and change the materials`}
           >
             <span className="font-display text-[10px] font-semibold uppercase tracking-[0.2em] text-oak">Estimate</span>
@@ -168,7 +226,7 @@ export default function DesignApp() {
           )}
           <button
             type="button"
-            onClick={() => bridge()?.startOver()}
+            onClick={startOver}
             disabled={!ready}
             className="btn btn-sm border border-cream/25 px-3 text-cream hover:bg-cream/10 550:px-4"
             aria-label="Start over (Undo brings it back)"
@@ -184,26 +242,42 @@ export default function DesignApp() {
         </div>
       </header>
 
-      {/* the price on a phone: a strip under the bar */}
-      <button
-        type="button"
-        onClick={() => setPriceOpen(true)}
-        disabled={!ready}
-        className="flex h-11 shrink-0 items-center justify-between gap-3 border-b border-cream/10 bg-bark-deep px-4 text-left text-cream 700:hidden"
-        aria-label={`Estimate: ${priceText}. ${matText}. See what's in it and change the materials`}
-      >
-        <span className={`flex items-baseline gap-2.5 transition-opacity ${price?.busy ? "opacity-75" : ""}`}>
-          <span className="font-display text-[10.5px] font-semibold uppercase tracking-[0.2em] text-oak">Estimate</span>
-          <span className="text-[15px] font-semibold tabular-nums">{priceText}</span>
-        </span>
-        <span className="flex items-center gap-1 text-[13px] text-cream/70">
-          <span className="hidden 400:inline">{matText}</span>
-          <span className="400:hidden">Materials</span>
-          <PiCaretRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </span>
-      </button>
+      {/* under 900px: a strip under the bar, the room and the price */}
+      <div className="flex h-11 shrink-0 items-stretch border-b border-cream/10 bg-bark-deep text-cream 900:hidden">
+        {kind && (
+          <button
+            type="button"
+            onClick={() => setPicker("change")}
+            disabled={!ready}
+            className="flex shrink-0 items-center gap-1.5 border-r border-cream/10 pl-4 pr-3.5 text-[14px] font-semibold transition-colors hover:bg-cream/[0.06]"
+            aria-label={`Designing: ${kindName(kind)}. Change the room`}
+          >
+            {kindName(kind, true)}
+            <PiCaretDown className="h-3.5 w-3.5 text-cream/60" aria-hidden="true" />
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => setPriceOpen(true)}
+          disabled={!ready}
+          className="flex min-w-0 flex-1 items-center justify-between gap-3 px-4 text-left transition-colors hover:bg-cream/[0.06]"
+          aria-label={`Estimate: ${priceText}. ${matText}. See what's in it and change the materials`}
+        >
+          <span className={`flex min-w-0 items-baseline gap-2.5 transition-opacity ${price?.busy ? "opacity-75" : ""}`}>
+            <span className="font-display text-[10.5px] font-semibold uppercase tracking-[0.2em] text-oak">Estimate</span>
+            <span className="truncate text-[15px] font-semibold tabular-nums">{priceText}</span>
+          </span>
+          <span className="flex shrink-0 items-center gap-1 text-[13px] text-cream/70">
+            <span className="hidden 550:inline">{matText}</span>
+            <PiCaretRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+        </button>
+      </div>
 
-      <iframe ref={frameRef} src="/planner/index.html" title="3D room planner" className="block min-h-0 w-full flex-1 border-0 bg-[#e9e9eb]" />
+      <div className="relative min-h-0 flex-1">
+        <iframe ref={frameRef} src="/planner/index.html" title="3D room planner" className="block h-full w-full border-0 bg-[#e9e9eb]" />
+        {picker && <RoomPicker current={kind} changing={picker === "change"} onPick={pickRoom} onClose={closePicker} />}
+      </div>
 
       <Dialog open={priceOpen} onClose={() => setPriceOpen(false)} labelId="price-title">
         <PriceDetails price={price} priceText={priceText} choices={choices} onPick={setMaterial} onSend={send} onClose={() => setPriceOpen(false)} />
@@ -226,7 +300,7 @@ export default function DesignApp() {
           />
         )}
       </Dialog>
-    </div>
+    </main>
   );
 }
 
