@@ -9,6 +9,7 @@ import PillButton from "@/components/UI/PillButton";
 import { EDGE, WRAP } from "@/components/UI/wrap";
 import { useStartDialog } from "@/context/StartContext";
 import { BUSINESS, phoneDisplay, phoneHref, smsHref } from "@/data/business";
+import { SERVICE_NAV } from "@/data/serviceNav";
 import { ROOMS } from "@/data/start";
 
 // The site's foot. 12-11 with the homepage's sections; 12-12 the user's
@@ -109,13 +110,23 @@ export default function Footer() {
             <div className={CELL}>
               <h2 className={LABEL}>We build</h2>
               <ul className="mt-5 space-y-3">
-                {ROOMS.filter((r) => r.slug !== "other").map((r) => (
-                  <li key={r.slug}>
-                    <button type="button" onClick={() => openStart({ room: r.slug })} aria-haspopup="dialog" className={`${LINK} text-left`}>
-                      {r.title}
-                    </button>
-                  </li>
-                ))}
+                {/* a room with its own page goes to it (12-20); the office opens the questions */}
+                {ROOMS.filter((r) => r.slug !== "other").map((r) => {
+                  const page = SERVICE_NAV[r.slug];
+                  return (
+                    <li key={r.slug}>
+                      {page ? (
+                        <Link href={`/${page.slug}`} data-name={page.name} className={LINK}>
+                          {page.name}
+                        </Link>
+                      ) : (
+                        <button type="button" onClick={() => openStart({ room: r.slug })} aria-haspopup="dialog" className={`${LINK} text-left`}>
+                          {r.title}
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
 

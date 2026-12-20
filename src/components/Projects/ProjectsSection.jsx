@@ -14,17 +14,20 @@ import { tileOf } from "@/lib/projects/fields";
 // none (a heading over an empty row says the wrong thing).
 //   <ProjectsSection service="kitchen" title="Kitchens we've built" />
 //   <ProjectsSection area="studio-city" title="Projects in Studio City" />
-export default async function ProjectsSection({ service, area, title, className = "" }) {
-  const list = service ? await projectsForService(service, 3) : area ? await projectsForArea(area, 3) : [];
+// A town's page (12-20) gives its own `projects` (his nearest jobs) and
+// `href`, and an `eyebrow`.
+export default async function ProjectsSection({ service, area, projects = null, href: link = null, title, eyebrow = "Our work", className = "" }) {
+  const list = projects ?? (service ? await projectsForService(service, 3) : area ? await projectsForArea(area, 3) : []);
   if (!list.length) return null;
-  const href = service ? `/projects?service=${service}` : `/projects?place=${area}`;
+  const href = link ?? (service ? `/projects?service=${service}` : `/projects?place=${area}`);
+  const id = `projects-${service ?? area ?? "near"}`;
   return (
-    <section className={`${EDGE} ${className}`} aria-labelledby={`projects-${service ?? area}`}>
+    <section className={`${EDGE} ${className}`} aria-labelledby={id}>
       <div className={WRAP}>
         <div className="flex items-end justify-between gap-6">
           <div>
-            <Eyebrow>Our work</Eyebrow>
-            <h2 id={`projects-${service ?? area}`} className="pointer-events-none mt-3.5 font-title text-[29px] font-[450] leading-[1.1] tracking-[-0.01em] text-ink 700:text-[36px]">
+            <Eyebrow>{eyebrow}</Eyebrow>
+            <h2 id={id} className="pointer-events-none mt-3.5 font-title text-[29px] font-[450] leading-[1.1] tracking-[-0.01em] text-ink 700:text-[36px]">
               {title}
             </h2>
           </div>

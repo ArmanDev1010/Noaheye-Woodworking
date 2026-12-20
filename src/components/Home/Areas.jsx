@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { HiArrowUpRight } from "react-icons/hi2";
 import Eyebrow from "@/components/UI/Eyebrow";
 import { EDGE, SECTION, TITLE, WRAP } from "@/components/UI/wrap";
 import { COUNTIES } from "@/data/areaMap";
@@ -81,7 +83,10 @@ const PAST_Y = 32;
 // a path through screen points
 const pathOf = (rings, f) => rings.map((r) => "M" + r.map(([x, y]) => `${f(x, "x")} ${f(y, "y")}`).join("L") + "Z").join("");
 
-export default function Areas() {
+// 12-20: a place with a page of its own (`links`: place → path) is a link
+// to it, still marking itself on the map when pointed at or focused; on a
+// town's page that town (`current`) is marked from the start.
+export default function Areas({ links = {}, current = null }) {
   const ref = useRef(null);
   const frame = useRef(null);
   // no script: everything shown; then wait (hidden) → go, the tiles once a
@@ -90,7 +95,7 @@ export default function Areas() {
   const [mapPlay, setMapPlay] = useState(null);
   const [size, setSize] = useState(null);
   const [hover, setHover] = useState(null);
-  const [picked, setPicked] = useState(null);
+  const [picked, setPicked] = useState(current);
   const active = PLACES.find((p) => p.slug === (hover ?? picked));
 
   useEffect(() => {
@@ -159,23 +164,27 @@ export default function Areas() {
           <ul aria-label="Some of the places we work" className="mt-10 grid grid-cols-2 gap-2 550:grid-cols-3 1080:mt-12 1080:grid-cols-5">
             {PLACES.map((p, i) => {
               const on = p === active;
+              const href = p.slug !== current ? links[p.slug] : null;
+              const Tile = href ? Link : "button";
+              const own = href
+                ? { href, "data-name": p.name }
+                : { type: "button", "aria-pressed": picked === p.slug, "aria-current": p.slug === current ? "page" : undefined, onClick: () => setPicked((s) => (s === p.slug ? null : p.slug)) };
               return (
                 <li key={p.slug} className={`ar-cell ${WIDE.has(p.slug) ? "550:col-span-2 1080:col-span-1" : ""}`} style={{ "--i": i }}>
-                  <button
-                    type="button"
-                    aria-pressed={picked === p.slug}
-                    onClick={() => setPicked((s) => (s === p.slug ? null : p.slug))}
+                  <Tile
+                    {...own}
                     onPointerEnter={(e) => e.pointerType === "mouse" && setHover(p.slug)}
                     onPointerLeave={() => setHover(null)}
                     onFocus={() => setHover(p.slug)}
                     onBlur={() => setHover(null)}
-                    className={`flex h-full min-h-[52px] w-full cursor-pointer items-center gap-2.5 rounded-[14px] border px-3.5 py-3 text-left font-display text-[13.5px] font-semibold leading-tight outline-none transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oak 550:px-4 550:text-[14px] 1080:px-3.5 1080:text-[13.5px] 1280:px-4 1280:text-[14.5px] ${
+                    className={`group flex h-full min-h-[52px] w-full cursor-pointer items-center gap-2.5 rounded-[14px] border px-3.5 py-3 text-left font-display text-[13.5px] font-semibold leading-tight outline-none transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oak 550:px-4 550:text-[14px] 1080:px-3.5 1080:text-[13.5px] 1280:px-4 1280:text-[14.5px] ${
                       on ? "border-oak bg-oak/[0.16] text-cream" : "border-cream/14 bg-cream/[0.04] text-cream/85 hover:border-cream/30"
                     }`}
                   >
                     <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rotate-45 border border-oak transition-colors duration-300 ${on ? "bg-oak" : ""}`} />
                     {p.name}
-                  </button>
+                    {href && <HiArrowUpRight aria-hidden="true" className="ml-auto h-3.5 w-3.5 shrink-0 text-oak/70 transition-[rotate,color] duration-500 ease-[var(--ease-out-soft)] group-hover:rotate-45 group-hover:text-oak" />}
+                  </Tile>
                 </li>
               );
             })}

@@ -1410,6 +1410,66 @@ details.faq summary::-webkit-details-marker {
     opacity: 1;
   }
 }
+
+/* a room's page and a town's page (Services/ServiceHero): the hero's play,
+   data-draw wait → go → done (the page comes as "wait"; set by script; the
+   <noscript> shows it all). With lines (a room's page), the homepage cards'
+   play at full size: the cabinets drawn in oak on the dark, left to right,
+   the photo through under a veil at 1.05s, the lines white over it, then
+   gone by 3.3s. Without (a town's page): the photo up out of the dark. */
+.sv-lines {
+  opacity: 0;
+  stroke: #fff;
+}
+.sv-lines path {
+  stroke-width: calc(var(--sw, 2.5) * 1px);
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+}
+.sv-veil {
+  opacity: 0;
+}
+.sv-hero[data-draw="wait"] .sv-photo {
+  opacity: 0;
+}
+.sv-hero[data-draw="go"][data-lines] .sv-photo {
+  animation: room-photo 1.7s var(--ease-out-soft) 1.05s both;
+}
+.sv-hero[data-draw="go"]:not([data-lines]) .sv-photo {
+  animation: sv-photo 1.6s var(--ease-out-soft) 0.05s both;
+}
+.sv-hero[data-draw="go"] .sv-veil {
+  animation: room-veil 3.4s linear both;
+}
+.sv-hero[data-draw="go"] .sv-lines {
+  animation: room-lines 3.4s linear both;
+}
+.sv-hero[data-draw="go"] .sv-lines path {
+  animation: room-draw 0.6s cubic-bezier(0.45, 0, 0.2, 1) calc(0.15s + var(--i) * 1.05s) both;
+}
+@keyframes sv-photo {
+  from {
+    opacity: 0;
+    scale: 1.06;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* a room's layouts (Services/Layouts): the model's cabinets drop into its
+   room one after another, far to near, each time one is picked */
+.lm-play .lm-part {
+  animation: lm-drop 0.5s var(--ease-out-soft) both;
+  animation-delay: calc(120ms + var(--i, 0) * 34ms);
+}
+@keyframes lm-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
 /* The choice's two pictures (Start/ChoicePictures, 12-16): the questions
    being answered, the planner's plan being drawn. Played once as the choice
    opens and again when pointed at (a new key). --d: when each part comes. */

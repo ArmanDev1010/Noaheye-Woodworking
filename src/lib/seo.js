@@ -1,3 +1,4 @@
+import { SERVICE_COUNTIES } from "@/data/areas";
 import { BUSINESS, phoneHref } from "@/data/business";
 
 // Unlisted until launch: while LAUNCHED is false every page is noindex and
@@ -53,9 +54,27 @@ export function buildBusinessSchema() {
     image: `${BASE_URL}${OG_IMAGE}`,
     ...(tel && { telephone: tel.replace("tel:", "") }),
     ...(BUSINESS.email && { email: BUSINESS.email }),
-    areaServed: { "@type": "City", name: `${BUSINESS.area}, CA` },
-    knowsAbout: ["Custom cabinets", "Kitchen cabinets", "Custom closets", "Bathroom vanities", "Built-in cabinets", "CNC cabinetry"],
+    // the three counties (Tigran, 12-12)
+    areaServed: COUNTY_AREAS,
+    knowsAbout: ["Custom cabinets", "Kitchen cabinets", "Custom closets", "Bathroom vanities", "Laundry room cabinets", "Built-in cabinets", "CNC cabinetry"],
     sameAs: [BUSINESS.instagram],
+  };
+}
+
+const COUNTY_AREAS = SERVICE_COUNTIES.map((c) => ({ "@type": "AdministrativeArea", name: `${c} County, CA` }));
+
+// A room's page or a town's page (12-20): what we do there, by the business
+// above. `area`: the town ({ name }), else the three counties.
+export function buildServiceSchema({ name, type, description, path, area = null }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name,
+    serviceType: type,
+    description,
+    url: `${BASE_URL}${path}`,
+    provider: { "@id": `${BASE_URL}/#business` },
+    areaServed: area ? { "@type": "Place", name: area.name } : COUNTY_AREAS,
   };
 }
 

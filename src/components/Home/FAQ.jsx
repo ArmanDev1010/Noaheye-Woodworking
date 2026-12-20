@@ -9,12 +9,13 @@ import { phoneDisplay, phoneHref, smsHref } from "@/data/business";
 const LINK =
   "pointer-events-auto rounded-sm font-medium text-ink underline decoration-oak decoration-2 underline-offset-4 outline-none transition-colors duration-300 hover:text-bark hover:decoration-bark focus-visible:ring-4 focus-visible:ring-oak/45";
 
-// "{{words}}" in an answer opens the Start dialog; "{{words|/path}}" is a link
-function Answer({ text }) {
+// "{{words}}" in an answer opens the Start dialog (with the page's room, on a
+// room's page); "{{words|/path}}" is a link
+function Answer({ text, room }) {
   return text.split(/\{\{(.+?)\}\}/g).map((part, i) => {
     if (i % 2 === 0) return <Fragment key={i}>{part}</Fragment>;
     const [words, href] = part.split("|");
-    if (!href) return <StartTextButton key={i} className={LINK}>{words}</StartTextButton>;
+    if (!href) return <StartTextButton key={i} room={room} className={LINK}>{words}</StartTextButton>;
     if (href.startsWith("#")) return <a key={i} href={href} className={LINK}>{words}</a>;
     return <Link key={i} href={href} className={LINK}>{words}</Link>;
   });
@@ -29,9 +30,11 @@ function Answer({ text }) {
 // The questions are in the reading font, semibold, not the titles' Newsreader
 // (the user, 12-18: "dont make it the same as the title, just do the regular
 // font").
-export default function FAQ({ faqs }) {
+// A room's page and a town's page have their own questions and heading
+// (12-20).
+export default function FAQ({ faqs, room = null, title = "What people ask us", className = "bg-paper" }) {
   return (
-    <section id="faq" className={`bg-paper ${EDGE} ${SECTION}`} aria-labelledby="faq-title">
+    <section id="faq" className={`${className} ${EDGE} ${SECTION}`} aria-labelledby="faq-title">
       <div className={`${WRAP} grid grid-cols-[minmax(0,1fr)] gap-10 700:gap-12 1080:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] 1080:gap-20 1440:gap-28`}>
         <div className="1080:sticky 1080:top-28 1080:self-start">
           <Eyebrow>FAQ</Eyebrow>
@@ -39,7 +42,7 @@ export default function FAQ({ faqs }) {
             id="faq-title"
             className={`pointer-events-none mt-4 max-w-[11em] text-ink ${TITLE}`}
           >
-            What people ask us
+            {title}
           </h2>
           {phoneHref() && (
             <p className="pointer-events-none mt-5 max-w-[24em] text-pretty text-[17px] leading-relaxed text-muted 700:text-[18px]">
@@ -72,7 +75,7 @@ export default function FAQ({ faqs }) {
               </summary>
               <div className="pb-7 pr-2 550:pr-14 700:pb-8 700:pr-20">
                 <p className="pointer-events-none max-w-[40em] text-pretty text-[16px] leading-relaxed text-muted 700:text-[17px]">
-                  <Answer text={f.a} />
+                  <Answer text={f.a} room={room} />
                 </p>
               </div>
             </details>

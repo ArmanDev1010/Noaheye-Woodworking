@@ -27,8 +27,18 @@ import { phoneDisplay, phoneHref, smsHref } from "@/data/business";
 // heading and its line, the ways to reach us one after another, the
 // request), and the drawing is filmed like its blueprint (StartStage
 // `camera`): each answer moves in on what it changed, holds, glides back.
-export default function Contact() {
-  const flow = useStart({ idPrefix: "hc" });
+//
+// 12-20: a room's page and a town's page show it too, with their own
+// heading; on a room's page the room is picked already (`room`), so it
+// starts on the door style.
+export default function Contact({
+  room = null,
+  eyebrow = "Free quote",
+  title = "Four questions, then we call you",
+  line = "Pick a room, a door style and a finish, and watch your cabinets take shape as you answer. Then we come and measure, free.",
+  className = "bg-paper",
+}) {
+  const flow = useStart({ idPrefix: "hc", preset: room });
   const card = useRef(null);
   const section = useRef(null);
   const { begin, path } = flow;
@@ -78,7 +88,7 @@ export default function Contact() {
   ].filter(Boolean);
 
   return (
-    <section ref={section} id="contact" className="relative isolate overflow-hidden bg-paper" aria-labelledby="contact-title">
+    <section ref={section} id="contact" className={`relative isolate overflow-hidden ${className}`} aria-labelledby="contact-title">
       <Logo
         mark
         className="pointer-events-none absolute -right-28 -top-24 -z-10 h-[420px] w-auto text-bark opacity-[0.035] 1080:-right-20 1080:-top-28 1080:h-[620px]"
@@ -88,15 +98,15 @@ export default function Contact() {
           className={`${WRAP} grid grid-cols-[minmax(0,1fr)] gap-8 [grid-template-areas:'intro'_'card'_'reach'] 1080:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] 1080:items-end 1080:gap-x-16 1080:gap-y-12 1080:[grid-template-areas:'intro_reach'_'card_card'] 1440:gap-y-14`}
         >
           <div className="[grid-area:intro]">
-            <Eyebrow className="ct-rise">Free quote</Eyebrow>
+            <Eyebrow className="ct-rise">{eyebrow}</Eyebrow>
             <h2
               id="contact-title"
               className={`ct-rise pointer-events-none mt-4 max-w-[12em] text-ink ${TITLE}`}
             >
-              Four questions, then we call you
+              {title}
             </h2>
             <p className="ct-rise pointer-events-none mt-5 max-w-[30em] text-pretty text-[17px] leading-relaxed text-muted 700:text-[18px]" style={{ "--d": "0.1s" }}>
-              Pick a room, a door style and a finish, and watch your cabinets take shape as you answer. Then we come and measure, free.
+              {line}
             </p>
           </div>
 

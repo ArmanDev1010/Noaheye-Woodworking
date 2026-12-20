@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef } from "react";
+import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { HiArrowUpRight } from "react-icons/hi2";
 import Eyebrow from "@/components/UI/Eyebrow";
+import PhotoLines from "@/components/UI/PhotoLines";
 import { EDGE, SECTION, TITLE, WRAP } from "@/components/UI/wrap";
 import { useStartDialog } from "@/context/StartContext";
 import { roomOf } from "@/data/start";
@@ -19,6 +21,8 @@ const PLACES = [
   { cls: "1080:col-span-4", sizes: "(min-width: 1080px) 33vw, (min-width: 700px) 50vw, 100vw" },
   { cls: "1080:col-span-4", sizes: "(min-width: 1080px) 33vw, (min-width: 700px) 50vw, 100vw" },
 ];
+// four (a room's page, the other rooms): one row of four from 1080px
+const FOUR = { cls: "1080:col-span-3", sizes: "(min-width: 1080px) 25vw, (min-width: 700px) 50vw, 100vw" };
 
 // The play's length (globals.css, .room-card) and the wait between cards
 // that come into view together
@@ -41,7 +45,19 @@ const STAGGER_MS = 170;
 // themselves with Reduce Motion on too (12-19, the user, on their phone,
 // which has it on: "you dont see the lines actually being drawn"; as the
 // hero's rolling word).
-export default function Rooms({ rooms }) {
+//
+// 12-20: each card goes to its room's page (data/servicePages.js) where it
+// has one (`links`: room → path), else it opens the Start dialog as before.
+// A room's page and a town's page show it too, with their own heading.
+export default function Rooms({
+  rooms,
+  links = {},
+  eyebrow = "What we build",
+  title = "Made for the room it goes in",
+  line = "Kitchens, closets, vanities, laundry rooms and bars, each one drawn for its room and built to its measurements in our Los Angeles shop. Pick a room to see more.",
+  id = "rooms-title",
+  className = "bg-paper",
+}) {
   const { openStart } = useStartDialog();
   const list = useRef(null);
 
@@ -86,21 +102,23 @@ export default function Rooms({ rooms }) {
   }, []);
 
   return (
-    <section className="bg-paper" aria-labelledby="rooms-title">
+    <section className={className} aria-labelledby={id}>
       <div className={`${EDGE} ${SECTION}`}>
         <div className={WRAP}>
           {/* centred (12-18, the user: the titles not always on the left) */}
           <div className="flex flex-col items-center text-center">
-            <Eyebrow center>What we build</Eyebrow>
+            <Eyebrow center>{eyebrow}</Eyebrow>
             <h2
-              id="rooms-title"
+              id={id}
               className={`pointer-events-none mt-4 max-w-[13em] text-ink ${TITLE}`}
             >
-              Made for the room it goes in
+              {title}
             </h2>
-            <p className="pointer-events-none mt-5 max-w-[34em] text-balance text-[17px] leading-relaxed text-muted 700:text-[18px]">
-              Kitchens, closets, vanities, laundry rooms and bars, each one drawn for its room and built to its measurements in our Los Angeles shop. Pick a room to start planning yours.
-            </p>
+            {line && (
+              <p className="pointer-events-none mt-5 max-w-[34em] text-balance text-[17px] leading-relaxed text-muted 700:text-[18px]">
+                {line}
+              </p>
+            )}
           </div>
 
           <ul
@@ -109,8 +127,10 @@ export default function Rooms({ rooms }) {
           >
             {rooms.map((r, i) => {
               const noun = roomOf(r.room)?.noun ?? "project";
+              const place = rooms.length === 4 ? FOUR : PLACES[i];
+              const href = links[r.room];
               return (
-                <li key={r.room} className={`min-w-0 ${PLACES[i]?.cls ?? "1080:col-span-4"}`}>
+                <li key={r.room} className={`min-w-0 ${place?.cls ?? "1080:col-span-4"}`}>
                   <div className="room-card group relative flex h-full min-h-[400px] flex-col justify-end overflow-hidden rounded-[22px] bg-[#100c09] p-4 text-cream [transform:translateZ(0)] 550:p-5 700:min-h-[380px] 1080:min-h-0 1440:p-6">
                     {/* the photo and its drawing, zooming together when pointed at */}
                     <span className="pointer-events-none absolute inset-0 block transition-transform duration-[1400ms] ease-[var(--ease-out-soft)] motion-safe:group-hover:scale-[1.045]">
@@ -118,26 +138,36 @@ export default function Rooms({ rooms }) {
                         src={r.photo.src}
                         alt={r.photo.alt}
                         fill
-                        sizes={PLACES[i]?.sizes ?? "(min-width: 1080px) 33vw, 100vw"}
+                        sizes={place?.sizes ?? "(min-width: 1080px) 33vw, 100vw"}
                         className="room-photo object-cover [object-position:var(--fp)] 700:[object-position:var(--f)]"
                         style={{ "--f": r.photo.focus ?? "50% 50%", "--fp": r.photo.phone ?? r.photo.focus ?? "50% 50%" }}
                       />
                       <span aria-hidden="true" className="room-veil absolute inset-0 block bg-[#100c09]" />
-                      <Drawing photo={r.photo} lines={r.lines} />
+                      <PhotoLines photo={r.photo} lines={r.lines} />
                     </span>
                     <span
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#100c09]/90 via-[#100c09]/20 to-[#100c09]/5"
                     />
 
-                    {/* the whole card opens the Start dialog with this room */}
-                    <button
-                      type="button"
-                      onClick={() => openStart({ room: r.room })}
-                      aria-haspopup="dialog"
-                      aria-label={`${r.title}: plan my ${noun}`}
-                      className="absolute inset-0 z-[1] rounded-[22px] outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-oak/70"
-                    />
+                    {/* the whole card goes to the room's page, or opens the
+                        Start dialog with this room */}
+                    {href ? (
+                      <Link
+                        href={href}
+                        aria-label={r.title}
+                        data-name={r.title}
+                        className="absolute inset-0 z-[1] rounded-[22px] outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-oak/70"
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => openStart({ room: r.room })}
+                        aria-haspopup="dialog"
+                        aria-label={`${r.title}: plan my ${noun}`}
+                        className="absolute inset-0 z-[1] rounded-[22px] outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-oak/70"
+                      />
+                    )}
 
                     <div className="pointer-events-none relative z-[2] flex items-end justify-between gap-5">
                       <div className="min-w-0">
@@ -164,59 +194,3 @@ export default function Rooms({ rooms }) {
   );
 }
 
-// The photo's cabinets as lines, laid exactly over the photo: the svg takes
-// the size and place the photo is drawn at (object-fit: cover round its
-// object-position, read from the image itself so a phone's crop is followed
-// too), its strokes a steady 1.15px whatever the photo's scale. Each line's
-// turn (--i, 0 to 1) is how far across the photo its middle is.
-function Drawing({ photo, lines }) {
-  const svg = useRef(null);
-  const paths = useMemo(() => {
-    const mids = lines.map((l) => (l[0] + l[2]) / 2);
-    const lo = Math.min(...mids);
-    const span = Math.max(1, Math.max(...mids) - lo);
-    return lines.map((l, k) => ({ d: `M${l[0]} ${l[1]}L${l[2]} ${l[3]}`, i: ((mids[k] - lo) / span).toFixed(3) }));
-  }, [lines]);
-
-  useEffect(() => {
-    const el = svg.current;
-    const box = el?.parentElement;
-    const img = box?.querySelector("img");
-    if (!el || !box || !img) return;
-    const fit = () => {
-      const W = box.clientWidth;
-      const H = box.clientHeight;
-      if (!W || !H) return;
-      const [fx, fy] = getComputedStyle(img)
-        .objectPosition.split(" ")
-        .map((v) => (v.endsWith("%") ? parseFloat(v) / 100 : 0.5));
-      const s = Math.max(W / photo.w, H / photo.h);
-      const dw = photo.w * s;
-      const dh = photo.h * s;
-      el.style.left = `${((W - dw) * (fx ?? 0.5)).toFixed(1)}px`;
-      el.style.top = `${((H - dh) * (fy ?? 0.5)).toFixed(1)}px`;
-      el.style.width = `${dw.toFixed(1)}px`;
-      el.style.height = `${dh.toFixed(1)}px`;
-      el.style.setProperty("--sw", (1.15 / s).toFixed(3));
-    };
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(box);
-    return () => ro.disconnect();
-  }, [photo]);
-
-  return (
-    <svg
-      ref={svg}
-      aria-hidden="true"
-      viewBox={`0 0 ${photo.w} ${photo.h}`}
-      preserveAspectRatio="none"
-      className="room-lines absolute left-0 top-0 h-full w-full overflow-visible"
-      fill="none"
-    >
-      {paths.map((p, k) => (
-        <path key={k} d={p.d} pathLength="1" style={{ "--i": p.i }} />
-      ))}
-    </svg>
-  );
-}

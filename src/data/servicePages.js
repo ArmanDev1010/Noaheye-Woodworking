@@ -1,0 +1,321 @@
+import { HOME_ROOMS } from "@/data/homeRooms";
+import { SERVICE_NAV } from "@/data/serviceNav";
+
+// A page for each room Noaheye builds for (12-20, Tigran's point 7; the
+// user: "The services we have just create pages for them. Please have a Hero
+// with a image background… as much SEO optimized as we can"). Served at the
+// words people search for (Google's suggestions, 12-20: "custom kitchen
+// cabinets los angeles", "custom closets los angeles", "custom bathroom
+// vanities los angeles", "custom laundry room cabinets", "custom built ins
+// los angeles"), by app/(site)/[slug] (Services/ServicePage).
+//
+// Each hero is the photo of his the homepage's card for that room shows
+// (data/homeRooms.js), from his original at 3200px (public/images/services,
+// sRGB, no metadata), with the same traced lines: they're in the 2000px
+// copy's pixels, and the shape is the same. Home offices wait for a photo of
+// an office he built that shows only the work (the desk photos show the
+// client's family pictures; IMG_2173 is a render).
+//
+// The words are ours, written from what the site already says is true (the
+// CNC, the shop, the free measure, the planner, the materials he offers at
+// /admin/prices) and what his photos show: Tigran to check.
+//
+//   slug      the page's path (data/serviceNav, with its name)
+//   room      the Start dialog's room (data/start.js), the homepage's card
+//   service   the Projects page's room (lib/projects/fields SERVICES)
+//   name      the page's name in the navbar, the footer and the crumbs
+//   kind      the planner's room (data/roomLayouts.js) for the layouts
+//   meta      the tab's title (whole, 60 characters at most) and Google's
+//             description (160 at most)
+//   photo     the hero's photo; `lines` come from the homepage's card
+
+const roomCard = (room) => HOME_ROOMS.find((r) => r.room === room);
+
+const PAGES = [
+  {
+    room: "kitchen",
+    service: "kitchen",
+    noun: "kitchen",
+    plural: "kitchens",
+    kind: "kitchen",
+    meta: {
+      title: "Custom Kitchen Cabinets in Los Angeles | Noaheye",
+      description:
+        "Custom kitchen cabinets drawn to your walls, cut on our CNC and built in our Los Angeles shop, then installed. Slab, Shaker or handleless. Free in-home measure.",
+    },
+    h1: "Custom kitchen cabinets",
+    lede: "Drawn to your kitchen's walls, cut on our CNC and built in our Los Angeles shop, then installed by us. Slab, Shaker or handleless, in wood or paint.",
+    photo: {
+      src: "/images/services/kitchen.jpg",
+      alt: "A light oak handleless kitchen we built in Studio City, with lit glass-door wall cabinets, a stone hood over the range and a large window over the sink",
+    },
+    caption: { text: "Our light oak kitchen in Studio City", href: "/projects/light-oak-kitchen" },
+    layouts: {
+      title: "The five shapes most kitchens take",
+      line: "Yours is drawn to its own walls, but most kitchens we build start as one of these.",
+      notes: {
+        "one-wall": "For a narrow room, a studio or an open plan: the fridge, the range and the sink on one wall, cabinets over them.",
+        galley: "Two runs facing each other with a walkway between, so the sink and the range are a step apart.",
+        "l-shape": "Two walls meeting in a corner, the rest of the room left open, often for a table.",
+        "l-island": "An L with an island in front of it: more counter, more drawers, and somewhere to sit.",
+        "u-shape": "Cabinets on three walls: the most counter and storage a room will hold.",
+      },
+    },
+    projectsTitle: "Kitchens we've built",
+    planner: true,
+  },
+  {
+    room: "closet",
+    service: "closet",
+    noun: "closet",
+    plural: "closets",
+    kind: "closet",
+    meta: {
+      title: "Custom Closets & Wardrobes in Los Angeles | Noaheye",
+      description:
+        "Custom walk-in closets, reach-ins and wardrobe walls, drawn to your room and built in our Los Angeles shop: hanging, drawers and shelves where you need them.",
+    },
+    h1: "Custom closets & wardrobes",
+    lede: "Walk-ins, reach-ins and wardrobe walls, drawn to your room and built in our Los Angeles shop: long and double hanging, drawers and shelves where your things go.",
+    photo: {
+      src: "/images/services/closet.jpg",
+      alt: "A wall of tall glass-door wardrobes we built in Studio City, with bronze frames, lit inside, showing hanging clothes, shelves and drawers in oak",
+    },
+    caption: { text: "Our lit glass wardrobes in Studio City", href: "/projects/lit-glass-closet" },
+    layouts: {
+      title: "Reach-in or walk-in",
+      line: "A closet is drawn to its own walls and to what you keep in it, but most start as one of these.",
+      notes: {
+        "reach-in": "One wall behind closet doors: drawers, double hanging for shirts and long hanging for dresses and coats.",
+        "walk-in-l": "Two walls round a corner, the rest of the room left to walk in and dress.",
+        "walk-in-u": "Every wall but the door's: hanging, drawers and shelves for shoes and folded clothes.",
+      },
+    },
+    projectsTitle: "Closets we've built",
+  },
+  {
+    room: "vanity",
+    service: "vanity",
+    noun: "vanity",
+    plural: "vanities",
+    kind: "vanity",
+    meta: {
+      title: "Custom Bathroom Vanities in Los Angeles | Noaheye",
+      description:
+        "Custom bathroom vanities, single or double, floating or standing, with linen cabinets to match: drawn to your bathroom and built in our Los Angeles shop.",
+    },
+    h1: "Custom bathroom vanities",
+    lede: "Single or double, floating or standing, with a linen cabinet to match: drawn to your bathroom, built in our Los Angeles shop and installed by us.",
+    photo: {
+      src: "/images/services/vanity.jpg",
+      alt: "An L-shaped oak Shaker double vanity we built in Santa Clarita, with white tops, arched mirrors and a tall oak linen cabinet in the corner",
+    },
+    caption: { text: "Our oak double vanity in Santa Clarita", href: "/projects/oak-vanity" },
+    layouts: {
+      title: "One sink or two",
+      line: "Your vanity is drawn to the bathroom's walls and plumbing, but most start as one of these.",
+      notes: {
+        single: "A sink between two stacks of drawers, for a guest bath or a powder room.",
+        double: "Two sinks with drawers between them, so two people can get ready at once.",
+        floating: "Off the floor, with a tall linen cabinet beside it and storage over the toilet.",
+      },
+    },
+    projectsTitle: "Vanities we've built",
+  },
+  {
+    room: "laundry",
+    service: "laundry",
+    noun: "laundry room",
+    plural: "laundry rooms",
+    kind: "laundry",
+    meta: {
+      title: "Custom Laundry Room Cabinets in Los Angeles | Noaheye",
+      description:
+        "Custom laundry room cabinets built around your washer and dryer: cabinets over the machines, tall storage, a sink and a folding counter, made in our LA shop.",
+    },
+    h1: "Custom laundry room cabinets",
+    lede: "Built around your washer and dryer, side by side or stacked: cabinets over the machines, tall storage beside them, a sink and somewhere to fold.",
+    photo: {
+      src: "/images/services/laundry.jpg",
+      alt: "A laundry room we built: tall light oak cabinets on both sides of a stacked washer and dryer, with a cabinet over the machines up to the ceiling",
+    },
+    layouts: {
+      title: "Around the machines",
+      line: "Every laundry room is drawn to its machines and its walls, but most start as one of these.",
+      notes: {
+        "side-by-side": "The washer and dryer side by side, cabinets over them, a sink, and a tall cabinet for the broom and the ironing board.",
+        folding: "The machines on one wall, a sink and a long counter for folding on the next.",
+      },
+    },
+    projectsTitle: "Laundry rooms we've built",
+  },
+  {
+    room: "media",
+    service: "media",
+    noun: "built-in",
+    plural: "built-ins",
+    kind: "ent",
+    meta: {
+      title: "Custom Built-Ins, Bars & TV Walls in Los Angeles | Noaheye",
+      description:
+        "Custom built-ins for the rooms you live in: TV walls, bar cabinets, wine storage and shelves, drawn to your wall and built in our Los Angeles shop.",
+    },
+    h1: "Custom built-ins & bars",
+    lede: "TV walls, bar cabinets, wine storage and shelves for the rooms you live in: drawn to your wall, built in our Los Angeles shop and installed by us.",
+    photo: {
+      src: "/images/services/bar-wall.jpg",
+      alt: "A black oak bar wall we built: a wine rack tower, base cabinets around a wine fridge and floating shelves",
+    },
+    layouts: {
+      title: "Around the TV",
+      line: "A built-in is drawn to its own wall. These are two we often start from.",
+      notes: {
+        towers: "A low console under the TV, a tall cabinet each side and a bridge of cabinets over it.",
+        floating: "A console off the floor with open shelves over its ends: light, on a wall that's mostly TV.",
+      },
+    },
+    projectsTitle: "Built-ins we've built",
+  },
+];
+
+// the hero's photo: his original at 3200px, the card's lines and crops
+export const SERVICE_PAGES = PAGES.map((p) => {
+  const card = roomCard(p.room);
+  const big = p.photo.src;
+  const { slug, name } = SERVICE_NAV[p.room];
+  return {
+    ...p,
+    slug,
+    name,
+    photo: { ...card.photo, ...p.photo, src: big },
+    lines: card.lines,
+    card,
+  };
+});
+
+export const servicePage = (slug) => SERVICE_PAGES.find((p) => p.slug === slug) ?? null;
+export const servicePageFor = (room) => SERVICE_PAGES.find((p) => p.room === room) ?? null;
+
+// room → its page's path, for the cards, the navbar and the footer
+export function serviceLinks() {
+  return Object.fromEntries(SERVICE_PAGES.map((p) => [p.room, `/${p.slug}`]));
+}
+
+// ── the questions ──────────────────────────────────────────────────────
+// Answered only from what's true on the site; in an answer {{words}} opens
+// the Start dialog with the page's room, {{words|/path}} is a link.
+
+const list = (names) =>
+  names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}`;
+const lower = (items) => items.map((m) => m.label.toLowerCase());
+
+// `example`: the live planner's kitchen as priced ({ count, box, doors,
+// range }) or null; `choices`: the materials offered, or null
+export function serviceFaqs(page, { example = null, choices = null } = {}) {
+  const boxes = choices?.box?.length ? lower(choices.box) : null;
+  const doors = choices?.doors?.length ? lower(choices.doors) : null;
+  const design = `/design?room=${page.room === "media" ? "ent" : page.room}`;
+
+  const cost = {
+    kitchen: {
+      q: "How much do custom kitchen cabinets cost in Los Angeles?",
+      a: example
+        ? `It depends on the size of the kitchen, how many cabinets it takes and what they're made of. As a guide, the kitchen in our 3D planner on this page, ${example.count} cabinets and panels with ${example.box} boxes and ${example.doors} doors, comes to about ${example.range} made in our shop, delivered and installed; countertops and appliances aren't in it. {{Draw your own kitchen|${design}}} to see an estimate for yours, and after a free measure we confirm your exact price.`
+        : `It depends on the size of the kitchen, how many cabinets it takes and what they're made of. {{Draw your kitchen in our 3D planner|${design}}} to see an estimate as you design, and after a free measure we confirm your exact price.`,
+    },
+    closet: {
+      q: "How much does a custom closet cost?",
+      a: `It depends on its size, what goes in it (drawers take more work than hanging) and what it's made of. {{Draw your closet in our 3D planner|${design}}} to see an estimate as you design, and after a free measure we confirm your exact price.`,
+    },
+    vanity: {
+      q: "How much does a custom bathroom vanity cost?",
+      a: `It depends on its width, how many drawers and doors it has and what it's made of. {{Draw your vanity in our 3D planner|${design}}} to see an estimate as you design, and after a free measure we confirm your exact price.`,
+    },
+    laundry: {
+      q: "How much do custom laundry room cabinets cost?",
+      a: `It depends on the size of the room, how many cabinets it takes and what they're made of. {{Draw your laundry room in our 3D planner|${design}}} to see an estimate as you design, and after a free measure we confirm your exact price.`,
+    },
+    media: {
+      q: "How much does a custom built-in cost?",
+      a: `It depends on the wall's size, how many cabinets and shelves it takes and what they're made of. {{Draw yours in our 3D planner|${design}}} to see an estimate as you design, and after a free measure we confirm your exact price.`,
+    },
+  }[page.room];
+
+  const own = {
+    kitchen: [
+      {
+        q: "What's the difference between custom and stock kitchen cabinets?",
+        a: "Stock cabinets come in set widths, and fillers close the gaps between them and your walls. Ours are drawn to the measurements we take at your home, so each cabinet is the width the room needs, and the doors, finish and inside are the ones you pick.",
+      },
+      {
+        q: "Can you build handleless (Gola) kitchen cabinets?",
+        a: "Yes. Instead of pulls, a channel runs under the countertop and between the drawers, and you open each door and drawer by its edge. In our 3D planner any design switches between pulls and handleless, with the estimate following.",
+      },
+      {
+        q: "Are countertops and appliances part of the price?",
+        a: "Our estimates and prices are for the cabinets and panels, made in our shop, delivered and installed. Countertops, appliances, sinks and faucets aren't in them; we draw the cabinets around the ones you choose.",
+      },
+    ],
+    closet: [
+      {
+        q: "Do you build walk-in closets and wardrobe walls?",
+        a: "Both, and reach-ins too. A walk-in is drawn round its walls, with room left to dress; a wardrobe wall is a run of tall cabinets with doors, like the lit glass wardrobes at the top of this page.",
+      },
+      {
+        q: "What can go inside a custom closet?",
+        a: "Long hanging for dresses and coats, double hanging for shirts, drawers, open shelves for shoes and folded clothes, glass doors, and lights inside. Tell us what you keep and we draw it in.",
+      },
+      {
+        q: "Can a closet fit an odd corner or a low ceiling?",
+        a: "Yes. Every closet is drawn to the measurements we take at your home, so it's made for that room's walls, corners and ceiling.",
+      },
+    ],
+    vanity: [
+      {
+        q: "Floating or standing vanity: which is better?",
+        a: "A floating vanity hangs on the wall and leaves the floor clear, which makes a small bathroom feel bigger and is easy to clean under. A standing one sits on the floor and holds a little more. We build both, to your bathroom's size.",
+      },
+      {
+        q: "Can you build a linen cabinet to match?",
+        a: "Yes: a tall linen cabinet beside the vanity, or one over the toilet, in the same doors and finish, like the oak linen cabinet at the top of this page.",
+      },
+      {
+        q: "Are the top, sink and faucet part of the price?",
+        a: "Our estimates and prices are for the vanity and its cabinets, made in our shop, delivered and installed. The top, sink and faucet aren't in them; we draw the vanity around the ones you choose.",
+      },
+    ],
+    laundry: [
+      {
+        q: "Can you build around a stacked washer and dryer?",
+        a: "Yes, like the laundry room at the top of this page: tall cabinets each side of the stack and one over it, up to the ceiling. Side by side machines get cabinets over them and a counter if you want one.",
+      },
+      {
+        q: "How do you make sure the machines fit?",
+        a: "At the free measure we note your machines' sizes and where their hookups are, and the cabinets are drawn around them.",
+      },
+    ],
+    media: [
+      {
+        q: "Can you build a bar with a wine fridge?",
+        a: "Yes, like the bar wall at the top of this page: base cabinets around a wine fridge, a tower of wine racks and floating shelves, all in black oak.",
+      },
+      {
+        q: "What goes into a TV wall?",
+        a: "A console under the TV for what plugs into it, tall cabinets or open shelves each side, and cabinets over it: doors where you want things out of sight, shelves where you want them shown.",
+      },
+    ],
+  }[page.room];
+
+  return [
+    cost,
+    ...own,
+    {
+      q: `What are your ${page.plural === "built-ins" ? "built-ins" : `${page.noun} cabinets`} made of?`,
+      a: `${boxes ? `Boxes in ${list(boxes)}; doors and drawer fronts in ${list(doors)}. ` : ""}Every part is cut on our CNC from the drawings of your room and assembled in our Los Angeles shop. Doors can be flat slab, Shaker, handleless or glass, and at the measure we bring samples.`,
+    },
+    {
+      q: "Do you install them yourselves?",
+      a: `Yes. We measure your home, draw every cabinet, cut and build it in our shop, then bring it to you, set it level and fit it to your walls. {{Book your free measure}}.`,
+    },
+  ];
+}

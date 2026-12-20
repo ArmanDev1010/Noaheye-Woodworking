@@ -10,6 +10,7 @@ import { EDGE, FRAME } from "@/components/UI/wrap";
 import { useStartDialog } from "@/context/StartContext";
 import { BUSINESS, phoneDisplay, phoneHref, smsHref } from "@/data/business";
 import { NAV_LINKS } from "@/data/navigation";
+import { SERVICE_NAV } from "@/data/serviceNav";
 import { ROOMS } from "@/data/start";
 
 const RING = "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oak/45";
@@ -161,7 +162,7 @@ export default function Navbar() {
                       {l.label}
                       <HiChevronDown className={`h-3.5 w-3.5 transition-transform duration-300 ${panel === l.menu ? "rotate-180" : ""}`} aria-hidden="true" />
                     </button>
-                    <ServicesPanel open={panel === "services"} onPick={startWith} />
+                    <ServicesPanel open={panel === "services"} onPick={startWith} onNavigate={() => setPanel(null)} />
                   </li>
                 ) : (
                   <li key={l.label}>
@@ -278,28 +279,40 @@ function ReachPanel({ open, label, href }) {
   );
 }
 
-// Services: what we build. No service pages yet (the user: lock the design
-// first), so each opens the project form with that room picked.
-function ServicesPanel({ open, onPick }) {
+// Services: what we build. A room with its own page (data/serviceNav, since
+// 12-20) goes to it; the home office (no page yet) opens the project form
+// with that room picked.
+function ServicesPanel({ open, onPick, onNavigate }) {
+  const item = "group flex w-full items-start gap-3 rounded-[14px] px-3 py-2.5 text-left transition-colors hover:bg-sand/60 focus-visible:bg-sand/60 focus-visible:outline-none";
   return (
     <PanelShell id="services-panel" open={open} width="w-[540px]">
       <p className={PANEL_LABEL}>What we build</p>
       <ul className="grid grid-cols-2 gap-0.5">
-        {ROOMS.filter((r) => r.slug !== "other").map((r) => (
-          <li key={r.slug}>
-            <button
-              type="button"
-              onClick={() => onPick(r.slug)}
-              className="group flex w-full items-start gap-3 rounded-[14px] px-3 py-2.5 text-left transition-colors hover:bg-sand/60 focus-visible:bg-sand/60 focus-visible:outline-none"
-            >
+        {ROOMS.filter((r) => r.slug !== "other").map((r) => {
+          const page = SERVICE_NAV[r.slug];
+          const inner = (
+            <>
               <span aria-hidden="true" className="mt-[6px] h-2 w-2 shrink-0 rounded-full border-[1.5px] border-oak-deep transition-colors group-hover:bg-oak-deep" />
               <span>
-                <span className="block font-display text-[14.5px] font-semibold leading-tight">{r.title}</span>
-                <span className="mt-0.5 block text-[12.5px] leading-snug text-muted">{r.line}</span>
+                <span className="block font-display text-[14.5px] font-semibold leading-tight">{page?.name ?? r.title}</span>
+                <span className="mt-0.5 block text-[12.5px] leading-snug text-muted">{page?.line ?? r.line}</span>
               </span>
-            </button>
-          </li>
-        ))}
+            </>
+          );
+          return (
+            <li key={r.slug}>
+              {page ? (
+                <Link href={`/${page.slug}`} onClick={onNavigate} data-name={page.name} className={item}>
+                  {inner}
+                </Link>
+              ) : (
+                <button type="button" onClick={() => onPick(r.slug)} className={item}>
+                  {inner}
+                </button>
+              )}
+            </li>
+          );
+        })}
       </ul>
       <button
         type="button"
@@ -356,18 +369,26 @@ function PhoneMenu({ open, onNavigate, list, setList, onStart }) {
                   >
                     <div className="overflow-hidden">
                       <ul className="flex flex-wrap gap-2 px-4 pb-4 pt-1">
-                        {ROOMS.filter((r) => r.slug !== "other").map((r) => (
-                          <li key={r.slug}>
-                            <button
-                              type="button"
-                              onClick={() => onStart(r.slug)}
-                              className="flex items-center gap-2 rounded-full border border-bark/15 px-3.5 py-2 text-[14.5px] text-ink transition-colors hover:border-bark hover:bg-sand/60"
-                            >
-                              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-oak-deep" />
-                              {r.title}
-                            </button>
-                          </li>
-                        ))}
+                        {ROOMS.filter((r) => r.slug !== "other").map((r) => {
+                          const page = SERVICE_NAV[r.slug];
+                          const chip = "flex items-center gap-2 rounded-full border border-bark/15 px-3.5 py-2 text-[14.5px] text-ink transition-colors hover:border-bark hover:bg-sand/60";
+                          const dot = <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-oak-deep" />;
+                          return (
+                            <li key={r.slug}>
+                              {page ? (
+                                <Link href={`/${page.slug}`} onClick={onNavigate} data-name={page.name} className={chip}>
+                                  {dot}
+                                  {page.name}
+                                </Link>
+                              ) : (
+                                <button type="button" onClick={() => onStart(r.slug)} className={chip}>
+                                  {dot}
+                                  {r.title}
+                                </button>
+                              )}
+                            </li>
+                          );
+                        })}
                       </ul>
                     </div>
                   </div>

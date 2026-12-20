@@ -8,14 +8,13 @@ import Testimonials from "@/components/Home/Testimonials";
 import Process from "@/components/Home/Process";
 import Rooms from "@/components/Home/Rooms";
 import { SERVICE_COUNTIES } from "@/data/areas";
+import { cityLinks } from "@/data/cityPages";
 import { homeFaqs } from "@/data/faq";
 import { HOME_ROOMS } from "@/data/homeRooms";
 import { HOME_WORK } from "@/data/homeWork";
 import { REVIEW_LINKS, TESTIMONIALS } from "@/data/testimonials";
-import { PLANNER_DEMO } from "@/data/plannerDemo";
-import { getPrices } from "@/lib/prices";
-import { estimate } from "@/lib/pricing/estimate";
-import { publicChoices } from "@/lib/pricing/fields";
+import { serviceLinks } from "@/data/servicePages";
+import { PLANNER_POSTER, plannerDemo } from "@/lib/plannerDemo";
 import { getProjects } from "@/lib/projects";
 import { JsonLd, LAUNCHED, buildFaqSchema, buildPageMetadata } from "@/lib/seo";
 
@@ -67,73 +66,26 @@ function workOf(projects) {
   return jobs;
 }
 
-const money = (n) => `$${Math.round(n).toLocaleString("en-US")}`;
-
-// The live planner's kitchen priced as the planner prices it, with the
-// prices saved now: after each cabinet of its build (for the materials it
-// starts on), and whole, for each door style and the materials offered.
-function plannerDemo(prices) {
-  const { room, items } = PLANNER_DEMO;
-  const choices = publicChoices(prices);
-  const priced = items.filter(Boolean);
-  const range = (e) => `${money(e.low)} – ${money(e.high)}`;
-  const first = estimate({ items: priced, box: choices.defaults.box, doors: choices.defaults.doors, style: room.style }, prices);
-  if (!first.count) return null;
-  const start = { style: room.style, box: first.box, doors: first.doors };
-  const table = {};
-  for (const style of ["regular", "gola"])
-    for (const b of choices.box)
-      for (const d of choices.doors) table[`${style} ${b.value} ${d.value}`] = { text: range(estimate({ items: priced, box: b.value, doors: d.value, style }, prices)) };
-  const steps = items.map((_, k) => {
-    const e = estimate({ items: items.slice(0, k + 1).filter(Boolean), ...start }, prices);
-    return e.count ? range(e) : "$0";
-  });
-  return { room, choices, table, steps, start, count: first.count };
-}
-
-const POSTER = {
-  src: "/images/home/planner-live.jpg",
-  width: 1227,
-  height: 987,
-  alt: "A kitchen drawn in our 3D planner: an L of handleless cabinets with the sink under a window, the range under its hood, and an island",
-};
-
 export default async function Home() {
   const projects = await getProjects();
 
   const jobs = workOf(projects);
 
-  let demo = null;
-  let choices = null;
-  try {
-    const prices = await getPrices();
-    choices = publicChoices(prices);
-    demo = plannerDemo(prices);
-  } catch (error) {
-    console.error("[home] couldn't price the planner's kitchen", error);
-  }
-
-  // the questions: the planner's kitchen as the cost's example, in the
-  // materials it starts on
-  const name = (list, id) => list.find((m) => m.value === id)?.label.toLowerCase();
-  const example = demo && {
-    count: demo.count,
-    box: name(demo.choices.box, demo.start.box),
-    doors: name(demo.choices.doors, demo.start.doors),
-    range: demo.table[`${demo.start.style} ${demo.start.box} ${demo.start.doors}`]?.text,
-  };
-  const faqs = homeFaqs({ example: example?.box && example.doors && example.range ? example : null, choices, counties: SERVICE_COUNTIES });
+  // the live planner's kitchen, priced (lib/plannerDemo); the questions
+  // quote it as the cost's example, in the materials it starts on
+  const { demo, choices, example } = await plannerDemo();
+  const faqs = homeFaqs({ example, choices, counties: SERVICE_COUNTIES });
 
   return (
     <>
       <Hero />
-      <Rooms rooms={HOME_ROOMS} />
-      {demo && <PlannerLive demo={demo} poster={POSTER} />}
+      <Rooms rooms={HOME_ROOMS} links={serviceLinks()} />
+      {demo && <PlannerLive demo={demo} poster={PLANNER_POSTER} />}
       <Process />
       <OurWork jobs={jobs} />
       <Testimonials reviews={TESTIMONIALS.filter((r) => !r.sample || !LAUNCHED)} links={REVIEW_LINKS} />
       <Contact />
-      <Areas />
+      <Areas links={cityLinks({ home: false })} />
       <FAQ faqs={faqs} />
       <JsonLd data={buildFaqSchema(faqs)} />
     </>
