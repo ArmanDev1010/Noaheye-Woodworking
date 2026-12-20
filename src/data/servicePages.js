@@ -49,7 +49,6 @@ const PAGES = [
       src: "/images/services/kitchen.jpg",
       alt: "A light oak handleless kitchen we built in Studio City, with lit glass-door wall cabinets, a stone hood over the range and a large window over the sink",
     },
-    caption: { text: "Our light oak kitchen in Studio City", href: "/projects/light-oak-kitchen" },
     layouts: {
       title: "The five shapes most kitchens take",
       line: "Yours is drawn to its own walls, but most kitchens we build start as one of these.",
@@ -81,7 +80,6 @@ const PAGES = [
       src: "/images/services/closet.jpg",
       alt: "A wall of tall glass-door wardrobes we built in Studio City, with bronze frames, lit inside, showing hanging clothes, shelves and drawers in oak",
     },
-    caption: { text: "Our lit glass wardrobes in Studio City", href: "/projects/lit-glass-closet" },
     layouts: {
       title: "Reach-in or walk-in",
       line: "A closet is drawn to its own walls and to what you keep in it, but most start as one of these.",
@@ -110,7 +108,6 @@ const PAGES = [
       src: "/images/services/vanity.jpg",
       alt: "An L-shaped oak Shaker double vanity we built in Santa Clarita, with white tops, arched mirrors and a tall oak linen cabinet in the corner",
     },
-    caption: { text: "Our oak double vanity in Santa Clarita", href: "/projects/oak-vanity" },
     layouts: {
       title: "One sink or two",
       line: "Your vanity is drawn to the bathroom's walls and plumbing, but most start as one of these.",

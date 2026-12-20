@@ -15,7 +15,7 @@ import { placeSlug } from "@/lib/projects/fields";
 import { JsonLd, buildBreadcrumbSchema, buildFaqSchema, buildServiceSchema } from "@/lib/seo";
 
 // A town's page (12-20, Tigran's point 11; data/cityPages.js):
-//   the hero, one of his photos, with where that job really is under it;
+//   the hero, one of his photos;
 //   the rooms we build, each to its page (the homepage's Rooms);
 //   his jobs nearest the town, each with its own place;
 //   how a job goes, the request, the questions (the town in them);
@@ -25,17 +25,14 @@ import { JsonLd, buildBreadcrumbSchema, buildFaqSchema, buildServiceSchema } fro
 // his jobs nearer than this are "near" the town
 const NEAR_MILES = 15;
 
-const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
-
 export default async function CityPage({ city }) {
   const all = await getProjects();
   const { example } = await plannerDemo();
   const path = `/${city.slug}`;
   const faqs = cityFaqs(city, { example, rooms: SERVICE_PAGES.map((p) => ({ name: p.name, slug: p.slug })) });
 
-  // the hero's job, if it's still shown
+  // the hero's job, if it's still shown (its photo's alt)
   const job = all.find((p) => p.slug === city.photo.project);
-  const caption = job ? { text: `Our ${lowerFirst(job.title)} in ${job.place}`, href: `/projects/${job.slug}`, name: job.title } : null;
 
   // his nearest jobs, each with its own place
   const dist = (p) => city.near[placeSlug(p.place ?? "")] ?? Infinity;
@@ -69,7 +66,6 @@ export default async function CityPage({ city }) {
         lede={`Kitchens, closets, vanities and built-ins for homes in ${city.inName} and around it: drawn to your rooms, built in our Los Angeles shop and installed by us.`}
         cta="Plan my cabinets"
         photo={{ ...city.photo, alt: job?.photos[city.photo.n - 1]?.alt ?? (job ? `${job.title}, a job of ours in ${job.place}` : "One of our kitchens") }}
-        caption={caption}
         facts={[
           { label: "County", value: city.county },
           { label: "Measure", value: "Free, at home" },

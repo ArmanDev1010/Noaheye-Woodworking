@@ -74,7 +74,6 @@ export default async function ServicePage({ page }) {
         cta={`Plan my ${page.noun}`}
         photo={page.photo}
         lines={page.lines}
-        caption={page.caption ? { ...page.caption, name: page.caption.text } : null}
         facts={FACTS}
       />
       <Layouts kind={page.kind} noun={page.noun} title={page.layouts.title} line={page.layouts.line} notes={page.layouts.notes} />

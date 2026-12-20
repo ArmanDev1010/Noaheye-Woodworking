@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { HiArrowUpRight, HiOutlinePhone } from "react-icons/hi2";
+import { HiOutlinePhone } from "react-icons/hi2";
 import PhotoLines from "@/components/UI/PhotoLines";
 import PillButton from "@/components/UI/PillButton";
 import { EDGE, WRAP } from "@/components/UI/wrap";
@@ -20,16 +20,15 @@ import { phoneDisplay, phoneHref } from "@/data/business";
 // page has no lines (its photo isn't traced): the photo comes up out of
 // the dark. Then the words, as every hero: held until the play nears its
 // end (data-words, globals.css), the crumbs, the title, the line, the
-// buttons and the facts rising in turn. Under the photo, where the job
-// really is, to its page. The play waits for the page transition's wall
-// to open, and plays in full with Reduce Motion on (the user's phone has
-// it on: the homepage's cards do the same). Without script: all of it at
-// once (the <noscript> below).
+// buttons and the facts rising in turn. The play waits for the page
+// transition's wall to open, and plays in full with Reduce Motion on (the
+// user's phone has it on: the homepage's cards do the same). Without
+// script: all of it at once (the <noscript> below).
 
 const PLAY_MS = 3500; // the lines' play (globals.css, .sv-hero)
 const WORDS = { lines: 2300, photo: 650 }; // when the words come
 
-export default function ServiceHero({ room = null, crumbs, title, place, the = false, lede, cta, photo, lines = null, caption = null, facts = [], sizes = "100vw" }) {
+export default function ServiceHero({ room = null, crumbs, title, place, the = false, lede, cta, photo, lines = null, facts = [], sizes = "100vw" }) {
   const { openStart } = useStartDialog();
   const root = useRef(null);
   const stage = useRef(null);
@@ -182,35 +181,16 @@ export default function ServiceHero({ room = null, crumbs, title, place, the = f
               )}
             </div>
 
-            <div className="hero-rise mt-8 border-t border-cream/15 pt-5 700:mt-10 700:pt-6 1080:flex 1080:items-end 1080:justify-between 1080:gap-10" style={{ "--d": "680ms" }}>
-              <dl className="pointer-events-none grid grid-cols-2 gap-x-6 gap-y-4 700:flex 700:flex-wrap 700:gap-x-12 1440:gap-x-16">
+            {/* the facts, quiet under the buttons (12-20, the user: "a bit big") */}
+            <div className="hero-rise mt-8 border-t border-cream/15 pt-4 700:mt-10 700:pt-5" style={{ "--d": "680ms" }}>
+              <dl className="pointer-events-none grid grid-cols-2 gap-x-6 gap-y-3.5 700:flex 700:flex-wrap 700:gap-x-10 1440:gap-x-12">
                 {facts.map((f) => (
                   <div key={f.label} className="min-w-0">
-                    <dt className="font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-cream/55 700:text-[11.5px]">{f.label}</dt>
-                    <dd className="mt-1.5 font-display text-[17px] font-normal leading-tight text-cream 700:text-[20px] 1440:text-[22px]">{f.value}</dd>
+                    <dt className="font-display text-[10.5px] font-semibold uppercase tracking-[0.18em] text-cream/55 700:text-[11px]">{f.label}</dt>
+                    <dd className="mt-1 font-display text-[15px] font-normal leading-tight text-cream 700:text-[16px] 1440:text-[17px]">{f.value}</dd>
                   </div>
                 ))}
               </dl>
-              {caption &&
-                (caption.href ? (
-                  <Link
-                    href={caption.href}
-                    data-name={caption.name}
-                    className="group mt-5 inline-flex max-w-full items-center gap-2.5 rounded-full text-[14px] text-cream/75 outline-none transition-colors hover:text-cream focus-visible:ring-4 focus-visible:ring-oak/45 1080:mt-0 1080:shrink-0 1440:text-[15px]"
-                  >
-                    <span className="pointer-events-none truncate underline decoration-cream/30 decoration-1 underline-offset-[5px] transition-[text-decoration-color] group-hover:decoration-oak">
-                      {caption.text}
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none grid h-7 w-7 shrink-0 place-items-center rounded-full border border-cream/25 transition-[rotate,background-color,border-color,color] duration-500 ease-[var(--ease-out-soft)] group-hover:rotate-45 group-hover:border-oak group-hover:bg-oak group-hover:text-ink"
-                    >
-                      <HiArrowUpRight className="h-3.5 w-3.5" />
-                    </span>
-                  </Link>
-                ) : (
-                  <p className="pointer-events-none mt-5 text-[14px] text-cream/60 1080:mt-0 1440:text-[15px]">{caption.text}</p>
-                ))}
             </div>
           </div>
         </div>
