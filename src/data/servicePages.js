@@ -81,7 +81,7 @@ const PAGES = [
       alt: "A wall of tall glass-door wardrobes we built in Studio City, with bronze frames, lit inside, showing hanging clothes, shelves and drawers in oak",
     },
     layouts: {
-      title: "Reach-in or walk-in",
+      title: "Three ways to lay out a closet",
       line: "A closet is drawn to its own walls and to what you keep in it, but most start as one of these.",
       notes: {
         "reach-in": "One wall behind closet doors: drawers, double hanging for shirts and long hanging for dresses and coats.",
@@ -109,7 +109,7 @@ const PAGES = [
       alt: "An L-shaped oak Shaker double vanity we built in Santa Clarita, with white tops, arched mirrors and a tall oak linen cabinet in the corner",
     },
     layouts: {
-      title: "One sink or two",
+      title: "The three vanities we build most",
       line: "Your vanity is drawn to the bathroom's walls and plumbing, but most start as one of these.",
       notes: {
         single: "A sink between two stacks of drawers, for a guest bath or a powder room.",
@@ -137,7 +137,7 @@ const PAGES = [
       alt: "A laundry room we built: tall light oak cabinets on both sides of a stacked washer and dryer, with a cabinet over the machines up to the ceiling",
     },
     layouts: {
-      title: "Around the machines",
+      title: "Two ways to lay out a laundry room",
       line: "Every laundry room is drawn to its machines and its walls, but most start as one of these.",
       notes: {
         "side-by-side": "The washer and dryer side by side, cabinets over them, a sink, and a tall cabinet for the broom and the ironing board.",
@@ -164,7 +164,7 @@ const PAGES = [
       alt: "A black oak bar wall we built: a wine rack tower, base cabinets around a wine fridge and floating shelves",
     },
     layouts: {
-      title: "Around the TV",
+      title: "Two ways to build a TV wall",
       line: "A built-in is drawn to its own wall. These are two we often start from.",
       notes: {
         towers: "A low console under the TV, a tall cabinet each side and a bridge of cabinets over it.",

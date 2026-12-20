@@ -1,48 +1,75 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import LayoutModel from "@/components/Services/LayoutModel";
 import Eyebrow from "@/components/UI/Eyebrow";
 import PillButton from "@/components/UI/PillButton";
 import { EDGE, SECTION, TITLE, WRAP } from "@/components/UI/wrap";
 import { PLANNER_LAYOUTS, feet } from "@/data/roomLayouts";
 
-// The shapes the room usually takes (a room's page, under the hero): the
-// layouts as a list beside a large model of the one picked, its cabinets
-// coming in one after another (Services/LayoutModel, drawn from the
-// planner's own sizes). Every layout's name, size and note are in the page
-// (for search too); the picked one opens. On a phone the model sits above
-// the list, every layout on the screen (the user, 12-18: no row sliding
-// sideways). The model first builds once the section is a third in view.
+// The shapes the room usually takes (a room's page, under the hero), all of
+// them at once on one sheet of drawings (12-20, the user: "I dont like
+// sections… that you have to click on a thing to see the full picture";
+// the first version listed them and showed the one picked). Each plate is a
+// model of the room (Services/LayoutModel, from the planner's own sizes),
+// its width and depth measured along its edges as a drawing is, its name,
+// its size and what it's for. The plates are cells of one ruled sheet (the
+// footer's title block is drawn the same way), not cards. As a plate comes
+// into view its cabinets drop in and its measurements draw themselves;
+// plates seen together go one after another.
+//
+// Desktop: the sheet in six columns, three plates a row and two to a row
+// for the bigger rooms (the kitchen's five: 3 + 2; two: side by side).
+// From 700 two a row, an odd last one across the sheet with its drawing
+// beside its words; on a phone one a row, the drawing over the words.
+// A plate's own width decides (container queries), not the window's.
+
+// columns of six each plate takes from 1080, by how many there are
+const SPANS = { 1: [6], 2: [3, 3], 3: [2, 2, 2], 4: [3, 3, 3, 3], 5: [2, 2, 2, 3, 3], 6: [2, 2, 2, 2, 2, 2] };
+const SPAN = { 2: "1080:col-span-2", 3: "1080:col-span-3", 6: "1080:col-span-6" };
+// what's counted as a cabinet (not appliances or mirrors)
+const NOT_CABINETS = new Set(["fridge", "range", "dw", "hood", "mirror"]);
+
 export default function Layouts({ kind, noun, title, line, notes = {}, className = "bg-stone" }) {
   const list = PLANNER_LAYOUTS[kind] ?? [];
-  const [pick, setPick] = useState(list[0]?.id);
-  const [seen, setSeen] = useState(false);
-  const stage = useRef(null);
-  const picked = list.find((l) => l.id === pick) ?? list[0];
+  const sheet = useRef(null);
 
+  // each plate plays once it's a third in view; plates seen together go in turn
   useEffect(() => {
-    const el = stage.current;
+    const el = sheet.current;
     if (!el) return;
+    const plates = [...el.querySelectorAll(".lm-plate")];
     const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        setSeen(true);
-        io.disconnect();
+      (entries) => {
+        const fresh = entries
+          .filter((e) => e.isIntersecting && !("play" in e.target.dataset))
+          .map((e) => e.target)
+          .sort((a, b) => plates.indexOf(a) - plates.indexOf(b));
+        fresh.forEach((p, k) => {
+          p.style.setProperty("--m", k);
+          p.dataset.play = "";
+          io.unobserve(p);
+        });
       },
-      { threshold: 0.35 },
+      { threshold: 0.33 },
     );
-    io.observe(el);
+    plates.forEach((p) => io.observe(p));
     return () => io.disconnect();
   }, []);
 
-  if (!picked) return null;
-  const size = (l) => `${feet(l.w)} × ${feet(l.d)} room`;
-  const pieces = (l) => l.cabs.filter((c) => !["fridge", "range", "dw", "hood", "mirror"].includes(c.type)).length;
+  if (!list.length) return null;
+  const spans = SPANS[list.length] ?? list.map(() => 2);
+  const odd = list.length % 2 === 1;
+  const cabinets = (l) => l.cabs.filter((c) => !NOT_CABINETS.has(c.type)).length;
   const design = `/design?room=${kind}`;
 
   return (
     <section className={className} aria-labelledby="layouts-title">
+      <noscript
+        dangerouslySetInnerHTML={{
+          __html: "<style>.lm-plate .lm-part,.lm-plate .lm-dim text{opacity:1!important;animation:none!important}.lm-plate .lm-dim path{stroke-dashoffset:0!important;animation:none!important}</style>",
+        }}
+      />
       <div className={`${EDGE} ${SECTION}`}>
         <div className={WRAP}>
           <div className="grid grid-cols-[minmax(0,1fr)] gap-5 1080:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] 1080:items-end 1080:gap-14">
@@ -55,77 +82,42 @@ export default function Layouts({ kind, noun, title, line, notes = {}, className
             <p className="pointer-events-none max-w-[30em] text-pretty text-[17px] leading-relaxed text-muted 700:text-[18px] 1080:mb-1.5">{line}</p>
           </div>
 
-          <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-6 700:mt-14 1080:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] 1080:gap-10 1440:gap-14">
-            {/* the model of the one picked */}
-            <div ref={stage} className="1080:order-2">
-              <div className="relative overflow-hidden rounded-[24px] border border-line bg-paper 1080:sticky 1080:top-[104px]">
-                <div className="pointer-events-none flex items-center justify-between gap-4 border-b border-line px-5 py-3.5 font-display text-[11px] font-semibold uppercase tracking-[0.2em] 550:px-6">
-                  <span className="flex min-w-0 items-center gap-3">
-                    <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rotate-45 bg-oak" />
-                    <span className="truncate text-ink">{picked.name}</span>
-                  </span>
-                  <span className="shrink-0 tabular-nums text-muted">{size(picked)}</span>
-                </div>
-                <div className="relative aspect-[4/3] 1080:aspect-[16/12]">
-                  {seen && (
-                    <LayoutModel
-                      key={picked.id}
-                      layout={picked}
-                      kind={kind}
-                      className="lm-play absolute inset-0 h-full w-full p-[5%] 1080:p-[6%]"
-                    />
-                  )}
-                </div>
-              </div>
-            </div>
+          <ul
+            ref={sheet}
+            className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-px overflow-hidden rounded-[24px] border border-line bg-line 700:mt-14 700:grid-cols-2 1080:grid-cols-6"
+          >
+            {list.map((l, i) => {
+              const across = odd && i === list.length - 1;
+              const n = cabinets(l);
+              return (
+                <li
+                  key={l.id}
+                  className={`lm-plate @container bg-paper ${SPAN[spans[i]] ?? "1080:col-span-2"} ${across ? "700:col-span-2" : ""}`}
+                >
+                  {/* the drawing over the words; the odd last one across a
+                      tablet's sheet beside them */}
+                  <div className={`flex h-full flex-col p-5 @min-[420px]:p-6 ${across ? "700:max-1080:grid 700:max-1080:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] 700:max-1080:items-center 700:max-1080:gap-8" : ""}`}>
+                    <div className={`relative aspect-[16/10] @min-[420px]:aspect-[4/3] @min-[560px]:aspect-[2/1] ${across ? "700:max-1080:aspect-[4/3]" : ""}`}>
+                      <LayoutModel layout={l} kind={kind} dims className="lm-model absolute inset-0 h-full w-full" />
+                    </div>
+                    <div className={`pointer-events-none mt-4 min-w-0 border-t border-line pt-4 @min-[420px]:mt-5 @min-[420px]:pt-5 ${across ? "700:max-1080:mt-0 700:max-1080:border-t-0 700:max-1080:pt-0" : ""}`}>
+                      <h3 className="font-title text-[21px] font-[500] leading-[1.15] tracking-[-0.01em] text-ink @min-[420px]:text-[24px]">{l.name}</h3>
+                      <p className="mt-1.5 font-display text-[10.5px] font-semibold uppercase tracking-[0.14em] text-oak-deep tabular-nums @min-[420px]:mt-2 @min-[420px]:text-[11.5px]">
+                        {feet(l.w)} × {feet(l.d)} room, {n} {n === 1 ? "cabinet" : "cabinets"}
+                      </p>
+                      <p className="mt-2.5 max-w-[34em] text-pretty text-[15px] leading-[1.6] text-muted @min-[420px]:mt-3 @min-[420px]:text-[16px] @min-[420px]:leading-relaxed">{notes[l.id] ?? l.line}</p>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
 
-            {/* the layouts */}
-            <div className="1080:order-1">
-              <ul className="border-t border-ink/12">
-                {list.map((l, i) => {
-                  const on = l.id === picked.id;
-                  return (
-                    <li key={l.id} className="border-b border-ink/12">
-                      <button
-                        type="button"
-                        aria-pressed={on}
-                        onClick={() => setPick(l.id)}
-                        className="group flex w-full cursor-pointer items-start gap-4 py-5 text-left outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-oak/45 700:gap-5 700:py-6"
-                      >
-                        <span
-                          aria-hidden="true"
-                          className={`pointer-events-none mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full border font-display text-[12.5px] font-semibold tabular-nums transition-colors duration-300 700:h-10 700:w-10 ${
-                            on ? "border-bark bg-bark text-oak" : "border-ink/15 text-muted group-hover:border-bark/40"
-                          }`}
-                        >
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
-                        <span className="pointer-events-none min-w-0 flex-1">
-                          <span className={`block font-title text-[23px] font-[500] leading-[1.15] tracking-[-0.01em] transition-colors duration-300 700:text-[26px] ${on ? "text-ink" : "text-ink/70 group-hover:text-ink"}`}>
-                            {l.name}
-                          </span>
-                          <span className="mt-1.5 block font-display text-[11.5px] font-semibold uppercase tracking-[0.14em] text-muted tabular-nums 700:text-[12px]">
-                            {size(l)}, {pieces(l)} {pieces(l) === 1 ? "piece" : "pieces"}
-                          </span>
-                          {/* every note in the page; the picked one open */}
-                          <span className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[var(--ease-out-soft)] ${on ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
-                            <span className="overflow-hidden">
-                              <span className="block max-w-[32em] pt-2 text-pretty text-[16px] leading-relaxed text-muted 700:text-[17px]">{notes[l.id] ?? l.line}</span>
-                            </span>
-                          </span>
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-                <PillButton look="bark" href={design} data-name="3D planner">
-                  Draw my {noun} in 3D
-                </PillButton>
-                <p className="pointer-events-none max-w-[22em] text-[15px] leading-snug text-muted">Free, on a computer or a phone, with an estimate as you go.</p>
-              </div>
-            </div>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 700:mt-10">
+            <PillButton look="bark" href={design} data-name="3D planner">
+              Draw my {noun} in 3D
+            </PillButton>
+            <p className="pointer-events-none max-w-[22em] text-[15px] leading-snug text-muted">Free, on a computer or a phone, with an estimate as you go.</p>
           </div>
         </div>
       </div>

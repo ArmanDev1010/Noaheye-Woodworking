@@ -76,8 +76,8 @@ export default async function CityPage({ city }) {
       <Rooms
         rooms={HOME_ROOMS}
         links={serviceLinks()}
-        title={`For homes in ${city.inName}`}
-        line="Kitchens, closets, vanities, laundry rooms and bars, each one drawn for its room and built to its measurements. Pick a room to see more."
+        title={`Kitchens, closets and more for homes in ${city.inName}`}
+        line="Vanities, laundry rooms and bars too, each drawn for its room, built to its measurements in our Los Angeles shop and installed by us. Pick a room to see more."
       />
       <ProjectsSection
         projects={nearest}

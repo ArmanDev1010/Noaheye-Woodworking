@@ -1458,16 +1458,50 @@ details.faq summary::-webkit-details-marker {
   }
 }
 
-/* a room's layouts (Services/Layouts): the model's cabinets drop into its
-   room one after another, far to near, each time one is picked */
-.lm-play .lm-part {
+/* a room's layouts (Services/Layouts, 12-20): every layout on one sheet.
+   Once a plate is in view (data-play, set by script) its cabinets drop
+   into its room far to near (--i), then its measurements draw themselves
+   (--n: its parts' count; --k: width, then depth). Plates coming into view
+   together go one after another (--m). Plays with Reduce Motion on too, as
+   the site's other drawings (the user's phone has it on). */
+.lm-plate .lm-part,
+.lm-plate .lm-dim text {
+  opacity: 0;
+}
+.lm-plate .lm-dim path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.lm-plate[data-play] .lm-part {
   animation: lm-drop 0.5s var(--ease-out-soft) both;
-  animation-delay: calc(120ms + var(--i, 0) * 34ms);
+  animation-delay: calc(var(--m, 0) * 260ms + 120ms + var(--i, 0) * 34ms);
+}
+.lm-plate[data-play] .lm-dim path {
+  animation: lm-draw 0.9s var(--ease-out-soft) both;
+  animation-delay: calc(var(--m, 0) * 260ms + var(--n, 0) * 34ms + 420ms + var(--k, 0) * 180ms);
+}
+.lm-plate[data-play] .lm-dim text {
+  animation: lm-show 0.5s ease both;
+  animation-delay: calc(var(--m, 0) * 260ms + var(--n, 0) * 34ms + 820ms + var(--k, 0) * 180ms);
 }
 @keyframes lm-drop {
   from {
     opacity: 0;
     transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lm-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes lm-show {
+  to {
+    opacity: 1;
   }
 }
 /* The choice's two pictures (Start/ChoicePictures, 12-16): the questions

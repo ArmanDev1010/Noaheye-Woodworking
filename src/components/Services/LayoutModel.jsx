@@ -1,14 +1,17 @@
 import { useMemo } from "react";
+import { feet } from "@/data/roomLayouts";
 
 // A room's layout (data/roomLayouts.js) as a model: an axonometric
 // drawing, flat like the Process section's,
 // seen from the room's open corner with the two far walls standing (their
 // tops cut dark, as a section is drawn) and the near ones cut down to a
 // low curb, so the cabinets read at a glance. Drawn from the layout's own
-// data (his planner's walls, sizes and heights). Its cabinets come in one
-// after another (`.lm-part`, globals.css) each time it's drawn. First made
-// for the planner's start picker (12-18, reverted the same day); since
-// 12-20 the room pages' layouts (Services/Layouts).
+// data (his planner's walls, sizes and heights), with the room's width and
+// depth measured along its two near edges as a drawing is dimensioned. Its
+// cabinets come in one after another, then the measurements draw
+// themselves (`.lm-part`, `.lm-dim`, globals.css), once it's in view.
+// First made for the planner's start picker (12-18, reverted the same day);
+// since 12-20 the room pages' layouts (Services/Layouts).
 
 const YAW = Math.PI / 4;
 const PITCH = 0.58;
@@ -351,7 +354,49 @@ function draw(b, sx) {
   return { faces, stroke, lines };
 }
 
-export function modelOf(l, kind) {
+// The room's width and depth, measured outside its near edges (the boxes'
+// space: the near side wall is always at x = w, the near wall at z = d):
+// a line with an architect's slash at each end, extension lines back to
+// the corners, the figure over its middle, turned to lie along it.
+const GAP = 15; // from the wall's outer face to the line
+function dimsOf(l, sx) {
+  const pt = (x, y, z) => {
+    const [X, Y] = P(x, y, z);
+    return [X * sx, Y];
+  };
+  const path = (pts) => pts.map(([X, Y], k) => `${k ? "L" : "M"}${X.toFixed(1)},${Y.toFixed(1)}`).join("");
+  const angle = ([ax, ay], [bx, by]) => {
+    let a = (Math.atan2(by - ay, bx - ax) * 180) / Math.PI;
+    if (a > 90) a -= 180;
+    if (a < -90) a += 180;
+    return +a.toFixed(2);
+  };
+  const fs = Math.max(9, (l.w + l.d) * 0.038);
+  const out = [];
+  // across: x from 0 to w, in front of the near wall
+  {
+    const z = l.d + T + GAP;
+    const a = pt(0, 0, z);
+    const b = pt(l.w, 0, z);
+    const ext = [pt(0, 0, l.d + T + 3), pt(0, 0, z + 4), pt(l.w, 0, l.d + T + 3), pt(l.w, 0, z + 4)];
+    const tick = (x) => [pt(x - 2.6, 0, z + 2.6), pt(x + 2.6, 0, z - 2.6)];
+    const at = pt(l.w / 2, 0, z + fs * 0.95);
+    out.push({ d: path([a, b]) + path([ext[0], ext[1]]) + path([ext[2], ext[3]]) + path(tick(0)) + path(tick(l.w)), text: feet(l.w), at, rot: angle(a, b), pts: [a, b, ...ext, at] });
+  }
+  // into the room: z from 0 to d, beside the near side wall
+  {
+    const x = l.w + T + GAP;
+    const a = pt(x, 0, 0);
+    const b = pt(x, 0, l.d);
+    const ext = [pt(l.w + T + 3, 0, 0), pt(x + 4, 0, 0), pt(l.w + T + 3, 0, l.d), pt(x + 4, 0, l.d)];
+    const tick = (z) => [pt(x - 2.6, 0, z + 2.6), pt(x + 2.6, 0, z - 2.6)];
+    const at = pt(x + fs * 0.95, 0, l.d / 2);
+    out.push({ d: path([a, b]) + path([ext[0], ext[1]]) + path([ext[2], ext[3]]) + path(tick(0)) + path(tick(l.d)), text: feet(l.d), at, rot: angle(a, b), pts: [a, b, ...ext, at] });
+  }
+  return { dims: out, fs: +fs.toFixed(2) };
+}
+
+export function modelOf(l, kind, { dims: withDims = false } = {}) {
   const { boxes, flip } = boxesOf(l, kind);
   const sx = flip ? -1 : 1;
   const order = inOrder(boxes);
@@ -360,25 +405,44 @@ export function modelOf(l, kind) {
     const d = draw(b, sx);
     return { ...d, part: b.role === "part", i: b.role === "part" ? i++ : 0, role: b.role };
   });
-  // the picture's box
+  const dims = withDims ? dimsOf(l, sx) : { dims: [], fs: 0 };
+  // the picture's box (the measurements' figures with room round them)
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  const take = (X, Y, r = 0) => {
+    x0 = Math.min(x0, X - r);
+    x1 = Math.max(x1, X + r);
+    y0 = Math.min(y0, Y - r);
+    y1 = Math.max(y1, Y + r);
+  };
   for (const p of parts)
     for (const f of p.faces)
       for (const q of f.d) {
         const [X, Y] = P(...q);
-        x0 = Math.min(x0, X * sx);
-        x1 = Math.max(x1, X * sx);
-        y0 = Math.min(y0, Y);
-        y1 = Math.max(y1, Y);
+        take(X * sx, Y);
       }
+  for (const d of dims.dims) for (const [X, Y] of d.pts) take(X, Y, dims.fs * 1.4);
   const pad = 6;
-  return { parts, view: [x0 - pad, y0 - pad, x1 - x0 + pad * 2, y1 - y0 + pad * 2].map((v) => +v.toFixed(1)).join(" ") };
+  return {
+    parts,
+    count: i,
+    dims: dims.dims,
+    fs: dims.fs,
+    view: [x0 - pad, y0 - pad, x1 - x0 + pad * 2, y1 - y0 + pad * 2].map((v) => +v.toFixed(1)).join(" "),
+  };
 }
 
-export default function LayoutModel({ layout, kind, className = "" }) {
-  const m = useMemo(() => modelOf(layout, kind), [layout, kind]);
+// `dims`: the room's measurements along its near edges. --n (its parts'
+// count) tells the measurements when its cabinets are in.
+export default function LayoutModel({ layout, kind, dims = false, className = "" }) {
+  const m = useMemo(() => modelOf(layout, kind, { dims }), [layout, kind, dims]);
   return (
-    <svg viewBox={m.view} preserveAspectRatio="xMidYMid meet" className={`pointer-events-none ${className}`} aria-hidden="true">
+    <svg
+      viewBox={m.view}
+      preserveAspectRatio="xMidYMid meet"
+      className={`pointer-events-none ${className}`}
+      style={{ "--n": m.count }}
+      aria-hidden="true"
+    >
       {m.parts.map((p, k) => (
         <g key={k} className={p.part ? "lm-part" : undefined} style={p.part ? { "--i": p.i } : undefined}>
           {p.faces.map((f) => (
@@ -393,6 +457,22 @@ export default function LayoutModel({ layout, kind, className = "" }) {
             />
           ))}
           {p.lines.length > 0 && <path d={p.lines.join("")} fill="none" stroke={p.stroke} strokeWidth="0.6" vectorEffect="non-scaling-stroke" />}
+        </g>
+      ))}
+      {m.dims.map((d, k) => (
+        <g key={`dim${k}`} className="lm-dim" style={{ "--k": k }}>
+          <path d={d.d} pathLength="1" fill="none" stroke="#8a6236" strokeWidth="0.75" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          <text
+            transform={`translate(${d.at[0].toFixed(1)} ${d.at[1].toFixed(1)}) rotate(${d.rot})`}
+            textAnchor="middle"
+            dominantBaseline="central"
+            fontSize={m.fs}
+            fill="#8a6236"
+            className="font-display font-semibold"
+            style={{ letterSpacing: "0.06em" }}
+          >
+            {d.text}
+          </text>
         </g>
       ))}
     </svg>
