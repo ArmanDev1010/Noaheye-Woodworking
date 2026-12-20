@@ -19,6 +19,13 @@ const HOLD = 1800;
 // colored, holds there, then goes back out to the whole room; a new room
 // shows whole, a chip tapped goes back to its part. Reduce Motion: it moves
 // in less, and slower (model/stage).
+//
+// The ground (12-20, the user, with a picture of a room on a warm tan: "Behind
+// the 3d model its like a gray/white background… I want a color instead… see
+// what color fits best"): a warm sand, lighter at the middle, in every place
+// it shows (the dialog, the homepage, the room and town pages). Lighter and
+// less yellow than the oak floor and the slab edge, so the room stands off it
+// in walnut, oak and white alike; deeper tans sank into the wood.
 export default function StartStage({ flow, compact = false, camera = false, className = "" }) {
   const { room, style, finish } = flow.answers;
   const r = roomOf(room);
@@ -52,7 +59,7 @@ export default function StartStage({ flow, compact = false, camera = false, clas
   }, [shot]);
 
   return (
-    <div className={`relative overflow-hidden bg-stone bg-[radial-gradient(85%_75%_at_50%_42%,#ffffff_0%,#f7f7f6_45%,#ededeb_100%)] ${className}`}>
+    <div className={`relative overflow-hidden bg-[#eadcc6] bg-[radial-gradient(85%_75%_at_50%_42%,#f3eadc_0%,#eadcc6_50%,#dfcbad_100%)] ${className}`}>
       <RoomModel
         room={room}
         style={style}
