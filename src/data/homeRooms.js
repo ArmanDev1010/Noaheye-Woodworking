@@ -1,8 +1,9 @@
-// The homepage's rooms (Home/Rooms): what Noaheye builds, each with one of
-// Tigran's own photos. The kitchen, closet and vanity are jobs on the
-// Projects page. The laundry room and the bar wall are from the photos he
-// sent through Dropbox (IMG_7656, IMG_1016): sRGB, 2000px, no location data
-// (the scratchpad's home/convert.cjs). The home office (12-20) is his oak
+// The homepage's rooms (Home/Rooms; also the town pages' and each room
+// page's other rooms): what Noaheye builds, each with one of Tigran's own
+// photos. The kitchen and vanity are jobs on the Projects page. Since 12-21
+// the closet, the laundry room and the built-ins are the photos the user
+// picked for their room pages (public/images/rooms, 2000px copies of the
+// heroes' 3200px: sRGB, no location data). The home office (12-20) is his oak
 // desk in Burbank (IMG_2057), with the clients' framed photos and letter on
 // it blurred (the scratchpad's gal/conv.mjs). `room`: the Start dialog's room it opens with. The titles
 // are what people search for ("kitchen cabinets los angeles", "custom
@@ -41,20 +42,22 @@ export const HOME_ROOMS = [
     room: "closet",
     title: "Closets & wardrobes",
     line: "Walk-ins, reach-ins and wardrobe walls",
+    // since 12-21 his white walk-in in North Hollywood (IMG_9968), the person taking it, reflected in the gloss drawer, blurred, as its room page's hero
     photo: {
-      src: "/images/projects/lit-glass-closet/1.jpg",
-      w: 1500,
-      h: 2000,
-      focus: "50% 42%",
-      phone: "50% 40%",
-      alt: "A wall of tall glass-door wardrobes with bronze frames, lit inside by LED strips, showing hanging clothes, shelves and drawers in oak",
+      src: "/images/rooms/closet-walk-in.jpg",
+      w: 2000,
+      h: 1500,
+      focus: "50% 55%",
+      phone: "50% 55%",
+      alt: "A white walk-in closet with open shelves on both sides, long and double hanging across the back and a stack of drawers in the middle",
     },
     lines: [
-      [85, 61, 1503, 399], [85, 61, 177, 1976], [104, 148, 613, 260], [611, 254, 619, 1812], [188, 1955, 616, 1812], [614, 254, 892, 315],
-      [900, 316, 870, 1727], [616, 1812, 875, 1727], [892, 315, 1131, 366], [1135, 366, 1085, 1660], [870, 1727, 1085, 1661], [1125, 561, 1471, 613],
-      [1095, 1679, 1471, 1557], [163, 434, 580, 477], [172, 683, 581, 689], [180, 902, 580, 899], [190, 1123, 580, 1110], [644, 517, 889, 548],
-      [921, 552, 1094, 573], [1130, 1118, 1401, 1100], [203, 1269, 584, 1234], [208, 1431, 582, 1373], [212, 1588, 585, 1509], [216, 1744, 590, 1650],
-      [104, 148, 188, 1955],
+      [638, 421, 661, 1127], [868, 421, 876, 1127], [1080, 421, 1074, 1127], [1293, 421, 1274, 1127], [649, 416, 1281, 428], [654, 515, 1276, 523],
+      [654, 843, 872, 842], [1079, 841, 1276, 839], [882, 836, 1069, 834], [882, 906, 1069, 903], [882, 973, 1069, 970], [882, 1039, 1069, 1036],
+      [654, 1125, 1276, 1112], [394, 296, 449, 1329], [505, 372, 541, 1187], [398, 444, 505, 482], [409, 572, 509, 596], [416, 730, 513, 720],
+      [427, 892, 518, 860], [424, 1012, 519, 962], [443, 1178, 521, 1099], [505, 370, 567, 414], [505, 503, 637, 530], [1534, 301, 1488, 1300],
+      [1419, 393, 1386, 1167], [1417, 498, 1527, 452], [1418, 609, 1524, 591], [1413, 727, 1514, 725], [1407, 853, 1506, 892], [1399, 1026, 1491, 1097],
+      [1415, 393, 1530, 318], [1333, 536, 1416, 507], [395, 290, 506, 369], [1403, 927, 1502, 978], [1397, 1099, 1483, 1181],
     ],
   },
   {
@@ -85,38 +88,42 @@ export const HOME_ROOMS = [
     room: "laundry",
     title: "Laundry rooms",
     line: "Storage over and around the machines",
+    // since 12-21 his stacked laundry in Arcadia (IMG_0343), the person taking it, reflected in the dryer's glass, blurred, as its room page's hero
     photo: {
-      src: "/images/rooms/laundry.jpg",
-      w: 1500,
-      h: 2000,
-      focus: "50% 46%",
-      phone: "50% 52%",
-      alt: "Tall light oak cabinets on both sides of a stacked washer and dryer, with a cabinet over the machines up to the ceiling",
+      src: "/images/rooms/laundry-stacked.jpg",
+      w: 2000,
+      h: 1500,
+      focus: "42% 50%",
+      phone: "42% 50%",
+      alt: "Two stacked washer and dryer pairs under oak cabinets, with tall oak cabinets beside them up to the ceiling",
     },
     lines: [
-      [404, 529, 471, 1503], [404, 529, 542, 498], [432, 937, 575, 937], [471, 1503, 605, 1542], [538, 423, 1001, 299], [541, 471, 1003, 358],
-      [564, 731, 998, 683], [538, 423, 554, 732], [564, 731, 612, 1678], [1002, 300, 998, 683], [998, 683, 969, 1812], [1019, 400, 1391, 316],
-      [1019, 400, 992, 1649], [1391, 316, 1277, 1736], [1007, 936, 1341, 937], [1018, 456, 1365, 386], [992, 1649, 1277, 1736], [406, 571, 543, 545],
+      [85, 46, 1395, 300], [119, 272, 1010, 389], [613, 152, 615, 335], [608, 338, 625, 1344], [206, 884, 602, 872], [206, 914, 602, 898],
+      [650, 870, 960, 860], [650, 896, 960, 884], [1015, 229, 965, 1256], [1214, 265, 1133, 1235], [1394, 295, 1290, 1218], [965, 1259, 1290, 1208],
+      [1720, 141, 1505, 1437], [1397, 298, 1713, 136], [1718, 96, 1982, 179], [1984, 182, 1724, 1431], [79, 49, 105, 274], [1295, 1216, 1500, 1443],
+      [1503, 1497, 1724, 1431],
     ],
   },
   {
     room: "media",
     title: "Bars & media walls",
     line: "Consoles, shelves and wine storage",
+    // since 12-21 his walnut bar wall in Burbank (IMG_9183), its perspective set upright, the TV and the family photos blurred, as its room page's hero
     photo: {
-      src: "/images/rooms/bar-wall.jpg",
+      src: "/images/rooms/bar-bookcase.jpg",
       w: 2000,
-      h: 1500,
-      focus: "30% 58%",
-      phone: "22% 60%",
-      alt: "A black oak bar wall: a wine rack tower, base cabinets around a wine fridge and floating shelves on fluted black panels",
+      h: 1413,
+      focus: "50% 45%",
+      phone: "50% 45%",
+      alt: "A walnut bar wall and bookcase up into a gabled ceiling: shelves for bottles and books, a framed TV and doors along the base",
     },
     lines: [
-      [330, 287, 312, 1500], [0, 251, 330, 287], [4, 678, 324, 687], [4, 969, 320, 961], [0, 1232, 316, 1227], [327, 450, 1260, 519],
-      [327, 477, 1256, 544], [344, 679, 1256, 705], [344, 707, 1256, 729], [1436, 564, 1790, 584], [1790, 584, 2000, 560], [1436, 786, 1789, 788],
-      [1789, 788, 2000, 790], [1436, 980, 1788, 970], [1788, 970, 2000, 984], [1791, 491, 1786, 1480], [328, 362, 1791, 491], [335, 1045, 1155, 1010],
-      [332, 1111, 1305, 1049], [330, 1256, 1305, 1159], [710, 1087, 707, 1218], [1033, 1067, 1033, 1186], [850, 1204, 846, 1500], [1092, 1180, 1088, 1500],
-      [332, 1111, 330, 1256], [337, 1279, 576, 1256], [576, 1266, 572, 1500], [1305, 1056, 1305, 1500], [1155, 1010, 1306, 1050],
+      [352, 264, 1869, 264], [348, 165, 1054, 45], [1115, 24, 1865, 171], [1055, 40, 1053, 262], [1115, 40, 1114, 262], [363, 167, 363, 1069],
+      [601, 456, 598, 1060], [857, 79, 855, 1060], [1376, 75, 1378, 1060], [1626, 470, 1626, 862], [1870, 171, 1868, 1060], [352, 470, 1869, 470],
+      [352, 587, 854, 585], [352, 736, 854, 736], [352, 863, 854, 863], [854, 639, 1366, 638], [1366, 587, 1869, 587], [1366, 734, 1869, 737],
+      [1366, 862, 1869, 863], [890, 735, 1331, 735], [890, 984, 1331, 984], [903, 722, 903, 981], [1334, 722, 1333, 981], [256, 1072, 1925, 1072],
+      [686, 1088, 686, 1350], [831, 1088, 830, 1350], [971, 1088, 971, 1350], [1107, 1088, 1107, 1350], [1247, 1088, 1247, 1350], [1390, 1088, 1390, 1350],
+      [1530, 1088, 1530, 1350], [1738, 1088, 1741, 1350], [688, 1357, 1738, 1354], [473, 1088, 473, 1272], [254, 1088, 254, 1272],
     ],
   },
   {
