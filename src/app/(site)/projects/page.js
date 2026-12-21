@@ -38,7 +38,8 @@ export default async function ProjectsPage({ searchParams }) {
   // the rooms with the most jobs, three at most ("& more" past them), so the row stays one line
   const count = (s) => projects.filter((p) => p.services.includes(s.slug)).length;
   const used = SERVICES.filter((s) => count(s) > 0).sort((a, b) => count(b) - count(a));
-  const rooms = used.slice(0, 3).map((s, i) => (i ? s.label.toLowerCase() : s.label));
+  // ("Built-ins & bars" as "built-ins" here: "…, built-ins & bars & more" read badly, 12-21)
+  const rooms = used.slice(0, 3).map((s) => s.label.split(" & ")[0]).map((l, i) => (i ? l.toLowerCase() : l));
   const roomsValue = used.length > 3 ? `${rooms.join(", ")} & more` : rooms.length > 1 ? `${rooms.slice(0, -1).join(", ")} & ${rooms.at(-1)}` : rooms[0];
   const facts = [
     // how many he has done, not how many are shown here (the user, 12-21)

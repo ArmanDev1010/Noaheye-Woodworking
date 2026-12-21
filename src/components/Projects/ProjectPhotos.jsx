@@ -145,7 +145,8 @@ export function ProjectHero({ title, summary, facts, photos, crumbs }) {
             >
               <span className="hero-mask">
                 <span className="hero-line" style={{ "--d": "550ms" }}>
-                  {title}
+                  {/* a hyphenated word stays whole ("U-shaped" broke at its hyphen on a phone) */}
+                  {title.split(/(\S+-\S+)/).map((part, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{part}</span> : part))}
                 </span>
               </span>
             </h1>

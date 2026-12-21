@@ -13,7 +13,8 @@ import { AREA_TARGETS } from "@/data/areas";
 // with where that job really is under it, and the work shown lower down is
 // his nearest jobs, each with its own place. `around`: towns and
 // neighborhoods next to it (geography, to check), named in the words and
-// the questions.
+// the questions. (12-21: Glendale and Long Beach show two of the user's
+// picks, the graphite galley they had being no longer on the site.)
 
 // where his jobs are (the towns' middles), to find the nearest
 const JOB_PLACES = {
@@ -49,6 +50,7 @@ const JOB_PLACES = {
   "bel-air": [34.0839, -118.4594],
   arcadia: [34.1397, -118.0353],
   chatsworth: [34.2572, -118.6012],
+  altadena: [34.1897, -118.1312],
 };
 
 const PAGES = [
@@ -60,7 +62,7 @@ const PAGES = [
   {
     place: "glendale",
     around: ["Burbank", "La Cañada Flintridge", "Montrose", "Eagle Rock"],
-    photo: { src: "/images/areas/glendale.jpg", project: "graphite-galley-kitchen", focus: "50% 55%", phone: "58% 55%", n: 1 },
+    photo: { src: "/images/areas/glendale.jpg", project: "white-shaker-island-kitchen", focus: "50% 55%", phone: "42% 55%", n: 1 },
   },
   {
     place: "irvine",
@@ -70,7 +72,7 @@ const PAGES = [
   {
     place: "long-beach",
     around: ["Lakewood", "Signal Hill", "Seal Beach", "Los Alamitos"],
-    photo: { src: "/images/areas/long-beach.jpg", project: "graphite-galley-kitchen", focus: "50% 55%", phone: "72% 55%", n: 3 },
+    photo: { src: "/images/areas/long-beach.jpg", project: "light-oak-kitchen-chatsworth", focus: "50% 50%", phone: "56% 50%", n: 1 },
   },
   {
     place: "pasadena",

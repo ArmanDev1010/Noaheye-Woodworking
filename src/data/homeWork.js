@@ -5,9 +5,10 @@
 // first card being "just too tall"; the hero is that kitchen.) `photo`: which of the
 // job's photos (its cover if he's changed them at /admin/projects); `pos`:
 // the part of it kept in a card's shape. A job he hides or deletes makes way
-// for the next one he shows.
+// for the next one he shows. (12-21: the white Shaker island kitchen leads, in
+// place of the graphite galley, which isn't among the user's 32 picks.)
 export const HOME_WORK = [
-  { project: "graphite-galley-kitchen", photo: 0, pos: "50% 55%" },
+  { project: "white-shaker-island-kitchen", photo: 0, pos: "50% 60%" },
   { project: "walnut-glass-kitchen", photo: 0, pos: "50% 58%" },
   { project: "oak-shaker-kitchen", photo: 0, pos: "50% 48%" },
   { project: "oak-vanity", photo: 1, pos: "50% 46%" },
