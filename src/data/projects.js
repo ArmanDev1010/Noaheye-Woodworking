@@ -344,7 +344,7 @@ export const SEED_PROJECTS = [
       {
         src: "/images/projects/walnut-bar-bookcase/1.jpg",
         w: 2000,
-        h: 1500,
+        h: 1413,
         alt: "A walnut wall of open shelves full of bottles and books around a framed TV, cabinets with doors along the bottom, under a sloped ceiling",
       },
       {

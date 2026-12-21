@@ -13,7 +13,10 @@ import { SERVICE_NAV } from "@/data/serviceNav";
 // Each hero is the photo of his the homepage's card for that room shows
 // (data/homeRooms.js), from his original at 3200px (public/images/services,
 // sRGB, no metadata), with the same traced lines: they're in the 2000px
-// copy's pixels, and the shape is the same. The home office's (12-20, the
+// copy's pixels, and the shape is the same. Since 12-21 the closet, the
+// laundry room and the built-ins have their own photos (the user's picks)
+// and their own lines (`photo` with its size and `lines`, traced on the
+// 2000px copy as the cards' were: the scratchpad's sv21/). The home office's (12-20, the
 // user: "Why doesnt the Home office not have a dedicated page?") is his oak
 // desk in Burbank, the clients' framed photos and letter on it blurred: it's
 // the only office in his photos (IMG_2173 is a render, IMG_7326 has no
@@ -83,10 +86,23 @@ const PAGES = [
     },
     h1: "Custom closets & wardrobes",
     lede: "Walk-ins, reach-ins and wardrobe walls, drawn to your room and built in our Los Angeles shop: long and double hanging, drawers and shelves where your things go.",
+    // 12-21, the user's pick (IMG_9968); the person taking it, reflected in the gloss drawer, blurred
     photo: {
-      src: "/images/services/closet.jpg",
-      alt: "A wall of tall glass-door wardrobes we built in Studio City, with bronze frames, lit inside, showing hanging clothes, shelves and drawers in oak",
+      src: "/images/services/closet-walk-in.jpg",
+      w: 2000,
+      h: 1500,
+      focus: "50% 55%",
+      phone: "52% 50%",
+      alt: "A white walk-in closet we built in North Hollywood: open shelves on both sides, long and double hanging across the back and a stack of drawers in the middle",
     },
+    lines: [
+      [638, 421, 661, 1127], [868, 421, 876, 1127], [1080, 421, 1074, 1127], [1293, 421, 1274, 1127], [649, 416, 1281, 428], [654, 515, 1276, 523],
+      [654, 843, 872, 842], [1079, 841, 1276, 839], [882, 836, 1069, 834], [882, 906, 1069, 903], [882, 973, 1069, 970], [882, 1039, 1069, 1036],
+      [654, 1125, 1276, 1112], [394, 296, 449, 1329], [505, 372, 541, 1187], [398, 444, 505, 482], [409, 572, 509, 596], [416, 730, 513, 720],
+      [427, 892, 518, 860], [424, 1012, 519, 962], [443, 1178, 521, 1099], [505, 370, 567, 414], [505, 503, 637, 530], [1534, 301, 1488, 1300],
+      [1419, 393, 1386, 1167], [1417, 498, 1527, 452], [1418, 609, 1524, 591], [1413, 727, 1514, 725], [1407, 853, 1506, 892], [1399, 1026, 1491, 1097],
+      [1415, 393, 1530, 318], [1333, 536, 1416, 507], [395, 290, 506, 369], [1403, 927, 1502, 978], [1397, 1099, 1483, 1181],
+    ],
     layouts: {
       title: "Three ways to lay out a closet",
       line: "A closet is drawn to its own walls and to what you keep in it, but most start as one of these.",
@@ -141,10 +157,21 @@ const PAGES = [
     },
     h1: "Custom laundry room cabinets",
     lede: "Built around your washer and dryer, side by side or stacked: cabinets over the machines, tall storage beside them, a sink and somewhere to fold.",
+    // 12-21, the user's pick (IMG_0343); the person taking it, reflected in the dryer's glass, blurred
     photo: {
-      src: "/images/services/laundry.jpg",
-      alt: "A laundry room we built: tall light oak cabinets on both sides of a stacked washer and dryer, with a cabinet over the machines up to the ceiling",
+      src: "/images/services/laundry-stacked.jpg",
+      w: 2000,
+      h: 1500,
+      focus: "50% 50%",
+      phone: "40% 50%",
+      alt: "A laundry room we built in Arcadia: two stacked washer and dryer pairs under oak cabinets, with tall oak cabinets beside them up to the ceiling",
     },
+    lines: [
+      [85, 46, 1395, 300], [119, 272, 1010, 389], [613, 152, 615, 335], [608, 338, 625, 1344], [206, 884, 602, 872], [206, 914, 602, 898],
+      [650, 870, 960, 860], [650, 896, 960, 884], [1015, 229, 965, 1256], [1214, 265, 1133, 1235], [1394, 295, 1290, 1218], [965, 1259, 1290, 1208],
+      [1720, 141, 1505, 1437], [1397, 298, 1713, 136], [1718, 96, 1982, 179], [1984, 182, 1724, 1431], [79, 49, 105, 274], [1295, 1216, 1500, 1443],
+      [1503, 1497, 1724, 1431],
+    ],
     layouts: {
       title: "Two ways to lay out a laundry room",
       line: "Every laundry room is drawn to its machines and its walls, but most start as one of these.",
@@ -169,10 +196,23 @@ const PAGES = [
     },
     h1: "Custom built-ins & bars",
     lede: "TV walls, bar cabinets, wine storage and shelves for the rooms you live in: drawn to your wall, built in our Los Angeles shop and installed by us.",
+    // 12-21, the user's pick (IMG_9183), its perspective set upright (the user: "looking kind of rotated"); the TV and the family photos blurred
     photo: {
-      src: "/images/services/bar-wall.jpg",
-      alt: "A black oak bar wall we built: a wine rack tower, base cabinets around a wine fridge and floating shelves",
+      src: "/images/services/bar-bookcase.jpg",
+      w: 2000,
+      h: 1413,
+      focus: "50% 45%",
+      phone: "50% 50%",
+      alt: "A walnut bar wall and bookcase we built in Burbank, up into the gabled ceiling: shelves for bottles and books, a framed TV and doors along the base",
     },
+    lines: [
+      [352, 264, 1869, 264], [348, 165, 1054, 45], [1115, 24, 1865, 171], [1055, 40, 1053, 262], [1115, 40, 1114, 262], [363, 167, 363, 1069],
+      [601, 456, 598, 1060], [857, 79, 855, 1060], [1376, 75, 1378, 1060], [1626, 470, 1626, 862], [1870, 171, 1868, 1060], [352, 470, 1869, 470],
+      [352, 587, 854, 585], [352, 736, 854, 736], [352, 863, 854, 863], [854, 639, 1366, 638], [1366, 587, 1869, 587], [1366, 734, 1869, 737],
+      [1366, 862, 1869, 863], [890, 735, 1331, 735], [890, 984, 1331, 984], [903, 722, 903, 981], [1334, 722, 1333, 981], [256, 1072, 1925, 1072],
+      [686, 1088, 686, 1350], [831, 1088, 830, 1350], [971, 1088, 971, 1350], [1107, 1088, 1107, 1350], [1247, 1088, 1247, 1350], [1390, 1088, 1390, 1350],
+      [1530, 1088, 1530, 1350], [1738, 1088, 1741, 1350], [688, 1357, 1738, 1354], [473, 1088, 473, 1272], [254, 1088, 254, 1272],
+    ],
     layouts: {
       title: "Two ways to build a TV wall",
       line: "A built-in is drawn to its own wall. These are two we often start from.",
@@ -224,7 +264,7 @@ export const SERVICE_PAGES = PAGES.map((p) => {
     slug,
     name,
     photo: { ...card.photo, ...p.photo, src: big },
-    lines: card.lines,
+    lines: p.lines ?? card.lines,
     card,
   };
 });
