@@ -21,6 +21,8 @@ const ROOMS = ["kitchens", "bathrooms", "bedrooms", "laundry rooms", "home offic
 const FACTS = [
   {
     id: "projects",
+    label: "Projects",
+    value: `${BUSINESS.projectsDone} completed`,
     text: (
       <>
         <strong>{BUSINESS.projectsDone}</strong> projects completed
@@ -29,6 +31,8 @@ const FACTS = [
   },
   {
     id: "years",
+    label: "In the trade",
+    value: "12 years",
     text: (
       <>
         <strong>12 years</strong> in the trade
@@ -37,6 +41,8 @@ const FACTS = [
   },
   {
     id: "cnc",
+    label: "Cutting",
+    value: "Our own CNC",
     text: (
       <>
         Cut on <strong>our own CNC</strong>
@@ -45,6 +51,8 @@ const FACTS = [
   },
   {
     id: "measure",
+    label: "Measure",
+    value: "Free, at home",
     text: (
       <>
         <strong>Free</strong> in-home measure
@@ -162,13 +170,14 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* four facts: one column on a phone (the block centred, the
-            diamonds lined up), two by two to 1079px, one row from 1080 (a
-            fourth wrapped 1 / 2 / 1 on a phone and left one alone at 820) */}
+        {/* four facts: on a phone two by two, a label over each value, as
+            the room pages' heroes (12-21, the user: "I dont like how those 4
+            facts are layed out", a centred column of four); from 550 the
+            sentences, two by two to 1079px, one row from 1080 */}
         <div className={`${EDGE} mt-7 700:mt-14`}>
           <div className={WRAP}>
             <ul
-              className="hero-rise pointer-events-none grid grid-cols-[auto] justify-center gap-x-9 gap-y-2 border-t border-cream/15 pb-5 pt-4 text-[14.5px] text-cream/75 550:grid-cols-[auto_auto] 700:justify-start 1080:flex 1080:flex-wrap 700:pb-6 700:pt-5 700:text-[15.5px] 1440:gap-x-10 1440:text-[16.5px] [&_strong]:font-semibold [&_strong]:text-cream"
+              className="hero-rise pointer-events-none grid justify-center gap-x-9 gap-y-2 max-550:hidden border-t border-cream/15 pb-5 pt-4 text-[14.5px] text-cream/75 550:grid-cols-[auto_auto] 700:justify-start 1080:flex 1080:flex-wrap 700:pb-6 700:pt-5 700:text-[15.5px] 1440:gap-x-10 1440:text-[16.5px] [&_strong]:font-semibold [&_strong]:text-cream"
               style={{ "--d": "720ms" }}
             >
               {FACTS.map((f) => (
@@ -178,6 +187,17 @@ export default function Hero() {
                 </li>
               ))}
             </ul>
+            <dl
+              className="hero-rise pointer-events-none grid grid-cols-2 gap-x-8 gap-y-4 border-t border-cream/15 pb-5 pt-4 550:hidden"
+              style={{ "--d": "720ms" }}
+            >
+              {FACTS.map((f) => (
+                <div key={f.id} className="min-w-0">
+                  <dt className="font-display text-[10.5px] font-semibold uppercase tracking-[0.18em] text-cream/55">{f.label}</dt>
+                  <dd className="mt-1 font-display text-[15px] font-normal leading-tight text-cream">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </div>
