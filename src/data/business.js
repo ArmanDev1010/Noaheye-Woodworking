@@ -10,6 +10,10 @@ export const BUSINESS = {
     "Custom cabinets for kitchens, closets, vanities, laundry rooms, TV walls and home offices, cut on our CNC and built in our Los Angeles shop. Free in-home measure.",
   // his own welcome page: "12 years experience"
   yearsExperience: 12,
+  // jobs he has finished, as the site says it (/projects, the homepage's
+  // hero): 60 real jobs are in the photos he sent (12-20), so "60+"; the
+  // Projects page shows a few of them. His to check.
+  projectsDone: "60+",
   // Tigran's email, 12-05: "please use (747) 217-3060 everywhere on the
   // site" (the user, 12-06: do it). It was (626) 379-3238. Calls and
   // texts (his point 8: "add a text button next to the call button").

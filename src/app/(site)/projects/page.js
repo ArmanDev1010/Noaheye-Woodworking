@@ -4,6 +4,7 @@ import ProjectsHero from "@/components/Projects/ProjectsHero";
 import { EDGE, WRAP } from "@/components/UI/wrap";
 import { getProjects } from "@/lib/projects";
 import { SERVICES, placeSlug, tileOf } from "@/lib/projects/fields";
+import { BUSINESS } from "@/data/business";
 import { JsonLd, buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo";
 
 // The Projects page (Tigran's email, point 9; built 12-10 from the photos
@@ -40,7 +41,8 @@ export default async function ProjectsPage({ searchParams }) {
   const rooms = used.slice(0, 3).map((s, i) => (i ? s.label.toLowerCase() : s.label));
   const roomsValue = used.length > 3 ? `${rooms.join(", ")} & more` : rooms.length > 1 ? `${rooms.slice(0, -1).join(", ")} & ${rooms.at(-1)}` : rooms[0];
   const facts = [
-    projects.length > 0 && { label: "Projects", value: two(projects.length) },
+    // how many he has done, not how many are shown here (the user, 12-21)
+    { label: "Projects", value: BUSINESS.projectsDone },
     places > 1 && { label: "Areas", value: two(places) },
     rooms.length > 0 && { label: "Rooms", value: roomsValue },
     { label: "Built in", value: "Our own shop" },
