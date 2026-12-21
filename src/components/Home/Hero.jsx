@@ -7,7 +7,7 @@ import PillButton from "@/components/UI/PillButton";
 import RollingWord from "@/components/UI/RollingWord";
 import { EDGE, WRAP } from "@/components/UI/wrap";
 import { useStartDialog } from "@/context/StartContext";
-import { phoneDisplay, phoneHref } from "@/data/business";
+import { BUSINESS, phoneDisplay, phoneHref } from "@/data/business";
 import { JOBS } from "@/data/jobs";
 import { PHOTO } from "./scene/scene";
 import { useKitchenScene } from "./scene/useKitchenScene";
@@ -16,7 +16,17 @@ import { useKitchenScene } from "./scene/useKitchenScene";
 // built for {kitchens, closets…}", as the HB Links about section's)
 const ROOMS = ["kitchens", "bathrooms", "bedrooms", "laundry rooms", "home offices", "living rooms"];
 
+// the jobs he has finished first (12-21, the user: "In the Home Page Hero,
+// lets include that 60+ projects completed"), the same figure as /projects
 const FACTS = [
+  {
+    id: "projects",
+    text: (
+      <>
+        <strong>{BUSINESS.projectsDone}</strong> projects completed
+      </>
+    ),
+  },
   {
     id: "years",
     text: (
@@ -152,10 +162,13 @@ export default function Hero() {
           </div>
         </div>
 
+        {/* four facts: one column on a phone (the block centred, the
+            diamonds lined up), two by two to 1079px, one row from 1080 (a
+            fourth wrapped 1 / 2 / 1 on a phone and left one alone at 820) */}
         <div className={`${EDGE} mt-7 700:mt-14`}>
           <div className={WRAP}>
             <ul
-              className="hero-rise pointer-events-none flex flex-wrap gap-x-5 gap-y-2 border-t border-cream/15 pb-5 pt-4 text-[14.5px] text-cream/75 max-700:justify-center 700:gap-x-9 700:pb-6 700:pt-5 700:text-[15.5px] 1440:gap-x-10 1440:text-[16.5px] [&_strong]:font-semibold [&_strong]:text-cream"
+              className="hero-rise pointer-events-none grid grid-cols-[auto] justify-center gap-x-9 gap-y-2 border-t border-cream/15 pb-5 pt-4 text-[14.5px] text-cream/75 550:grid-cols-[auto_auto] 700:justify-start 1080:flex 1080:flex-wrap 700:pb-6 700:pt-5 700:text-[15.5px] 1440:gap-x-10 1440:text-[16.5px] [&_strong]:font-semibold [&_strong]:text-cream"
               style={{ "--d": "720ms" }}
             >
               {FACTS.map((f) => (
