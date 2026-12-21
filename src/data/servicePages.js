@@ -1,4 +1,4 @@
-import { HOME_ROOMS } from "@/data/homeRooms";
+import { roomCard } from "@/data/homeRooms";
 import { SERVICE_NAV } from "@/data/serviceNav";
 
 // A page for each room Noaheye builds for (12-20, Tigran's point 7; the
@@ -38,8 +38,6 @@ import { SERVICE_NAV } from "@/data/serviceNav";
 //             lib/plannerDemo by `kind`): `what` it shows ("Turn this…",
 //             "Estimate for this…"), `cost` (the cost question's example),
 //             `without` (what that estimate leaves out)
-
-const roomCard = (room) => HOME_ROOMS.find((r) => r.room === room);
 
 const PAGES = [
   {

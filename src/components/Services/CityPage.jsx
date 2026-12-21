@@ -79,7 +79,7 @@ export default async function CityPage({ city }) {
         rooms={HOME_ROOMS}
         links={serviceLinks()}
         title={`Kitchens, closets and more for homes in ${city.inName}`}
-        line="Vanities, laundry rooms, bars and home offices too, each drawn for its room, built to its measurements in our Los Angeles shop and installed by us. Pick a room to see more."
+        line="Vanities, laundry rooms and bars too, each drawn for its room, built to its measurements in our Los Angeles shop and installed by us. Pick a room to see more."
       />
       <ProjectsSection
         projects={shown}
