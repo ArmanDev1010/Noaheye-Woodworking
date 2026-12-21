@@ -18,7 +18,10 @@ export const BUSINESS = {
   // site" (the user, 12-06: do it). It was (626) 379-3238. Calls and
   // texts (his point 8: "add a text button next to the call button").
   phone: "7472173060",
-  email: null,
+  // his business email (the user, 12-21: "The email Tiko gave me already"):
+  // in the business schema, and where requests go unless RECEIVER_EMAIL
+  // says otherwise (lib/mail; sent only once DELIVER is on)
+  email: "noaheyecorp@gmail.com",
   // the user, 12-04: "we serve Los Angeles and surrounding places" (the
   // shop's own address isn't known yet)
   area: "Los Angeles",
