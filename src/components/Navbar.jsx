@@ -207,7 +207,7 @@ export default function Navbar() {
                 ))}
               </div>
             )}
-            <PillButton size="sm" onClick={() => openStart()} aria-haspopup="dialog" className="max-550:hidden">
+            <PillButton size="sm" onClick={() => openStart()} aria-haspopup="dialog" className="max-700:hidden">
               Get my free quote
             </PillButton>
             <button
