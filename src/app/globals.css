@@ -242,6 +242,23 @@ body {
   }
 }
 
+/* Services opened in the phone menu: its rooms come up one after another
+   while the list opens (12-21) */
+.menu-sub .menu-sub-item {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+.menu-sub[data-open] .menu-sub-item {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.45s ease calc(80ms + var(--i, 0) * 45ms),
+    transform 0.6s var(--ease-out-soft) calc(80ms + var(--i, 0) * 45ms);
+}
+
 /* ───────────── The build, as they answer (Start/BuildStage) ─────────────
    Each box is set in place, then its doors go on; a new style or finish
    puts new doors on. Only opacity and transform, so the compositor runs it. */

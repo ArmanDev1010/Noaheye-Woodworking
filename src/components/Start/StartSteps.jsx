@@ -2,22 +2,17 @@
 
 import Link from "next/link";
 import {
-  PiArmchair,
   PiArrowLeft,
   PiArrowRight,
-  PiBathtub,
   PiCheckBold,
   PiClock,
-  PiCoatHanger,
   PiCube,
-  PiDesk,
   PiFileText,
   PiHammer,
   PiPhoneFill,
   PiRuler,
-  PiTelevisionSimple,
 } from "react-icons/pi";
-import { TbToolsKitchen2, TbWashMachine } from "react-icons/tb";
+import { ROOM_ICONS as ICONS } from "@/components/Start/roomIcons";
 import TalkLine from "@/components/Start/TalkLine";
 import NotesBox from "@/components/UI/NotesBox";
 import { useStartDialog } from "@/context/StartContext";
@@ -26,7 +21,6 @@ import { FINISHES, ROOMS, STEPS, STYLES, roomOf } from "@/data/start";
 import { phoneDisplay, smsHref } from "@/data/business";
 import { BEST_TIMES } from "@/lib/fields";
 
-const ICONS = { kitchen: TbToolsKitchen2, vanity: PiBathtub, closet: PiCoatHanger, laundry: TbWashMachine, media: PiTelevisionSimple, office: PiDesk, other: PiArmchair };
 const SHOWN = STEPS.length;
 
 // Each title a light lead-in and its key words in bold (12-16, the user,

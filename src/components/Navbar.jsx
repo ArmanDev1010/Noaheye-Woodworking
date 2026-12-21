@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { HiArrowRight, HiArrowUpRight, HiChevronDown, HiOutlineChatBubbleOvalLeftEllipsis, HiOutlinePhone } from "react-icons/hi2";
+import { ROOM_ICONS } from "@/components/Start/roomIcons";
 import Logo from "@/components/UI/Logo";
 import PillButton from "@/components/UI/PillButton";
 import { EDGE, FRAME } from "@/components/UI/wrap";
@@ -228,7 +229,7 @@ export default function Navbar() {
         </div>
       </nav>
 
-      <PhoneMenu open={open} onNavigate={() => setOpen(false)} list={menuList} setList={setMenuList} onStart={startWith} />
+      <PhoneMenu open={open} path={pathname} onNavigate={() => setOpen(false)} list={menuList} setList={setMenuList} onStart={startWith} />
     </header>
   );
 }
@@ -326,11 +327,19 @@ function ServicesPanel({ open, onPick, onNavigate }) {
   );
 }
 
-// ── The phone menu (Vista's): white rows turning into place on the deep
-// brown, the saw faint behind them, the phone and "Get my free quote" at the foot.
-function PhoneMenu({ open, onNavigate, list, setList, onStart }) {
-  const row = `flex h-[58px] w-full items-center gap-4 rounded-[18px] bg-paper px-5 text-left font-display text-[18px] font-semibold text-ink transition-colors ${RING}`;
-  const number = "w-6 shrink-0 font-display text-[12px] font-semibold tabular-nums tracking-[0.12em] text-muted";
+// ── The phone menu: the links large in the titles' serif, cream on the deep
+// brown, a hairline under each (12-21, the user: the white rows "does not
+// look good", the Services list's chips "dont seem significant"). Services
+// opens into the rooms, each with its icon from the questions, its name and
+// what it covers, then a way in for anyone not sure. The page you're on is in
+// oak. The saw faint behind, the phone and "Get my free quote" at the foot.
+function PhoneMenu({ open, path, onNavigate, list, setList, onStart }) {
+  const row = `group flex w-full items-center justify-between gap-4 rounded-[10px] py-[18px] text-left 550:py-5 ${RING}`;
+  const label = "font-title text-[34px] font-[420] leading-none tracking-[-0.01em] transition-colors duration-300 400:text-[38px] 550:text-[42px]";
+  const circle = "grid h-10 w-10 shrink-0 place-items-center rounded-full border transition-colors duration-300 550:h-11 550:w-11";
+  const roomPath = (slug) => (SERVICE_NAV[slug] ? `/${SERVICE_NAV[slug].slug}` : null);
+  const rooms = ROOMS.filter((r) => r.slug !== "other");
+  const here = (l) => (l.menu ? rooms.some((r) => roomPath(r.slug) === path) : l.href === "/" ? path === "/" : path?.startsWith(l.href));
   return (
     <div
       id="menu"
@@ -343,70 +352,98 @@ function PhoneMenu({ open, onNavigate, list, setList, onStart }) {
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
         <Logo mark className="pointer-events-none absolute -bottom-24 -right-24 h-[460px] w-auto text-cream opacity-[0.05]" />
       </div>
-      <div className="relative mx-auto flex min-h-full w-full max-w-[1280px] flex-col px-4 pb-[max(20px,env(safe-area-inset-bottom))] pt-[88px] 550:px-6 700:pt-[100px]">
-        <ul className="flex flex-col gap-2">
-          {NAV_LINKS.map((l, i) => (
-            <li key={l.label} className="menu-slat" style={{ "--i": i }}>
-              {l.menu ? (
-                <div className="rounded-[18px] bg-paper">
-                  <button
-                    type="button"
-                    onClick={() => setList(list === l.menu ? null : l.menu)}
-                    aria-expanded={list === l.menu}
-                    aria-controls={`menu-${l.menu}`}
-                    className={row}
-                  >
-                    <span className={number}>0{i + 1}</span>
-                    <span className="flex-1">{l.label}</span>
-                    <span className={`grid h-9 w-9 place-items-center rounded-full transition-colors ${list === l.menu ? "bg-oak" : "bg-sand"} text-ink`}>
-                      <HiChevronDown className={`h-4 w-4 transition-transform duration-300 ${list === l.menu ? "rotate-180" : ""}`} aria-hidden="true" />
-                    </span>
-                  </button>
-                  <div
-                    id={`menu-${l.menu}`}
-                    inert={list !== l.menu}
-                    className={`grid transition-[grid-template-rows] duration-500 ease-[var(--ease-out-soft)] ${list === l.menu ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
-                  >
-                    <div className="overflow-hidden">
-                      <ul className="flex flex-wrap gap-2 px-4 pb-4 pt-1">
-                        {ROOMS.filter((r) => r.slug !== "other").map((r) => {
-                          const page = SERVICE_NAV[r.slug];
-                          const chip = "flex items-center gap-2 rounded-full border border-bark/15 px-3.5 py-2 text-[14.5px] text-ink transition-colors hover:border-bark hover:bg-sand/60";
-                          const dot = <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-oak-deep" />;
-                          return (
-                            <li key={r.slug}>
-                              {page ? (
-                                <Link href={`/${page.slug}`} onClick={onNavigate} data-name={page.name} className={chip}>
-                                  {dot}
-                                  {page.name}
-                                </Link>
-                              ) : (
-                                <button type="button" onClick={() => onStart(r.slug)} className={chip}>
-                                  {dot}
-                                  {r.title}
-                                </button>
-                              )}
-                            </li>
-                          );
-                        })}
-                      </ul>
+      <div className="relative mx-auto flex min-h-full w-full max-w-[1280px] flex-col px-6 pb-[max(20px,env(safe-area-inset-bottom))] pt-[92px] 550:px-8 700:pt-[108px]">
+        <ul>
+          {NAV_LINKS.map((l, i) => {
+            const on = here(l);
+            const opened = list === l.menu;
+            return (
+              <li key={l.label} className="menu-slat border-b border-cream/12" style={{ "--i": i }}>
+                {l.menu ? (
+                  <>
+                    <button type="button" onClick={() => setList(opened ? null : l.menu)} aria-expanded={opened} aria-controls={`menu-${l.menu}`} className={row}>
+                      <span className={`${label} ${on || opened ? "text-oak" : "text-cream group-hover:text-oak"}`}>{l.label}</span>
+                      <span className={`${circle} ${opened ? "border-oak bg-oak text-ink" : "border-cream/25 text-cream group-hover:border-oak"}`}>
+                        <HiChevronDown className={`h-[18px] w-[18px] transition-transform duration-500 ease-[var(--ease-out-soft)] ${opened ? "rotate-180" : ""}`} aria-hidden="true" />
+                      </span>
+                    </button>
+                    <div
+                      id={`menu-${l.menu}`}
+                      inert={!opened}
+                      data-open={opened || undefined}
+                      className={`menu-sub grid transition-[grid-template-rows] duration-500 ease-[var(--ease-out-soft)] ${opened ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+                    >
+                      <div className="overflow-hidden">
+                        <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-8 550:grid-cols-[repeat(2,minmax(0,1fr))]">
+                          {rooms.map((r, k) => {
+                            const href = roomPath(r.slug);
+                            const page = SERVICE_NAV[r.slug];
+                            const Icon = ROOM_ICONS[r.slug];
+                            const current = href === path;
+                            const inner = (
+                              <>
+                                <span
+                                  className={`grid h-11 w-11 shrink-0 place-items-center rounded-full transition-colors duration-300 ${
+                                    current ? "bg-oak text-ink" : "bg-cream/[0.07] text-oak group-hover/r:bg-oak group-hover/r:text-ink"
+                                  }`}
+                                >
+                                  {Icon && <Icon className="h-[22px] w-[22px]" aria-hidden="true" />}
+                                </span>
+                                <span className="min-w-0 flex-1">
+                                  <span className={`block font-display text-[16.5px] font-semibold leading-tight ${current ? "text-oak" : "text-cream"}`}>{page?.name ?? r.title}</span>
+                                  <span className="mt-1 block text-[14px] leading-snug text-cream/60">{page?.line ?? r.line}</span>
+                                </span>
+                                <HiArrowUpRight className="h-4 w-4 shrink-0 text-oak/70 transition-[rotate,color] duration-500 ease-[var(--ease-out-soft)] group-hover/r:rotate-45 group-hover/r:text-oak" aria-hidden="true" />
+                              </>
+                            );
+                            const cls = `group/r flex w-full items-center gap-4 rounded-[10px] py-3.5 text-left ${RING}`;
+                            return (
+                              <li key={r.slug} className="menu-sub-item border-t border-cream/10" style={{ "--i": k }}>
+                                {href ? (
+                                  <Link href={href} onClick={onNavigate} data-name={page.name} aria-current={current ? "page" : undefined} className={cls}>
+                                    {inner}
+                                  </Link>
+                                ) : (
+                                  <button type="button" onClick={() => onStart(r.slug)} className={cls}>
+                                    {inner}
+                                  </button>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                        <div className="menu-sub-item pb-6 pt-2" style={{ "--i": rooms.length }}>
+                          <button
+                            type="button"
+                            onClick={() => onStart(null)}
+                            className={`group/r flex w-full items-center gap-4 rounded-[16px] border border-dashed border-oak/50 bg-oak/[0.07] px-4 py-3.5 text-left transition-colors hover:bg-oak/[0.14] ${RING}`}
+                          >
+                            <span className="min-w-0 flex-1">
+                              <span className="block font-display text-[15.5px] font-semibold leading-tight text-cream">Not sure what you need?</span>
+                              <span className="mt-1 block text-[14px] leading-snug text-cream/60">We&apos;ll help you choose</span>
+                            </span>
+                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-oak text-ink">
+                              <HiArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/r:translate-x-0.5" aria-hidden="true" />
+                            </span>
+                          </button>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
-              ) : (
-                <Link href={l.href} onClick={onNavigate} className={`group ${row} hover:bg-sand/60`}>
-                  <span className={number}>0{i + 1}</span>
-                  <span className="flex-1">{l.label}</span>
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-sand text-ink transition-colors group-hover:bg-oak">
-                    <HiArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                </Link>
-              )}
-            </li>
-          ))}
+                  </>
+                ) : (
+                  <Link href={l.href} onClick={onNavigate} aria-current={on ? "page" : undefined} className={row}>
+                    <span className={`${label} ${on ? "text-oak" : "text-cream group-hover:text-oak"}`}>{l.label}</span>
+                    <span className={`${circle} ${on ? "border-oak text-oak" : "border-cream/25 text-cream group-hover:border-oak group-hover:text-oak"}`}>
+                      <HiArrowUpRight className="h-4 w-4 transition-[rotate] duration-500 ease-[var(--ease-out-soft)] group-hover:rotate-45" aria-hidden="true" />
+                    </span>
+                  </Link>
+                )}
+              </li>
+            );
+          })}
         </ul>
 
-        <div className="mt-auto flex flex-col gap-3 pt-8">
+        <div className="mt-auto flex flex-col gap-3 pt-10">
           {phoneHref() && (
             <div className="menu-slat rounded-[24px] border border-cream/10 bg-cream/[0.06] p-5 backdrop-blur-sm" style={{ "--i": NAV_LINKS.length }}>
               <p className="pointer-events-none font-display text-[11px] font-semibold uppercase tracking-[0.22em] text-oak">Call or text</p>
