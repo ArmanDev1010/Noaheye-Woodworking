@@ -19,7 +19,7 @@ export default function TalkLine({ className = "", round = false }) {
     <>
       <a
         href={phoneHref()}
-        aria-label={`Call us at ${phoneDisplay()}`}
+        aria-label={`Call or text us at ${phoneDisplay()}`}
         className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line text-ink transition-colors hover:border-bark hover:bg-bark hover:text-cream 550:hidden ${className}`}
       >
         <HiOutlinePhone className="h-[18px] w-[18px]" aria-hidden="true" />

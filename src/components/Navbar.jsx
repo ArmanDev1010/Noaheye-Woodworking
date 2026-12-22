@@ -39,7 +39,10 @@ const RING = "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring
 // remove the phone and sms icons enitrely… only from the nav… lets not have
 // the sms enitirely"; they were there from 12-06 and 12-10, Tigran's point
 // 8): the phone is in the menu, in the hero and at a phone's foot once the
-// hero has gone (UI/CallBar). Since 12-22 a heart (the user's review of the shop, point 5: "a
+// hero has gone (UI/CallBar). The phone came back from 1080px the same day
+// (the user: "On desktop version lets have the call icon… when you hover…
+// Call or text us"): an icon that calls, and on hover or focus a white panel
+// with "Call or text us" and the number. Since 12-22 a heart (the user's review of the shop, point 5: "a
 // heart to the navbar. So people if they like a furniture they can save for
 // later"): the pieces saved (lib/saved), counted, listed in a dialog. On a
 // phone and a tablet always (the user, 12-22: "in the nav of moble lets have
@@ -53,7 +56,7 @@ export default function Navbar() {
   const wideHeart = pathname?.startsWith(SHOP_PATH) || saved.length > 0;
   const [scrolled, setScrolled] = useState(false);
   const [pill, setPill] = useState(null); // { x, w } under the hovered link
-  const [panel, setPanel] = useState(null); // "services" | null
+  const [panel, setPanel] = useState(null); // "services" | "phone" | null
   const [menuList, setMenuList] = useState(null); // the same, in the phone menu
   const linksRef = useRef(null);
   const panelRefs = useRef({});
@@ -81,7 +84,7 @@ export default function Navbar() {
       if (e.key !== "Escape") return;
       setOpen(false);
       if (panel) {
-        panelRefs.current[panel]?.querySelector("button")?.focus();
+        panelRefs.current[panel]?.querySelector("button, a")?.focus();
         setPanel(null);
       }
     };
@@ -140,12 +143,18 @@ export default function Navbar() {
             <Logo className="h-[34px] w-auto max-360:h-[31px] 700:h-[37px] 1080:h-[40px]" />
           </Link>
 
-          {/* the links, centred on the whole bar (since the phone and text
-              left it, 12-22, they fit so from 1080) */}
+          {/* the links, centred on the whole bar; with the heart beside the
+              phone and the pill (on the shop, or once something is saved)
+              centred between the logo and the buttons up to 1280, where
+              centred on the bar they'd reach the heart */}
           <div
             ref={linksRef}
             onMouseLeave={() => setPill((p) => p && { ...p, gone: true })}
-            className="hidden 1080:absolute 1080:left-1/2 1080:flex 1080:-translate-x-1/2 1080:justify-center"
+            className={
+              wideHeart
+                ? "hidden 1080:relative 1080:flex 1080:min-w-0 1080:flex-1 1080:justify-center 1280:absolute 1280:left-1/2 1280:-translate-x-1/2"
+                : "hidden 1080:absolute 1080:left-1/2 1080:flex 1080:-translate-x-1/2 1080:justify-center"
+            }
           >
             <span
               aria-hidden="true"
@@ -218,6 +227,31 @@ export default function Navbar() {
                 </span>
               )}
             </button>
+            {/* the phone, from 1080: it calls; the pointer on it (or the
+                keyboard's focus) shows the number under it */}
+            {phoneHref() && (
+              <div
+                ref={(el) => {
+                  panelRefs.current.phone = el;
+                }}
+                className="relative hidden 1080:block"
+                onMouseEnter={() => hoverPanel("phone")}
+                onMouseLeave={leavePanel}
+                onFocus={(e) => e.target.matches(":focus-visible") && setPanel("phone")}
+                onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setPanel((p) => (p === "phone" ? null : p))}
+              >
+                <a
+                  href={phoneHref()}
+                  aria-label={`Call or text us at ${phoneDisplay()}`}
+                  className={`grid h-12 w-12 place-items-center rounded-full border transition-colors hover:border-oak hover:bg-oak hover:text-ink ${RING} ${
+                    panel === "phone" ? "border-oak bg-oak text-ink" : "border-cream/25"
+                  }`}
+                >
+                  <HiOutlinePhone className="h-[18px] w-[18px]" aria-hidden="true" />
+                </a>
+                <PhonePanel open={panel === "phone"} />
+              </div>
+            )}
             {/* from QUOTE_FROM (data/navigation); the call bar under it */}
             <PillButton size="sm" onClick={() => openStart()} aria-haspopup="dialog" className="max-[600px]:hidden">
               Get my free quote
@@ -258,6 +292,28 @@ function PanelShell({ id, open, width, className = "", children }) {
     >
       <div className="rounded-[24px] border border-bark/10 bg-paper p-3 text-ink shadow-[0_30px_70px_-30px_rgb(42_33_27/0.55)]">{children}</div>
     </div>
+  );
+}
+
+// The number under the phone (from 1080px, where there's a pointer): "Call
+// or text us" (12-22, the user: "let it not only say call us let it also say
+// Call or text us"). The icon's label reads the number out, so this is
+// hidden from screen readers, and its number is a second way in, kept out of
+// the Tab order.
+function PhonePanel({ open }) {
+  return (
+    <PanelShell open={open} width="w-max">
+      <div aria-hidden="true" className="px-3 pb-2 pt-1">
+        <p className="pointer-events-none pb-1.5 font-display text-[11px] font-semibold uppercase tracking-[0.22em] text-oak-deep">Call or text us</p>
+        <a
+          href={phoneHref()}
+          tabIndex={-1}
+          className="block whitespace-nowrap font-display text-[17px] font-semibold tabular-nums leading-tight text-ink transition-colors hover:text-oak-deep"
+        >
+          {phoneDisplay()}
+        </a>
+      </div>
+    </PanelShell>
   );
 }
 
@@ -316,8 +372,8 @@ function ServicesPanel({ open, onPick, onNavigate }) {
 // look good", the Services list's chips "dont seem significant"). Services
 // opens into the rooms, each with its icon from the questions, its name and
 // what it covers, then a way in for anyone not sure. The page you're on is in
-// oak. The saw faint behind, the phone (to call; no text since 12-22) and
-// "Get my free quote" at the foot.
+// oak. The saw faint behind, "Call or text us" with the number and a call
+// button (no text button since 12-22), and "Get my free quote" at the foot.
 function PhoneMenu({ open, path, onNavigate, list, setList, onStart }) {
   const row = `group flex w-full items-center justify-between gap-4 rounded-[10px] py-[18px] text-left 550:py-5 ${RING}`;
   const label = "font-title text-[30px] font-[420] leading-none tracking-[-0.01em] transition-colors duration-300 400:text-[34px] 550:text-[38px]";
@@ -431,14 +487,14 @@ function PhoneMenu({ open, path, onNavigate, list, setList, onStart }) {
         <div className="mt-auto flex flex-col gap-3 pt-10">
           {phoneHref() && (
             <div className="menu-slat rounded-[24px] border border-cream/10 bg-cream/[0.06] p-5 backdrop-blur-sm" style={{ "--i": NAV_LINKS.length }}>
-              <p className="pointer-events-none font-display text-[11px] font-semibold uppercase tracking-[0.22em] text-oak">Call us</p>
+              <p className="pointer-events-none font-display text-[11px] font-semibold uppercase tracking-[0.22em] text-oak">Call or text us</p>
               <div className="mt-2 flex items-center justify-between gap-3">
                 <a href={phoneHref()} className="whitespace-nowrap font-display text-[22px] font-semibold tabular-nums leading-tight hover:text-oak 400:text-[24px] 550:text-[26px]">
                   {phoneDisplay()}
                 </a>
                 <a
                   href={phoneHref()}
-                  aria-label={`Call us at ${phoneDisplay()}`}
+                  aria-label={`Call or text us at ${phoneDisplay()}`}
                   className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border border-cream/25 transition-colors hover:border-oak hover:bg-oak hover:text-ink 550:h-12 550:w-12 ${RING}`}
                 >
                   <HiOutlinePhone className="h-5 w-5" aria-hidden="true" />

@@ -90,8 +90,9 @@ export default function Contact({
   }, [flow.step, flow.done]);
 
   const lines = [
-    phoneHref() && { href: phoneHref(), Icon: HiOutlinePhone, label: "Call us", value: phoneDisplay() },
-    smsHref() && { href: smsHref(), Icon: HiOutlineChatBubbleOvalLeft, label: "Text us", value: "Photos and plans welcome" },
+    phoneHref() && { href: phoneHref(), Icon: HiOutlinePhone, label: "Call or text us", value: phoneDisplay() },
+    // (12-22: "Call or text us" over the number, so this one is about what to send)
+    smsHref() && { href: smsHref(), Icon: HiOutlineChatBubbleOvalLeft, label: "Send photos or plans", value: "By text, to the same number" },
     { href: "#areas-title", Icon: HiOutlineMapPin, label: "Where we work", value: COUNTIES_TEXT.replace(" and ", " & ") },
   ].filter(Boolean);
 
