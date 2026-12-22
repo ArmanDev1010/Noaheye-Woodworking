@@ -72,7 +72,7 @@ function costFaq(items, item) {
     const what = picks.length > 1 ? `${picks.slice(0, -1).join(", ")} and ${picks[picks.length - 1]}` : picks[0];
     return {
       q: `How much does a custom ${noun} cost?`,
-      a: `${low === high ? `Ours is ${dollars(low)}` : `Ours is ${dollars(low)} to ${dollars(high)}`}, built in our Los Angeles shop and delivered. The price follows the ${what} you pick, and it's shown at the top of this page as you choose. Another size, {{tell us what you need}} and we'll price it.`,
+      a: `${low === high ? `Ours is ${dollars(low)}` : `Ours is ${dollars(low)} to ${dollars(high)}`}, built in our Los Angeles shop and delivered. The price follows the ${what} you pick, and it's shown beside the order button as you choose. Another size, {{tell us what you need}} and we'll price it.`,
     };
   }
   const priced = items.map((i) => ({ i, from: fromPrice(i) })).filter((x) => x.from != null).sort((a, b) => a.from - b.from);
