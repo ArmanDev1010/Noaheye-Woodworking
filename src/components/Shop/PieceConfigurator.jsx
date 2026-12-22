@@ -7,9 +7,8 @@ import ItemGallery from "@/components/Shop/ItemGallery";
 import OrderDialog from "@/components/Shop/OrderDialog";
 import PieceDrawing from "@/components/Shop/PieceDrawing";
 import { DOOR_STYLES, DoorIcon, Swatch } from "@/components/Shop/shopBits";
-import Eyebrow from "@/components/UI/Eyebrow";
 import PillButton from "@/components/UI/PillButton";
-import { EDGE, SECTION, TITLE, WRAP } from "@/components/UI/wrap";
+import { EDGE, WRAP } from "@/components/UI/wrap";
 import { phoneDisplay, phoneHref } from "@/data/business";
 import { QTY_MAX, SHOP_PATH, colorOf, dims, doorStyleOf, dollars, photosFor, pickOf, pluralOf, priceOf, queryOf, sizeLabel, sizeOf } from "@/lib/shop/fields";
 
@@ -18,10 +17,13 @@ import { QTY_MAX, SHOP_PATH, colorOf, dims, doorStyleOf, dollars, photosFor, pic
 // its photos, those showing what's picked first, and beside them what can
 // be picked: its size, its color and its other choices (all his, at
 // /admin/shop), how many. The price follows every pick. Then "Order this …"
-// (Shop/OrderDialog). What's picked stays in the address (?size=22&color=
-// walnut&doors=shaker&qty=2), so a link opens it the same. From 1080px the
-// photos hold their place at the left as the page scrolls past the choices;
-// under it the title, the photos, then the choices.
+// (Shop/OrderDialog), and under it, in the same column (the user's review,
+// point 2: not "a separate section… like how it's done in the other
+// sites"), what it is: its words, what goes into it, and its drawing at the
+// size picked. What's picked stays in the address (?size=22&color=walnut&
+// doors=shaker&qty=2), so a link opens it the same. From 1080px the photos
+// hold their place at the left as the page scrolls past all of it; under
+// it the title, the photos, then the rest.
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -247,48 +249,47 @@ export default function PieceConfigurator({ item }) {
               </p>
               {item.note && <p className="pointer-events-none mt-3 text-[13px] leading-snug text-muted/80">{item.note}</p>}
             </div>
+
+            {/* what it is, and the piece drawn at the size picked */}
+            {(item.about || item.details.length > 0 || (item.drawing !== "none" && size)) && (
+              <div className="mt-10 border-t border-line pt-8 700:mt-12 700:pt-10">
+                <h2 className="pointer-events-none font-title text-[27px] font-[450] leading-[1.1] tracking-[-0.01em] text-ink 700:text-[30px]">Made in our shop</h2>
+                {item.about && (
+                  <div className="pointer-events-none mt-4 space-y-3.5 text-pretty text-[16px] leading-[1.65] text-ink/80 700:text-[16.5px]">
+                    {item.about.split(/\n\s*\n/).map((p, i) => (
+                      <p key={i}>{p}</p>
+                    ))}
+                  </div>
+                )}
+                {item.details.length > 0 && (
+                  <>
+                    <h3 className="pointer-events-none mt-8 font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">What goes into it</h3>
+                    <ul className="pointer-events-none mt-2 divide-y divide-line border-b border-line">
+                      {item.details.map((d) => (
+                        <li key={d} className="flex items-start gap-3 py-3 text-[15.5px] leading-snug text-ink">
+                          <span aria-hidden="true" className="mt-[7px] h-[6px] w-[6px] shrink-0 rotate-45 bg-oak" />
+                          {d}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                {item.drawing !== "none" && size && (
+                  <figure className="mt-8">
+                    <figcaption className="pointer-events-none flex items-baseline justify-between gap-3">
+                      <span className="font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Its size</span>
+                      <span className="min-w-0 truncate font-display text-[13px] font-semibold tabular-nums text-ink">{dims(size)}</span>
+                    </figcaption>
+                    <div className="mt-3 rounded-[18px] border border-line bg-white px-4 py-6 550:px-7 550:py-8">
+                      <PieceDrawing model={item.drawing} sizes={item.sizes} size={size} style={style} />
+                    </div>
+                  </figure>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </section>
-
-      {/* what it is, and the piece drawn at the size picked */}
-      {(item.about || item.details.length > 0 || item.drawing !== "none") && (
-        <section className={`${EDGE} bg-stone ${SECTION}`} aria-labelledby="about-title">
-          <div className={`${WRAP} grid grid-cols-[minmax(0,1fr)] gap-12 1080:grid-cols-[minmax(0,1.35fr)_minmax(0,0.9fr)] 1080:items-center 1080:gap-20 1440:gap-28`}>
-            {item.drawing !== "none" && size && (
-              <figure className="min-w-0 1080:order-1">
-                <div className="rounded-[22px] border border-line bg-white px-4 py-7 550:px-8 550:py-10 1080:px-10 1440:px-14 1440:py-12">
-                  <PieceDrawing model={item.drawing} sizes={item.sizes} size={size} style={style} />
-                </div>
-                <figcaption className="pointer-events-none mt-3 text-[14px] text-muted">Drawn at the size picked, {dims(size)}.</figcaption>
-              </figure>
-            )}
-            <div className="min-w-0">
-              <Eyebrow>Made in our shop</Eyebrow>
-              <h2 id="about-title" className={`pointer-events-none mt-4 text-ink ${TITLE}`}>
-                What goes into it
-              </h2>
-              {item.about && (
-                <div className="pointer-events-none mt-5 max-w-[34em] space-y-4 text-pretty text-[17px] leading-[1.65] text-ink/80 700:text-[18px]">
-                  {item.about.split(/\n\s*\n/).map((p, i) => (
-                    <p key={i}>{p}</p>
-                  ))}
-                </div>
-              )}
-              {item.details.length > 0 && (
-                <ul className="pointer-events-none mt-7 divide-y divide-line border-y border-line">
-                  {item.details.map((d) => (
-                    <li key={d} className="flex items-start gap-3 py-3.5 text-[16px] leading-snug text-ink">
-                      <span aria-hidden="true" className="mt-[7px] h-[7px] w-[7px] shrink-0 rotate-45 bg-oak" />
-                      {d}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </div>
-        </section>
-      )}
 
       <OrderDialog open={ordering} onClose={() => setOrdering(false)} item={item} pick={pick} qty={qty} each={each} total={total} />
     </>

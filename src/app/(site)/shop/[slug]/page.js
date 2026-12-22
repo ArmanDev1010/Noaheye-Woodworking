@@ -81,7 +81,7 @@ export default async function PiecePage({ params }) {
       <PieceConfigurator item={item} />
 
       {others.length > 0 && (
-        <section className={`${EDGE} ${SECTION} bg-paper`} aria-labelledby="more-title">
+        <section className={`${EDGE} ${SECTION} bg-stone`} aria-labelledby="more-title">
           <div className={WRAP}>
             <Eyebrow>The shop</Eyebrow>
             <h2 id="more-title" className={`pointer-events-none mt-4 text-ink ${TITLE}`}>
@@ -94,7 +94,7 @@ export default async function PiecePage({ params }) {
         </section>
       )}
 
-      <FAQ faqs={faqs} room="other" title="What people ask about the shop" className="bg-stone" />
+      <FAQ faqs={faqs} room="other" title="What people ask about the shop" className="bg-paper" />
     </>
   );
 }
