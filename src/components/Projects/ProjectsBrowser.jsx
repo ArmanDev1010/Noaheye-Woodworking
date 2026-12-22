@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { PiXBold } from "react-icons/pi";
 import ProjectTile from "@/components/Projects/ProjectTile";
+import Chip from "@/components/UI/Chip";
 import { SERVICES, placeSlug } from "@/lib/projects/fields";
 
 // The Projects page's jobs, by room: a chip per room that has some (with
@@ -150,21 +151,5 @@ export default function ProjectsBrowser({ projects, service: firstService = null
         </div>
       )}
     </div>
-  );
-}
-
-function Chip({ active, onClick, count, children }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={`inline-flex h-10 items-center gap-2 rounded-full border px-4 font-display text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oak/45 ${
-        active ? "border-bark bg-bark text-cream" : "border-line bg-transparent text-ink hover:border-bark/50"
-      }`}
-    >
-      {children}
-      <span className={`tabular-nums text-[12.5px] font-medium ${active ? "text-oak" : "text-muted"}`}>{count}</span>
-    </button>
   );
 }

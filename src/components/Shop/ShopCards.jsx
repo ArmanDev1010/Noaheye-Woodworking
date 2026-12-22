@@ -12,19 +12,20 @@ import { cardPhotos, dollars, fromPrice, itemPath, pickOf, queryOf, widths } fro
 // The last cell asks for what isn't here (CustomCard). Three across from
 // 1080px, two from 700. `items` the ones to show (those he shows). A heart
 // on each photo saves it for later, as its page opens (lib/saved).
+// `play`: the cards come up in turn (ShopBrowser, after a filter).
 
 const MOST_SWATCHES = 6;
 
-export default function ShopCards({ items, custom = true, headingLevel = 3 }) {
+export default function ShopCards({ items, custom = true, headingLevel = 3, play = false }) {
   const H = `h${headingLevel}`;
   return (
     <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-5 gap-y-10 700:grid-cols-2 700:gap-x-6 700:gap-y-12 1080:grid-cols-3 1080:gap-x-7 1440:gap-x-9">
-      {items.map((item) => {
+      {items.map((item, i) => {
         const from = fromPrice(item);
         const { cover, hover } = cardPhotos(item);
         const more = item.colors.length - MOST_SWATCHES;
         return (
-          <li key={item.id} className="relative min-w-0">
+          <li key={item.id} className={`relative min-w-0 ${play ? "project-in" : ""}`} style={play ? { "--d": `${Math.min(i, 8) * 55}ms` } : undefined}>
             <Link
               href={itemPath(item)}
               data-name={item.name}
@@ -77,7 +78,7 @@ export default function ShopCards({ items, custom = true, headingLevel = 3 }) {
         );
       })}
       {custom && (
-        <li className="min-w-0">
+        <li className={`min-w-0 ${play ? "project-in" : ""}`} style={play ? { "--d": `${Math.min(items.length, 8) * 55}ms` } : undefined}>
           <CustomCard />
         </li>
       )}

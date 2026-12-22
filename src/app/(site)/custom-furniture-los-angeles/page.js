@@ -1,6 +1,6 @@
 import Areas from "@/components/Home/Areas";
 import FAQ from "@/components/Home/FAQ";
-import ShopCards from "@/components/Shop/ShopCards";
+import ShopBrowser from "@/components/Shop/ShopBrowser";
 import ShopHero from "@/components/Shop/ShopHero";
 import ShopSteps from "@/components/Shop/ShopSteps";
 import Eyebrow from "@/components/UI/Eyebrow";
@@ -17,6 +17,7 @@ import { JsonLd, buildBreadcrumbSchema, buildFaqSchema, buildItemListSchema, bui
 // angeles"): /custom-furniture-los-angeles/<piece> (/shop redirects).
 //   the hero, his long black cabinet with the words on the wall over it;
 //   every piece at once, with its lowest price, and what isn't there;
+//     a chip per kind to show only those (ShopBrowser);
 //   how an order goes;
 //   its questions;
 //   where we deliver (the homepage's Areas).
@@ -74,8 +75,8 @@ export default async function ShopPage() {
               Each in the sizes we build most, in white oak, walnut or paint, with flat, Shaker or handleless fronts. The price is for the piece made, delivered and set in place.
             </p>
           </div>
-          <div className="mt-12 700:mt-14">
-            <ShopCards items={items} />
+          <div className="mt-10 700:mt-12">
+            <ShopBrowser items={items} categories={shop.categories} />
           </div>
         </div>
       </section>
