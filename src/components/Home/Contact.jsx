@@ -88,7 +88,7 @@ export default function Contact({
   ].filter(Boolean);
 
   return (
-    <section ref={section} id="contact" className={`relative isolate overflow-hidden ${className}`} aria-labelledby="contact-title">
+    <section ref={section} id="contact" data-callbar-hide className={`relative isolate overflow-hidden ${className}`} aria-labelledby="contact-title">
       <Logo
         mark
         className="pointer-events-none absolute -right-28 -top-24 -z-10 h-[420px] w-auto text-bark opacity-[0.035] 1080:-right-20 1080:-top-28 1080:h-[620px]"

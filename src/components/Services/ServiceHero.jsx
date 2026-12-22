@@ -171,7 +171,7 @@ export default function ServiceHero({ room = null, crumbs, title, place, the = f
               {lede}
             </p>
 
-            <div className="hero-rise mt-6 flex flex-wrap gap-3 max-550:flex-col 700:mt-8" style={{ "--d": "540ms" }}>
+            <div className="hero-rise mt-6 flex flex-wrap gap-3 max-550:flex-col 700:mt-8" style={{ "--d": "540ms" }} data-hero-cta data-cta-label={cta} data-cta-room={room || undefined}>
               <PillButton shine center="phone" onClick={() => openStart(room ? { room } : {})} aria-haspopup="dialog">
                 {cta}
               </PillButton>

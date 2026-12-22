@@ -401,7 +401,7 @@ export default function PlannerLive({ demo, poster, words = HOME_WORDS }) {
   const figure = now ? now.text : built > 0 ? steps[built - 1] : "$0";
 
   return (
-    <section ref={section} className="relative isolate overflow-x-clip bg-[#100c09] text-cream" aria-labelledby="planner-title">
+    <section ref={section} data-callbar-hide className="relative isolate overflow-x-clip bg-[#100c09] text-cream" aria-labelledby="planner-title">
       <div className={`${EDGE} pb-20 pt-24 700:pb-24 700:pt-28`}>
         <div className={WRAP}>
           {/* the heading, centred over the room, one line under it */}

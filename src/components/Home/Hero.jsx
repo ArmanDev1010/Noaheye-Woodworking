@@ -156,7 +156,7 @@ export default function Hero() {
               </p>
               {/* the choice (questions or the 3D planner), then the phone, as
                   LeTara's hero (the user, 12-06) */}
-              <div className="hero-rise mt-6 flex flex-wrap gap-3 max-550:flex-col 700:mt-10" style={{ "--d": "600ms" }}>
+              <div className="hero-rise mt-6 flex flex-wrap gap-3 max-550:flex-col 700:mt-10" style={{ "--d": "600ms" }} data-hero-cta data-cta-label="Plan my cabinets">
                 <PillButton shine center="phone" onClick={() => openStart()} aria-haspopup="dialog">
                   Plan my cabinets
                 </PillButton>
