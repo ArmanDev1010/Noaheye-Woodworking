@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { HiArrowUpRight } from "react-icons/hi2";
-import { PiCheckCircle, PiEyeSlash, PiInfo, PiTray } from "react-icons/pi";
+import { PiCheckCircle, PiEyeSlash, PiInfo, PiTag, PiTray } from "react-icons/pi";
 import { STATUSES } from "@/lib/lead-fields";
 
 // The admin's first page (12-11, the user: "a main page where you could see
@@ -21,7 +21,7 @@ const when = (iso) =>
     minute: "2-digit",
   });
 
-export default function AdminHome({ leads, projects, prices, store, problem }) {
+export default function AdminHome({ leads, projects, prices, shop, store, problem }) {
   return (
     <>
       <header>
@@ -68,6 +68,21 @@ export default function AdminHome({ leads, projects, prices, store, problem }) {
           facts={prices && [{ icon: PiCheckCircle, text: `${prices.materials} materials offered` }]}
           saved={prices?.savedAt}
           unsaved="Not changed yet: our starting estimates, not your prices"
+        />
+        <Card
+          className="900:col-span-2"
+          href="/admin/shop"
+          title="Shop"
+          line="The pieces in your shop and their prices: each size, what a finish or a door style adds, and which pieces are offered."
+          top={<Pieces list={shop?.pieces ?? []} />}
+          facts={
+            shop && [
+              { icon: PiCheckCircle, text: `${shop.offered} of ${shop.pieces.length} pieces offered` },
+              shop.from && { icon: PiTag, text: `From ${shop.from}` },
+            ]
+          }
+          saved={shop?.savedAt}
+          unsaved="Not changed yet: our starting prices, not yours"
         />
       </div>
     </>
@@ -140,6 +155,20 @@ function Covers({ list }) {
       {list.slice(0, 4).map((c, i) => (
         <div key={c.src + i} className={`relative overflow-hidden bg-sand ${i === 3 ? "max-400:hidden" : ""}`}>
           <Image src={c.src} alt="" fill sizes="(min-width: 900px) 160px, 25vw" className="object-cover" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// the shop's pieces, as their cards show them (one not offered, faded)
+function Pieces({ list }) {
+  if (!list.length) return <div className="h-[140px] bg-[#eadcc6] 700:h-[168px]" />;
+  return (
+    <div className="grid h-[140px] grid-cols-3 gap-px bg-line 550:grid-cols-5 700:h-[168px]">
+      {list.map((p, i) => (
+        <div key={p.slug} className={`relative overflow-hidden bg-[#eadcc6] ${i > 2 ? "max-550:hidden" : ""}`}>
+          <Image src={`/images/shop/${p.slug}.jpg`} alt="" fill sizes="(min-width: 900px) 260px, 33vw" className={`object-cover ${p.on ? "" : "opacity-40 grayscale"}`} />
         </div>
       ))}
     </div>

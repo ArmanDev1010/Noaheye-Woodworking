@@ -8,6 +8,9 @@ import { listLeads } from "@/lib/lead-store";
 import { readPrices } from "@/lib/prices";
 import { estimate, money } from "@/lib/pricing/estimate";
 import { readProjects } from "@/lib/projects";
+import { readShop } from "@/lib/shop";
+import { dollars, fromPrice } from "@/lib/shop/fields";
+import { SHOP_PIECES } from "@/data/shop";
 import { storeKind } from "@/lib/store";
 
 export const metadata = { title: "Admin" };
@@ -19,6 +22,7 @@ export default async function AdminHomePage() {
   let leads = null;
   let projects = null;
   let prices = null;
+  let shop = null;
   let problem = null;
   try {
     const rows = await listLeads();
@@ -31,7 +35,15 @@ export default async function AdminHomePage() {
     console.error("[admin] couldn't read the leads", error);
   }
   try {
-    const [p, q] = await Promise.all([readProjects(), readPrices()]);
+    const [p, q, s] = await Promise.all([readProjects(), readPrices(), readShop()]);
+    const offered = SHOP_PIECES.filter((x) => s.shop.pieces[x.slug]?.on !== false);
+    const lows = offered.map((x) => fromPrice(s.shop, x.slug)).filter((n) => n != null);
+    shop = {
+      pieces: SHOP_PIECES.map((x) => ({ slug: x.slug, name: x.name, on: s.shop.pieces[x.slug]?.on !== false })),
+      offered: offered.length,
+      from: lows.length ? dollars(Math.min(...lows)) : null,
+      savedAt: s.savedAt,
+    };
     projects = {
       shown: p.projects.filter((x) => x.published && x.photos.length).length,
       hidden: p.projects.filter((x) => !x.published).length,
@@ -61,7 +73,7 @@ export default async function AdminHomePage() {
   }
   return (
     <AdminShell active="home">
-      <AdminHome leads={leads} projects={projects} prices={prices} store={storeKind()} problem={problem} />
+      <AdminHome leads={leads} projects={projects} prices={prices} shop={shop} store={storeKind()} problem={problem} />
     </AdminShell>
   );
 }

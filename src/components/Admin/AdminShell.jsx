@@ -12,6 +12,7 @@ const SECTIONS = [
   { id: "leads", href: "/admin/leads", label: "Leads" },
   { id: "projects", href: "/admin/projects", label: "Projects" },
   { id: "prices", href: "/admin/prices", label: "Prices" },
+  { id: "shop", href: "/admin/shop", label: "Shop" },
 ];
 
 function Sections({ active, fresh, className }) {
