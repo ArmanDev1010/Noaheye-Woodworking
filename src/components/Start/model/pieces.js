@@ -1,10 +1,12 @@
-// The shop's pieces in 3D (data/shop, Shop/PieceModel): each one on its own
-// patch of floor against a wall, as the questions' rooms are drawn (the
-// same parts, cabinets and finishes: model/rooms), at the size, finish and
-// door style picked. The floor and wall are the size of the piece's largest
-// size, so a bigger size is seen to grow. Inches: x along the wall, y up, z
-// out from it. What's on and around it (a lamp, a mirror, a TV) is there
-// for scale, and is said not to be in the price (data/shop `shown`).
+// The shop's starting pieces in 3D: each one on its own patch of floor
+// against a wall, as the questions' rooms are drawn (the same parts,
+// cabinets and finishes: model/rooms), at the size, finish and door style
+// given. No page shows it now (12-22: the shop shows photos, which Tigran
+// can add himself); it made the starting photos in public/images/shop/<piece>/
+// (a page rendering pieceScene, screenshot in each finish and door style,
+// with and without the things around it). Inches: x along the wall, y up,
+// z out from it. What's on and around it (a lamp, a mirror, a TV) is there
+// for scale, and the piece's note says it's not included.
 
 import { C, SLAB, T, cabinet, counter, jar, makeScene, plant, runOf, shade } from "./rooms";
 

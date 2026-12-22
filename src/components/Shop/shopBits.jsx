@@ -1,16 +1,21 @@
-// What the shop's pages share: the finishes as swatches, the door styles as
-// little doors.
+// What the shop's pages share: a color as a swatch (a color, or a photo of
+// the material Tigran added), the door styles as little doors.
 
-// the finishes' swatches (the questions' colors, the woods with a little grain)
-export const SWATCH = {
-  white: "#f4f0e8",
-  color: "#566a5b",
-  oak: "linear-gradient(135deg, #e0c79c, #c9a56f 55%, #d9bb8b)",
-  walnut: "linear-gradient(135deg, #8a6443, #694530 55%, #7e5a3b)",
-};
+// a color's swatch: its photo filling the circle, or its color
+export function Swatch({ color, className = "h-10 w-10" }) {
+  if (!color) return null;
+  return (
+    <span
+      aria-hidden="true"
+      className={`pointer-events-none block shrink-0 rounded-full bg-cover bg-center shadow-[inset_0_0_0_1px_rgb(0_0_0/0.14)] ${className}`}
+      style={color.src ? { backgroundImage: `url(${color.src})` } : { background: color.hex ?? "#ddd" }}
+    />
+  );
+}
 
 // a door in each style: flat with a bar pull, a Shaker frame, a channel
-// instead of a pull
+// instead of a pull (a choice whose id is one of these shows it)
+export const DOOR_STYLES = ["slab", "shaker", "gola"];
 export function DoorIcon({ style, className = "h-5 w-5" }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" className={`pointer-events-none shrink-0 ${className}`}>

@@ -292,7 +292,8 @@ function Shot({ p, onClick, sizes, className = "" }) {
   );
 }
 
-function Viewer({ photos, index, title, onIndex, onClose }) {
+// the photos large, one at a time, over the page (also the shop's pieces)
+export function Viewer({ photos, index, title, onIndex, onClose }) {
   const panel = useRef(null);
   const swipe = useRef(null);
   const n = photos.length;

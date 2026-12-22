@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { SHOP_FINISHES, SHOP_STYLES, dims, pieceOf, sizeOf } from "@/data/shop";
 import { FINISHES, ROOMS, STYLES, WHEN, titleOf } from "@/data/start";
 import { BEST_TIMES, checkContact, checkPlace, checkZip, digitsOf } from "@/lib/fields";
 import { townOf } from "@/lib/zip-towns";
@@ -10,7 +9,7 @@ import { emailConfigured, sendShopEmail } from "@/lib/mail";
 import { getPrices } from "@/lib/prices";
 import { estimate, money } from "@/lib/pricing/estimate";
 import { getShop } from "@/lib/shop";
-import { QTY_MAX, priceOf } from "@/lib/shop/fields";
+import { QTY_MAX, colorOf, dims, pickOf, priceOf, queryOf, shownItems, sizeLabel, sizeOf } from "@/lib/shop/fields";
 import { materialWords } from "@/lib/pricing/fields";
 import { BASE_URL } from "@/lib/seo";
 import { storeKind } from "@/lib/store";
@@ -25,8 +24,8 @@ import { storeKind } from "@/lib/store";
 //              the reference of a request made a moment ago, the email says
 //              it belongs to that request.
 //   "shop"     a piece ordered from the shop (Shop/OrderDialog, 12-22): the
-//              piece, its size, finish, doors and how many, priced here again
-//              from the shop's own list, and how to reach them (the ZIP's
+//              piece, its size, color, other choices and how many, priced
+//              here again from the shop's own catalog (lib/shop), and how to reach them (the ZIP's
 //              town looked up); nothing is charged, we call.
 // Checked here as the forms check them, then kept as a lead in the admin
 // (lib/lead-store; a design with a request's reference joins that lead),
@@ -111,12 +110,17 @@ export async function POST(req) {
   } else if (body.kind === "shop") {
     const errors = { ...checkContact(body), ...checkZip(body) };
     if (Object.keys(errors).length) return NextResponse.json({ error: "Please check the highlighted fields.", errors }, { status: 400 });
-    const piece = pieceOf(String(body.piece ?? ""));
-    const size = piece ? sizeOf(piece, body.size) : null;
-    const finish = SHOP_FINISHES.find((f) => f.slug === body.finish);
-    const style = SHOP_STYLES.find((s) => s.slug === body.style);
+    // only a piece that's shown, picked only in its own ways
+    const item = shownItems(await getShop()).find((i) => i.id === body.item) ?? null;
+    const given = body.choices && typeof body.choices === "object" ? body.choices : {};
+    const valid =
+      item &&
+      item.sizes.some((s) => s.id === body.size) &&
+      (!item.colors.length || item.colors.some((c) => c.id === body.color)) &&
+      item.options.every((g) => g.choices.some((c) => c.id === given[g.id]));
+    const pick = valid ? pickOf(item, { size: body.size, color: body.color, choices: given }) : null;
     const qty = Number(body.qty);
-    const each = piece && size && finish && style ? priceOf(await getShop(), piece.slug, size.w, finish.slug, style.slug) : null;
+    const each = pick ? priceOf(item, pick) : null;
     if (each == null || !Number.isInteger(qty) || qty < 1 || qty > QTY_MAX) {
       return NextResponse.json({ error: "This piece can't be ordered as it's picked. Please call us." }, { status: 400 });
     }
@@ -129,7 +133,7 @@ export async function POST(req) {
       city: townOf(body.zip) || "",
       zip: cut(body.zip, 10),
       notes: cut(body.notes, 2000),
-      order: { slug: piece.slug, piece: piece.name, size: size.w, dims: dims(size), finish: finish.title, finishId: finish.slug, style: style.title, styleId: style.slug, qty, each, total: each * qty },
+      order: orderOf(item, pick, qty, each),
       at: at(),
     };
   } else {
@@ -241,4 +245,16 @@ export async function POST(req) {
     return NextResponse.json({ error: "We couldn't send it right now. Please try again." }, { status: 502 });
   }
   return NextResponse.json(reply);
+}
+
+// a shop order as it's kept on the lead: what it was and how it was picked
+// in words (the catalog may change later), and the address that opens it
+// again as picked
+function orderOf(item, pick, qty, each) {
+  const size = sizeOf(item, pick);
+  const color = colorOf(item, pick);
+  const picks = [];
+  if (color) picks.push({ label: "Color", value: color.name });
+  for (const g of item.options) picks.push({ label: g.name, value: g.choices.find((c) => c.id === pick.choices[g.id])?.name ?? "" });
+  return { item: item.id, slug: item.slug, piece: item.name, size: sizeLabel(size).replace(/\u00a0/g, " "), dims: dims(size).replace(/\u00a0/g, " "), picks, query: queryOf(item, pick, qty), qty, each, total: each * qty };
 }

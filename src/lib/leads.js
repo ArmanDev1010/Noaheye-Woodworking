@@ -74,9 +74,8 @@ export function leadText(lead, design, files = [], { link = null, attaching = 0 
     line("Best time to call", best && `${best.label} (${best.hint})`),
     ...(lead.order
       ? [
-          line("Order", `${lead.order.qty > 1 ? `${lead.order.qty} × ` : ""}${lead.order.piece}, ${lead.order.size} in (${lead.order.dims})`),
-          line("Finish", lead.order.finish),
-          line("Doors", lead.order.style),
+          line("Order", `${lead.order.qty > 1 ? `${lead.order.qty} × ` : ""}${lead.order.piece}, ${lead.order.size} (${lead.order.dims})`),
+          ...(lead.order.picks ?? []).map((p) => line(p.label, p.value)),
           line("Price shown", lead.order.qty > 1 ? `${usd(lead.order.each)} each, ${usd(lead.order.total)} in all, delivery included` : `${usd(lead.order.total)}, delivery included`),
         ]
       : []),

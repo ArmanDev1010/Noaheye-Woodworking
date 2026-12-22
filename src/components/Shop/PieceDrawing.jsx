@@ -4,7 +4,8 @@
 // flat with a bar pull, a Shaker frame, or a channel instead of a pull. The
 // sheet is the size of the piece's largest size, so a smaller one is seen
 // to be smaller. The figures are HTML laid over the drawing, so they keep
-// their size on any screen. Inches; y up from the floor.
+// their size on any screen. Inches; y up from the floor. `model` is one of
+// lib/shop/fields DRAWINGS (a piece he adds may be drawn as a plain box).
 
 const PAD = { l: 13, r: 5, t: 9, b: 15 };
 const GAP = 20; // between the front and the side
@@ -64,7 +65,7 @@ function partsOf(model, { w, d, h }) {
       { x: 0, y: v + h, w: d + 1, h: T, shown: true },
       { x: 0, y: v, w: d, h },
     ];
-  } else {
+  } else if (model === "console") {
     // the media console: on a plinth set back 3 in, doors in pairs
     const K = 4;
     P.plinth = { x: 0.5, y: 0, w: w - 1, h: K };
@@ -78,6 +79,10 @@ function partsOf(model, { w, d, h }) {
       { x: 0, y: 0, w: d - 3, h: K, leg: true },
       { x: 0, y: K, w: d, h: h - K },
     ];
+  } else {
+    // a piece he added, drawn plainly: its outline and its sizes
+    P.boxes.push({ x: 0, y: 0, w, h });
+    P.side = [{ x: 0, y: 0, w: d, h }];
   }
   return P;
 }
@@ -113,14 +118,14 @@ function frontLines(f, style, Y) {
   return out;
 }
 
-export default function PieceDrawing({ piece, size, style, className = "" }) {
-  const big = piece.sizes.reduce((a, s) => ({ w: Math.max(a.w, s.w), d: Math.max(a.d, s.d), h: Math.max(a.h, s.h) }), { w: 0, d: 0, h: 0 });
-  const tall = piece.model === "vanity" ? big.h + 13 + 1.25 : big.h;
+export default function PieceDrawing({ model, sizes, size, style, className = "" }) {
+  const big = sizes.reduce((a, s) => ({ w: Math.max(a.w, s.w), d: Math.max(a.d, s.d), h: Math.max(a.h, s.h) }), { w: 0, d: 0, h: 0 });
+  const tall = model === "vanity" ? big.h + 13 + 1.25 : big.h;
   const VW = PAD.l + big.w + GAP + big.d + PAD.r;
   const VH = PAD.t + tall + PAD.b;
   const floor = PAD.t + tall; // the floor, in drawing units from the top
   const Y = (y) => floor - y;
-  const P = partsOf(piece.model, size);
+  const P = partsOf(model, size);
   // the top drawer of each column takes a handleless channel
   const tops = new Map();
   for (const f of P.fronts) {
@@ -182,8 +187,8 @@ export default function PieceDrawing({ piece, size, style, className = "" }) {
                 height={s.h}
                 strokeWidth={s.leg ? 1.1 : 1.4}
                 vectorEffect="non-scaling-stroke"
-                fill={s.leg && piece.model === "console" ? "rgb(42 33 27 / 0.75)" : "#fff"}
-                stroke={s.leg && piece.model === "console" ? "none" : "currentColor"}
+                fill={s.leg && model === "console" ? "rgb(42 33 27 / 0.75)" : "#fff"}
+                stroke={s.leg && model === "console" ? "none" : "currentColor"}
                 strokeDasharray={s.shown ? "4 3" : undefined}
               />
             ))}

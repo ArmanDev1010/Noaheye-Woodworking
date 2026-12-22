@@ -22,6 +22,7 @@ import {
 import Dialog from "@/components/UI/Dialog";
 import { BEST_TIMES, formatPhone } from "@/lib/fields";
 import { NOTE_MAX, STATUSES, fileSize } from "@/lib/lead-fields";
+import { SHOP_PATH } from "@/lib/shop/fields";
 import { StatusPill, fileUrl, pictureLabel, whatOf, whenLong, whenShort } from "./leadBits";
 
 // One lead (Tigran's email, point 14: "see each customer's request with
@@ -234,20 +235,21 @@ export default function LeadView({ lead, others }) {
             <Section icon={PiArmchair} title="Their order" aside="Nothing was charged: call them to confirm it">
               <dl className="grid grid-cols-2 gap-x-5 gap-y-4 700:grid-cols-3">
                 <Fact stacked label="Piece" value={order.piece} />
-                <Fact stacked label="Size" value={`${order.size} in (${order.dims})`} className="col-span-2 700:col-span-1" />
+                <Fact stacked label="Size" value={`${order.size} (${order.dims})`} className="col-span-2 700:col-span-1" />
                 <Fact stacked label="How many" value={order.qty} />
-                <Fact stacked label="Finish" value={order.finish} />
-                <Fact stacked label="Doors" value={order.style} />
+                {(order.picks ?? []).map((p) => (
+                  <Fact key={p.label} stacked label={p.label} value={p.value} />
+                ))}
                 <Fact stacked label="Price shown" value={order.qty > 1 ? `${usd(order.total)} (${usd(order.each)} each)` : usd(order.total)} />
               </dl>
-              {order.finishId && order.styleId && (
+              {order.query && (
                 <a
-                  href={`/shop/${order.slug}?size=${order.size}&finish=${order.finishId}&style=${order.styleId}${order.qty > 1 ? `&qty=${order.qty}` : ""}`}
+                  href={`${SHOP_PATH}/${order.slug}?${order.query}`}
                   target="_blank"
                   rel="noopener"
                   className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-[14px] font-semibold text-ink transition-colors hover:border-bark hover:bg-bark hover:text-cream"
                 >
-                  See it as they picked it, in 3D
+                  See it as they picked it
                   <PiArrowSquareOut className="h-4 w-4" aria-hidden="true" />
                 </a>
               )}

@@ -2,13 +2,13 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { HiCheck } from "react-icons/hi2";
-import { DoorIcon, SWATCH } from "@/components/Shop/shopBits";
+import { Swatch } from "@/components/Shop/shopBits";
 import Dialog from "@/components/UI/Dialog";
 import PillButton from "@/components/UI/PillButton";
 import { useStartDialog } from "@/context/StartContext";
 import { phoneDisplay, phoneHref } from "@/data/business";
 import { checkContact, checkZip, shapePhone } from "@/lib/fields";
-import { dollars } from "@/lib/shop/fields";
+import { colorOf, dimsShort, dollars, pickWords, pluralOf, sizeLabel, sizeOf } from "@/lib/shop/fields";
 
 // Ordering a piece from the shop (12-22): what they picked, with its price,
 // over the few things we need to call them (name, phone, email, the ZIP it
@@ -20,7 +20,7 @@ const INPUT =
   "mt-1 block w-full rounded-[14px] border bg-white px-4 py-2.5 text-[16px] text-ink outline-none transition-[border-color,box-shadow] placeholder:text-muted/60 focus:border-bark focus:shadow-[0_0_0_3px_rgb(75_60_48/0.15)]";
 const EMPTY = { name: "", phone: "", email: "", zip: "", notes: "", website: "" };
 
-export default function OrderDialog({ open, onClose, piece, pick, size, finish, style, each, total }) {
+export default function OrderDialog({ open, onClose, item, pick, qty, each, total }) {
   const { setOrderOpen } = useStartDialog();
   const uid = useId();
   const fid = (k) => `${uid}-${k}`;
@@ -69,7 +69,7 @@ export default function OrderDialog({ open, onClose, piece, pick, size, finish, 
       const res = await fetch("/api/request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "shop", piece: piece.slug, size: pick.size, finish: pick.finish, style: pick.style, qty: pick.qty, ...values }),
+        body: JSON.stringify({ kind: "shop", item: item.id, size: pick.size, color: pick.color, choices: pick.choices, qty, ...values }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -124,7 +124,7 @@ export default function OrderDialog({ open, onClose, piece, pick, size, finish, 
               We&apos;ll call you at <span className="whitespace-nowrap font-semibold text-ink">{done.phone}</span> to go over it and set the day we bring it
               {done.city ? ` to ${done.city}` : ""}. You pay nothing until we&apos;ve talked.
             </p>
-            <Summary piece={piece} pick={pick} size={size} finish={finish} style={style} each={each} total={done.total} className="mt-6" />
+            <Summary item={item} pick={pick} qty={qty} each={each} total={done.total} className="mt-6" />
             <div className="mt-7">
               <PillButton look="bark" onClick={onClose}>
                 Done
@@ -135,9 +135,9 @@ export default function OrderDialog({ open, onClose, piece, pick, size, finish, 
           <form ref={form} onSubmit={submit} noValidate>
             <p className="pointer-events-none font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-oak-deep">Your order</p>
             <h2 id={labelId} className="pointer-events-none mt-2 pr-12 font-title text-[30px] font-[450] leading-[1.1] tracking-[-0.01em] text-ink 550:text-[34px]">
-              Order {pick.qty > 1 ? `${pick.qty} ${piece.plural.toLowerCase()}` : `this ${piece.noun}`}
+              Order {qty > 1 ? `${qty} ${pluralOf(item).toLowerCase()}` : `this ${item.name.toLowerCase()}`}
             </h2>
-            <Summary piece={piece} pick={pick} size={size} finish={finish} style={style} each={each} total={total} className="mt-5" />
+            <Summary item={item} pick={pick} qty={qty} each={each} total={total} className="mt-5" />
 
             <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-3.5 550:gap-x-4">
               {field("name", "Full name", { autoComplete: "name" }, "col-span-2 550:col-span-1")}
@@ -194,32 +194,32 @@ export default function OrderDialog({ open, onClose, piece, pick, size, finish, 
 }
 
 // what's being ordered, as a line on a docket
-function Summary({ piece, pick, size, finish, style, each, total, className = "" }) {
+function Summary({ item, pick, qty, each, total, className = "" }) {
+  const size = sizeOf(item, pick);
+  const color = colorOf(item, pick);
+  const words = [...pickWords(item, pick), size ? dimsShort(size) : null].filter(Boolean);
   return (
     <div className={`pointer-events-none rounded-[16px] border border-line bg-stone/60 p-4 550:p-5 ${className}`}>
       <div className="flex items-start gap-3.5">
-        <span aria-hidden="true" className="mt-0.5 h-9 w-9 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.14)]" style={{ background: SWATCH[pick.finish] }} />
+        {color && <Swatch color={color} className="mt-0.5 h-9 w-9" />}
         <div className="min-w-0 flex-1">
           <p className="font-display text-[15px] font-semibold text-ink">
-            {pick.qty > 1 ? `${pick.qty} × ` : ""}
-            {piece.name}, {size.w} in
+            {qty > 1 ? `${qty} × ` : ""}
+            {item.name}
+            {size ? `, ${sizeLabel(size)}` : ""}
           </p>
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[14px] text-muted">
-            <span>{finish}</span>
-            <span aria-hidden="true" className="h-1 w-1 rounded-full bg-muted/50" />
-            <span className="inline-flex items-center gap-1">
-              <DoorIcon style={pick.style} className="h-4 w-4" />
-              {style}
-            </span>
-            <span aria-hidden="true" className="h-1 w-1 rounded-full bg-muted/50" />
-            <span className="tabular-nums">
-              {size.w} × {size.d} × {size.h} in
-            </span>
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[14px] text-muted">
+            {words.map((w, i) => (
+              <span key={w} className="inline-flex items-center gap-2">
+                {i > 0 && <span aria-hidden="true" className="h-1 w-1 rounded-full bg-muted/50" />}
+                <span className={i === words.length - 1 && size ? "tabular-nums" : ""}>{w}</span>
+              </span>
+            ))}
           </p>
         </div>
         <div className="shrink-0 text-right">
           <p className="font-display text-[19px] font-semibold tabular-nums text-ink">{total == null ? "" : dollars(total)}</p>
-          {pick.qty > 1 && each != null && <p className="mt-0.5 text-[12.5px] tabular-nums text-muted">{dollars(each)} each</p>}
+          {qty > 1 && each != null && <p className="mt-0.5 text-[12.5px] tabular-nums text-muted">{dollars(each)} each</p>}
         </div>
       </div>
       <p className="mt-3 border-t border-line pt-3 text-[13px] text-muted">Delivery included in Los Angeles, Ventura and Orange counties.</p>

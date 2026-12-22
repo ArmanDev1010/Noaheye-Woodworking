@@ -76,6 +76,14 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* a row that scrolls sideways without a bar (the shop's photos and thumbnails) */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @layer base {
   /* every enabled button is something to press */
   button:not(:disabled),

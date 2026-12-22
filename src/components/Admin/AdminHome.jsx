@@ -73,16 +73,16 @@ export default function AdminHome({ leads, projects, prices, shop, store, proble
           className="900:col-span-2"
           href="/admin/shop"
           title="Shop"
-          line="The pieces in your shop and their prices: each size, what a finish or a door style adds, and which pieces are offered."
+          line="The pieces in your shop: add your own, with their photos, sizes, colors and prices, and choose which ones show."
           top={<Pieces list={shop?.pieces ?? []} />}
           facts={
             shop && [
-              { icon: PiCheckCircle, text: `${shop.offered} of ${shop.pieces.length} pieces offered` },
+              { icon: PiCheckCircle, text: `${shop.offered} of ${shop.pieces.length} pieces shown` },
               shop.from && { icon: PiTag, text: `From ${shop.from}` },
             ]
           }
           saved={shop?.savedAt}
-          unsaved="Not changed yet: our starting prices, not yours"
+          unsaved="Not changed yet: our starting pieces and prices, not yours"
         />
       </div>
     </>
@@ -161,14 +161,14 @@ function Covers({ list }) {
   );
 }
 
-// the shop's pieces, as their cards show them (one not offered, faded)
+// the shop's pieces, as their cards show them (one hidden, faded)
 function Pieces({ list }) {
   if (!list.length) return <div className="h-[140px] bg-[#eadcc6] 700:h-[168px]" />;
   return (
     <div className="grid h-[140px] grid-cols-3 gap-px bg-line 550:grid-cols-5 700:h-[168px]">
       {list.map((p, i) => (
-        <div key={p.slug} className={`relative overflow-hidden bg-[#eadcc6] ${i > 2 ? "max-550:hidden" : ""}`}>
-          <Image src={`/images/shop/${p.slug}.jpg`} alt="" fill sizes="(min-width: 900px) 260px, 33vw" className={`object-cover ${p.on ? "" : "opacity-40 grayscale"}`} />
+        <div key={p.id} className={`relative overflow-hidden bg-[#eadcc6] ${i > 2 ? "max-550:hidden" : ""} ${i > 4 ? "hidden" : ""}`}>
+          {p.photo && <Image src={p.photo} alt="" fill sizes="(min-width: 900px) 260px, 33vw" className={`object-cover ${p.on ? "" : "opacity-40 grayscale"}`} />}
         </div>
       ))}
     </div>

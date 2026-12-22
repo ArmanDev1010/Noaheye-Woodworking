@@ -9,8 +9,7 @@ import { readPrices } from "@/lib/prices";
 import { estimate, money } from "@/lib/pricing/estimate";
 import { readProjects } from "@/lib/projects";
 import { readShop } from "@/lib/shop";
-import { dollars, fromPrice } from "@/lib/shop/fields";
-import { SHOP_PIECES } from "@/data/shop";
+import { cardPhotos, dollars, fromPrice, shownItems } from "@/lib/shop/fields";
 import { storeKind } from "@/lib/store";
 
 export const metadata = { title: "Admin" };
@@ -36,10 +35,10 @@ export default async function AdminHomePage() {
   }
   try {
     const [p, q, s] = await Promise.all([readProjects(), readPrices(), readShop()]);
-    const offered = SHOP_PIECES.filter((x) => s.shop.pieces[x.slug]?.on !== false);
-    const lows = offered.map((x) => fromPrice(s.shop, x.slug)).filter((n) => n != null);
+    const offered = shownItems(s.shop);
+    const lows = offered.map((x) => fromPrice(x)).filter((n) => n != null);
     shop = {
-      pieces: SHOP_PIECES.map((x) => ({ slug: x.slug, name: x.name, on: s.shop.pieces[x.slug]?.on !== false })),
+      pieces: s.shop.items.map((x) => ({ id: x.id, name: x.name, photo: cardPhotos(x).cover?.src ?? null, on: offered.includes(x) })),
       offered: offered.length,
       from: lows.length ? dollars(Math.min(...lows)) : null,
       savedAt: s.savedAt,

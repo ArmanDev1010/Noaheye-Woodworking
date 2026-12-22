@@ -152,8 +152,8 @@ async function dropBytes(leadId, fileId, mime) {
 // ── a new lead ──
 // `fields`: name, phone, email, city, zip, best, source ("questions",
 // "planner" or "shop"), project ({ room, style, finish, when } or null),
-// order (a piece from the shop: { slug, piece, size, dims, finish, finishId,
-// style, styleId, qty, each, total }), notes
+// order (a piece from the shop: { item, slug, piece, size, dims, picks:
+// [{ label, value }], query, qty, each, total }), notes
 export async function createLead(fields) {
   const kind = kindOrThrow();
   const id = crypto.randomBytes(9).toString("base64url");

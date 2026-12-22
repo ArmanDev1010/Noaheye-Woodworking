@@ -1,65 +1,84 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
-import { PiArrowCounterClockwise, PiArrowUpRight, PiCheckBold, PiCheckCircle } from "react-icons/pi";
-import { DoorIcon, SWATCH } from "@/components/Shop/shopBits";
-import { SHOP_FINISHES, SHOP_PIECES, SHOP_STYLES } from "@/data/shop";
-import { checkShop, dollars, fromPrice, priceOf } from "@/lib/shop/fields";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  PiArrowCounterClockwise,
+  PiArrowDownBold,
+  PiArrowLeftBold,
+  PiArrowRightBold,
+  PiArrowSquareOut,
+  PiArrowUpBold,
+  PiCheckBold,
+  PiCheckCircle,
+  PiCopy,
+  PiImageSquare,
+  PiPlusBold,
+  PiTrash,
+  PiUploadSimple,
+  PiWarningCircle,
+  PiX,
+} from "react-icons/pi";
+import { Swatch } from "@/components/Shop/shopBits";
+import { DRAWINGS, LIMITS, SHOP_PATH, cardPhotos, checkShop, dollars, fromPrice, newItem, pluralOf, rangeOf, slugify, tempId, widths } from "@/lib/shop/fields";
+import { Badge, Banner, CARD, Field, IconButton, InUse, LoadButton, Note, Section, Switch, TEXT, uploadPhoto, when } from "./editorBits";
 
-// The shop's prices (app/admin/shop, 12-22): each piece's price in each of
-// its sizes (in painted white with flat doors), whether it's offered, and
-// what each finish and door style adds, in percent. A piece tried beside
-// it shows the price a customer would see, with these and with the saved
-// ones. Saving checks it all (lib/shop/fields, here and on the server); the
-// shop's pages use it from then on, and every save is kept as a version.
+// The shop (app/admin/shop; 12-22, the user: "make it so he can add himself
+// any furniture he wants with the sizes he wishes and the colors even… a
+// color wheel but also… upload the material… do everything by hand on the
+// admin panel"): the pieces in the order the shop shows them (move them,
+// hide one, add one, copy one), the kinds of furniture its filter offers,
+// and each piece's page: its name, address and words, its photos (each may
+// say which color and choices it shows), its sizes with their prices, its
+// colors (a color from the wheel, or a photo of the material) and other
+// choices with what they add, its drawing, whether it shows. Nothing
+// changes on the website until he saves; every save is kept as a version to
+// load again. The check (lib/shop/fields) runs here and on the server.
 
-// the list as typed: numbers as strings, so "1,2" can be typed and fixed
-const toDraft = (s) => ({
-  pieces: Object.fromEntries(
-    SHOP_PIECES.map((p) => [p.slug, { on: s.pieces[p.slug]?.on !== false, prices: Object.fromEntries(p.sizes.map((z) => [z.w, String(s.pieces[p.slug]?.prices[z.w] ?? "")])) }]),
-  ),
-  finishes: Object.fromEntries(SHOP_FINISHES.map((f) => [f.slug, String(s.finishes[f.slug] ?? 0)])),
-  styles: Object.fromEntries(SHOP_STYLES.map((t) => [t.slug, String(s.styles[t.slug] ?? 0)])),
+const SELECT = `${TEXT} select-arrow h-11 border-line bg-[length:16px] bg-[position:right_12px_center] pr-9`;
+
+// the catalog as typed: numbers and the details as text
+const itemDraft = (it) => ({
+  ...it,
+  details: it.details.join("\n"),
+  photos: it.photos.map((ph) => ({ ...ph, choices: { ...ph.choices } })),
+  sizes: it.sizes.map((s) => ({ ...s, w: String(s.w), d: String(s.d), h: String(s.h), price: String(s.price) })),
+  colors: it.colors.map((c) => ({ ...c, extra: String(c.extra) })),
+  options: it.options.map((g) => ({ ...g, choices: g.choices.map((c) => ({ ...c, extra: String(c.extra) })) })),
 });
-const plain = (d) => JSON.stringify(d, (k, v) => (typeof v === "string" ? (v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : v.trim()) : v));
-const num = (v) => (String(v).trim() === "" ? NaN : Number(v));
-
-// Tigran's in Los Angeles; the server and the browser agree on it
-const when = (iso) =>
-  new Date(iso).toLocaleString("en-US", {
-    timeZone: "America/Los_Angeles",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
-
-const CARD = "rounded-[20px] border border-line bg-paper";
-const SELECT =
-  "select-arrow block h-11 w-full appearance-none rounded-[12px] border border-line bg-white pl-3 pr-9 text-[15px] text-ink outline-none focus:border-bark focus:shadow-[0_0_0_3px_rgb(75_60_48/0.15)]";
+const toDraft = (shop) => ({ categories: shop.categories.map((c) => ({ ...c })), items: shop.items.map(itemDraft) });
+const fromDraft = (d) => ({
+  categories: d.categories,
+  items: d.items.map((it) => ({
+    ...it,
+    details: it.details
+      .split("\n")
+      .map((x) => x.trim())
+      .filter(Boolean),
+  })),
+});
 
 export default function ShopEditor({ initial, savedAt, starting, versions: firstVersions, store, problem }) {
   const [saved, setSaved] = useState({ shop: initial, savedAt });
   const [draft, setDraft] = useState(() => toDraft(initial));
+  const [editing, setEditing] = useState(null);
   const [touched, setTouched] = useState(() => new Set());
   const [tried, setTried] = useState(false);
   const [serverErrors, setServerErrors] = useState({});
   const [note, setNote] = useState(null);
   const [busy, setBusy] = useState(false);
   const [versions, setVersions] = useState(firstVersions);
-  const [trial, setTrial] = useState(() => {
-    const p = SHOP_PIECES[0];
-    return { piece: p.slug, size: p.start, finish: "walnut", style: "shaker" };
-  });
+  const [upload, setUpload] = useState(null); // { key, done, total, errors }
+  const clearUpload = useCallback(() => setUpload(null), []);
 
-  const checked = useMemo(() => checkShop(draft, saved.shop), [draft, saved.shop]);
-  const errors = useMemo(() => ({ ...checked.errors, ...serverErrors }), [checked.errors, serverErrors]);
-  const errorAt = (path) => (tried || touched.has(path) ? errors[path] : undefined);
-  const dirty = useMemo(() => plain(draft) !== plain(toDraft(saved.shop)), [draft, saved.shop]);
+  const checked = useMemo(() => checkShop(fromDraft(draft)), [draft]);
+  const errors = useMemo(() => ({ ...checked.errors, ...serverErrors }), [checked, serverErrors]);
+  const shows = useCallback((k) => tried || [...touched].some((t) => k === t || k.startsWith(`${t}.`)), [tried, touched]);
+  const error = useCallback((k) => (shows(k) ? errors[k] : undefined), [errors, shows]);
+  const needsFixing = (id) => Object.keys(errors).some((k) => k.startsWith(`${id}.`) && shows(k));
+  const dirty = useMemo(() => JSON.stringify(checked.shop) !== JSON.stringify(saved.shop), [checked, saved.shop]);
   const canSave = store !== "none";
-  const now = checked.shop; // as typed (a typo counts as the saved price)
+  const item = draft.items.find((p) => p.id === editing) ?? null;
 
   // leaving with changes not saved: the browser asks first
   useEffect(() => {
@@ -72,51 +91,119 @@ export default function ShopEditor({ initial, savedAt, starting, versions: first
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
-  const edit = (path, fn) => {
-    setDraft(fn);
-    setTouched((t) => new Set(t).add(path));
+  const open = (id) => {
+    setEditing(id);
+    window.scrollTo({ top: 0 });
+  };
+  const touch = (k) => setTouched((t) => new Set(t).add(k));
+  const changeItem = (id, field, value) => {
+    setDraft((d) => ({ ...d, items: d.items.map((p) => (p.id === id ? { ...p, [field]: typeof value === "function" ? value(p[field]) : value } : p)) }));
+    touch(`${id}.${field}`);
     setServerErrors({});
     setNote(null);
   };
-  const setPrice = (slug, w, v) => edit(`${slug}.${w}`, (d) => ({ ...d, pieces: { ...d.pieces, [slug]: { ...d.pieces[slug], prices: { ...d.pieces[slug].prices, [w]: v } } } }));
-  const toggle = (slug) => edit(slug, (d) => ({ ...d, pieces: { ...d.pieces, [slug]: { ...d.pieces[slug], on: !d.pieces[slug].on } } }));
-  const setPct = (key, slug, v) => edit(`${key === "finishes" ? "finish" : "style"}.${slug}`, (d) => ({ ...d, [key]: { ...d[key], [slug]: v } }));
+  const changeCats = (fn) => {
+    setDraft((d) => ({ ...d, categories: fn(d.categories) }));
+    touch("categories");
+    setServerErrors({});
+    setNote(null);
+  };
+  const move = (i, dir) => {
+    setDraft((d) => {
+      const j = i + dir;
+      if (j < 0 || j >= d.items.length) return d;
+      const items = [...d.items];
+      [items[i], items[j]] = [items[j], items[i]];
+      return { ...d, items };
+    });
+    setNote(null);
+  };
+  const add = () => {
+    const p = itemDraft(newItem(draft.items.map((x) => x.id)));
+    setDraft((d) => ({ ...d, items: [p, ...d.items] }));
+    open(p.id);
+    setTimeout(() => document.getElementById(`${p.id}-name`)?.focus(), 50);
+  };
+  const copy = (p) => {
+    const fresh = newItem(draft.items.map((x) => x.id));
+    const c = { ...structuredClone(p), id: fresh.id, slug: "", name: `${p.name} (copy)`.slice(0, LIMITS.name + 10), shown: false };
+    setDraft((d) => {
+      const at = d.items.findIndex((x) => x.id === p.id);
+      const items = [...d.items];
+      items.splice(at + 1, 0, c);
+      return { ...d, items };
+    });
+    open(c.id);
+    setNote({ tone: "info", text: `A copy of "${p.name}" made, hidden from the shop until you switch it on. Change what's different, then save.` });
+  };
+  const remove = (p) => {
+    if (!window.confirm(`Delete "${p.name || "this piece"}"? It goes from the shop when you save.`)) return;
+    setDraft((d) => ({ ...d, items: d.items.filter((x) => x.id !== p.id) }));
+    setEditing(null);
+    setNote({ tone: "info", text: `"${p.name || "The piece"}" deleted. Save to take it off the website.` });
+  };
 
-  const reset = (next, message) => {
-    setDraft(toDraft(next));
+  const addPhotos = async (id, files) => {
+    const room = LIMITS.photos - (draft.items.find((p) => p.id === id)?.photos.length ?? 0);
+    const list = [...files].slice(0, Math.max(0, room));
+    const key = `${id}.photos`;
+    if (!list.length) {
+      setUpload({ key, done: 0, total: 0, errors: [`A piece can have ${LIMITS.photos} photos at most.`] });
+      return;
+    }
+    setUpload({ key, done: 0, total: list.length, errors: [] });
+    for (const file of list) {
+      try {
+        const data = await uploadPhoto(file);
+        changeItem(id, "photos", (photos) => [...photos, { src: data.src, w: data.w, h: data.h, alt: "", color: null, choices: {} }]);
+      } catch (e) {
+        setUpload((u) => ({ ...u, errors: [...u.errors, `${file.name}: ${e.message}`] }));
+      }
+      setUpload((u) => ({ ...u, done: u.done + 1 }));
+    }
+  };
+  // a photo of a material, cut square for its swatch
+  const addMaterial = async (id, colorId, file) => {
+    const key = `${id}.colors.${colorId}`;
+    setUpload({ key, done: 0, total: 1, errors: [] });
+    try {
+      const data = await uploadPhoto(file, { square: 600 });
+      changeItem(id, "colors", (list) => list.map((c) => (c.id === colorId ? { ...c, src: data.src, hex: null } : c)));
+      setUpload(null);
+    } catch (e) {
+      setUpload({ key, done: 1, total: 1, errors: [e.message] });
+    }
+  };
+
+  const reset = (shop, message) => {
+    setDraft(toDraft(shop));
     setTouched(new Set());
     setTried(false);
     setServerErrors({});
     setNote(message);
+    setEditing((e) => (shop.items.some((p) => p.id === e) ? e : null));
   };
 
   const save = async () => {
     setTried(true);
     if (Object.keys(checked.errors).length) {
-      setNote({ tone: "error", text: "Some prices need fixing first: they're marked in red." });
-      const first = [...document.querySelectorAll("[data-path]")].find((e) => checked.errors[e.dataset.path]);
-      first?.scrollIntoView({ block: "center", behavior: "smooth" });
-      first?.focus({ preventScroll: true });
+      setNote({ tone: "error", text: "Some pieces need fixing first: they're marked in red." });
       return;
     }
     setBusy(true);
     setNote(null);
     try {
-      const res = await fetch("/api/admin/shop", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ shop: draft }),
-      });
+      const res = await fetch("/api/admin/shop", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ shop: fromDraft(draft) }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         if (data.errors) setServerErrors(data.errors);
-        throw Object.assign(new Error(data.error || "The prices couldn't be saved. Try again."), { signIn: res.status === 401 });
+        throw Object.assign(new Error(data.error || "The shop couldn't be saved. Try again."), { signIn: res.status === 401 });
       }
       setSaved({ shop: data.shop, savedAt: data.savedAt });
       setVersions(data.versions ?? []);
-      reset(data.shop, { tone: "ok", text: "Saved. The shop shows these prices now." });
-    } catch (error) {
-      setNote({ tone: "error", text: error.message, signIn: error.signIn });
+      reset(data.shop, { tone: "ok", text: "Saved. The shop shows these now." });
+    } catch (e) {
+      setNote({ tone: "error", text: e.message, signIn: e.signIn });
     } finally {
       setBusy(false);
     }
@@ -128,257 +215,151 @@ export default function ShopEditor({ initial, savedAt, starting, versions: first
       const res = await fetch(`/api/admin/shop?version=${v.id}`, { cache: "no-store" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw Object.assign(new Error(data.error || "That version couldn't be loaded."), { signIn: res.status === 401 });
-      reset(data.shop, { tone: "info", text: `Loaded the prices saved ${when(v.savedAt)}. Check them, then save to use them again.` });
-    } catch (error) {
-      setNote({ tone: "error", text: error.message, signIn: error.signIn });
+      reset(data.shop, { tone: "info", text: `Loaded the shop saved ${when(v.savedAt)}. Check it, then save to show it again.` });
+    } catch (e) {
+      setNote({ tone: "error", text: e.message, signIn: e.signIn });
     }
   };
 
-  // the piece tried: its price as a customer would see it
-  const tp = SHOP_PIECES.find((p) => p.slug === trial.piece);
-  const tryNow = priceOf(now, trial.piece, trial.size, trial.finish, trial.style);
-  const tryWas = priceOf(saved.shop, trial.piece, trial.size, trial.finish, trial.style);
-  const tryLine = `${tp.name}, ${trial.size} in · ${SHOP_FINISHES.find((f) => f.slug === trial.finish)?.title} · ${SHOP_STYLES.find((s) => s.slug === trial.style)?.title}`;
+  const shownCount = checked.shop.items.filter((i) => i.shown).length;
 
   return (
-    <div className="1080:grid 1080:grid-cols-[minmax(0,1fr)_340px] 1080:items-start 1080:gap-10 1280:grid-cols-[minmax(0,1fr)_360px]">
-      <div className="min-w-0">
-        <header>
-          <h1 className="font-display text-[30px] font-bold leading-tight text-ink 700:text-[36px]">Shop prices</h1>
-          <p className="mt-2 max-w-[44em] text-[16px] leading-relaxed text-muted">
-            The prices on the website&apos;s shop, as customers see them. Each piece has a price for each of its sizes in painted white with flat
-            doors; the finish and the door style they pick add a percent to it, and the total is rounded to $10. Delivery is in the price.
-          </p>
-          {saved.savedAt ? (
-            <p className="mt-3 flex items-center gap-1.5 text-[14px] text-muted">
-              <PiCheckCircle className="h-[18px] w-[18px] text-bark" aria-hidden="true" />
-              Last saved {when(saved.savedAt)}
-              {store === "file" ? " (on this computer: no database is connected)" : ""}
+    <div className="pb-24">
+      {item ? (
+        <ItemForm
+          p={item}
+          checkedItem={checked.shop.items.find((x) => x.id === item.id)}
+          savedOne={saved.shop.items.find((s) => s.id === item.id)}
+          categories={draft.categories}
+          error={error}
+          upload={upload?.key?.startsWith(`${item.id}.`) ? upload : null}
+          onBack={() => open(null)}
+          onChange={(field, value) => changeItem(item.id, field, value)}
+          onPhotos={(files) => addPhotos(item.id, files)}
+          onMaterial={(colorId, file) => addMaterial(item.id, colorId, file)}
+          onClearUpload={clearUpload}
+          onCopy={() => copy(item)}
+          onRemove={() => remove(item)}
+        />
+      ) : (
+        <>
+          <header>
+            <h1 className="font-display text-[30px] font-bold leading-tight text-ink 700:text-[36px]">Shop</h1>
+            <p className="mt-2 max-w-[44em] text-[16px] leading-relaxed text-muted">
+              The pieces in your shop, in this order. Open one to change its photos, sizes, colors and prices, or add your own. Nothing changes on the
+              website until you save.
             </p>
-          ) : (
-            <Banner tone="info" className="mt-4">
-              <strong className="font-semibold text-ink">These are our starting prices, not yours.</strong> Change what&apos;s different and save: the
-              shop shows your prices from then on.
-            </Banner>
-          )}
-          {!canSave && (
-            <Banner tone="error" className="mt-3">
-              No database is connected on this server, so prices can&apos;t be saved here yet. Connect one in the hosting dashboard and redeploy.
-            </Banner>
-          )}
-          {problem && (
-            <Banner tone="error" className="mt-3">
-              {problem}
-            </Banner>
-          )}
-        </header>
+            {saved.savedAt ? (
+              <p className="mt-3 flex items-center gap-1.5 text-[14px] text-muted">
+                <PiCheckCircle className="h-[18px] w-[18px] text-bark" aria-hidden="true" />
+                Last saved {when(saved.savedAt)}
+                {store === "file" ? " (on this computer: no database is connected)" : ""}
+              </p>
+            ) : (
+              <Banner tone="info" className="mt-4">
+                <strong className="font-semibold text-ink">These are our starting pieces and prices, not yours.</strong> Their photos are drawn in 3D.
+                Open each one to put in your prices and your own photos, change anything, or hide it; add the pieces you make.
+              </Banner>
+            )}
+            {!canSave && (
+              <Banner tone="error" className="mt-3">
+                No database is connected on this server, so changes can&apos;t be saved here yet. Connect one in the hosting dashboard and redeploy.
+              </Banner>
+            )}
+            {problem && (
+              <Banner tone="error" className="mt-3">
+                {problem}
+              </Banner>
+            )}
+          </header>
 
-        <div className="mt-7 space-y-5 700:mt-8 700:space-y-6">
-          <section className={CARD} aria-labelledby="h-pieces">
-            <SectionHead id="h-pieces" title="The pieces" note="A price for each size, in painted white with flat doors. A piece that's not offered leaves the shop." />
-            <ul className="divide-y divide-line/70 border-t border-line/70">
-              {SHOP_PIECES.map((p) => {
-                const d = draft.pieces[p.slug];
-                const low = fromPrice(now, p.slug);
-                let high = null;
-                for (const z of p.sizes)
-                  for (const f of SHOP_FINISHES)
-                    for (const s of SHOP_STYLES) {
-                      const v = priceOf(now, p.slug, z.w, f.slug, s.slug);
-                      if (v != null && (high == null || v > high)) high = v;
-                    }
-                return (
-                  <li key={p.slug} className={`px-4 py-4 transition-colors 700:px-6 700:py-5 ${d.on ? "" : "bg-stone/60"}`}>
-                    <div className="flex items-center gap-3.5">
-                      <div className={`relative aspect-[4/3] w-[76px] shrink-0 overflow-hidden rounded-[10px] bg-[#eadcc6] 700:w-[92px] ${d.on ? "" : "opacity-50 grayscale"}`}>
-                        <Image src={`/images/shop/${p.slug}.jpg`} alt="" fill sizes="92px" className="object-cover" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <h3 className="font-display text-[16.5px] font-bold leading-tight text-ink 700:text-[17.5px]">{p.name}</h3>
-                        <p className="mt-0.5 text-[13.5px] leading-snug text-muted">
-                          {d.on && low != null ? `On the site from ${dollars(low)} to ${dollars(high)}` : "Not in the shop"}
-                          {" · "}
-                          <a href={`/shop/${p.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 font-medium text-oak-deep underline-offset-4 hover:underline">
-                            See it
-                            <PiArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                          </a>
-                        </p>
-                      </div>
-                      <button type="button" role="switch" aria-checked={d.on} aria-label={`${p.name} offered`} onClick={() => toggle(p.slug)} className="flex min-h-[40px] shrink-0 items-center gap-2.5 text-[14px] font-medium text-ink">
-                        <span className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${d.on ? "bg-bark" : "bg-sand"}`}>
-                          <span className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${d.on ? "translate-x-4" : ""}`} />
-                        </span>
-                        <span className="max-550:hidden">{d.on ? "Offered" : "Not offered"}</span>
-                      </button>
-                    </div>
-                    <div className="mt-3.5 grid grid-cols-2 gap-x-3 gap-y-3 550:grid-cols-4">
-                      {p.sizes.map((z) => {
-                        const path = `${p.slug}.${z.w}`;
-                        const err = errorAt(path);
-                        const was = saved.shop.pieces[p.slug]?.prices[z.w];
-                        const n = num(d.prices[z.w]);
-                        return (
-                          <div key={z.w} className="min-w-0">
-                            <label htmlFor={`p-${path}`} className="block font-display text-[12.5px] font-semibold text-ink">
-                              {z.w} in wide
-                            </label>
-                            <div className="mt-1">
-                              <Money id={`p-${path}`} path={path} value={d.prices[z.w]} invalid={Boolean(err)} onChange={(v) => setPrice(p.slug, z.w, v)} />
-                            </div>
-                            {err ? (
-                              <p className="mt-1 text-[12.5px] font-medium text-error">{err}</p>
-                            ) : Number.isFinite(n) && n !== was ? (
-                              <p className="mt-1 text-[12.5px] text-oak-deep">was {dollars(was)}</p>
-                            ) : null}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-
-          <div className="grid gap-5 700:gap-6 1280:grid-cols-2">
-            <section className={CARD} aria-labelledby="h-finishes">
-              <SectionHead id="h-finishes" title="Finishes" note="What each adds to the piece's price. Painted white is what the prices above are for." />
-              <ul className="divide-y divide-line/70 border-t border-line/70">
-                {SHOP_FINISHES.map((f) => (
-                  <PctRow
-                    key={f.slug}
-                    path={`finish.${f.slug}`}
-                    label={f.title}
-                    mark={<span className="h-7 w-7 shrink-0 rounded-full ring-1 ring-ink/10" style={{ background: SWATCH[f.slug] }} />}
-                    value={draft.finishes[f.slug]}
-                    was={saved.shop.finishes[f.slug]}
-                    error={errorAt(`finish.${f.slug}`)}
-                    onChange={(v) => setPct("finishes", f.slug, v)}
-                  />
-                ))}
-              </ul>
-            </section>
-            <section className={CARD} aria-labelledby="h-styles">
-              <SectionHead id="h-styles" title="Door styles" note="What each adds after the finish. Flat slab is what the prices above are for." />
-              <ul className="divide-y divide-line/70 border-t border-line/70">
-                {SHOP_STYLES.map((s) => (
-                  <PctRow
-                    key={s.slug}
-                    path={`style.${s.slug}`}
-                    label={s.title}
-                    mark={<DoorIcon style={s.slug} className="h-7 w-7 shrink-0 text-bark" />}
-                    value={draft.styles[s.slug]}
-                    was={saved.shop.styles[s.slug]}
-                    error={errorAt(`style.${s.slug}`)}
-                    onChange={(v) => setPct("styles", s.slug, v)}
-                  />
-                ))}
-              </ul>
-            </section>
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-3 700:mt-8">
+            <p className="text-[14.5px] text-muted">
+              {draft.items.length} {draft.items.length === 1 ? "piece" : "pieces"}, {shownCount} shown in the shop
+            </p>
+            <button type="button" onClick={add} className="btn btn-bark btn-sm" disabled={draft.items.length >= LIMITS.items}>
+              <PiPlusBold className="h-4 w-4" aria-hidden="true" />
+              Add a piece
+            </button>
           </div>
 
-          <section className={CARD} aria-labelledby="h-versions">
-            <SectionHead id="h-versions" title="Saved versions" note="Every save is kept. Load one to see it on this page, then save to use it again." />
+          <ol className={`${CARD} mt-4 divide-y divide-line/70 overflow-hidden`}>
+            {draft.items.map((p, i) => (
+              <ListRow
+                key={p.id}
+                p={p}
+                done={checked.shop.items.find((x) => x.id === p.id)}
+                kind={draft.categories.find((c) => c.id && c.id === p.category)?.name}
+                first={i === 0}
+                last={i === draft.items.length - 1}
+                fix={needsFixing(p.id)}
+                onOpen={() => open(p.id)}
+                onUp={() => move(i, -1)}
+                onDown={() => move(i, 1)}
+              />
+            ))}
+            {!draft.items.length && <li className="px-6 py-10 text-center text-[15px] text-muted">No pieces yet. Add your first one.</li>}
+          </ol>
+
+          <Kinds categories={draft.categories} items={draft.items} error={error} onChange={changeCats} />
+
+          <section className={`${CARD} mt-6`} aria-labelledby="h-versions">
+            <div className="px-4 pb-4 pt-5 700:px-6 700:pt-6">
+              <h2 id="h-versions" className="font-display text-[18px] font-bold leading-tight text-ink 700:text-[19px]">
+                Saved versions
+              </h2>
+              <p className="mt-1 max-w-[42em] text-[14px] leading-relaxed text-muted">Every save is kept. Load one to see it here, then save to show it again.</p>
+            </div>
             <ul className="divide-y divide-line/70 border-t border-line/70">
               {versions.map((v, i) => (
                 <li key={v.id} className="flex min-h-[60px] items-center gap-3 px-4 py-2.5 700:px-6">
                   <span className="flex-1 text-[15px] text-ink">{when(v.savedAt)}</span>
-                  {i === 0 ? (
-                    <InUse />
-                  ) : (
-                    <button type="button" onClick={() => load(v)} className="btn btn-line min-h-[40px] px-4 text-[13.5px]">
-                      Load
-                    </button>
-                  )}
+                  {i === 0 ? <InUse /> : <LoadButton onClick={() => load(v)} />}
                 </li>
               ))}
               <li className="flex min-h-[60px] items-center gap-3 px-4 py-2.5 700:px-6">
                 <span className="flex-1 text-[15px] text-ink">
-                  Our starting prices
-                  <span className="block text-[13px] text-muted">The prices the shop started with</span>
+                  Our starting shop
+                  <span className="block text-[13px] text-muted">The {starting.items.length} pieces and prices the website started with</span>
                 </span>
-                {versions.length === 0 ? (
-                  <InUse />
-                ) : (
-                  <button type="button" onClick={() => reset(starting, { tone: "info", text: "Loaded our starting prices. Save to use them again." })} className="btn btn-line min-h-[40px] px-4 text-[13.5px]">
-                    Load
-                  </button>
-                )}
+                {versions.length === 0 ? <InUse /> : <LoadButton onClick={() => reset(starting, { tone: "info", text: "Loaded the starting shop. Save to show it again." })} />}
               </li>
             </ul>
           </section>
-        </div>
-      </div>
+        </>
+      )}
 
-      {/* a piece to try, and Save: on a wide screen it stays in view */}
-      <aside className="mt-5 700:mt-6 1080:sticky 1080:top-[88px] 1080:mt-0" aria-labelledby="h-try">
-        <div className={`${CARD} p-5 700:p-6`}>
-          <p className="font-display text-[11px] font-semibold uppercase tracking-[0.22em] text-oak-deep">Try one</p>
-          <h2 id="h-try" className="mt-1.5 font-display text-[19px] font-bold leading-tight text-ink">
-            What a customer pays
-          </h2>
-          <div className="mt-4 grid grid-cols-2 gap-2.5">
-            <Pick
-              label="Piece"
-              value={trial.piece}
-              list={SHOP_PIECES.map((p) => ({ id: p.slug, name: p.name }))}
-              onChange={(piece) => setTrial((t) => ({ ...t, piece, size: SHOP_PIECES.find((p) => p.slug === piece).start }))}
-              wide
-            />
-            <Pick label="Size" value={String(trial.size)} list={tp.sizes.map((z) => ({ id: String(z.w), name: `${z.w} in` }))} onChange={(v) => setTrial((t) => ({ ...t, size: Number(v) }))} />
-            <Pick label="Doors" value={trial.style} list={SHOP_STYLES.map((s) => ({ id: s.slug, name: s.short }))} onChange={(style) => setTrial((t) => ({ ...t, style }))} />
-            <Pick label="Finish" value={trial.finish} list={SHOP_FINISHES.map((f) => ({ id: f.slug, name: f.title }))} onChange={(finish) => setTrial((t) => ({ ...t, finish }))} wide />
-          </div>
-          <div className="mt-4 rounded-[14px] bg-stone/80 px-4 py-3.5">
-            <p className="font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">The shop shows</p>
-            <p className="mt-1 font-display text-[25px] font-bold leading-tight tabular-nums text-ink">{tryNow == null ? "Not offered" : dollars(tryNow)}</p>
-            {dirty && tryWas != null && tryNow != null && tryWas !== tryNow && (
-              <p className="mt-1 text-[13.5px] text-muted">
-                With the saved prices {dollars(tryWas)} <Change from={tryWas} to={tryNow} />
-              </p>
-            )}
-            <p className="mt-1.5 text-[13px] leading-snug text-muted">{tryLine}</p>
-          </div>
-
-          <div className="mt-5 hidden border-t border-line pt-4 1080:block">
-            <div className="flex flex-wrap gap-2.5">
-              <button type="button" onClick={save} disabled={!dirty || busy || !canSave} className="btn btn-bark btn-sm flex-1">
-                {busy ? (
-                  "Saving…"
-                ) : dirty ? (
-                  "Save prices"
-                ) : (
-                  <>
-                    <PiCheckBold className="h-4 w-4" aria-hidden="true" /> Saved
-                  </>
-                )}
-              </button>
-              {dirty && (
-                <button type="button" onClick={() => reset(saved.shop, null)} className="btn btn-line btn-sm">
-                  Discard
-                </button>
-              )}
-            </div>
-            <Note note={note} className="mt-3" />
-          </div>
-        </div>
-      </aside>
-
-      {/* a phone: Save, always at hand */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur 1080:hidden">
-        <Note note={note} className="border-b border-line px-4 py-2.5" />
-        <div className="flex items-center gap-2.5 px-4 py-3">
+      {/* Save, always at hand */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+        <div className="mx-auto flex max-w-[1280px] items-center gap-3 px-4 py-3 700:px-6">
           <div className="min-w-0 flex-1">
-            <p className="font-display text-[10.5px] font-semibold uppercase tracking-[0.18em] text-muted">{dirty ? "Not saved yet" : "Shop prices"}</p>
-            <p className="truncate font-display text-[15px] font-bold text-ink">{dirty ? "Save to show them on the site" : "All saved"}</p>
+            {note ? <Note note={note} next="/admin/shop" /> : <p className="text-[14px] text-muted">{dirty ? "You have changes that aren't on the website yet." : "Everything is saved."}</p>}
           </div>
           {dirty && (
-            <button type="button" onClick={() => reset(saved.shop, null)} className="grid h-11 w-11 place-items-center rounded-full border border-bark/25 text-ink" aria-label="Discard the changes">
+            <button type="button" onClick={() => reset(saved.shop, null)} className="btn btn-line btn-sm max-550:hidden">
+              Discard
+            </button>
+          )}
+          {dirty && (
+            <button
+              type="button"
+              onClick={() => reset(saved.shop, null)}
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-bark/25 text-ink 550:hidden"
+              aria-label="Discard the changes"
+            >
               <PiArrowCounterClockwise className="h-5 w-5" aria-hidden="true" />
             </button>
           )}
-          <button type="button" onClick={save} disabled={!dirty || busy || !canSave} className="btn btn-bark btn-sm px-5">
-            {busy ? "Saving…" : dirty ? "Save" : "Saved"}
+          <button type="button" onClick={save} disabled={!dirty || busy || !canSave} className="btn btn-bark btn-sm shrink-0 px-5">
+            {busy ? (
+              "Saving…"
+            ) : dirty ? (
+              "Save"
+            ) : (
+              <>
+                <PiCheckBold className="h-4 w-4" aria-hidden="true" /> Saved
+              </>
+            )}
           </button>
         </div>
       </div>
@@ -386,125 +367,771 @@ export default function ShopEditor({ initial, savedAt, starting, versions: first
   );
 }
 
-function SectionHead({ id, title, note }) {
+function ListRow({ p, done, kind, first, last, fix, onOpen, onUp, onDown }) {
+  const cover = p.photos[0];
+  const range = done ? rangeOf(done) : null;
+  const meta = [
+    kind,
+    range?.low != null ? `from ${dollars(range.low)}` : null,
+    `${p.sizes.length} ${p.sizes.length === 1 ? "size" : "sizes"}`,
+    p.colors.length ? `${p.colors.length} ${p.colors.length === 1 ? "color" : "colors"}` : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
   return (
-    <div className="px-4 pb-4 pt-5 700:px-6 700:pt-6">
-      <h2 id={id} className="font-display text-[18px] font-bold leading-tight text-ink 700:text-[19px]">
-        {title}
-      </h2>
-      {note && <p className="mt-1 max-w-[42em] text-[14px] leading-relaxed text-muted">{note}</p>}
-    </div>
-  );
-}
-
-function Money({ id, path, value, invalid, onChange }) {
-  return (
-    <div
-      className={`flex h-11 items-center rounded-[12px] border bg-white px-3 transition-[border-color,box-shadow] focus-within:border-bark focus-within:shadow-[0_0_0_3px_rgb(75_60_48/0.15)] ${invalid ? "border-error" : "border-line"}`}
-    >
-      <span className="pointer-events-none mr-1 text-[15px] text-muted">$</span>
-      <input
-        id={id}
-        data-path={path}
-        type="text"
-        inputMode="decimal"
-        autoComplete="off"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        aria-invalid={invalid ? "true" : undefined}
-        className="h-full min-w-0 flex-1 bg-transparent text-[16px] tabular-nums text-ink outline-none"
-      />
-    </div>
-  );
-}
-
-function PctRow({ path, label, mark, value, was, error, onChange }) {
-  const n = num(value);
-  const changed = Number.isFinite(n) && n !== was;
-  const id = `r-${path}`;
-  return (
-    <li className="flex items-start gap-3 px-4 py-3 700:px-6">
-      <div className="flex min-w-0 flex-1 items-center gap-3 pt-2">
-        {mark}
-        <label htmlFor={id} className="font-display text-[14.5px] font-semibold leading-snug text-ink">
-          {label}
-        </label>
-      </div>
-      <div className="w-[120px] shrink-0">
-        <div
-          className={`flex h-11 items-center rounded-[12px] border bg-white px-3 transition-[border-color,box-shadow] focus-within:border-bark focus-within:shadow-[0_0_0_3px_rgb(75_60_48/0.15)] ${error ? "border-error" : "border-line"}`}
-        >
-          <span className="pointer-events-none mr-1 text-[15px] text-muted">+</span>
-          <input
-            id={id}
-            data-path={path}
-            type="text"
-            inputMode="decimal"
-            autoComplete="off"
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            aria-invalid={error ? "true" : undefined}
-            className="h-full min-w-0 flex-1 bg-transparent text-[16px] tabular-nums text-ink outline-none"
-          />
-          <span className="pointer-events-none ml-1.5 shrink-0 text-[13px] text-muted">%</span>
+    <li className="relative flex items-center gap-3 px-3 py-3 transition-colors hover:bg-white 700:gap-4 700:px-4">
+      <span className="relative h-[60px] w-[80px] shrink-0 overflow-hidden rounded-[10px] bg-sand 700:h-[72px] 700:w-[96px]">
+        {cover ? <Image src={cover.src} alt="" fill sizes="96px" className="object-cover" /> : <PiImageSquare className="absolute inset-0 m-auto h-7 w-7 text-muted/50" aria-hidden="true" />}
+      </span>
+      <div className="min-w-0 flex-1">
+        <button type="button" onClick={onOpen} className="line-clamp-2 block max-w-full text-left font-display text-[15.5px] font-semibold leading-snug text-ink after:absolute after:inset-0 hover:underline">
+          {p.name.trim() || "New piece"}
+        </button>
+        <p className="mt-0.5 truncate text-[13.5px] text-muted">{meta}</p>
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {!p.shown && <Badge>Hidden</Badge>}
+          {fix && <Badge tone="error">Needs fixing</Badge>}
         </div>
-        {error ? (
-          <p className="mt-1 text-[12.5px] font-medium text-error">{error}</p>
-        ) : changed ? (
-          <p className="mt-1 text-right text-[12.5px] text-oak-deep">was {was}%</p>
-        ) : null}
+      </div>
+      <div className="relative z-10 flex shrink-0 flex-col gap-1 700:flex-row">
+        <IconButton onClick={onUp} disabled={first} label={`Move "${p.name}" up`} icon={PiArrowUpBold} />
+        <IconButton onClick={onDown} disabled={last} label={`Move "${p.name}" down`} icon={PiArrowDownBold} />
       </div>
     </li>
   );
 }
 
-function Pick({ label, value, list, onChange, wide }) {
+// the kinds of furniture: the shop's filter
+function Kinds({ categories, items, error, onChange }) {
   return (
-    <label className={`block min-w-0 ${wide ? "col-span-2" : ""}`}>
-      <span className="font-display text-[12.5px] font-semibold text-ink">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className={`${SELECT} mt-1`}>
-        {list.map((o) => (
-          <option key={o.id} value={o.id}>
-            {o.name}
-          </option>
+    <section className={`${CARD} mt-6 p-4 700:p-6`} aria-labelledby="h-kinds">
+      <h2 id="h-kinds" className="font-display text-[18px] font-bold leading-tight text-ink 700:text-[19px]">
+        Kinds of furniture
+      </h2>
+      <p className="mt-1 max-w-[42em] text-[14px] leading-relaxed text-muted">
+        The shop&apos;s filter shows these, each with the pieces of that kind. Pick each piece&apos;s kind on its page.
+      </p>
+      {error("categories") && <p className="mt-2 text-[13px] font-medium text-error">{error("categories")}</p>}
+      <ul className="mt-4 grid gap-2.5 550:grid-cols-2 1080:grid-cols-3">
+        {categories.map((c, n) => {
+          const used = c.id ? items.filter((i) => i.category === c.id).length : 0;
+          return (
+            <li key={c.id || `new-${n}`} className="flex items-start gap-2">
+              <div className="min-w-0 flex-1">
+                <input
+                  value={c.name}
+                  maxLength={LIMITS.category + 10}
+                  aria-label={`Kind ${n + 1}`}
+                  placeholder="e.g. Kids' room"
+                  onChange={(e) => onChange((list) => list.map((x, j) => (j === n ? { ...x, name: e.target.value } : x)))}
+                  className={`${TEXT} h-11 ${error(`categories.${n}`) ? "border-error" : "border-line"}`}
+                />
+                <p className="mt-1 text-[12.5px] text-muted">{used ? `${used} ${used === 1 ? "piece" : "pieces"}` : c.id ? "No pieces yet" : "Save, then pick it on a piece's page"}</p>
+                {error(`categories.${n}`) && <p className="text-[12.5px] font-medium text-error">{error(`categories.${n}`)}</p>}
+              </div>
+              <div className="pt-1">
+                <IconButton
+                  tone="danger"
+                  label={`Remove "${c.name || `kind ${n + 1}`}"`}
+                  icon={PiTrash}
+                  onClick={() => {
+                    if (used && !window.confirm(`Remove "${c.name}"? ${used === 1 ? "Its piece stays in the shop" : `Its ${used} pieces stay in the shop`}, with no kind.`)) return;
+                    onChange((list) => list.filter((_, j) => j !== n));
+                  }}
+                />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <button
+        type="button"
+        disabled={categories.length >= LIMITS.categories}
+        onClick={() => onChange((list) => [...list, { id: "", name: "" }])}
+        className="mt-4 flex h-12 items-center gap-2 rounded-[14px] border border-dashed border-bark/30 px-4 font-display text-[14px] font-semibold text-bark transition-colors hover:border-bark hover:bg-white disabled:opacity-50"
+      >
+        <PiPlusBold className="h-4 w-4" aria-hidden="true" />
+        Add a kind
+      </button>
+    </section>
+  );
+}
+
+function ItemForm({ p, checkedItem, savedOne, categories, error, upload, onBack, onChange, onPhotos, onMaterial, onClearUpload, onCopy, onRemove }) {
+  const fileRef = useRef(null);
+  const id = p.id;
+  const live = savedOne && savedOne.shown && savedOne.photos.length > 0;
+  const photosBusy = upload?.key === `${id}.photos` && upload.done < upload.total;
+  const range = checkedItem ? rangeOf(checkedItem) : null;
+
+  // done adding, nothing went wrong: the line goes after a moment
+  useEffect(() => {
+    if (!upload || upload.done < upload.total || upload.errors.length) return;
+    const t = setTimeout(onClearUpload, 2500);
+    return () => clearTimeout(t);
+  }, [upload, onClearUpload]);
+
+  const setIn = (field, n, patch) => onChange(field, (list) => list.map((x, j) => (j === n ? { ...x, ...patch } : x)));
+  const moveIn = (field, n, d) =>
+    onChange(field, (list) => {
+      const j = n + d;
+      if (j < 0 || j >= list.length) return list;
+      const next = [...list];
+      [next[n], next[j]] = [next[j], next[n]];
+      return next;
+    });
+  const dropIn = (field, n) => onChange(field, (list) => list.filter((_, j) => j !== n));
+
+  // a color or a way taken away: its photos fit any
+  const dropColor = (n) => {
+    const gone = p.colors[n]?.id;
+    dropIn("colors", n);
+    if (gone) onChange("photos", (list) => list.map((ph) => (ph.color === gone ? { ...ph, color: null } : ph)));
+  };
+  const dropChoice = (gi, ci) => {
+    const g = p.options[gi];
+    const gone = g?.choices[ci]?.id;
+    setIn("options", gi, { choices: g.choices.filter((_, j) => j !== ci) });
+    if (gone) onChange("photos", (list) => list.map((ph) => (ph.choices?.[g.id] === gone ? { ...ph, choices: { ...ph.choices, [g.id]: undefined } } : ph)));
+  };
+  const setChoice = (gi, ci, patch) => setIn("options", gi, { choices: p.options[gi].choices.map((x, j) => (j === ci ? { ...x, ...patch } : x)) });
+
+
+  return (
+    <div>
+      <button type="button" onClick={onBack} className="-ml-2 flex min-h-[40px] items-center gap-2 rounded-full px-2 font-display text-[14px] font-semibold text-bark hover:underline">
+        <PiArrowLeftBold className="h-4 w-4" aria-hidden="true" />
+        All pieces
+      </button>
+      <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
+        <h1 className="min-w-0 font-display text-[28px] font-bold leading-tight text-ink 700:text-[34px]">{p.name.trim() || "New piece"}</h1>
+        {live && (
+          <a
+            href={`${SHOP_PATH}/${savedOne.slug}`}
+            target="_blank"
+            rel="noreferrer"
+            className="mb-1 flex items-center gap-1.5 font-display text-[14px] font-semibold text-bark underline decoration-oak decoration-2 underline-offset-4"
+          >
+            See it in the shop
+            <PiArrowSquareOut className="h-4 w-4" aria-hidden="true" />
+          </a>
+        )}
+      </div>
+
+      <div className="mt-6 flex flex-col gap-5 1080:grid 1080:grid-cols-[minmax(0,1fr)_320px] 1080:items-start 1080:gap-8">
+        <div className="min-w-0 space-y-5">
+          <Section title="The piece">
+            <Field label="Name" htmlFor={`${id}-name`} error={error(`${id}.name`)} count={[p.name.length, LIMITS.name]}>
+              <input
+                id={`${id}-name`}
+                value={p.name}
+                maxLength={LIMITS.name + 10}
+                placeholder="e.g. Bench"
+                onChange={(e) => onChange("name", e.target.value)}
+                className={`${TEXT} h-11 ${error(`${id}.name`) ? "border-error" : "border-line"}`}
+              />
+            </Field>
+            <div className="grid gap-4 550:grid-cols-2">
+              <Field label="More than one" htmlFor={`${id}-plural`} error={error(`${id}.plural`)} hint="For its page's title and Google. Empty: its name with an s.">
+                <input
+                  id={`${id}-plural`}
+                  value={p.plural}
+                  maxLength={LIMITS.plural + 10}
+                  placeholder={p.name ? pluralOf({ name: p.name.trim() }) : "e.g. Benches"}
+                  onChange={(e) => onChange("plural", e.target.value)}
+                  className={`${TEXT} h-11 ${error(`${id}.plural`) ? "border-error" : "border-line"}`}
+                />
+              </Field>
+              <Field label="Kind" htmlFor={`${id}-kind`} hint="Where the shop's filter shows it.">
+                <select id={`${id}-kind`} value={p.category} onChange={(e) => onChange("category", e.target.value)} className={SELECT}>
+                  <option value="">None</option>
+                  {categories
+                    .filter((c) => c.id)
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                </select>
+              </Field>
+            </div>
+            <Field
+              label="Its address on the website"
+              htmlFor={`${id}-slug`}
+              error={error(`${id}.slug`)}
+              hint={savedOne ? "Change it only if you must: links to the old one stop working." : "Made from the name. Change it if you like."}
+            >
+              <div className={`flex h-11 items-center rounded-[12px] border bg-white pl-3 focus-within:border-bark ${error(`${id}.slug`) ? "border-error" : "border-line"}`}>
+                <span className="pointer-events-none shrink-0 text-[15px] text-muted">{SHOP_PATH}/</span>
+                <input
+                  id={`${id}-slug`}
+                  value={p.slug}
+                  placeholder={slugify(p.name) || "bench"}
+                  onChange={(e) => onChange("slug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))}
+                  className="h-full min-w-0 flex-1 bg-transparent pr-3 text-[16px] text-ink outline-none placeholder:text-muted/60"
+                />
+              </div>
+            </Field>
+            <Field label="One line about it" htmlFor={`${id}-line`} error={error(`${id}.line`)} count={[p.line.length, LIMITS.line]} hint="Under its name in the shop, and what Google shows.">
+              <input
+                id={`${id}-line`}
+                value={p.line}
+                maxLength={LIMITS.line + 10}
+                onChange={(e) => onChange("line", e.target.value)}
+                className={`${TEXT} h-11 ${error(`${id}.line`) ? "border-error" : "border-line"}`}
+              />
+            </Field>
+            <Field label="About it" htmlFor={`${id}-about`} error={error(`${id}.about`)} count={[p.about.length, LIMITS.about]} hint="What it is and how it's made. An empty line starts a new paragraph.">
+              <textarea
+                id={`${id}-about`}
+                value={p.about}
+                rows={5}
+                maxLength={LIMITS.about + 10}
+                onChange={(e) => onChange("about", e.target.value)}
+                className={`${TEXT} resize-y py-2.5 leading-relaxed ${error(`${id}.about`) ? "border-error" : "border-line"}`}
+              />
+            </Field>
+            <Field label="What goes into it" htmlFor={`${id}-details`} error={error(`${id}.details`)} hint={`One per line, up to ${LIMITS.details}. e.g. "Soft-close drawers".`}>
+              <textarea
+                id={`${id}-details`}
+                value={p.details}
+                rows={4}
+                onChange={(e) => onChange("details", e.target.value)}
+                className={`${TEXT} resize-y py-2.5 leading-relaxed ${error(`${id}.details`) ? "border-error" : "border-line"}`}
+              />
+            </Field>
+            <Field label="A note under the order button" htmlFor={`${id}-note`} error={error(`${id}.note`)} hint={'Optional. e.g. "The lamp is there for scale; it\'s not included."'}>
+              <input
+                id={`${id}-note`}
+                value={p.note}
+                maxLength={LIMITS.note + 10}
+                onChange={(e) => onChange("note", e.target.value)}
+                className={`${TEXT} h-11 ${error(`${id}.note`) ? "border-error" : "border-line"}`}
+              />
+            </Field>
+          </Section>
+
+          <Section
+            title="Photos"
+            note={`The first is its cover. Up to ${LIMITS.photos}. Each photo can say which color and choices it shows: when a customer picks those, its photos come first. Leave a photo on "Any" if it fits every pick. Each photo's location is taken out before it's kept.`}
+          >
+            {error(`${id}.photos`) && (
+              <p role="alert" className="flex items-center gap-1.5 text-[14px] font-medium text-error">
+                <PiWarningCircle className="h-[18px] w-[18px]" aria-hidden="true" />
+                {error(`${id}.photos`)}
+              </p>
+            )}
+            {p.photos.length > 0 && (
+              <ul className="grid gap-4 550:grid-cols-2">
+                {p.photos.map((ph, n) => (
+                  <PhotoCard
+                    key={`${ph.src}-${n}`}
+                    ph={ph}
+                    n={n}
+                    count={p.photos.length}
+                    id={id}
+                    colors={p.colors}
+                    options={p.options}
+                    error={error(`${id}.photos.${n}.alt`)}
+                    onSet={(patch) => setIn("photos", n, patch)}
+                    onMove={(d) => moveIn("photos", n, d)}
+                    onCover={() => onChange("photos", (list) => [list[n], ...list.filter((_, j) => j !== n)])}
+                    onRemove={() => dropIn("photos", n)}
+                  />
+                ))}
+              </ul>
+            )}
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+              multiple
+              className="sr-only"
+              tabIndex={-1}
+              onChange={(e) => {
+                onPhotos(e.target.files);
+                e.target.value = "";
+              }}
+            />
+            <button
+              type="button"
+              disabled={photosBusy || p.photos.length >= LIMITS.photos}
+              onClick={() => fileRef.current?.click()}
+              className="flex h-14 w-full items-center justify-center gap-2 rounded-[14px] border border-dashed border-bark/30 font-display text-[14.5px] font-semibold text-bark transition-colors hover:border-bark hover:bg-white disabled:opacity-50"
+            >
+              <PiPlusBold className="h-4 w-4" aria-hidden="true" />
+              {photosBusy ? `Adding ${upload.done + 1} of ${upload.total}…` : "Add photos"}
+            </button>
+            {upload?.key === `${id}.photos` && !photosBusy && (
+              <div role="status" className="text-[14px] leading-snug">
+                {upload.total - upload.errors.length > 0 && upload.total > 0 && (
+                  <p className="text-bark">
+                    {upload.total - upload.errors.length} {upload.total - upload.errors.length === 1 ? "photo" : "photos"} added. Say what{" "}
+                    {upload.total - upload.errors.length === 1 ? "it shows" : "each shows"} under the picture, then save.
+                  </p>
+                )}
+                {upload.errors.map((e) => (
+                  <p key={e} className="mt-1 font-medium text-error">
+                    {e}
+                  </p>
+                ))}
+              </div>
+            )}
+          </Section>
+
+          <Section title="Sizes and prices" note={`Each size in inches, with its price before what a color or a choice adds. Up to ${LIMITS.sizes}. The page opens on the one marked.`}>
+            {error(`${id}.sizes`) && <p className="text-[13.5px] font-medium text-error">{error(`${id}.sizes`)}</p>}
+            <ul className="space-y-3">
+              {p.sizes.map((s, n) => (
+                <li key={s.id || n} className="rounded-[16px] border border-line bg-white p-3 700:p-3.5">
+                  <div className="grid grid-cols-3 gap-2.5 700:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,0.7fr))_minmax(0,1fr)]">
+                    <Small label="Name" hint="optional" className="col-span-3 700:col-span-1" error={error(`${id}.sizes.${n}.name`)}>
+                      <input
+                        value={s.name}
+                        maxLength={LIMITS.sizeName + 10}
+                        placeholder={s.w ? `${s.w} in` : "e.g. Queen"}
+                        onChange={(e) => setIn("sizes", n, { name: e.target.value })}
+                        className={`${TEXT} h-10 ${error(`${id}.sizes.${n}.name`) ? "border-error" : "border-line"}`}
+                      />
+                    </Small>
+                    {[
+                      ["w", "Wide"],
+                      ["d", "Deep"],
+                      ["h", "High"],
+                    ].map(([k, label]) => (
+                      <Small key={k} label={label} hint="in" error={error(`${id}.sizes.${n}.${k}`)}>
+                        <input
+                          value={s[k]}
+                          inputMode="decimal"
+                          onChange={(e) => setIn("sizes", n, { [k]: e.target.value.replace(/[^0-9.]/g, "") })}
+                          className={`${TEXT} h-10 tabular-nums ${error(`${id}.sizes.${n}.${k}`) ? "border-error" : "border-line"}`}
+                        />
+                      </Small>
+                    ))}
+                    <Small label="Price" className="col-span-3 700:col-span-1" error={error(`${id}.sizes.${n}.price`)}>
+                      <Money value={s.price} onChange={(v) => setIn("sizes", n, { price: v })} bad={!!error(`${id}.sizes.${n}.price`)} />
+                    </Small>
+                  </div>
+                  <div className="mt-2.5 flex items-center gap-2">
+                    <Default name={`${id}-size`} on={p.size === s.id} onPick={() => onChange("size", s.id)} />
+                    <span className="flex-1" />
+                    <IconButton onClick={() => moveIn("sizes", n, -1)} disabled={n === 0} label={`Move size ${n + 1} up`} icon={PiArrowUpBold} />
+                    <IconButton onClick={() => moveIn("sizes", n, 1)} disabled={n === p.sizes.length - 1} label={`Move size ${n + 1} down`} icon={PiArrowDownBold} />
+                    <IconButton tone="danger" onClick={() => dropIn("sizes", n)} disabled={p.sizes.length <= 1} label={`Remove size ${n + 1}`} icon={PiTrash} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <AddButton disabled={p.sizes.length >= LIMITS.sizes} onClick={() => onChange("sizes", (list) => [...list, { id: tempId(), name: "", w: "", d: "", h: "", price: "" }])}>
+              Add a size
+            </AddButton>
+          </Section>
+
+          <Section
+            title="Colors"
+            note={`Pick each color from the wheel, or add a photo of the material (a door or a sample: a square is cut from its middle). What a color adds goes on the size's price. Up to ${LIMITS.colors}; none if it comes one way.`}
+          >
+            {error(`${id}.colors`) && <p className="text-[13.5px] font-medium text-error">{error(`${id}.colors`)}</p>}
+            <ul className="space-y-3">
+              {p.colors.map((c, n) => (
+                <ColorRow
+                  key={c.id || n}
+                  c={c}
+                  n={n}
+                  id={id}
+                  count={p.colors.length}
+                  on={p.color === c.id}
+                  error={error}
+                  upload={upload?.key === `${id}.colors.${c.id}` ? upload : null}
+                  onSet={(patch) => setIn("colors", n, patch)}
+                  onDefault={() => onChange("color", c.id)}
+                  onMove={(d) => moveIn("colors", n, d)}
+                  onRemove={() => dropColor(n)}
+                  onMaterial={(file) => onMaterial(c.id, file)}
+                />
+              ))}
+            </ul>
+            <AddButton
+              disabled={p.colors.length >= LIMITS.colors}
+              onClick={() => onChange("colors", (list) => [...list, { id: tempId(), name: "", hex: "#c8a97e", src: null, note: "", extra: "0", unit: "pct" }])}
+            >
+              Add a color
+            </AddButton>
+          </Section>
+
+          <Section
+            title="More choices"
+            note={`Anything else they pick, like the doors, a top or the legs: up to ${LIMITS.options} choices, each with 2 to ${LIMITS.choices} ways. A way can add to the price.`}
+          >
+            {error(`${id}.options`) && <p className="text-[13.5px] font-medium text-error">{error(`${id}.options`)}</p>}
+            {p.options.map((g, gi) => (
+              <div key={g.id || gi} className="rounded-[16px] border border-line bg-white p-3 700:p-4">
+                <div className="flex items-end gap-2">
+                  <Small label="The choice" className="flex-1" error={error(`${id}.options.${gi}.name`)}>
+                    <input
+                      value={g.name}
+                      maxLength={LIMITS.optionName + 10}
+                      placeholder="e.g. Legs"
+                      onChange={(e) => setIn("options", gi, { name: e.target.value })}
+                      className={`${TEXT} h-10 ${error(`${id}.options.${gi}.name`) ? "border-error" : "border-line"}`}
+                    />
+                  </Small>
+                  <IconButton
+                    tone="danger"
+                    label={`Remove "${g.name || "this choice"}"`}
+                    icon={PiTrash}
+                    onClick={() => {
+                      dropIn("options", gi);
+                      onChange("photos", (list) => list.map((ph) => ({ ...ph, choices: { ...ph.choices, [g.id]: undefined } })));
+                    }}
+                  />
+                </div>
+                {error(`${id}.options.${gi}.choices`) && <p className="mt-2 text-[13px] font-medium text-error">{error(`${id}.options.${gi}.choices`)}</p>}
+                <ul className="mt-3 space-y-2">
+                  {g.choices.map((c, ci) => (
+                    <li key={c.id || ci} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 border-t border-line/70 pt-2 700:grid-cols-[minmax(0,1fr)_200px_auto]">
+                      <div className="min-w-0">
+                        <input
+                          value={c.name}
+                          aria-label={`${g.name || "Choice"}: way ${ci + 1}`}
+                          maxLength={LIMITS.choiceName + 10}
+                          placeholder={ci === 0 ? "e.g. Square legs" : "e.g. Tapered legs"}
+                          onChange={(e) => setChoice(gi, ci, { name: e.target.value })}
+                          className={`${TEXT} h-10 ${error(`${id}.options.${gi}.choices.${ci}.name`) ? "border-error" : "border-line"}`}
+                        />
+                        {error(`${id}.options.${gi}.choices.${ci}.name`) && <p className="mt-1 text-[12.5px] font-medium text-error">{error(`${id}.options.${gi}.choices.${ci}.name`)}</p>}
+                        <Default name={`${id}-opt-${g.id || gi}`} on={g.pick === c.id} onPick={() => setIn("options", gi, { pick: c.id })} />
+                      </div>
+                      <div className="col-span-2 row-start-2 700:col-span-1 700:col-start-2 700:row-start-1">
+                        <Adds value={c.extra} unit={c.unit} bad={!!error(`${id}.options.${gi}.choices.${ci}.extra`)} onChange={(patch) => setChoice(gi, ci, patch)} />
+                        {error(`${id}.options.${gi}.choices.${ci}.extra`) && <p className="mt-1 text-[12.5px] font-medium text-error">{error(`${id}.options.${gi}.choices.${ci}.extra`)}</p>}
+                      </div>
+                      <IconButton tone="danger" onClick={() => dropChoice(gi, ci)} disabled={g.choices.length <= 1} label={`Remove "${c.name || `way ${ci + 1}`}"`} icon={PiX} />
+                    </li>
+                  ))}
+                </ul>
+                <button
+                  type="button"
+                  disabled={g.choices.length >= LIMITS.choices}
+                  onClick={() => setIn("options", gi, { choices: [...g.choices, { id: tempId(), name: "", extra: "0", unit: "pct" }] })}
+                  className="mt-3 flex min-h-[40px] items-center gap-1.5 rounded-full px-2 font-display text-[13.5px] font-semibold text-bark hover:underline disabled:opacity-40"
+                >
+                  <PiPlusBold className="h-3.5 w-3.5" aria-hidden="true" />
+                  Add a way
+                </button>
+              </div>
+            ))}
+            <AddButton
+              disabled={p.options.length >= LIMITS.options}
+              onClick={() => {
+                const a = tempId();
+                onChange("options", (list) => [
+                  ...list,
+                  {
+                    id: tempId(),
+                    name: "",
+                    choices: [
+                      { id: a, name: "", extra: "0", unit: "pct" },
+                      { id: tempId(), name: "", extra: "0", unit: "pct" },
+                    ],
+                    pick: a,
+                  },
+                ]);
+              }}
+            >
+              Add a choice
+            </AddButton>
+          </Section>
+
+          <Section title="Its drawing" note="A drawing under its photos, measured at the size they pick. Pick the one closest to the piece; a plain box shows only its outline and sizes.">
+            <select aria-label="Its drawing" value={p.drawing} onChange={(e) => onChange("drawing", e.target.value)} className={SELECT}>
+              {DRAWINGS.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.label}
+                </option>
+              ))}
+            </select>
+          </Section>
+
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={onCopy} className="flex min-h-[44px] items-center gap-2 rounded-full px-2 text-[14.5px] font-medium text-muted transition-colors hover:text-ink">
+              <PiCopy className="h-4 w-4" aria-hidden="true" />
+              Make a copy of this piece
+            </button>
+            <button type="button" onClick={onRemove} className="flex min-h-[44px] items-center gap-2 rounded-full px-2 text-[14.5px] font-medium text-muted transition-colors hover:text-error">
+              <PiTrash className="h-4 w-4" aria-hidden="true" />
+              Delete this piece
+            </button>
+          </div>
+        </div>
+
+        <aside className="space-y-5 max-1080:order-first 1080:sticky 1080:top-[88px]">
+          <div className={`${CARD} p-4 700:p-5`}>
+            <h2 className="font-display text-[16px] font-bold text-ink">On the website</h2>
+            <div className="mt-3">
+              <Switch on={p.shown} onClick={() => onChange("shown", (v) => !v)} label="Shown in the shop" hint="Off: kept here, hidden from the shop." />
+            </div>
+            {range?.low != null && (
+              <p className="mt-3 border-t border-line pt-3 text-[14px] text-muted">
+                Its prices:{" "}
+                <span className="font-semibold tabular-nums text-ink">{range.low === range.high ? dollars(range.low) : `${dollars(range.low)} to ${dollars(range.high)}`}</span>
+              </p>
+            )}
+          </div>
+          <div className={`${CARD} p-4 max-1080:hidden 700:p-5`}>
+            <h2 className="font-display text-[16px] font-bold text-ink">How it looks in the shop</h2>
+            <div className="mt-3">{checkedItem && <Preview item={checkedItem} />}</div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+// the piece as its card in the shop shows it
+function Preview({ item }) {
+  const { cover } = cardPhotos(item);
+  const from = fromPrice(item);
+  return (
+    <div className="pointer-events-none select-none">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-[18px] bg-[#eadcc6]">
+        {cover ? (
+          <Image src={cover.src} alt="" fill sizes="290px" className="object-cover" />
+        ) : (
+          <span className="absolute inset-0 grid place-items-center px-6 text-center text-[14px] text-muted">Add a photo to see it here</span>
+        )}
+      </div>
+      <div className="mt-3 flex items-baseline justify-between gap-3">
+        <p className="min-w-0 truncate font-title text-[21px] leading-tight text-ink">{item.name || "New piece"}</p>
+        {from != null && (
+          <p className="shrink-0 text-[13.5px] text-muted">
+            from <span className="font-display font-semibold text-ink">{dollars(from)}</span>
+          </p>
+        )}
+      </div>
+      {item.line && <p className="mt-1 line-clamp-2 text-[13.5px] leading-snug text-muted">{item.line}</p>}
+      <div className="mt-2 flex items-center gap-1.5">
+        {item.colors.slice(0, 6).map((c) => (
+          <Swatch key={c.id} color={c} className="h-4 w-4" />
         ))}
-      </select>
+        {item.colors.length > 6 && <span className="text-[12px] text-muted">+{item.colors.length - 6}</span>}
+        {item.sizes.length > 0 && <span className="ml-1.5 font-display text-[10.5px] font-semibold uppercase tracking-[0.14em] text-oak-deep">{widths(item)}</span>}
+      </div>
+    </div>
+  );
+}
+
+function PhotoCard({ ph, n, count, id, colors, options, error, onSet, onMove, onCover, onRemove }) {
+  const altId = `${id}-alt-${n}`;
+  return (
+    <li className="rounded-[16px] border border-line bg-white p-2.5">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-[10px] bg-sand">
+        <Image src={ph.src} alt="" fill sizes="(min-width: 1080px) 300px, (min-width: 550px) 45vw, 90vw" className="object-contain" />
+        {n === 0 && <span className="absolute left-2 top-2 rounded-full bg-bark px-2.5 py-1 font-display text-[11.5px] font-semibold text-cream">Cover</span>}
+      </div>
+      <div className="mt-2 flex items-center gap-1">
+        <IconButton onClick={() => onMove(-1)} disabled={n === 0} label={`Move photo ${n + 1} earlier`} icon={PiArrowLeftBold} />
+        <IconButton onClick={() => onMove(1)} disabled={n === count - 1} label={`Move photo ${n + 1} later`} icon={PiArrowRightBold} />
+        {n > 0 && (
+          <button type="button" onClick={onCover} className="ml-1 min-h-[36px] rounded-full px-2.5 font-display text-[13px] font-semibold text-bark hover:bg-stone">
+            Make it the cover
+          </button>
+        )}
+        <span className="flex-1" />
+        <IconButton tone="danger" onClick={onRemove} label={`Remove photo ${n + 1}`} icon={PiTrash} />
+      </div>
+      <label htmlFor={altId} className="mt-2 block font-display text-[12.5px] font-semibold text-ink">
+        What it shows
+      </label>
+      <textarea
+        id={altId}
+        value={ph.alt}
+        rows={2}
+        maxLength={LIMITS.alt + 10}
+        placeholder="e.g. A walnut nightstand with two drawers"
+        onChange={(e) => onSet({ alt: e.target.value })}
+        className={`${TEXT} mt-1 resize-none py-2 text-[14.5px] leading-snug ${error ? "border-error" : "border-line"}`}
+      />
+      {error && <p className="mt-1 text-[12.5px] font-medium text-error">{error}</p>}
+      {(colors.length > 0 || options.length > 0) && (
+        <div className="mt-2.5 grid grid-cols-2 gap-2 border-t border-line/70 pt-2.5">
+          {colors.length > 0 && (
+            <Small label="Its color">
+              <select value={ph.color ?? ""} onChange={(e) => onSet({ color: e.target.value || null })} className={`${SELECT} h-10 text-[14.5px]`}>
+                <option value="">Any</option>
+                {colors.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name || "New color"}
+                  </option>
+                ))}
+              </select>
+            </Small>
+          )}
+          {options.map((g) => (
+            <Small key={g.id} label={g.name || "Choice"}>
+              <select value={ph.choices?.[g.id] ?? ""} onChange={(e) => onSet({ choices: { ...ph.choices, [g.id]: e.target.value || undefined } })} className={`${SELECT} h-10 text-[14.5px]`}>
+                <option value="">Any</option>
+                {g.choices.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name || "New way"}
+                  </option>
+                ))}
+              </select>
+            </Small>
+          ))}
+        </div>
+      )}
+    </li>
+  );
+}
+
+function ColorRow({ c, n, id, count, on, error, upload, onSet, onDefault, onMove, onRemove, onMaterial }) {
+  const fileRef = useRef(null);
+  const busy = upload && upload.done < upload.total;
+  const k = `${id}.colors.${n}`;
+  const name = c.name || `color ${n + 1}`;
+  return (
+    <li className="rounded-[16px] border border-line bg-white p-3 700:p-3.5">
+      <div className="flex items-start gap-3">
+        {/* the swatch: the color wheel opens from it */}
+        <label className="relative mt-5 shrink-0 cursor-pointer rounded-full focus-within:ring-2 focus-within:ring-oak focus-within:ring-offset-2" title="Pick its color">
+          <Swatch color={c} className="h-12 w-12" />
+          <input
+            type="color"
+            value={c.hex ?? "#c8a97e"}
+            onChange={(e) => onSet({ hex: e.target.value, src: null })}
+            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+            aria-label={`Pick the color of "${name}"`}
+          />
+        </label>
+        <div className="grid min-w-0 flex-1 gap-2 700:grid-cols-[minmax(0,1fr)_200px]">
+          <Small label="Name" error={error(`${k}.name`)}>
+            <input value={c.name} maxLength={LIMITS.colorName + 10} placeholder="e.g. Smoked oak" onChange={(e) => onSet({ name: e.target.value })} className={`${TEXT} h-10 ${error(`${k}.name`) ? "border-error" : "border-line"}`} />
+          </Small>
+          <Small label="Adds" error={error(`${k}.extra`)}>
+            <Adds value={c.extra} unit={c.unit} bad={!!error(`${k}.extra`)} onChange={onSet} />
+          </Small>
+        </div>
+      </div>
+      <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+          className="sr-only"
+          tabIndex={-1}
+          onChange={(e) => {
+            if (e.target.files?.[0]) onMaterial(e.target.files[0]);
+            e.target.value = "";
+          }}
+        />
+        <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className="flex min-h-[36px] items-center gap-1.5 rounded-full px-1 font-display text-[13px] font-semibold text-bark hover:underline disabled:opacity-50">
+          <PiUploadSimple className="h-4 w-4" aria-hidden="true" />
+          {busy ? "Adding the photo…" : c.src ? "Another photo of the material" : "A photo of the material"}
+        </button>
+        {c.src && (
+          <button type="button" onClick={() => onSet({ src: null, hex: c.hex ?? "#c8a97e" })} className="min-h-[36px] rounded-full px-1 font-display text-[13px] font-semibold text-muted hover:text-ink hover:underline">
+            Use a color instead
+          </button>
+        )}
+      </div>
+      {upload?.errors?.length > 0 && <p className="mt-1 text-[12.5px] font-medium text-error">{upload.errors[0]}</p>}
+      {error(`${k}.swatch`) && <p className="mt-1 text-[12.5px] font-medium text-error">{error(`${k}.swatch`)}</p>}
+      <input
+        value={c.note}
+        aria-label={`A line under "${name}" when it's picked`}
+        maxLength={LIMITS.colorNote + 10}
+        placeholder="A line shown when it's picked (optional)"
+        onChange={(e) => onSet({ note: e.target.value })}
+        className={`${TEXT} mt-2 h-10 text-[14.5px] ${error(`${k}.note`) ? "border-error" : "border-line"}`}
+      />
+      {error(`${k}.note`) && <p className="mt-1 text-[12.5px] font-medium text-error">{error(`${k}.note`)}</p>}
+      <div className="mt-2 flex items-center gap-2">
+        <Default name={`${id}-color`} on={on} onPick={onDefault} />
+        <span className="flex-1" />
+        <IconButton onClick={() => onMove(-1)} disabled={n === 0} label={`Move "${name}" up`} icon={PiArrowUpBold} />
+        <IconButton onClick={() => onMove(1)} disabled={n === count - 1} label={`Move "${name}" down`} icon={PiArrowDownBold} />
+        <IconButton tone="danger" onClick={onRemove} label={`Remove "${name}"`} icon={PiTrash} />
+      </div>
+    </li>
+  );
+}
+
+// what a color or a way adds: an amount, in dollars or percent
+function Adds({ value, unit, bad, onChange }) {
+  return (
+    <div className={`flex h-10 items-center overflow-hidden rounded-[12px] border bg-white focus-within:border-bark ${bad ? "border-error" : "border-line"}`}>
+      <span className="pointer-events-none pl-3 text-[15px] text-muted">+</span>
+      <input
+        value={value}
+        inputMode="decimal"
+        aria-label="What it adds"
+        onChange={(e) => onChange({ extra: e.target.value.replace(/[^0-9.]/g, "") })}
+        className="h-full min-w-0 flex-1 bg-transparent px-1.5 text-[16px] tabular-nums text-ink outline-none"
+      />
+      <div className="flex h-full shrink-0 border-l border-line">
+        {[
+          ["pct", "%"],
+          ["usd", "$"],
+        ].map(([u, label]) => (
+          <button
+            key={u}
+            type="button"
+            aria-pressed={unit === u}
+            aria-label={u === "pct" ? "In percent" : "In dollars"}
+            onClick={() => onChange({ unit: u })}
+            className={`w-10 font-display text-[14px] font-semibold transition-colors ${unit === u ? "bg-bark text-cream" : "text-muted hover:text-ink"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Money({ value, onChange, bad }) {
+  return (
+    <div className={`flex h-10 items-center rounded-[12px] border bg-white pl-3 focus-within:border-bark ${bad ? "border-error" : "border-line"}`}>
+      <span className="pointer-events-none text-[15px] text-muted">$</span>
+      <input value={value} inputMode="numeric" aria-label="Price" onChange={(e) => onChange(e.target.value.replace(/[^0-9]/g, ""))} className="h-full min-w-0 flex-1 bg-transparent px-1.5 text-[16px] tabular-nums text-ink outline-none" />
+    </div>
+  );
+}
+
+// "the page opens on this one"
+function Default({ name, on, onPick }) {
+  return (
+    <label className="mt-1 flex min-h-[34px] cursor-pointer items-center gap-2 text-[13.5px] text-muted">
+      <input type="radio" name={name} checked={on} onChange={onPick} className="h-4 w-4 accent-[var(--color-bark)]" />
+      {on ? <span className="font-semibold text-ink">The page opens on this one</span> : "Open the page on this one"}
     </label>
   );
 }
 
-function Change({ from, to }) {
-  if (!from) return null;
-  const pct = Math.round(((to - from) / from) * 100);
-  if (!pct) return null;
-  return <span className="ml-1 font-semibold text-oak-deep">{pct > 0 ? `+${pct}%` : `−${Math.abs(pct)}%`}</span>;
-}
-
-function InUse() {
-  return <span className="rounded-full bg-stone px-3 py-1.5 font-display text-[12.5px] font-semibold text-bark">In use</span>;
-}
-
-function Banner({ tone, className = "", children }) {
-  const look = tone === "error" ? "border-error/30 bg-error/[0.07]" : "border-oak/40 bg-oak-soft/50";
-  return <div className={`rounded-[14px] border px-4 py-3 text-[14.5px] leading-relaxed text-ink ${look} ${className}`}>{children}</div>;
-}
-
-function Note({ note, className = "" }) {
-  if (!note) return null;
-  const color = note.tone === "error" ? "text-error" : note.tone === "ok" ? "text-bark" : "text-ink";
+function Small({ label, hint, error, className = "", children }) {
   return (
-    <p role={note.tone === "error" ? "alert" : "status"} className={`text-[14px] font-medium leading-snug ${color} ${className}`}>
-      {note.tone === "ok" && <PiCheckBold className="-mt-0.5 mr-1.5 inline h-4 w-4" aria-hidden="true" />}
-      {note.text}
-      {note.signIn && (
-        <>
-          {" "}
-          <a href="/admin/login?next=/admin/shop" target="_blank" rel="noreferrer" className="underline decoration-2 underline-offset-4">
-            Sign in again
-          </a>{" "}
-          (in a new tab), then save here.
-        </>
-      )}
-    </p>
+    <label className={`block min-w-0 ${className}`}>
+      <span className="flex items-baseline gap-1.5 font-display text-[12.5px] font-semibold text-ink">
+        {label}
+        {hint && <span className="font-sans text-[12px] font-normal text-muted">{hint}</span>}
+      </span>
+      <span className="mt-1 block">{children}</span>
+      {error && <span className="mt-1 block text-[12.5px] font-medium text-error">{error}</span>}
+    </label>
+  );
+}
+
+function AddButton({ disabled, onClick, children }) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className="flex h-12 w-full items-center justify-center gap-2 rounded-[14px] border border-dashed border-bark/30 font-display text-[14.5px] font-semibold text-bark transition-colors hover:border-bark hover:bg-white disabled:opacity-50"
+    >
+      <PiPlusBold className="h-4 w-4" aria-hidden="true" />
+      {children}
+    </button>
   );
 }

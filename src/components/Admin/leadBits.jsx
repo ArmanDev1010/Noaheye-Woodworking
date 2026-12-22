@@ -26,7 +26,7 @@ export const whenLong = (iso) =>
 // else their design
 export function whatOf(lead) {
   const o = lead.order;
-  if (o) return `Order: ${o.qty > 1 ? `${o.qty} × ` : ""}${o.piece}, ${o.size} in · ${o.finish}`;
+  if (o) return `Order: ${o.qty > 1 ? `${o.qty} × ` : ""}${o.piece}, ${o.size}${o.picks?.[0] ? ` · ${o.picks[0].value}` : ""}`;
   const p = lead.project;
   const answers = p ? [p.room, p.style, p.finish].filter(Boolean).join(" · ") : "";
   return answers || (lead.source === "questions" ? "Project request" : "");

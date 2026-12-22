@@ -6,8 +6,9 @@ import ShopSteps from "@/components/Shop/ShopSteps";
 import Eyebrow from "@/components/UI/Eyebrow";
 import { EDGE, SECTION, TITLE, WRAP } from "@/components/UI/wrap";
 import { cityLinks } from "@/data/cityPages";
-import { SHOP_HERO, SHOP_PIECES, shopFaqs } from "@/data/shop";
+import { SHOP_HERO, shopFaqs } from "@/data/shop";
 import { getShop } from "@/lib/shop";
+import { SHOP_PATH, shownItems } from "@/lib/shop/fields";
 import { JsonLd, buildBreadcrumbSchema, buildFaqSchema, buildPageMetadata } from "@/lib/seo";
 
 // The shop (Tigran's email, point 6, 12-22): pieces we build all the time
@@ -17,7 +18,7 @@ import { JsonLd, buildBreadcrumbSchema, buildFaqSchema, buildPageMetadata } from
 //   how an order goes;
 //   its questions;
 //   where we deliver (the homepage's Areas).
-// Static, made again within the hour after he changes a price.
+// Static, made again within the hour after he changes the catalog.
 export const revalidate = 3600;
 
 const TITLE_TAG = "Custom Nightstands, Desks & Vanities in LA | Noaheye";
@@ -25,7 +26,7 @@ const DESCRIPTION =
   "Nightstands, dressers, desks, floating vanities and media consoles built in our Los Angeles shop, in set sizes with the price shown and delivery included.";
 
 export function generateMetadata() {
-  const meta = buildPageMetadata({ title: TITLE_TAG, description: DESCRIPTION, path: "/shop", image: SHOP_HERO.src });
+  const meta = buildPageMetadata({ title: TITLE_TAG, description: DESCRIPTION, path: SHOP_PATH, image: SHOP_HERO.src });
   return {
     ...meta,
     title: { absolute: TITLE_TAG },
@@ -36,14 +37,14 @@ export function generateMetadata() {
 
 export default async function ShopPage() {
   const shop = await getShop();
-  const pieces = SHOP_PIECES.filter((p) => shop.pieces[p.slug]?.on !== false);
+  const items = shownItems(shop);
   const faqs = shopFaqs();
   return (
     <>
       <JsonLd
         data={buildBreadcrumbSchema([
           { name: "Home", path: "" },
-          { name: "Shop", path: "/shop" },
+          { name: "Shop", path: SHOP_PATH },
         ])}
       />
       <JsonLd data={buildFaqSchema(faqs)} />
@@ -64,7 +65,7 @@ export default async function ShopPage() {
             </p>
           </div>
           <div className="mt-12 700:mt-14">
-            <ShopCards pieces={pieces} shop={shop} />
+            <ShopCards items={items} />
           </div>
         </div>
       </section>
