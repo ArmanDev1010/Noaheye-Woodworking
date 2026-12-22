@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import LayoutModel from "@/components/Services/LayoutModel";
 import Eyebrow from "@/components/UI/Eyebrow";
-import PillButton from "@/components/UI/PillButton";
+import PillButton, { shortCta } from "@/components/UI/PillButton";
 import { EDGE, SECTION, TITLE, WRAP } from "@/components/UI/wrap";
 import { PLANNER_LAYOUTS, feet } from "@/data/roomLayouts";
 
@@ -99,6 +99,7 @@ export default function Layouts({ kind, noun, title, line, notes = {}, className
   const odd = list.length % 2 === 1;
   const cabinets = (l) => l.cabs.filter((c) => !NOT_CABINETS.has(c.type)).length;
   const design = `/design?room=${kind}`;
+  const cta = `Draw my ${noun} in 3D`;
 
   return (
     <section data-callbar-hide className={className} aria-labelledby="layouts-title">
@@ -152,8 +153,8 @@ export default function Layouts({ kind, noun, title, line, notes = {}, className
 
           {/* the way in, resting under the sheet at the section's end */}
           <div ref={restAt} className="pointer-events-none mt-10 flex justify-center 700:mt-12">
-            <PillButton look="bark" href={design} data-name="3D planner" className={`pointer-events-auto ${FLOAT_SHADOW}`}>
-              Draw my {noun} in 3D
+            <PillButton look="bark" href={design} {...shortCta(cta)} data-name="3D planner" className={`pointer-events-auto ${FLOAT_SHADOW}`}>
+              {cta}
             </PillButton>
           </div>
         </div>
@@ -168,11 +169,12 @@ export default function Layouts({ kind, noun, title, line, notes = {}, className
           <PillButton
             look="bark"
             href={design}
+            {...shortCta(cta)}
             data-name="3D planner"
             tabIndex={-1}
             className={`${float.mode === "on" ? "pointer-events-auto" : "pointer-events-none"} ${FLOAT_SHADOW}`}
           >
-            Draw my {noun} in 3D
+            {cta}
           </PillButton>
         </div>
       </div>

@@ -13,6 +13,10 @@ import { HiArrowUpRight } from "react-icons/hi2";
 // action buttons are stacked… center it"). `icon` takes the arrow's place (the phone
 // on a call button; only the arrow turns on hover). With `href` it's a
 // link: the site's own through Next's Link, tel: and the rest plain.
+// `short`: the words under `shortUnder` (550, or 360 for a narrow phone),
+// for a label too long there (the pill doesn't wrap, and a squeezed one hid
+// its arrow: "Draw my laundry room in 3D" at 390, 12-22).
+const SHORT = { 550: ["max-550:hidden", "hidden max-550:inline"], 360: ["max-360:hidden", "hidden max-360:inline"] };
 const LOOKS = {
   oak: { button: "bg-oak text-ink hover:bg-oak-soft", dot: "bg-bark text-oak" },
   bark: { button: "bg-bark text-cream hover:bg-bark-deep", dot: "bg-oak text-ink" },
@@ -27,7 +31,7 @@ const SIZES = {
   md: { button: "h-14 pl-7 pr-2 text-[13.5px]", center: "h-14 px-2 text-[13.5px]", dot: "h-10 w-10" },
 };
 
-export default function PillButton({ children, look = "oak", size = "md", shine = false, center = false, icon: Icon, href, className = "", type = "button", ...rest }) {
+export default function PillButton({ children, short, shortUnder = 550, look = "oak", size = "md", shine = false, center = false, icon: Icon, href, className = "", type = "button", ...rest }) {
   const l = LOOKS[look];
   const z = SIZES[size];
   const phone = center === "phone";
@@ -37,7 +41,16 @@ export default function PillButton({ children, look = "oak", size = "md", shine 
   const inside = (
     <>
       {center && <span aria-hidden="true" className={`shrink-0 ${phone ? "hidden max-550:block" : ""} ${z.dot}`} />}
-      <span className={`relative z-[1] whitespace-nowrap ${center ? (phone ? "max-550:flex-1 max-550:text-center" : "flex-1 text-center") : ""}`}>{children}</span>
+      <span className={`relative z-[1] whitespace-nowrap ${center ? (phone ? "max-550:flex-1 max-550:text-center" : "flex-1 text-center") : ""}`}>
+        {short ? (
+          <>
+            <span className={SHORT[shortUnder][0]}>{children}</span>
+            <span className={SHORT[shortUnder][1]}>{short}</span>
+          </>
+        ) : (
+          children
+        )}
+      </span>
       <span
         aria-hidden="true"
         className={`relative z-[1] grid shrink-0 place-items-center rounded-full transition-[transform,translate,scale,rotate,background-color,color] duration-500 ease-[var(--ease-out-soft)] ${Icon ? "" : "group-hover:rotate-45"} ${z.dot} ${l.dot}`}
@@ -65,4 +78,13 @@ export default function PillButton({ children, look = "oak", size = "md", shine 
       {inside}
     </button>
   );
+}
+
+// "Draw my laundry room in 3D" and the like: the room's words where they
+// fit, "Draw my room in 3D" (the homepage's) where they don't: under 550px
+// for the long ones (laundry room, home office, built-ins: ~340-360px wide),
+// under 360 for the rest (kitchen, closet: ~290px)
+export function shortCta(words, short = "Draw my room in 3D") {
+  if (words === short) return {};
+  return { short, shortUnder: words.length > 22 ? 550 : 360 };
 }

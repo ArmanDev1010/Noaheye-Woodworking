@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Eyebrow from "@/components/UI/Eyebrow";
-import PillButton from "@/components/UI/PillButton";
+import PillButton, { shortCta } from "@/components/UI/PillButton";
 import { EDGE, TITLE, WRAP } from "@/components/UI/wrap";
 
 // The 3D planner on the homepage, live (12-12; the user, point 2: the
@@ -575,7 +575,7 @@ export default function PlannerLive({ demo, poster, words = HOME_WORDS }) {
 
           {/* the way in, resting under the room at the section's end */}
           <div ref={restAt} className="pointer-events-none mt-10 flex justify-center 700:mt-12">
-            <PillButton look="oak" shine href={href} data-name="3D planner" className={`pointer-events-auto ${FLOAT_SHADOW}`}>
+            <PillButton look="oak" shine href={href} {...shortCta(cta)} data-name="3D planner" className={`pointer-events-auto ${FLOAT_SHADOW}`}>
               {cta}
             </PillButton>
           </div>
@@ -592,6 +592,7 @@ export default function PlannerLive({ demo, poster, words = HOME_WORDS }) {
             look="oak"
             shine
             href={href}
+            {...shortCta(cta)}
             data-name="3D planner"
             tabIndex={-1}
             className={`${float.mode === "on" ? "pointer-events-auto" : "pointer-events-none"} ${FLOAT_SHADOW}`}
