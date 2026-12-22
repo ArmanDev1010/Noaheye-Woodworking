@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { HiArrowRight, HiArrowUpRight, HiChevronDown, HiHeart, HiOutlineChatBubbleOvalLeftEllipsis, HiOutlineHeart, HiOutlinePhone } from "react-icons/hi2";
+import { HiArrowRight, HiArrowUpRight, HiChevronDown, HiHeart, HiOutlineHeart, HiOutlinePhone } from "react-icons/hi2";
 import SavedDialog from "@/components/Shop/SavedDialog";
 import { ROOM_ICONS } from "@/components/Start/roomIcons";
 import Logo from "@/components/UI/Logo";
 import PillButton from "@/components/UI/PillButton";
 import { EDGE, FRAME } from "@/components/UI/wrap";
 import { useStartDialog } from "@/context/StartContext";
-import { BUSINESS, phoneDisplay, phoneHref, smsHref } from "@/data/business";
+import { BUSINESS, phoneDisplay, phoneHref } from "@/data/business";
 import { NAV_LINKS } from "@/data/navigation";
 import { SERVICE_NAV } from "@/data/serviceNav";
 import { ROOMS } from "@/data/start";
@@ -34,10 +34,12 @@ const RING = "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring
 // the sections share its edges). Services opens a white panel (hover,
 // click or the keyboard; Escape and a click elsewhere close it); Service
 // Areas and its panel were taken out 12-06 (the user). Under 1080px the
-// links fold into the phone menu. No Instagram (the user). Since 12-10 a
-// text button beside the phone, at every size (Tigran's point 8: "a text
-// button next to the call button, and keep both always visible"). Since
-// 12-22 a heart before them (the user's review of the shop, point 5: "a
+// links fold into the phone menu. No Instagram (the user). No phone and no
+// text in the bar since 12-22 (the user: "The navbar is too confusing… lets
+// remove the phone and sms icons enitrely… only from the nav… lets not have
+// the sms enitirely"; they were there from 12-06 and 12-10, Tigran's point
+// 8): the phone is in the menu, in the hero and at a phone's foot once the
+// hero has gone (UI/CallBar). Since 12-22 a heart (the user's review of the shop, point 5: "a
 // heart to the navbar. So people if they like a furniture they can save for
 // later"): the pieces saved (lib/saved), counted, listed in a dialog. On the
 // shop's pages always; elsewhere once something is saved (an empty heart on
@@ -225,37 +227,6 @@ export default function Navbar() {
                 )}
               </button>
             )}
-            {/* call and text: the icons call or start a text; on a wide
-                screen the pointer on one (or the keyboard's focus) shows the
-                number under it */}
-            {phoneHref() && (
-              <div className="flex items-center gap-1.5 700:gap-2">
-                {REACH.map((r) => (
-                  <div
-                    key={r.id}
-                    ref={(el) => {
-                      panelRefs.current[r.id] = el;
-                    }}
-                    className="relative"
-                    onMouseEnter={() => hoverPanel(r.id)}
-                    onMouseLeave={leavePanel}
-                    onFocus={(e) => e.target.matches(":focus-visible") && setPanel(r.id)}
-                    onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setPanel((p) => (p === r.id ? null : p))}
-                  >
-                    <a
-                      href={r.href()}
-                      aria-label={`${r.verb} ${phoneDisplay()}`}
-                      className={`grid h-11 w-11 place-items-center rounded-full border transition-colors hover:border-oak hover:bg-oak hover:text-ink max-400:h-10 max-400:w-10 ${fit.circle} 700:h-12 700:w-12 ${RING} ${
-                        panel === r.id ? "border-oak bg-oak text-ink" : "border-cream/25"
-                      }`}
-                    >
-                      <r.icon className="h-[18px] w-[18px]" aria-hidden="true" />
-                    </a>
-                    <ReachPanel open={panel === r.id} label={r.label} href={r.href()} />
-                  </div>
-                ))}
-              </div>
-            )}
             <PillButton size="sm" onClick={() => openStart()} aria-haspopup="dialog" className={fit.pill}>
               Get my free quote
             </PillButton>
@@ -299,35 +270,6 @@ function PanelShell({ id, open, width, className = "", children }) {
 }
 
 const PANEL_LABEL = "pointer-events-none px-3 pb-3 pt-2 font-display text-[11px] font-semibold uppercase tracking-[0.22em] text-oak-deep";
-
-// Call and text, side by side (the text since 12-10).
-const REACH = [
-  { id: "phone", href: phoneHref, label: "Call us", verb: "Call us at", icon: HiOutlinePhone },
-  { id: "text", href: smsHref, label: "Text us", verb: "Text us at", icon: HiOutlineChatBubbleOvalLeftEllipsis },
-];
-
-// The number under the phone or text icon (the user, 12-06: not written in
-// the bar, "when you hover over the icon you can see a dropdown with the
-// phone"). Only from 1080px, where there's a pointer; a phone just calls or
-// texts. The icon's label already reads the number out, so this is hidden
-// from screen readers, and its number is a second way in, kept out of the
-// Tab order.
-function ReachPanel({ open, label, href }) {
-  return (
-    <PanelShell open={open} width="w-max" className="hidden 1080:block">
-      <div aria-hidden="true" className="px-3 pb-2 pt-1">
-        <p className="pointer-events-none pb-1.5 font-display text-[11px] font-semibold uppercase tracking-[0.22em] text-oak-deep">{label}</p>
-        <a
-          href={href}
-          tabIndex={-1}
-          className="block whitespace-nowrap font-display text-[17px] font-semibold tabular-nums leading-tight text-ink transition-colors hover:text-oak-deep"
-        >
-          {phoneDisplay()}
-        </a>
-      </div>
-    </PanelShell>
-  );
-}
 
 // Services: what we build. A room with its own page (data/serviceNav, since
 // 12-20; every room since the home office's) goes to it; one without would
@@ -381,7 +323,8 @@ function ServicesPanel({ open, onPick, onNavigate }) {
 // look good", the Services list's chips "dont seem significant"). Services
 // opens into the rooms, each with its icon from the questions, its name and
 // what it covers, then a way in for anyone not sure. The page you're on is in
-// oak. The saw faint behind, the phone and "Get my free quote" at the foot.
+// oak. The saw faint behind, the phone (to call; no text since 12-22) and
+// "Get my free quote" at the foot.
 function PhoneMenu({ open, path, onNavigate, list, setList, onStart }) {
   const row = `group flex w-full items-center justify-between gap-4 rounded-[10px] py-[18px] text-left 550:py-5 ${RING}`;
   const label = "font-title text-[34px] font-[420] leading-none tracking-[-0.01em] transition-colors duration-300 400:text-[38px] 550:text-[42px]";
@@ -495,23 +438,18 @@ function PhoneMenu({ open, path, onNavigate, list, setList, onStart }) {
         <div className="mt-auto flex flex-col gap-3 pt-10">
           {phoneHref() && (
             <div className="menu-slat rounded-[24px] border border-cream/10 bg-cream/[0.06] p-5 backdrop-blur-sm" style={{ "--i": NAV_LINKS.length }}>
-              <p className="pointer-events-none font-display text-[11px] font-semibold uppercase tracking-[0.22em] text-oak">Call or text</p>
+              <p className="pointer-events-none font-display text-[11px] font-semibold uppercase tracking-[0.22em] text-oak">Call us</p>
               <div className="mt-2 flex items-center justify-between gap-3">
                 <a href={phoneHref()} className="whitespace-nowrap font-display text-[22px] font-semibold tabular-nums leading-tight hover:text-oak 400:text-[24px] 550:text-[26px]">
                   {phoneDisplay()}
                 </a>
-                <div className="flex shrink-0 gap-2">
-                  {REACH.map((r) => (
-                    <a
-                      key={r.id}
-                      href={r.href()}
-                      aria-label={`${r.verb} ${phoneDisplay()}`}
-                      className={`grid h-11 w-11 place-items-center rounded-full border border-cream/25 transition-colors hover:border-oak hover:bg-oak hover:text-ink 550:h-12 550:w-12 ${RING}`}
-                    >
-                      <r.icon className="h-5 w-5" aria-hidden="true" />
-                    </a>
-                  ))}
-                </div>
+                <a
+                  href={phoneHref()}
+                  aria-label={`Call us at ${phoneDisplay()}`}
+                  className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border border-cream/25 transition-colors hover:border-oak hover:bg-oak hover:text-ink 550:h-12 550:w-12 ${RING}`}
+                >
+                  <HiOutlinePhone className="h-5 w-5" aria-hidden="true" />
+                </a>
               </div>
             </div>
           )}
