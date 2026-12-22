@@ -73,7 +73,7 @@ export const DEFAULT_SHOP = {
       color: "walnut",
       options: [DOORS],
       drawing: "nightstand",
-      projects: [],
+      projects: ["oak-wardrobe-wall", "oak-walk-in", "lit-glass-closet"],
       shown: true,
     },
     {
@@ -98,7 +98,7 @@ export const DEFAULT_SHOP = {
       color: "oak",
       options: [DOORS],
       drawing: "dresser",
-      projects: [],
+      projects: ["oak-walk-in", "black-glass-wardrobe", "oak-wardrobe-wall"],
       shown: true,
     },
     {
@@ -123,7 +123,7 @@ export const DEFAULT_SHOP = {
       color: "oak",
       options: [{ ...DOORS, pick: "shaker" }],
       drawing: "desk",
-      projects: [],
+      projects: ["walnut-reception-desk", "beauty-salon", "oak-bookcase"],
       shown: true,
     },
     {
@@ -149,7 +149,7 @@ export const DEFAULT_SHOP = {
       color: "white",
       options: [{ ...DOORS, pick: "gola" }],
       drawing: "vanity",
-      projects: [],
+      projects: ["white-floating-vanity", "copper-gloss-vanity", "oak-vanity"],
       shown: true,
     },
     {
@@ -175,7 +175,7 @@ export const DEFAULT_SHOP = {
       color: "walnut",
       options: [DOORS],
       drawing: "console",
-      projects: [],
+      projects: ["walnut-bar-bookcase", "black-bar-wall", "oak-bookcase"],
       shown: true,
     },
   ],

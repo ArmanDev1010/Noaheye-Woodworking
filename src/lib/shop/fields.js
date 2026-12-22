@@ -132,7 +132,8 @@ export function newItem(taken = []) {
 // Ids that are missing are made (from the names, so the page's address
 // reads well: ?size=22&color=walnut&doors=shaker) and kept from then on.
 // `raw` is whatever came in (the editor, a saved version): nothing in it is
-// trusted. `projects`, if given, the project slugs a piece may point to.
+// trusted. `projects`, if given, the ids of the projects a piece may point to
+// (the website's projects: its "Similar things we've built").
 export function checkShop(raw, { projects = null } = {}) {
   const errors = {};
   const err = (k, m) => {

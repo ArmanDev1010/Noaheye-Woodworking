@@ -19,8 +19,16 @@ export async function readShop() {
   return { shop: checkShop(valueOf(saved?.value)).shop, savedAt: ok ? saved.savedAt : null };
 }
 
-// kept between requests (an hour at most), dropped on each save
-const cached = unstable_cache(async () => (await readShop()).shop, ["shop-v2"], { tags: [KEY], revalidate: 3600 });
+// kept between requests (an hour at most), dropped on each save. Keyed to
+// the starting catalog too, as the projects are (lib/projects): the data
+// cache outlives a deploy, so a changed starting catalog would wait out the
+// hour.
+const startKey = (() => {
+  let h = 5381;
+  for (const c of JSON.stringify(DEFAULT_SHOP)) h = ((h << 5) + h + c.charCodeAt(0)) | 0;
+  return (h >>> 0).toString(36);
+})();
+const cached = unstable_cache(async () => (await readShop()).shop, ["shop-v2", startKey], { tags: [KEY], revalidate: 3600 });
 
 export async function getShop() {
   try {

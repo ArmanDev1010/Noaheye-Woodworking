@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { guardAdmin } from "@/lib/admin";
+import { readProjects } from "@/lib/projects";
 import { saveShop, shopFrom } from "@/lib/shop";
 import { listVersions, NoStore, readVersion } from "@/lib/store";
 
@@ -27,7 +28,8 @@ export async function PUT(req) {
     return NextResponse.json({ error: "Bad request" }, { status: 400 });
   }
   try {
-    const saved = await saveShop(body?.shop);
+    const projects = (await readProjects()).projects.map((p) => p.id);
+    const saved = await saveShop(body?.shop, { projects });
     if (saved.errors) return NextResponse.json({ error: "Some pieces need fixing: they're marked in red.", errors: saved.errors }, { status: 400 });
     return NextResponse.json({ ...saved, versions: await listVersions("shop") }, { headers: NO_STORE });
   } catch (error) {

@@ -13,6 +13,7 @@ import {
   PiCheckCircle,
   PiCopy,
   PiImageSquare,
+  PiMagnifyingGlass,
   PiPlusBold,
   PiTrash,
   PiUploadSimple,
@@ -31,7 +32,9 @@ import { Badge, Banner, CARD, Field, IconButton, InUse, LoadButton, Note, Sectio
 // and each piece's page: its name, address and words, its photos (each may
 // say which color and choices it shows), its sizes with their prices, its
 // colors (a color from the wheel, or a photo of the material) and other
-// choices with what they add, its drawing, whether it shows. Nothing
+// choices with what they add, its drawing, the website's projects that are
+// like it (the user's review, point 3: "in the admin… he would select from
+// the list of projects we have currently in the site"), whether it shows. Nothing
 // changes on the website until he saves; every save is kept as a version to
 // load again. The check (lib/shop/fields) runs here and on the server.
 
@@ -58,7 +61,7 @@ const fromDraft = (d) => ({
   })),
 });
 
-export default function ShopEditor({ initial, savedAt, starting, versions: firstVersions, store, problem }) {
+export default function ShopEditor({ initial, savedAt, starting, versions: firstVersions, store, problem, projects = [] }) {
   const [saved, setSaved] = useState({ shop: initial, savedAt });
   const [draft, setDraft] = useState(() => toDraft(initial));
   const [editing, setEditing] = useState(null);
@@ -231,6 +234,7 @@ export default function ShopEditor({ initial, savedAt, starting, versions: first
           checkedItem={checked.shop.items.find((x) => x.id === item.id)}
           savedOne={saved.shop.items.find((s) => s.id === item.id)}
           categories={draft.categories}
+          projects={projects}
           error={error}
           upload={upload?.key?.startsWith(`${item.id}.`) ? upload : null}
           onBack={() => open(null)}
@@ -457,7 +461,7 @@ function Kinds({ categories, items, error, onChange }) {
   );
 }
 
-function ItemForm({ p, checkedItem, savedOne, categories, error, upload, onBack, onChange, onPhotos, onMaterial, onClearUpload, onCopy, onRemove }) {
+function ItemForm({ p, checkedItem, savedOne, categories, projects, error, upload, onBack, onChange, onPhotos, onMaterial, onClearUpload, onCopy, onRemove }) {
   const fileRef = useRef(null);
   const id = p.id;
   const live = savedOne && savedOne.shown && savedOne.photos.length > 0;
@@ -853,6 +857,14 @@ function ItemForm({ p, checkedItem, savedOne, categories, error, upload, onBack,
             </select>
           </Section>
 
+          <Section
+            title="Similar things we've built"
+            note={`Pick up to ${LIMITS.projects} of the website's projects that are like this piece. They show under it on its page, in this order. None picked: that part of its page doesn't show.`}
+          >
+            {error(`${id}.projects`) && <p className="text-[13.5px] font-medium text-error">{error(`${id}.projects`)}</p>}
+            <ProjectsPick value={p.projects} projects={projects} onChange={(next) => onChange("projects", next)} />
+          </Section>
+
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={onCopy} className="flex min-h-[44px] items-center gap-2 rounded-full px-2 text-[14.5px] font-medium text-muted transition-colors hover:text-ink">
               <PiCopy className="h-4 w-4" aria-hidden="true" />
@@ -918,6 +930,95 @@ function Preview({ item }) {
         {item.sizes.length > 0 && <span className="ml-1.5 font-display text-[10.5px] font-semibold uppercase tracking-[0.14em] text-oak-deep">{widths(item)}</span>}
       </div>
     </div>
+  );
+}
+
+// the website's projects like this piece: those picked, in order, then all of them to pick from
+function ProjectsPick({ value, projects, onChange }) {
+  const [find, setFind] = useState("");
+  const chosen = value.map((pid) => projects.find((x) => x.id === pid) ?? { id: pid, title: "A project no longer on the website", cover: null, meta: "It won't show. Remove it.", shown: false });
+  const q = find.trim().toLowerCase();
+  const list = q ? projects.filter((x) => `${x.title} ${x.meta}`.toLowerCase().includes(q)) : projects;
+  const full = value.length >= LIMITS.projects;
+  const toggle = (pid) => onChange(value.includes(pid) ? value.filter((x) => x !== pid) : full ? value : [...value, pid]);
+  const move = (n, d) => {
+    const j = n + d;
+    if (j < 0 || j >= value.length) return;
+    const next = [...value];
+    [next[n], next[j]] = [next[j], next[n]];
+    onChange(next);
+  };
+  return (
+    <>
+      {chosen.length > 0 && (
+        <ol className="space-y-2">
+          {chosen.map((x, n) => (
+            <li key={x.id} className="flex items-center gap-3 rounded-[14px] border border-line bg-white p-2 pr-2.5">
+              <ProjectThumb src={x.cover} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-display text-[14px] font-semibold text-ink">{x.title}</p>
+                <p className="truncate text-[12.5px] text-muted">{x.meta}</p>
+                {!x.shown && x.cover && (
+                  <span className="mt-1 inline-block">
+                    <Badge>Hidden on the website</Badge>
+                  </span>
+                )}
+              </div>
+              <div className="flex shrink-0 gap-1">
+                <IconButton onClick={() => move(n, -1)} disabled={n === 0} label={`Move "${x.title}" up`} icon={PiArrowUpBold} />
+                <IconButton onClick={() => move(n, 1)} disabled={n === chosen.length - 1} label={`Move "${x.title}" down`} icon={PiArrowDownBold} />
+                <IconButton tone="danger" onClick={() => toggle(x.id)} label={`Take "${x.title}" off`} icon={PiX} />
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+      <div className="overflow-hidden rounded-[16px] border border-line bg-white">
+        <div className="relative border-b border-line p-2">
+          <PiMagnifyingGlass className="pointer-events-none absolute left-5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted" aria-hidden="true" />
+          <input
+            type="search"
+            value={find}
+            onChange={(e) => setFind(e.target.value)}
+            placeholder="Find a project by its name, room or place"
+            aria-label="Find a project"
+            className="h-11 w-full rounded-[10px] bg-stone pl-10 pr-3 text-[16px] text-ink outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-oak/60"
+          />
+        </div>
+        <ul className="max-h-[360px] divide-y divide-line/70 overflow-y-auto overscroll-contain">
+          {list.map((x) => {
+            const on = value.includes(x.id);
+            return (
+              <li key={x.id}>
+                <label className={`flex cursor-pointer items-center gap-3 px-3 py-2 transition-colors hover:bg-stone/60 ${!on && full ? "cursor-not-allowed opacity-50" : ""}`}>
+                  <input type="checkbox" checked={on} disabled={!on && full} onChange={() => toggle(x.id)} className="h-[18px] w-[18px] shrink-0 accent-[var(--color-bark)]" />
+                  <ProjectThumb src={x.cover} small />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[14.5px] font-medium text-ink">{x.title}</span>
+                    <span className="block truncate text-[12.5px] text-muted">
+                      {x.meta}
+                      {!x.shown && " · Hidden on the website"}
+                    </span>
+                  </span>
+                </label>
+              </li>
+            );
+          })}
+          {!list.length && <li className="px-4 py-6 text-center text-[14px] text-muted">{projects.length ? `No project has "${find.trim()}" in it.` : "The website has no projects yet."}</li>}
+        </ul>
+        <p className="border-t border-line bg-stone/50 px-3 py-2 text-[13px] text-muted">
+          {value.length} of {LIMITS.projects} picked{full ? ": take one off to pick another" : ""}
+        </p>
+      </div>
+    </>
+  );
+}
+
+function ProjectThumb({ src, small = false }) {
+  return (
+    <span className={`relative shrink-0 overflow-hidden rounded-[8px] bg-sand ${small ? "h-[42px] w-[56px]" : "h-[48px] w-[64px]"}`}>
+      {src ? <Image src={src} alt="" fill sizes="64px" className="object-cover" /> : <PiImageSquare className="absolute inset-0 m-auto h-5 w-5 text-muted/50" aria-hidden="true" />}
+    </span>
   );
 }
 
