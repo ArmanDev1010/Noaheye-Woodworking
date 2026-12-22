@@ -6,10 +6,12 @@ import { HiMinus, HiOutlinePhone, HiPlus } from "react-icons/hi2";
 import ItemGallery from "@/components/Shop/ItemGallery";
 import OrderDialog from "@/components/Shop/OrderDialog";
 import PieceDrawing from "@/components/Shop/PieceDrawing";
+import SaveHeart from "@/components/Shop/SaveHeart";
 import { DOOR_STYLES, DoorIcon, Swatch } from "@/components/Shop/shopBits";
 import PillButton from "@/components/UI/PillButton";
 import { EDGE, WRAP } from "@/components/UI/wrap";
 import { phoneDisplay, phoneHref } from "@/data/business";
+import { follow } from "@/lib/saved";
 import { QTY_MAX, SHOP_PATH, colorOf, dims, doorStyleOf, dollars, photosFor, pickOf, pluralOf, priceOf, queryOf, sizeLabel, sizeOf } from "@/lib/shop/fields";
 
 // A piece's page (12-22; photos since the user's review: "instead of the 3d
@@ -51,10 +53,12 @@ export default function PieceConfigurator({ item }) {
     setChanged(true);
     setQty(clamp(n, 1, QTY_MAX));
   };
-  // and back into it as they pick
+  // and back into it as they pick; saved for later, it keeps what they pick
   useEffect(() => {
     if (!changed) return;
-    window.history.replaceState(window.history.state, "", `${window.location.pathname}?${queryOf(item, pick, qty)}`);
+    const query = queryOf(item, pick, qty);
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}?${query}`);
+    follow(item.id, query);
   }, [item, pick, qty, changed]);
 
   const size = sizeOf(item, pick);
@@ -229,9 +233,12 @@ export default function PieceConfigurator({ item }) {
             </Row>
 
             <div className="mt-6 700:mt-7">
-              <PillButton look="bark" shine center className="w-full" onClick={() => setOrdering(true)} aria-haspopup="dialog" disabled={total == null}>
-                Order {qty > 1 ? `${qty} ${pluralOf(item).toLowerCase()}` : `this ${noun}`}
-              </PillButton>
+              <div className="flex items-center gap-3">
+                <PillButton look="bark" shine center className="min-w-0 flex-1" onClick={() => setOrdering(true)} aria-haspopup="dialog" disabled={total == null}>
+                  Order {qty > 1 ? `${qty} ${pluralOf(item).toLowerCase()}` : `this ${noun}`}
+                </PillButton>
+                <SaveHeart item={item} query={queryOf(item, pick, qty)} look="page" />
+              </div>
               <p className="pointer-events-none mt-4 text-pretty text-[14.5px] leading-relaxed text-muted">
                 Nothing is charged online. We call you to go over it, then build it in our shop and bring it to you.
                 {phoneHref() && (

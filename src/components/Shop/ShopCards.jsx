@@ -2,14 +2,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { HiArrowUpRight } from "react-icons/hi2";
 import CustomCard from "@/components/Shop/CustomCard";
+import SaveHeart from "@/components/Shop/SaveHeart";
 import { Swatch } from "@/components/Shop/shopBits";
-import { cardPhotos, dollars, fromPrice, itemPath, widths } from "@/lib/shop/fields";
+import { cardPhotos, dollars, fromPrice, itemPath, pickOf, queryOf, widths } from "@/lib/shop/fields";
 
 // The shop's pieces, all of them at once (12-22): each its first photo, its
 // name, its lowest price, its colors and its sizes. Pointed at, the photo
 // turns to the same piece in another color (its own photos, at /admin/shop).
 // The last cell asks for what isn't here (CustomCard). Three across from
-// 1080px, two from 700. `items` the ones to show (those he shows).
+// 1080px, two from 700. `items` the ones to show (those he shows). A heart
+// on each photo saves it for later, as its page opens (lib/saved).
 
 const MOST_SWATCHES = 6;
 
@@ -22,7 +24,7 @@ export default function ShopCards({ items, custom = true, headingLevel = 3 }) {
         const { cover, hover } = cardPhotos(item);
         const more = item.colors.length - MOST_SWATCHES;
         return (
-          <li key={item.id} className="min-w-0">
+          <li key={item.id} className="relative min-w-0">
             <Link
               href={itemPath(item)}
               data-name={item.name}
@@ -70,6 +72,7 @@ export default function ShopCards({ items, custom = true, headingLevel = 3 }) {
                 <span className="font-display text-[12px] font-semibold uppercase tracking-[0.14em] text-oak-deep">{widths(item)}</span>
               </div>
             </Link>
+            <SaveHeart item={item} query={queryOf(item, pickOf(item), 1)} className="absolute right-3 top-3 z-10 700:right-4 700:top-4" />
           </li>
         );
       })}

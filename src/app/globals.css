@@ -77,6 +77,16 @@ body {
 }
 
 /* a row that scrolls sideways without a bar (the shop's photos and thumbnails) */
+/* a saved piece (lib/saved): the navbar's count and the heart pop as they change */
+@keyframes saved-pop {
+  0% { transform: scale(0.55); }
+  55% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+.saved-pop {
+  animation: saved-pop 420ms var(--ease-out-soft, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar {
