@@ -69,6 +69,7 @@ export default async function ServicePage({ page }) {
         crumbs={[{ name: "Home", href: "/" }, { name: page.name }]}
         title={page.h1}
         place="Los Angeles"
+        fit={page.heroFit}
         lede={page.lede}
         cta={`Plan my ${page.noun}`}
         photo={page.photo}

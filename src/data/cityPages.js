@@ -82,6 +82,8 @@ const PAGES = [
   {
     place: "san-fernando-valley",
     the: true,
+    // in the sections' titles (the hero keeps the whole name)
+    short: "the Valley",
     around: ["Encino", "Sherman Oaks", "Studio City", "Van Nuys", "Northridge", "Woodland Hills"],
     photo: { src: "/images/areas/san-fernando-valley.jpg", project: "oak-shaker-kitchen", focus: "50% 55%", phone: "44% 55%", n: 1 },
   },
@@ -115,6 +117,8 @@ export const CITY_PAGES = PAGES.map((p) => {
   const name = target.name;
   // "in Glendale", "in the San Fernando Valley"
   const inName = p.the ? `the ${name}` : name;
+  // in a section's title, kept to two rows on a phone (12-22)
+  const shortIn = p.short ?? inName;
   const state = p.the ? "" : ", CA";
   // the whole name of the business when it fits in 60 characters
   const title = `Custom Cabinets in ${inName}${state} | Noaheye`;
@@ -123,6 +127,7 @@ export const CITY_PAGES = PAGES.map((p) => {
     slug: `custom-cabinets-${p.place}`,
     name,
     inName,
+    shortIn,
     county: target.county,
     at: target.at,
     meta: {

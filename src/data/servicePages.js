@@ -83,6 +83,8 @@ const PAGES = [
         "Custom walk-in closets, reach-ins and wardrobe walls, drawn to your room and built in our Los Angeles shop: hanging, drawers and shelves where you need them.",
     },
     h1: "Custom closets & wardrobes",
+    // its phone size: "wardrobes in Los Angeles" is the widest row of any room (ServiceHero)
+    heroFit: "8vw",
     lede: "Walk-ins, reach-ins and wardrobe walls, drawn to your room and built in our Los Angeles shop: long and double hanging, drawers and shelves where your things go.",
     // 12-21, the user's pick (IMG_9968); the person taking it, reflected in the gloss drawer, blurred
     photo: {

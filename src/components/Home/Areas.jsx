@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { HiArrowUpRight } from "react-icons/hi2";
 import Eyebrow from "@/components/UI/Eyebrow";
-import { EDGE, SECTION, TITLE, WRAP } from "@/components/UI/wrap";
+import { EDGE, SECTION, TITLE_BASE, WRAP } from "@/components/UI/wrap";
 import { COUNTIES } from "@/data/areaMap";
 import { AREA_TARGETS } from "@/data/areas";
 import { phoneDisplay, phoneHref, smsHref } from "@/data/business";
@@ -152,7 +152,9 @@ export default function Areas({ links = {}, current = null }) {
           <div className="grid grid-cols-[minmax(0,1fr)] gap-5 1080:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] 1080:items-end 1080:gap-14">
             <div>
               <Eyebrow dark>Where we work</Eyebrow>
-              <h2 id="areas-title" className={`pointer-events-none mt-4 scroll-mt-36 text-cream ${TITLE}`}>
+              {/* two rows on a phone too (12-22): "Ventura or Orange County" needs
+                  7.6vw there (28px at 360), so a little under the other titles */}
+              <h2 id="areas-title" className={`pointer-events-none mt-4 scroll-mt-36 text-cream ${TITLE_BASE} text-[length:min(7.6vw,34px)]`}>
                 Anywhere in Los&nbsp;Angeles, Ventura or Orange&nbsp;County
               </h2>
             </div>

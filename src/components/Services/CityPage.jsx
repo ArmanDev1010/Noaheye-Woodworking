@@ -78,18 +78,18 @@ export default async function CityPage({ city }) {
       <Rooms
         rooms={HOME_ROOMS}
         links={serviceLinks()}
-        title={`Kitchens, closets and more for homes in ${city.inName}`}
+        title={`Kitchens, closets and more in ${city.shortIn}`}
         line="Vanities, laundry rooms and bars too, each drawn for its room, built to its measurements in our Los Angeles shop and installed by us. Pick a room to see more."
       />
       <ProjectsSection
         projects={shown}
         href="/projects"
-        title={near ? `Our work near ${city.inName}` : "Some of our work"}
+        title={near ? `Our work near ${city.shortIn}` : "Some of our work"}
         className={`bg-stone ${SECTION}`}
       />
       <Process />
       <Contact line={`Pick a room, a door style and a finish, and watch your cabinets take shape as you answer. Then we come to your home in ${city.inName} and measure, free.`} className="bg-stone" />
-      <FAQ faqs={faqs} title={`What people in ${city.inName} ask us`} />
+      <FAQ faqs={faqs} title={`What people in ${city.shortIn} ask us`} />
       <Areas links={cityLinks()} current={city.place} />
     </>
   );

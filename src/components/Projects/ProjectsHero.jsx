@@ -133,16 +133,18 @@ export default function ProjectsHero({ photos, facts }) {
           </Eyebrow>
           <h1
             id="projects-title"
-            className="max-w-[15em] font-title text-[length:min(9.4vw,37px)] font-[450] leading-[1.08] tracking-[-0.015em] [text-shadow:0_2px_28px_rgb(16_12_9/0.55),0_1px_3px_rgb(16_12_9/0.4)] 700:text-[47px] 1080:text-[54px] 1440:text-[63px]"
+            className="max-w-[15em] font-title text-[length:min(9vw,37px)] font-[450] leading-[1.08] tracking-[-0.015em] [text-shadow:0_2px_28px_rgb(16_12_9/0.55),0_1px_3px_rgb(16_12_9/0.4)] 700:text-[47px] 1080:text-[54px] 1440:text-[63px]"
           >
+            {/* two rows on a phone too (12-22): "projects" goes down to
+                the place's row there, "Cabinet & closet / projects in Los Angeles" */}
             <span className="hero-mask">
               <span className="hero-line" style={{ "--d": "650ms" }}>
-                Cabinet &amp; closet projects
+                Cabinet &amp; closet<span className="max-700:hidden"> projects</span>
               </span>
-            </span>
+            </span>{" "}
             <span className="hero-mask">
               <span className="hero-line" style={{ "--d": "760ms" }}>
-                in <em className="font-[450] italic tracking-[-0.01em] text-oak">Los Angeles</em>
+                <span className="700:hidden">projects </span>in <em className="font-[450] italic tracking-[-0.01em] text-oak">Los Angeles</em>
               </span>
             </span>
           </h1>

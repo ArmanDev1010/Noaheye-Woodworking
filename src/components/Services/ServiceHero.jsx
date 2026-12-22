@@ -28,7 +28,19 @@ import { phoneDisplay, phoneHref } from "@/data/business";
 const PLAY_MS = 3500; // the lines' play (globals.css, .sv-hero)
 const WORDS = { lines: 2300, photo: 650 }; // when the words come
 
-export default function ServiceHero({ room = null, crumbs, title, place, the = false, lede, cta, photo, lines = null, facts = [], sizes = "100vw" }) {
+export default function ServiceHero({ room = null, crumbs, title, place, the = false, fit = "8.8vw", lede, cta, photo, lines = null, facts = [], sizes = "100vw" }) {
+  // two rows on a phone too (12-22, the user: "make sure the titles in the
+  // Service pages are 2 rows. On mobile especially"): under 700px a title of
+  // three words or more carries its last word down to the place's row
+  // ("Custom laundry room / cabinets in Los Angeles"; as two rows of its own
+  // it was three with the place), and "in the" goes up to the title's
+  // ("Custom cabinets in the / San Fernando Valley"); `fit` is the size there
+  // that keeps the longer row on the screen (8vw for "wardrobes in Los
+  // Angeles", 8.8 for the rest); from 700 the title's own row, 6.6vw up to
+  // 48px ("Custom laundry room cabinets" was a hair too wide at 700)
+  const words = title.split(" ");
+  const carry = !the && words.length >= 3 ? words.pop() : null;
+  const head = words.join(" ");
   const { openStart } = useStartDialog();
   const root = useRef(null);
   const stage = useRef(null);
@@ -147,18 +159,21 @@ export default function ServiceHero({ room = null, crumbs, title, place, the = f
 
             <h1
               id="page-title"
-              className="pointer-events-none mt-4 max-w-[15em] font-title text-[length:min(9.4vw,38px)] font-[450] leading-[1.08] tracking-[-0.015em] [text-shadow:0_2px_28px_rgb(16_12_9/0.55),0_1px_3px_rgb(16_12_9/0.4)] 700:mt-5 700:text-[48px] 1080:text-[56px] 1440:text-[66px]"
+              style={{ "--fit": fit }}
+              className="pointer-events-none mt-4 max-w-[15em] font-title text-[length:min(var(--fit),38px)] font-[450] leading-[1.08] tracking-[-0.015em] [text-shadow:0_2px_28px_rgb(16_12_9/0.55),0_1px_3px_rgb(16_12_9/0.4)] 700:mt-5 700:text-[length:min(6.6vw,48px)] 1080:text-[56px] 1440:text-[66px]"
             >
               <span className="hero-mask">
-                {/* balanced when it takes two rows on a phone ("Custom laundry / room cabinets") */}
-                <span className="hero-line text-balance" style={{ "--d": "140ms" }}>
-                  {title}
+                <span className="hero-line" style={{ "--d": "140ms" }}>
+                  {head}
+                  {carry && <span className="max-700:hidden"> {carry}</span>}
+                  {the && <span className="700:hidden"> in the</span>}
                 </span>
               </span>
               {" "}
               <span className="hero-mask">
                 <span className="hero-line" style={{ "--d": "240ms" }}>
-                  in {the ? "the " : ""}
+                  {carry && <span className="700:hidden">{carry} </span>}
+                  {the ? <span className="max-700:hidden">in the </span> : "in "}
                   <em className="font-[450] italic tracking-[-0.01em] text-oak">{place}</em>
                 </span>
               </span>

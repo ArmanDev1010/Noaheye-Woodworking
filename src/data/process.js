@@ -12,7 +12,7 @@ const ASK = "Answer a few questions, send a design from the 3D planner, or just 
 
 const PROCESS = {
   home: {
-    title: "How we build your cabinets, step by step",
+    title: "How we build your cabinets",
     steps: [
       ["Tell us about your room", `${ASK} We call you back to talk it through.`],
       ["A free measure at your home", "We come to you, measure every wall and look at how you'll use the room."],
@@ -22,7 +22,7 @@ const PROCESS = {
     ],
   },
   kitchen: {
-    title: "How we build your kitchen, step by step",
+    title: "How we build your kitchen",
     steps: [
       ["Tell us about your kitchen", `${ASK} We call you back to talk through how you cook and what you need to fit in.`],
       ["A free measure at your home", "We measure every wall, the window, the ceiling, and where the water, gas and power come in."],
@@ -32,7 +32,7 @@ const PROCESS = {
     ],
   },
   closet: {
-    title: "How we build your closet, step by step",
+    title: "How we build your closet",
     steps: [
       ["Tell us about your closet", `${ASK} Tell us what you keep: long dresses and coats, shirts, shoes, folded clothes.`],
       ["A free measure at your home", "We measure the walls, the ceiling and the door, and look at what you have to hang and fold."],
@@ -42,7 +42,7 @@ const PROCESS = {
     ],
   },
   vanity: {
-    title: "How we build your vanity, step by step",
+    title: "How we build your vanity",
     steps: [
       ["Tell us about your bathroom", `${ASK} Tell us how many sinks you want and what you'd like to keep in it.`],
       ["A free measure at your home", "We measure the wall, where the water and the drain come in, and the room left for the doors and drawers to open."],
@@ -52,7 +52,7 @@ const PROCESS = {
     ],
   },
   laundry: {
-    title: "How we build your laundry room, step by step",
+    title: "How we build your laundry room",
     steps: [
       ["Tell us about your laundry room", `${ASK} Tell us about your washer and dryer, and whether you want a sink.`],
       ["A free measure at your home", "We measure the room and the machines, with the space they need for their doors and hoses."],
@@ -62,7 +62,7 @@ const PROCESS = {
     ],
   },
   media: {
-    title: "How we build your built-ins, step by step",
+    title: "How we build your built-ins",
     steps: [
       ["Tell us about your wall", `${ASK} Tell us what goes on it: the TV, books, a bar, a desk.`],
       ["A free measure at your home", "We measure the wall and the ceiling, and where the power, cables and any water come in."],
@@ -72,7 +72,7 @@ const PROCESS = {
     ],
   },
   office: {
-    title: "How we build your home office, step by step",
+    title: "How we build your home office",
     steps: [
       ["Tell us about your office", `${ASK} Tell us how you work: what goes on the desk, what you keep in drawers, how many books.`],
       ["A free measure at your home", "We measure the walls, the window and the ceiling, and where the outlets are for the screen and the lamp."],

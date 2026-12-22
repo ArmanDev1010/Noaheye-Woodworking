@@ -20,5 +20,10 @@ export const SECTION = "py-24 700:py-28";
 // A section's title (12-18, the user: Montserrat "looks very bad especially
 // on mobile… the spacing between the rows is too little"): Newsreader, its
 // rows 1.1 apart (Montserrat's were 1.05), a size up since a serif of the
-// same size reads smaller.
-export const TITLE = "text-balance font-title text-[34px] font-[450] leading-[1.1] tracking-[-0.015em] [overflow-wrap:break-word] 700:text-[44px] 1440:text-[52px]";
+// same size reads smaller. On a phone 8.6vw up to 34px (12-22, the user:
+// "make sure the titles… are 2 rows. On mobile especially"): 31px at 360,
+// 34 from ~395, so a title of up to ~40 letters keeps to two rows on a
+// narrow phone. TITLE_BASE is the same without the phone's size, for a
+// title that sets its own (the areas').
+export const TITLE_BASE = "text-balance font-title font-[450] leading-[1.1] tracking-[-0.015em] [overflow-wrap:break-word] 700:text-[44px] 1440:text-[52px]";
+export const TITLE = `${TITLE_BASE} text-[length:min(8.6vw,34px)]`;
