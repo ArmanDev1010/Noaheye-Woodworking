@@ -33,9 +33,11 @@ import { phoneDisplay, phoneHref, smsHref } from "@/data/business";
 // starts on the door style.
 //
 // `night` (12-22, the user: on the room pages "give that section… a
-// background. Maybe the color that the testimonial section has"): on the
-// reviews' and the footer's night, the words cream, the ways to reach us
-// faint cards with oak icons; the request's card stays white.
+// background. Maybe the color that the testimonial section has"): dark, the
+// words cream, the ways to reach us faint cards with oak icons; the
+// request's card stays white. In bark-deep, the phone menu's brown, since
+// 12-22 (the user: the night "just looks black… a bit of a dark brown");
+// bark itself is the navbar's, which would melt into it.
 export default function Contact({
   room = null,
   eyebrow = "Free quote",
@@ -98,7 +100,7 @@ export default function Contact({
       ref={section}
       id="contact"
       data-callbar-hide
-      className={`relative isolate overflow-hidden ${night ? "bg-[#100c09] text-cream" : className}`}
+      className={`relative isolate overflow-hidden ${night ? "bg-bark-deep text-cream" : className}`}
       aria-labelledby="contact-title"
     >
       <Logo

@@ -22,8 +22,9 @@ import { JsonLd, buildBreadcrumbSchema, buildFaqSchema, buildServiceSchema } fro
 //   its room in the live planner, priced (Home/PlannerLive, lib/plannerDemo);
 //   how a job goes, told and drawn for that room (the homepage's Process);
 //   his jobs of that room (Projects/ProjectsSection; none: nothing);
-//   the request, the room picked (the homepage's Contact), on the night
-//     (12-22, the user: "the color that the testimonial section has");
+//   the request, the room picked (the homepage's Contact), dark (12-22,
+//     the user: "the color that the testimonial section has", then "a bit
+//     of a dark brown": bark-deep);
 //   the room's questions (the homepage's FAQ, with its FAQPage schema), on white;
 //   where we work, each place to its page (the homepage's Areas);
 //   the other rooms, to their pages (the homepage's Rooms).
