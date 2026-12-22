@@ -31,12 +31,18 @@ import { phoneDisplay, phoneHref, smsHref } from "@/data/business";
 // 12-20: a room's page and a town's page show it too, with their own
 // heading; on a room's page the room is picked already (`room`), so it
 // starts on the door style.
+//
+// `night` (12-22, the user: on the room pages "give that section… a
+// background. Maybe the color that the testimonial section has"): on the
+// reviews' and the footer's night, the words cream, the ways to reach us
+// faint cards with oak icons; the request's card stays white.
 export default function Contact({
   room = null,
   eyebrow = "Free quote",
   title = "Four questions, then we call you",
   line = "Pick a room, a door style and a finish, and watch your cabinets take shape as you answer. Then we come and measure, free.",
   className = "bg-paper",
+  night = false,
 }) {
   const flow = useStart({ idPrefix: "hc", preset: room });
   const card = useRef(null);
@@ -88,24 +94,37 @@ export default function Contact({
   ].filter(Boolean);
 
   return (
-    <section ref={section} id="contact" data-callbar-hide className={`relative isolate overflow-hidden ${className}`} aria-labelledby="contact-title">
+    <section
+      ref={section}
+      id="contact"
+      data-callbar-hide
+      className={`relative isolate overflow-hidden ${night ? "bg-[#100c09] text-cream" : className}`}
+      aria-labelledby="contact-title"
+    >
       <Logo
         mark
-        className="pointer-events-none absolute -right-28 -top-24 -z-10 h-[420px] w-auto text-bark opacity-[0.035] 1080:-right-20 1080:-top-28 1080:h-[620px]"
+        className={`pointer-events-none absolute -right-28 -top-24 -z-10 h-[420px] w-auto 1080:-right-20 1080:-top-28 1080:h-[620px] ${
+          night ? "text-cream opacity-[0.04]" : "text-bark opacity-[0.035]"
+        }`}
       />
       <div className={`${EDGE} ${SECTION}`}>
         <div
           className={`${WRAP} grid grid-cols-[minmax(0,1fr)] gap-8 [grid-template-areas:'intro'_'card'_'reach'] 1080:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] 1080:items-end 1080:gap-x-16 1080:gap-y-12 1080:[grid-template-areas:'intro_reach'_'card_card'] 1440:gap-y-14`}
         >
           <div className="[grid-area:intro]">
-            <Eyebrow className="ct-rise">{eyebrow}</Eyebrow>
+            <Eyebrow dark={night} className="ct-rise">
+              {eyebrow}
+            </Eyebrow>
             <h2
               id="contact-title"
-              className={`ct-rise pointer-events-none mt-4 max-w-[12em] text-ink ${TITLE}`}
+              className={`ct-rise pointer-events-none mt-4 max-w-[12em] ${night ? "text-cream" : "text-ink"} ${TITLE}`}
             >
               {title}
             </h2>
-            <p className="ct-rise pointer-events-none mt-5 max-w-[30em] text-pretty text-[17px] leading-relaxed text-muted 700:text-[18px]" style={{ "--d": "0.1s" }}>
+            <p
+              className={`ct-rise pointer-events-none mt-5 max-w-[30em] text-pretty text-[17px] leading-relaxed 700:text-[18px] ${night ? "text-cream/70" : "text-muted"}`}
+              style={{ "--d": "0.1s" }}
+            >
               {line}
             </p>
           </div>
@@ -115,14 +134,22 @@ export default function Contact({
               <li key={label} className="ct-rise" style={{ "--d": `${(0.12 + i * 0.09).toFixed(2)}s` }}>
                 <a
                   href={href}
-                  className="group flex items-center gap-4 rounded-[18px] border border-line bg-paper p-3 pr-5 outline-none transition-[border-color,box-shadow] duration-300 hover:border-bark/30 hover:shadow-[0_14px_30px_-18px_rgb(42_33_27/0.35)] focus-visible:ring-4 focus-visible:ring-oak/45"
+                  className={`group flex items-center gap-4 rounded-[18px] border p-3 pr-5 outline-none transition-[border-color,box-shadow,background-color] duration-300 focus-visible:ring-4 focus-visible:ring-oak/45 ${
+                    night
+                      ? "border-cream/12 bg-cream/[0.04] hover:border-cream/30 hover:bg-cream/[0.07]"
+                      : "border-line bg-paper hover:border-bark/30 hover:shadow-[0_14px_30px_-18px_rgb(42_33_27/0.35)]"
+                  }`}
                 >
-                  <span className="pointer-events-none grid h-12 w-12 shrink-0 place-items-center rounded-full bg-bark text-oak transition-colors duration-300 group-hover:bg-oak group-hover:text-ink">
+                  <span
+                    className={`pointer-events-none grid h-12 w-12 shrink-0 place-items-center rounded-full text-oak transition-colors duration-300 group-hover:bg-oak group-hover:text-ink ${
+                      night ? "bg-cream/[0.08]" : "bg-bark"
+                    }`}
+                  >
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <span className="pointer-events-none min-w-0">
-                    <span className="block font-display text-[13px] font-semibold text-oak-deep">{label}</span>
-                    <span className="block text-pretty text-[17px] leading-snug tabular-nums text-ink">{value}</span>
+                    <span className={`block font-display text-[13px] font-semibold ${night ? "text-oak" : "text-oak-deep"}`}>{label}</span>
+                    <span className={`block text-pretty text-[17px] leading-snug tabular-nums ${night ? "text-cream" : "text-ink"}`}>{value}</span>
                   </span>
                 </a>
               </li>
@@ -132,7 +159,7 @@ export default function Contact({
           {/* the request: the drawing beside the questions */}
           <div
             ref={card}
-            className="ct-rise grid scroll-mt-24 overflow-clip rounded-[28px] border border-line bg-paper [grid-area:card] 1080:h-[660px] 1080:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+            className={`ct-rise grid scroll-mt-24 overflow-clip rounded-[28px] border bg-paper [grid-area:card] 1080:h-[660px] 1080:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] ${night ? "border-cream/10" : "border-line"}`}
           >
             <StartStage flow={flow} compact camera className="h-[200px] border-b border-line 550:h-[260px] 1080:h-full 1080:border-b-0 1080:border-r" />
             <StartSteps flow={flow} page />

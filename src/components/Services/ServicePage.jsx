@@ -22,8 +22,9 @@ import { JsonLd, buildBreadcrumbSchema, buildFaqSchema, buildServiceSchema } fro
 //   its room in the live planner, priced (Home/PlannerLive, lib/plannerDemo);
 //   how a job goes, told and drawn for that room (the homepage's Process);
 //   his jobs of that room (Projects/ProjectsSection; none: nothing);
-//   the request, the room picked (the homepage's Contact);
-//   the room's questions (the homepage's FAQ, with its FAQPage schema);
+//   the request, the room picked (the homepage's Contact), on the night
+//     (12-22, the user: "the color that the testimonial section has");
+//   the room's questions (the homepage's FAQ, with its FAQPage schema), on white;
 //   where we work, each place to its page (the homepage's Areas);
 //   the other rooms, to their pages (the homepage's Rooms).
 // The homepage's sections where the user liked them (LeTara, 11-09: their
@@ -43,9 +44,6 @@ export default async function ServicePage({ page }) {
   const faqs = serviceFaqs(page, { example, choices });
   const path = `/${page.slug}`;
   const others = HOME_ROOMS.filter((r) => r.room !== page.room);
-  // white and stone in turn after the dark ones
-  const contactBg = projects.length ? "bg-paper" : "bg-stone";
-  const faqBg = projects.length ? "bg-stone" : "bg-paper";
 
   return (
     <>
@@ -96,9 +94,9 @@ export default async function ServicePage({ page }) {
         room={page.room}
         title={`Tell us about your ${page.noun}`}
         line={`Pick a door style and a finish, and watch your ${page.noun} take shape as you answer. Then we call you and come to measure, free.`}
-        className={contactBg}
+        night
       />
-      <FAQ faqs={faqs} room={page.room} title={`What people ask about ${page.plural}`} className={faqBg} />
+      <FAQ faqs={faqs} room={page.room} title={`What people ask about ${page.plural}`} className="bg-paper" />
       <Areas links={cityLinks()} />
       <Rooms rooms={others} links={serviceLinks()} title="Other rooms we build" line={null} id="others-title" />
     </>
