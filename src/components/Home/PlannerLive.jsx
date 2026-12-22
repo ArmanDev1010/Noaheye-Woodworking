@@ -70,6 +70,17 @@ import { EDGE, TITLE, WRAP } from "@/components/UI/wrap";
 // it", "Turn this closet…", "Estimate for this closet", and the button opens
 // the planner on that room's cabinets (/design?room=closet). The homepage
 // keeps its kitchen and its words.
+// 12-22 (the user: "when I touch the 3d model while its animating it just
+// stops… make it so untill the animation is going on I can touch the model,
+// so the animation plays… if we interact duing the animation the model moved
+// simoultenious to where its at currently dont just have it snap"): a press
+// ends nothing any more (on a phone it was any touch, even one that only
+// scrolled the page: the build jumped to its end and the camera to its last
+// view). A drag during the build turns the room from wherever the camera is
+// on its way down, on top of that way (`off`), and the build goes on; it
+// ends where the two together leave it. A finish or style picked during the
+// build puts the rest of the cabinets in at once, the camera still coming
+// down. The turn after the build goes on under a drag too, the two adding up.
 // Without script: a still of it (`poster`) and the estimate.
 
 const PLAY = { first: 350, per: 120, tilt: 3800 }; // ms
@@ -80,6 +91,9 @@ const smooth = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 // of CUE.px each way would turn it (back where it was at the end)
 const CUE = { wait: 450, ms: 4600, px: 46 };
 const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+// his orbit's rates and bounds (the bridge's embed.turn and zoom)
+const ORBIT = { yaw: 0.008, pitch: 0.006, low: 0.08, high: 1.45, near: 0.45, far: 1.8 };
 
 // where the room is drawn in the frame
 function padsFor() {
@@ -127,6 +141,12 @@ export default function PlannerLive({ demo, poster, words = HOME_WORDS }) {
   // the turn after the build: off, play, rest (still, until they turn it)
   const [cue, setCue] = useState("off");
   const turned = useRef(false);
+  // during the build: playing, the way's view now, what they've turned on top of it, all in at once
+  const playing = useRef(false);
+  const base = useRef({ yaw: FROM.yaw, pitch: FROM.pitch });
+  const off = useRef({ yaw: 0, pitch: 0, zoom: 1 });
+  const rush = useRef(false);
+  const [rushed, setRushed] = useState(false);
 
   useEffect(() => setMounted(true), []);
 
@@ -180,13 +200,14 @@ export default function PlannerLive({ demo, poster, words = HOME_WORDS }) {
     };
   }, [mounted, ready]);
 
-  // the build: once, when the room is well in view
+  // the build: once, when the room is well in view; it ends where the camera
+  // is (the way's last view, and whatever they turned on top of it)
   const finish = useCallback(() => {
     cancelAnimationFrame(raf.current);
+    playing.current = false;
     const e = embed();
     if (!e) return;
     e.build(e.count());
-    e.settle();
     setBuilt(steps.length);
     setPhase("done");
   }, [steps.length]);
@@ -202,16 +223,21 @@ export default function PlannerLive({ demo, poster, words = HOME_WORDS }) {
         let shown = 0;
         const t0 = performance.now();
         setPhase("play");
+        playing.current = true;
         const tick = (now) => {
           const t = now - t0;
-          const k = Math.max(0, Math.min(n, Math.floor((t - PLAY.first) / PLAY.per) + 1));
+          const k = rush.current ? n : Math.max(0, Math.min(n, Math.floor((t - PLAY.first) / PLAY.per) + 1));
           if (k !== shown) {
             shown = k;
             e.build(k);
             setBuilt(k);
           }
           const u = smooth(Math.min(1, t / PLAY.tilt));
-          e.look(lerp(FROM.yaw, TO.yaw, u), lerp(FROM.pitch, TO.pitch, u));
+          const way = { yaw: lerp(FROM.yaw, TO.yaw, u), pitch: lerp(FROM.pitch, TO.pitch, u) };
+          base.current = way;
+          const o = off.current;
+          e.look(way.yaw + o.yaw, clamp(way.pitch + o.pitch, ORBIT.low, ORBIT.high));
+          if (o.zoom !== 1) e.zoom(o.zoom);
           if (t >= PLAY.tilt && k >= n) finish();
           else raf.current = requestAnimationFrame(tick);
         };
@@ -231,11 +257,8 @@ export default function PlannerLive({ demo, poster, words = HOME_WORDS }) {
     [],
   );
 
-  // the turn after the build (unless they've turned it already)
-  const dismiss = () => {
-    turned.current = true;
-    setCue((c) => (c === "play" ? "rest" : c));
-  };
+  // the turn after the build (unless they turned it during the build); a
+  // drag while it plays adds to it, the two together
   useEffect(() => {
     if (phase !== "done" || cue !== "off" || turned.current) return;
     const t = setTimeout(() => !turned.current && setCue("play"), CUE.wait);
@@ -261,10 +284,14 @@ export default function PlannerLive({ demo, poster, words = HOME_WORDS }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cue]);
 
-  // anything they press during the build ends it first
+  // a pick during the build: the rest of the cabinets in at once (the
+  // estimate then is the whole kitchen's), the camera still on its way
   const act = (fn) => () => {
     if (!embed()) return;
-    if (phase === "play") finish();
+    if (phase === "play" && !rush.current) {
+      rush.current = true;
+      setRushed(true);
+    }
     fn(embed());
   };
 
@@ -289,8 +316,17 @@ export default function PlannerLive({ demo, poster, words = HOME_WORDS }) {
     p.f = requestAnimationFrame(() => {
       const e = embed();
       const q = pending.current;
-      if (q.x || q.y) e?.turn(q.x, q.y);
-      if (q.z !== 1) e?.zoom(q.z);
+      if (playing.current) {
+        // during the build: on top of the camera's way (the build draws it)
+        const o = off.current;
+        const b = base.current;
+        o.yaw -= q.x * ORBIT.yaw;
+        o.pitch = clamp(b.pitch + o.pitch + q.y * ORBIT.pitch, ORBIT.low, ORBIT.high) - b.pitch;
+        o.zoom = clamp(o.zoom * q.z, ORBIT.near, ORBIT.far);
+      } else {
+        if (q.x || q.y) e?.turn(q.x, q.y);
+        if (q.z !== 1) e?.zoom(q.z);
+      }
       pending.current = { x: 0, y: 0, z: 1, f: 0 };
     });
   };
@@ -299,11 +335,10 @@ export default function PlannerLive({ demo, poster, words = HOME_WORDS }) {
     const [a, b] = [...pointers.current.values()];
     return Math.hypot(a.x - b.x, a.y - b.y) || 1;
   };
+  // (a press alone changes nothing: on a phone it may only be the start of a scroll)
   const onDown = (ev) => {
     if (!turnable || ev.button > 0) return;
-    dismiss();
     cancelAnimationFrame(spin.current);
-    if (phase === "play") finish();
     pointers.current.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     ev.currentTarget.setPointerCapture?.(ev.pointerId);
     gesture.current = pointers.current.size === 2 ? { pinch: spread() } : { x: ev.clientX, y: ev.clientY, moved: false };
@@ -317,6 +352,7 @@ export default function PlannerLive({ demo, poster, words = HOME_WORDS }) {
     if (g.pinch) {
       if (pointers.current.size < 2) return;
       const d = spread();
+      turned.current = true;
       push(0, 0, g.pinch / d);
       g.pinch = d;
       return;
@@ -324,6 +360,7 @@ export default function PlannerLive({ demo, poster, words = HOME_WORDS }) {
     // his: nothing until it has moved 6px, then every pixel counts
     if (!g.moved && Math.hypot(ev.clientX - g.x, ev.clientY - g.y) < 6) return;
     g.moved = true;
+    turned.current = true;
     push(ev.clientX - g.x, ev.clientY - g.y);
     g.x = ev.clientX;
     g.y = ev.clientY;
@@ -342,8 +379,7 @@ export default function PlannerLive({ demo, poster, words = HOME_WORDS }) {
     const z = { "+": 0.88, "=": 0.88, "-": 1.14 }[ev.key];
     if (!k && !z) return;
     ev.preventDefault();
-    dismiss();
-    if (phase === "play") finish();
+    turned.current = true;
     if (k) push(k[0], k[1]);
     else push(0, 0, z);
   };
@@ -357,7 +393,6 @@ export default function PlannerLive({ demo, poster, words = HOME_WORDS }) {
       if (!ev.ctrlKey || !pinchable.current) return;
       ev.preventDefault();
       turned.current = true;
-      setCue((c) => (c === "play" ? "rest" : c));
       pinchable.current(0, 0, Math.exp(ev.deltaY * 0.01));
     };
     el.addEventListener("wheel", onWheel, { passive: false });
@@ -397,7 +432,7 @@ export default function PlannerLive({ demo, poster, words = HOME_WORDS }) {
   }, []);
 
   // the estimate shown: after each cabinet while it builds, then for what's picked
-  const now = phase === "done" || !ready ? table[`${pick.style} ${pick.box} ${pick.doors}`] : null;
+  const now = phase === "done" || !ready || rushed ? table[`${pick.style} ${pick.box} ${pick.doors}`] : null;
   const figure = now ? now.text : built > 0 ? steps[built - 1] : "$0";
 
   return (
