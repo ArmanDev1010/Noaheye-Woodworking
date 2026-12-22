@@ -310,7 +310,8 @@ function ServicesPanel({ open, onPick, onNavigate }) {
   );
 }
 
-// ── The phone menu: the links large in the titles' serif, cream on the deep
+// ── The phone menu: the links large in the titles' serif (30/34/38px since
+// 12-22, the user: "just a bit" smaller; were 34/38/42), cream on the deep
 // brown, a hairline under each (12-21, the user: the white rows "does not
 // look good", the Services list's chips "dont seem significant"). Services
 // opens into the rooms, each with its icon from the questions, its name and
@@ -319,7 +320,7 @@ function ServicesPanel({ open, onPick, onNavigate }) {
 // "Get my free quote" at the foot.
 function PhoneMenu({ open, path, onNavigate, list, setList, onStart }) {
   const row = `group flex w-full items-center justify-between gap-4 rounded-[10px] py-[18px] text-left 550:py-5 ${RING}`;
-  const label = "font-title text-[34px] font-[420] leading-none tracking-[-0.01em] transition-colors duration-300 400:text-[38px] 550:text-[42px]";
+  const label = "font-title text-[30px] font-[420] leading-none tracking-[-0.01em] transition-colors duration-300 400:text-[34px] 550:text-[38px]";
   const circle = "grid h-10 w-10 shrink-0 place-items-center rounded-full border transition-colors duration-300 550:h-11 550:w-11";
   const roomPath = (slug) => (SERVICE_NAV[slug] ? `/${SERVICE_NAV[slug].slug}` : null);
   const rooms = ROOMS.filter((r) => r.slug !== "other");
