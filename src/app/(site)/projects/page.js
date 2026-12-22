@@ -32,9 +32,10 @@ export default async function ProjectsPage({ searchParams }) {
   const list = projects.map(tileOf);
   // the wall: every cover first, then the rest
   const wall = [...projects.map((p) => p.photos[0]), ...projects.flatMap((p) => p.photos.slice(1))].map(({ src, w, h }) => ({ src, w, h }));
-  // the facts under the title, from his list
-  const two = (n) => String(n).padStart(2, "0");
-  const places = new Set(projects.map((p) => p.place).filter(Boolean)).size;
+  // the facts under the title, from his list: three (12-22, the user: "The
+  // areas 21 lets remve it does not make sense… only [three] facts. and the
+  // Rooms has the whole row because it includes more text"), the rooms last
+  // so on a phone they take the second row whole
   // the rooms with the most jobs, three at most ("& more" past them), so the row stays one line
   const count = (s) => projects.filter((p) => p.services.includes(s.slug)).length;
   const used = SERVICES.filter((s) => count(s) > 0).sort((a, b) => count(b) - count(a));
@@ -44,9 +45,8 @@ export default async function ProjectsPage({ searchParams }) {
   const facts = [
     // how many he has done, not how many are shown here (the user, 12-21)
     { label: "Projects", value: BUSINESS.projectsDone },
-    places > 1 && { label: "Areas", value: two(places) },
-    rooms.length > 0 && { label: "Rooms", value: roomsValue },
     { label: "Built in", value: "Our own shop" },
+    rooms.length > 0 && { label: "Rooms", value: roomsValue, wide: true },
   ].filter(Boolean);
 
   return (

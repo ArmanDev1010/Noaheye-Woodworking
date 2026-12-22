@@ -155,12 +155,12 @@ export default function ProjectsHero({ photos, facts }) {
           {/* the facts as the room pages' heroes have them (12-22, the user:
               "too large, maybe lets do like the othr page facts"): small,
               under a hairline, each in its own cell from 700px with a
-              hairline between them */}
+              hairline between them; `wide` takes a phone's row whole */}
           {facts.length > 0 && (
             <div className="hero-rise mt-8 border-t border-cream/15 pt-4 700:mt-10 700:pt-5" style={{ "--d": "1150ms" }}>
               <dl className="pointer-events-none grid grid-cols-2 gap-x-8 gap-y-5 700:flex 700:flex-wrap 700:gap-x-0 700:gap-y-4">
                 {facts.map((f) => (
-                  <div key={f.label} className="min-w-0 700:border-l 700:border-cream/15 700:px-6 700:first:border-l-0 700:first:pl-0 900:px-9 1080:px-12 1440:px-16">
+                  <div key={f.label} className={`min-w-0 ${f.wide ? "col-span-2" : ""} 700:border-l 700:border-cream/15 700:px-6 700:first:border-l-0 700:first:pl-0 900:px-9 1080:px-12 1440:px-16`}>
                     <dt className="font-display text-[10.5px] font-semibold uppercase tracking-[0.18em] text-cream/55 700:text-[11px]">{f.label}</dt>
                     <dd className="mt-1 font-display text-[15px] font-normal leading-tight tabular-nums text-cream 700:text-[16px] 1440:text-[17px]">{f.value}</dd>
                   </div>
