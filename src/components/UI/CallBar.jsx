@@ -6,7 +6,7 @@ import { HiOutlinePhone } from "react-icons/hi2";
 import PillButton from "@/components/UI/PillButton";
 import { useStartDialog } from "@/context/StartContext";
 import { phoneDisplay, phoneHref } from "@/data/business";
-import { useSaved } from "@/lib/saved";
+import { QUOTE_FROM } from "@/data/navigation";
 import { SHOP_PATH } from "@/lib/shop/path";
 
 // The way to start, kept on a phone's screen once the hero's buttons have
@@ -20,7 +20,7 @@ import { SHOP_PATH } from "@/lib/shop/path";
 // the hero has); it steps aside where the page asks you already: over the
 // request (Home/Contact) and the planner, whose own button floats there
 // (data-callbar-hide). Only where the navbar has no "Get my free quote" of
-// its own (under 700px, 800 while its heart shows), and never in the shop,
+// its own (under QUOTE_FROM, data/navigation), and never in the shop,
 // whose pieces have their order bar in the same place.
 
 const TOP = 76; // the navbar's foot, about
@@ -30,10 +30,9 @@ const EDGE = 120;
 
 export default function CallBar() {
   const pathname = usePathname();
-  const saved = useSaved();
   const { openStart } = useStartDialog();
   const off = !pathname || pathname.startsWith(SHOP_PATH);
-  const under = saved.length > 0 ? 800 : 700;
+  const under = QUOTE_FROM;
   const [narrow, setNarrow] = useState(false);
   const [bar, setBar] = useState({ on: false, label: QUOTE, room: null });
 

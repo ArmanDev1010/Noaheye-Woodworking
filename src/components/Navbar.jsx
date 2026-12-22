@@ -41,21 +41,16 @@ const RING = "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring
 // 8): the phone is in the menu, in the hero and at a phone's foot once the
 // hero has gone (UI/CallBar). Since 12-22 a heart (the user's review of the shop, point 5: "a
 // heart to the navbar. So people if they like a furniture they can save for
-// later"): the pieces saved (lib/saved), counted, listed in a dialog. On the
-// shop's pages always; elsewhere once something is saved (an empty heart on
-// a cabinet page would ask "save what?").
+// later"): the pieces saved (lib/saved), counted, listed in a dialog. On a
+// phone and a tablet always (the user, 12-22: "in the nav of moble lets have
+// the heart icon", once the phone and text had gone); from 1080px on the
+// shop's pages, and anywhere once something is saved.
 export default function Navbar() {
   const pathname = usePathname();
   const { menuOpen: open, setMenuOpen: setOpen, openStart, savedOpen, setSavedOpen } = useStartDialog();
   const saved = useSaved();
-  const heart = pathname?.startsWith(SHOP_PATH) || saved.length > 0;
-  // with the heart, a fourth circle: on a phone the logo a little smaller
-  // (and the circles under 360), "Get my free quote" from 800 (it ran out
-  // of the bar from 700 to 720), the links centred between the logo and the
-  // buttons up to 1440 (centred on the bar at 1280 they came 7px from them)
-  const fit = heart
-    ? { logo: "400:max-[440px]:h-[28px] max-400:h-[24px]", circle: "max-360:h-9 max-360:w-9", pill: "max-800:hidden", links: "1440:absolute 1440:left-1/2 1440:block 1440:-translate-x-1/2" }
-    : { logo: "max-400:h-[28px] max-360:h-[24px]", circle: "", pill: "max-700:hidden", links: "1280:absolute 1280:left-1/2 1280:block 1280:-translate-x-1/2" };
+  // from 1080px; under it the heart is always there
+  const wideHeart = pathname?.startsWith(SHOP_PATH) || saved.length > 0;
   const [scrolled, setScrolled] = useState(false);
   const [pill, setPill] = useState(null); // { x, w } under the hovered link
   const [panel, setPanel] = useState(null); // "services" | null
@@ -123,7 +118,6 @@ export default function Navbar() {
     openStart({ room });
   };
 
-  // (narrower from 1080 to 1280: the text button came in beside the phone)
   const link = `relative flex items-center gap-1.5 rounded-full px-3.5 py-2.5 1280:px-[18px] font-display text-[14.5px] font-medium text-cream/85 transition-colors duration-300 hover:text-cream ${RING}`;
 
   return (
@@ -143,16 +137,15 @@ export default function Navbar() {
             was cut off by the window's edge once the wider mark came in) */}
         <div className="relative flex h-[60px] items-center justify-between gap-4 pl-4 pr-2 text-cream max-400:gap-2.5 700:h-16 700:pl-6 1080:h-[68px] 1080:pr-2.5">
           <Link href="/" aria-label={`${BUSINESS.name}, home`} className={`logo-link relative z-10 shrink-0 rounded-lg ${RING}`}>
-            <Logo className={`h-[34px] w-auto ${fit.logo} 700:h-[37px] 1080:h-[40px]`} />
+            <Logo className="h-[34px] w-auto max-360:h-[31px] 700:h-[37px] 1080:h-[40px]" />
           </Link>
 
-          {/* the links: centred in the room between the logo and the buttons
-              from 1080 (with Shop, 12-22, four didn't fit centred on the whole
-              bar there), centred on the whole bar from 1280 */}
+          {/* the links, centred on the whole bar (since the phone and text
+              left it, 12-22, they fit so from 1080) */}
           <div
             ref={linksRef}
             onMouseLeave={() => setPill((p) => p && { ...p, gone: true })}
-            className={`hidden 1080:relative 1080:flex 1080:min-w-0 1080:flex-1 1080:justify-center ${fit.links}`}
+            className="hidden 1080:absolute 1080:left-1/2 1080:flex 1080:-translate-x-1/2 1080:justify-center"
           >
             <span
               aria-hidden="true"
@@ -199,35 +192,34 @@ export default function Navbar() {
           </div>
 
           <div className="relative z-10 flex items-center gap-2 max-400:gap-1.5 700:gap-3 1080:gap-2 1280:gap-3">
-            {heart && (
-              <button
-                type="button"
-                onClick={() => {
-                  setOpen(false);
-                  setSavedOpen(true);
-                }}
-                aria-haspopup="dialog"
-                aria-label={saved.length ? `Saved for later: ${saved.length} ${saved.length === 1 ? "piece" : "pieces"}` : "Saved for later"}
-                title="Saved for later"
-                className={`group relative grid h-11 w-11 place-items-center rounded-full border border-cream/25 transition-colors hover:border-oak hover:bg-oak hover:text-ink max-400:h-10 max-400:w-10 ${fit.circle} 700:h-12 700:w-12 ${RING}`}
-              >
-                {saved.length ? (
-                  <HiHeart className="h-[19px] w-[19px] text-oak transition-colors group-hover:text-ink" aria-hidden="true" />
-                ) : (
-                  <HiOutlineHeart className="h-[19px] w-[19px]" aria-hidden="true" />
-                )}
-                {saved.length > 0 && (
-                  <span
-                    key={saved.length}
-                    aria-hidden="true"
-                    className="saved-pop pointer-events-none absolute -right-1 -top-1 grid h-[19px] min-w-[19px] place-items-center rounded-full bg-oak px-1 font-display text-[11px] font-bold tabular-nums leading-none text-ink ring-2 ring-bark"
-                  >
-                    {saved.length}
-                  </span>
-                )}
-              </button>
-            )}
-            <PillButton size="sm" onClick={() => openStart()} aria-haspopup="dialog" className={fit.pill}>
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                setSavedOpen(true);
+              }}
+              aria-haspopup="dialog"
+              aria-label={saved.length ? `Saved for later: ${saved.length} ${saved.length === 1 ? "piece" : "pieces"}` : "Saved for later"}
+              title="Saved for later"
+              className={`group relative grid h-11 w-11 place-items-center rounded-full border border-cream/25 transition-colors hover:border-oak hover:bg-oak hover:text-ink max-400:h-10 max-400:w-10 700:h-12 700:w-12 ${wideHeart ? "" : "1080:hidden"} ${RING}`}
+            >
+              {saved.length ? (
+                <HiHeart className="h-[19px] w-[19px] text-oak transition-colors group-hover:text-ink" aria-hidden="true" />
+              ) : (
+                <HiOutlineHeart className="h-[19px] w-[19px]" aria-hidden="true" />
+              )}
+              {saved.length > 0 && (
+                <span
+                  key={saved.length}
+                  aria-hidden="true"
+                  className="saved-pop pointer-events-none absolute -right-1 -top-1 grid h-[19px] min-w-[19px] place-items-center rounded-full bg-oak px-1 font-display text-[11px] font-bold tabular-nums leading-none text-ink ring-2 ring-bark"
+                >
+                  {saved.length}
+                </span>
+              )}
+            </button>
+            {/* from QUOTE_FROM (data/navigation); the call bar under it */}
+            <PillButton size="sm" onClick={() => openStart()} aria-haspopup="dialog" className="max-[600px]:hidden">
               Get my free quote
             </PillButton>
             <button
@@ -236,7 +228,7 @@ export default function Navbar() {
               aria-expanded={open}
               aria-controls="menu"
               aria-label={open ? "Close the menu" : "Open the menu"}
-              className={`grid h-11 w-11 place-items-center rounded-full border border-cream/25 transition-colors hover:bg-cream/10 max-400:h-10 max-400:w-10 ${fit.circle} 700:h-12 700:w-12 1080:hidden`}
+              className="grid h-11 w-11 place-items-center rounded-full border border-cream/25 transition-colors hover:bg-cream/10 max-400:h-10 max-400:w-10 700:h-12 700:w-12 1080:hidden"
             >
               <span aria-hidden="true" className="relative block h-[14px] w-[18px]">
                 <span className={`absolute left-0 top-0 h-[2px] w-full rounded-full bg-current transition-transform duration-300 ${open ? "translate-y-[6px] rotate-45" : ""}`} />

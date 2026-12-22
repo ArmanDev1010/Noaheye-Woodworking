@@ -6,6 +6,11 @@
 // since the user's review, point 4).
 import { SHOP_PATH } from "@/lib/shop/path";
 
+// The navbar shows its own "Get my free quote" from this width (Navbar:
+// max-[600px]:hidden); under it the call bar at a phone's foot takes its
+// place once the hero has gone (UI/CallBar). Keep the two the same.
+export const QUOTE_FROM = 600;
+
 export const NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "Services", menu: "services" },
