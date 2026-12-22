@@ -127,10 +127,13 @@ export default function Navbar() {
             <Logo className="h-[34px] w-auto max-400:h-[28px] max-360:h-[24px] 700:h-[37px] 1080:h-[40px]" />
           </Link>
 
+          {/* the links: centred in the room between the logo and the buttons
+              from 1080 (with Shop, 12-22, four didn't fit centred on the whole
+              bar there), centred on the whole bar from 1280 */}
           <div
             ref={linksRef}
             onMouseLeave={() => setPill((p) => p && { ...p, gone: true })}
-            className="absolute left-1/2 hidden -translate-x-1/2 1080:block"
+            className="hidden 1080:relative 1080:flex 1080:min-w-0 1080:flex-1 1080:justify-center 1280:absolute 1280:left-1/2 1280:block 1280:-translate-x-1/2"
           >
             <span
               aria-hidden="true"
@@ -167,7 +170,7 @@ export default function Navbar() {
                   </li>
                 ) : (
                   <li key={l.label}>
-                    <Link href={l.href} onMouseEnter={glide} onFocus={glide} aria-current={l.href === pathname ? "page" : undefined} className={link}>
+                    <Link href={l.href} onMouseEnter={glide} onFocus={glide} aria-current={(l.href === "/" ? pathname === "/" : pathname?.startsWith(l.href)) ? "page" : undefined} className={link}>
                       {l.label}
                     </Link>
                   </li>

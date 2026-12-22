@@ -25,6 +25,7 @@ import { ROOMS } from "@/data/start";
 const PAGES = [
   { label: "Home", href: "/" },
   { label: "Projects", href: "/projects" },
+  { label: "Shop", href: "/shop" },
   { label: "3D planner", href: "/design" },
   { label: "Questions", href: "/#faq", name: "Questions" },
   { label: "Where we work", href: "/#areas", name: "Where we work" },
