@@ -199,11 +199,12 @@ export default function ServiceHero({ room = null, crumbs, title, place, the = f
 
             {/* the facts, quiet under the buttons (12-20, the user: "a bit big"),
                 each in its own cell from 700px, a hairline between them (the
-                user: "way to close to eachother") */}
+                user: "way to close to eachother"); 24px apart from 700 to 899,
+                where at 36 the last one wrapped with its hairline (12-22) */}
             <div className="hero-rise mt-8 border-t border-cream/15 pt-4 700:mt-10 700:pt-5" style={{ "--d": "680ms" }}>
               <dl className="pointer-events-none grid grid-cols-2 gap-x-8 gap-y-5 700:flex 700:flex-wrap 700:gap-x-0 700:gap-y-4">
                 {facts.map((f) => (
-                  <div key={f.label} className="min-w-0 700:border-l 700:border-cream/15 700:px-9 700:first:border-l-0 700:first:pl-0 1080:px-12 1440:px-16">
+                  <div key={f.label} className="min-w-0 700:border-l 700:border-cream/15 700:px-6 700:first:border-l-0 700:first:pl-0 900:px-9 1080:px-12 1440:px-16">
                     <dt className="font-display text-[10.5px] font-semibold uppercase tracking-[0.18em] text-cream/55 700:text-[11px]">{f.label}</dt>
                     <dd className="mt-1 font-display text-[15px] font-normal leading-tight text-cream 700:text-[16px] 1440:text-[17px]">{f.value}</dd>
                   </div>
