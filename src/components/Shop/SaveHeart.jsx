@@ -5,7 +5,8 @@ import { save, savedOf, unsave, useSaved } from "@/lib/saved";
 
 // The heart that saves a piece for later (lib/saved), as it's picked
 // (`query`: its page's address). On a card, a white circle over the photo;
-// on its page (`look="page"`), an outlined circle beside the order button.
+// on its page (`look="page"`), an outlined circle; in the order bar
+// (`look="bar"`), the same at the bar's button's height.
 // Saved, the heart fills in the planner's terracotta (the red people know
 // a saved heart by, in the site's own).
 export default function SaveHeart({ item, query, look = "card", className = "" }) {
@@ -21,6 +22,7 @@ export default function SaveHeart({ item, query, look = "card", className = "" }
   const looks = {
     card: `h-11 w-11 bg-white/90 shadow-[0_8px_22px_-12px_rgb(42_33_27/0.6)] backdrop-blur-sm hover:bg-white ${on ? "text-[#b5492c]" : "text-ink"}`,
     page: `h-14 w-14 border bg-white ${on ? "border-[#b5492c]/45 text-[#b5492c]" : "border-bark/25 text-ink hover:border-bark"}`,
+    bar: `h-12 w-12 border bg-white ${on ? "border-[#b5492c]/45 text-[#b5492c]" : "border-bark/20 text-ink hover:border-bark"}`,
   };
   return (
     <button

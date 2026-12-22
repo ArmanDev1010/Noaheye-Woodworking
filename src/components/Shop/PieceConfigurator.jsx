@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { HiMinus, HiOutlinePhone, HiPlus } from "react-icons/hi2";
 import ItemGallery from "@/components/Shop/ItemGallery";
 import OrderDialog from "@/components/Shop/OrderDialog";
@@ -12,7 +12,7 @@ import PillButton from "@/components/UI/PillButton";
 import { EDGE, WRAP } from "@/components/UI/wrap";
 import { phoneDisplay, phoneHref } from "@/data/business";
 import { follow } from "@/lib/saved";
-import { QTY_MAX, SHOP_PATH, colorOf, dims, doorStyleOf, dollars, photosFor, pickOf, pluralOf, priceOf, queryOf, sizeLabel, sizeOf } from "@/lib/shop/fields";
+import { QTY_MAX, SHOP_PATH, colorOf, deltaOf, dims, doorStyleOf, dollars, photosFor, pickOf, pluralOf, priceOf, queryOf, signed, sizeLabel, sizeOf } from "@/lib/shop/fields";
 
 // A piece's page (12-22; photos since the user's review: "instead of the 3d
 // models I would much rather have images, so… Tiko… can add things himself"):
@@ -26,6 +26,17 @@ import { QTY_MAX, SHOP_PATH, colorOf, dims, doorStyleOf, dollars, photosFor, pic
 // doors=shaker&qty=2), so a link opens it the same. From 1080px the photos
 // hold their place at the left as the page scrolls past all of it; under
 // it the title, the photos, then the rest.
+//
+// The price and the order are always in view (the user's review, point 7:
+// "make sure the but button is always visible… when we pick like the color
+// or the size the prices changes and we dont really see it change"): a white
+// capsule at the window's foot (BuyBar), the navbar's own shape, with the
+// price, the heart and Order. On a phone and a tablet it's fixed there from
+// the first moment; from 1080px it rides at the foot of the choices' column
+// and rests at its end. A pick ticks the price and says for a moment what it
+// did ("Walnut +$340"); each option says beforehand what it would add or
+// take off, from what's picked now. No price on the button itself: nothing
+// is charged online, and a button reading "$2,400" looks like it would.
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -35,6 +46,9 @@ export default function PieceConfigurator({ item }) {
   const [ordering, setOrdering] = useState(false);
   // picked by them (not what the page opened on): the price ticks, the address follows
   const [changed, setChanged] = useState(false);
+  // what the last pick did, for a moment: { text: "Walnut", d: 340, k }
+  const [flash, setFlash] = useState(null);
+  const flashes = useRef(0);
 
   // what the address says, once on arriving
   useEffect(() => {
@@ -45,14 +59,31 @@ export default function PieceConfigurator({ item }) {
     if (Number.isInteger(n) && n >= 1 && n <= QTY_MAX) setQty(n);
   }, [item]);
 
-  const choose = (change) => {
+  const tell = (text, d) => {
+    flashes.current += 1;
+    setFlash({ text, d, k: flashes.current });
+  };
+  // `what`: its name, for the moment the price says what it did
+  const choose = (change, what) => {
+    const next = { ...pick, ...change, choices: { ...pick.choices, ...(change.choices ?? {}) } };
+    if (JSON.stringify(next) === JSON.stringify(pick)) return;
+    const d = deltaOf(item, pick, change);
     setChanged(true);
-    setPick((p) => ({ ...p, ...change, choices: { ...p.choices, ...(change.choices ?? {}) } }));
+    setPick(next);
+    if (d != null) tell(what, d * qty);
   };
   const count = (n) => {
+    const to = clamp(n, 1, QTY_MAX);
+    if (to === qty) return;
     setChanged(true);
-    setQty(clamp(n, 1, QTY_MAX));
+    setQty(to);
+    if (each != null) tell(`${to} ${to === 1 ? noun : pluralOf(item).toLowerCase()}`, each * (to - qty));
   };
+  useEffect(() => {
+    if (!flash) return;
+    const t = setTimeout(() => setFlash(null), 2400);
+    return () => clearTimeout(t);
+  }, [flash]);
   // and back into it as they pick; saved for later, it keeps what they pick
   useEffect(() => {
     if (!changed) return;
@@ -70,6 +101,7 @@ export default function PieceConfigurator({ item }) {
   const aspect = first ? clamp(first.w / first.h, 0.8, 1.5) : 4 / 3;
   const noun = item.name.toLowerCase();
   const style = doorStyleOf(item, pick);
+  const bar = { item, total, each, qty, flash, changed, query: queryOf(item, pick, qty), onOrder: () => setOrdering(true) };
 
   return (
     <>
@@ -107,42 +139,24 @@ export default function PieceConfigurator({ item }) {
 
           {/* the price, the choices, the order */}
           <div className="min-w-0 [grid-area:panel] 1080:pt-7">
-            <div className="flex items-end justify-between gap-4 border-b border-line pb-5">
-              <div className="pointer-events-none min-w-0">
-                <p className="font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-oak-deep">{qty > 1 ? `${qty} ${pluralOf(item).toLowerCase()}` : "Price"}</p>
-                <p aria-live="polite" className="mt-1.5 font-display text-[38px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-ink 700:text-[44px]">
-                  <span key={total} className={changed ? "pl-tick inline-block" : "inline-block"}>
-                    {total == null ? "Call us" : dollars(total)}
-                  </span>
-                </p>
-              </div>
-              <p className="pointer-events-none pb-1 text-right text-[13.5px] leading-snug text-muted">
-                {qty > 1 && each != null ? (
-                  <>
-                    {dollars(each)} each
-                    <br />
-                  </>
-                ) : null}
-                Delivery included
-              </p>
-            </div>
-
             {item.sizes.length > 0 && (
               <Row label="Size" note={size ? dims(size) : null}>
                 <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${Math.min(4, item.sizes.length)}, minmax(0, 1fr))` }}>
                   {item.sizes.map((s) => {
                     const on = s.id === pick.size;
+                    const d = on ? null : deltaOf(item, pick, { size: s.id });
                     return (
                       <button
                         key={s.id}
                         type="button"
                         aria-pressed={on}
-                        onClick={() => choose({ size: s.id })}
-                        className={`flex min-h-12 min-w-0 flex-col items-center justify-center rounded-[12px] border px-1.5 py-1.5 font-display text-[15px] font-semibold tabular-nums leading-tight transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak ${
+                        onClick={() => choose({ size: s.id }, sizeLabel(s))}
+                        className={`flex min-h-[54px] min-w-0 flex-col items-center justify-center rounded-[12px] border px-1.5 py-1.5 font-display text-[15px] font-semibold tabular-nums leading-tight transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak ${
                           on ? "border-bark bg-bark text-cream" : "border-line bg-white text-ink hover:border-bark/50"
                         }`}
                       >
                         <span className="max-w-full truncate">{sizeLabel(s)}</span>
+                        {d ? <span className="mt-0.5 max-w-full truncate text-[11.5px] font-medium text-muted">{signed(d)}</span> : null}
                       </button>
                     );
                   })}
@@ -155,13 +169,14 @@ export default function PieceConfigurator({ item }) {
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(68px,1fr))] gap-x-1.5 gap-y-3">
                   {item.colors.map((c) => {
                     const on = c.id === pick.color;
+                    const d = on ? null : deltaOf(item, pick, { color: c.id });
                     return (
                       <button
                         key={c.id}
                         type="button"
                         aria-pressed={on}
-                        aria-label={c.name}
-                        onClick={() => choose({ color: c.id })}
+                        aria-label={d ? `${c.name}, ${signed(d)}` : c.name}
+                        onClick={() => choose({ color: c.id }, c.name)}
                         className="group flex min-w-0 flex-col items-center gap-2 rounded-[12px] py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak"
                       >
                         <span className={`rounded-full ring-2 ring-offset-2 ring-offset-paper transition-shadow duration-200 ${on ? "ring-bark" : "ring-transparent group-hover:ring-bark/25"}`}>
@@ -170,6 +185,11 @@ export default function PieceConfigurator({ item }) {
                         <span aria-hidden="true" className={`line-clamp-2 max-w-full text-center font-display text-[11.5px] font-semibold leading-tight transition-colors ${on ? "text-ink" : "text-muted group-hover:text-ink"}`}>
                           {c.name}
                         </span>
+                        {d ? (
+                          <span aria-hidden="true" className="-mt-1.5 font-display text-[11px] font-medium tabular-nums text-muted">
+                            {signed(d)}
+                          </span>
+                        ) : null}
                       </button>
                     );
                   })}
@@ -186,18 +206,22 @@ export default function PieceConfigurator({ item }) {
                     {g.choices.map((c) => {
                       const on = c.id === pick.choices[g.id];
                       const door = DOOR_STYLES.includes(c.id);
+                      const d = on ? null : deltaOf(item, pick, { choices: { [g.id]: c.id } });
                       return (
                         <button
                           key={c.id}
                           type="button"
                           aria-pressed={on}
-                          onClick={() => choose({ choices: { [g.id]: c.id } })}
-                          className={`flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-[10px] px-1.5 py-1.5 font-display text-[13px] font-semibold leading-tight transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak ${
-                            door ? "h-[58px] flex-col gap-1 550:h-11 550:flex-row 550:gap-2" : ""
+                          onClick={() => choose({ choices: { [g.id]: c.id } }, c.name)}
+                          className={`flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-[10px] px-1.5 py-1.5 font-display text-[13px] font-semibold leading-tight transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak ${
+                            door ? "min-h-[62px] flex-col gap-1 550:min-h-12 550:flex-row 550:gap-2" : ""
                           } ${on ? "bg-white text-ink shadow-[0_2px_8px_-4px_rgb(42_33_27/0.35)]" : "text-muted hover:text-ink"}`}
                         >
                           {door && <DoorIcon style={c.id} className="h-[18px] w-[18px] shrink-0" />}
-                          <span className={`max-w-full text-center ${door ? "truncate" : "line-clamp-2"}`}>{c.name}</span>
+                          <span className={`flex min-w-0 max-w-full flex-col items-center ${door ? "550:items-start" : ""}`}>
+                            <span className={`max-w-full text-center ${door ? "truncate 550:text-left" : "line-clamp-2"}`}>{c.name}</span>
+                            {d ? <span className="mt-0.5 max-w-full truncate text-[11px] font-medium tabular-nums text-muted">{signed(d)}</span> : null}
+                          </span>
                         </button>
                       );
                     })}
@@ -232,14 +256,8 @@ export default function PieceConfigurator({ item }) {
               </div>
             </Row>
 
-            <div className="mt-6 700:mt-7">
-              <div className="flex items-center gap-3">
-                <PillButton look="bark" shine center className="min-w-0 flex-1" onClick={() => setOrdering(true)} aria-haspopup="dialog" disabled={total == null}>
-                  Order {qty > 1 ? `${qty} ${pluralOf(item).toLowerCase()}` : `this ${noun}`}
-                </PillButton>
-                <SaveHeart item={item} query={queryOf(item, pick, qty)} look="page" />
-              </div>
-              <p className="pointer-events-none mt-4 text-pretty text-[14.5px] leading-relaxed text-muted">
+            <div className="mt-5 700:mt-6">
+              <p className="pointer-events-none text-pretty text-[14.5px] leading-relaxed text-muted">
                 Nothing is charged online. We call you to go over it, then build it in our shop and bring it to you.
                 {phoneHref() && (
                   <>
@@ -294,12 +312,63 @@ export default function PieceConfigurator({ item }) {
                 )}
               </div>
             )}
+
+            {/* from 1080px the price and Order ride at the window's foot while the choices pass, then rest here */}
+            <div className="sticky bottom-6 z-10 mt-10 hidden 1080:block">
+              <BuyBar {...bar} big />
+            </div>
           </div>
         </div>
       </section>
 
+      {/* on a phone and a tablet, at the window's foot from the first moment */}
+      <div className="foot-bar pointer-events-none fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom))] z-40 px-2.5 550:bottom-[calc(14px+env(safe-area-inset-bottom))] 550:px-4 1080:hidden">
+        <div className="pointer-events-auto mx-auto max-w-[560px]">
+          <BuyBar {...bar} />
+        </div>
+      </div>
+
       <OrderDialog open={ordering} onClose={() => setOrdering(false)} item={item} pick={pick} qty={qty} each={each} total={total} />
     </>
+  );
+}
+
+// The price and the order, in a white capsule (the navbar's shape): what
+// it comes to (ticking when it changes), over it "Delivery included" or
+// "2 × $2,400", and for a moment after a pick what that pick did; the heart;
+// Order. `big`: the desktop one, a little roomier.
+function BuyBar({ item, total, each, qty, flash, changed, query, onOrder, big = false }) {
+  const what = qty > 1 ? `${qty} ${pluralOf(item).toLowerCase()}` : `this ${item.name.toLowerCase()}`;
+  const label = qty > 1 && each != null ? `${qty} × ${dollars(each)}` : "Delivery included";
+  return (
+    <div
+      className={`flex items-center rounded-full border border-line bg-white/95 shadow-[0_18px_44px_-18px_rgb(42_33_27/0.45)] backdrop-blur-md ${
+        big ? "gap-2.5 py-2 pl-6 pr-2" : "gap-2 py-1.5 pl-5 pr-1.5 max-400:gap-1.5 max-400:pl-4"
+      }`}
+    >
+      <div className="pointer-events-none min-w-0 flex-1">
+        <p className="h-[16px] overflow-hidden font-display text-[12.5px] leading-[16px] max-400:text-[12px]">
+          {flash ? (
+            <span key={flash.k} className="buy-flash block truncate">
+              <span className="font-semibold text-ink">{flash.text}</span> <span className="font-bold tabular-nums text-oak-deep">{flash.d === 0 ? "same price" : signed(flash.d)}</span>
+            </span>
+          ) : (
+            <span key="label" className={`block truncate font-medium text-muted ${changed ? "buy-flash" : ""}`}>
+              {label}
+            </span>
+          )}
+        </p>
+        <p aria-live="polite" className={`mt-1 font-display font-semibold leading-none tracking-[-0.02em] tabular-nums text-ink ${big ? "text-[28px]" : "text-[24px]"}`}>
+          <span key={total} className={changed ? "pl-tick inline-block" : "inline-block"}>
+            {total == null ? "Call us" : dollars(total)}
+          </span>
+        </p>
+      </div>
+      <SaveHeart item={item} query={query} look="bar" className="max-400:h-11 max-400:w-11" />
+      <PillButton look="bark" size="sm" shine onClick={onOrder} aria-haspopup="dialog" aria-label={`Order ${what}`} disabled={total == null}>
+        Order
+      </PillButton>
+    </div>
   );
 }
 

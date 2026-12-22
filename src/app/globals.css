@@ -647,6 +647,29 @@ body {
   animation: pl-tick 0.5s var(--ease-out-soft) both;
 }
 
+/* the shop's order bar: what a pick did, for a moment (Shop/PieceConfigurator) */
+.buy-flash {
+  animation: buy-flash 0.35s var(--ease-out-soft) both;
+}
+
+@keyframes buy-flash {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+/* a bar fixed at a phone's foot (.foot-bar: the shop's order bar, the
+   site's call to action): the footer ends that much lower, so its last
+   line isn't under it */
+@media (width < 1080px) {
+  body:has(.foot-bar) footer::after {
+    content: "";
+    display: block;
+    height: calc(84px + env(safe-area-inset-bottom));
+  }
+}
+
 @keyframes pl-tick {
   from {
     opacity: 0.35;
