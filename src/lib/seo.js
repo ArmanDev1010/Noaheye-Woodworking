@@ -78,6 +78,30 @@ export function buildServiceSchema({ name, type, description, path, area = null 
   };
 }
 
+// A piece from the shop (12-22): made to order by the business above, its
+// prices from the lowest (its smallest size, painted, flat doors) to the
+// highest.
+export function buildProductSchema({ name, description, path, image, low, high, count }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name,
+    description,
+    url: `${BASE_URL}${path}`,
+    image: `${BASE_URL}${image}`,
+    brand: { "@type": "Brand", name: BUSINESS.name },
+    offers: {
+      "@type": "AggregateOffer",
+      priceCurrency: "USD",
+      lowPrice: low,
+      highPrice: high,
+      offerCount: count,
+      availability: "https://schema.org/MadeToOrder",
+      seller: { "@id": `${BASE_URL}/#business` },
+    },
+  };
+}
+
 // [{ name, path }] from the homepage down
 export function buildBreadcrumbSchema(items) {
   return {

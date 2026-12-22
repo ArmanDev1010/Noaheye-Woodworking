@@ -22,8 +22,11 @@ export function whenShort(iso) {
 export const whenLong = (iso) =>
   new Date(iso).toLocaleString("en-US", { timeZone: TZ, month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
 
-// what they asked for, in a line: their answers, else their design
+// what they asked for, in a line: their answers, an order from the shop,
+// else their design
 export function whatOf(lead) {
+  const o = lead.order;
+  if (o) return `Order: ${o.qty > 1 ? `${o.qty} × ` : ""}${o.piece}, ${o.size} in · ${o.finish}`;
   const p = lead.project;
   const answers = p ? [p.room, p.style, p.finish].filter(Boolean).join(" · ") : "";
   return answers || (lead.source === "questions" ? "Project request" : "");

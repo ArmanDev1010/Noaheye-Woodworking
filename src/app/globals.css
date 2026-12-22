@@ -1417,6 +1417,39 @@ details.faq summary::-webkit-details-marker {
   }
 }
 
+/* the shop's hero (Shop/ShopHero): the same play on paper. The lines draw
+   in bark on white, the photo comes through under a white veil, and the
+   lines go as the veil lifts, into the black cabinet they drew. */
+.shop-hero .sv-lines {
+  stroke: var(--color-bark);
+}
+.shop-hero[data-draw="go"] .sv-lines {
+  animation-name: shop-lines;
+}
+.shop-hero[data-draw="go"] .sv-veil {
+  animation-name: shop-veil;
+}
+@keyframes shop-lines {
+  0%,
+  62% {
+    opacity: 1;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes shop-veil {
+  0%,
+  60% {
+    opacity: 0.62;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+
 /* a room's layouts (Services/Layouts, 12-20): every layout on one sheet.
    Once a plate is in view (data-play, set by script) its cabinets drop
    into its room far to near (--i), then its measurements draw themselves

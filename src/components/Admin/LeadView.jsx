@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
+  PiArmchair,
   PiArrowLeft,
   PiArrowSquareOut,
   PiChatText,
@@ -101,7 +102,14 @@ export default function LeadView({ lead, others }) {
   const files = lead.files ?? [];
   const what = whatOf(lead) || (designs.length ? designs.at(-1).title : "");
   const source =
-    lead.source === "questions" ? (designs.length ? "From the questions, then the 3D planner" : "From the questions") : "From the 3D planner";
+    lead.source === "shop"
+      ? "An order from the shop"
+      : lead.source === "questions"
+        ? designs.length
+          ? "From the questions, then the 3D planner"
+          : "From the questions"
+        : "From the 3D planner";
+  const order = lead.order ?? null;
 
   return (
     <>
@@ -222,6 +230,36 @@ export default function LeadView({ lead, others }) {
         </aside>
 
         <div className="grid min-w-0 gap-5 1080:order-1">
+          {order && (
+            <Section icon={PiArmchair} title="Their order" aside="Nothing was charged: call them to confirm it">
+              <dl className="grid grid-cols-2 gap-x-5 gap-y-4 700:grid-cols-3">
+                <Fact stacked label="Piece" value={order.piece} />
+                <Fact stacked label="Size" value={`${order.size} in (${order.dims})`} className="col-span-2 700:col-span-1" />
+                <Fact stacked label="How many" value={order.qty} />
+                <Fact stacked label="Finish" value={order.finish} />
+                <Fact stacked label="Doors" value={order.style} />
+                <Fact stacked label="Price shown" value={order.qty > 1 ? `${usd(order.total)} (${usd(order.each)} each)` : usd(order.total)} />
+              </dl>
+              {order.finishId && order.styleId && (
+                <a
+                  href={`/shop/${order.slug}?size=${order.size}&finish=${order.finishId}&style=${order.styleId}${order.qty > 1 ? `&qty=${order.qty}` : ""}`}
+                  target="_blank"
+                  rel="noopener"
+                  className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-[14px] font-semibold text-ink transition-colors hover:border-bark hover:bg-bark hover:text-cream"
+                >
+                  See it as they picked it, in 3D
+                  <PiArrowSquareOut className="h-4 w-4" aria-hidden="true" />
+                </a>
+              )}
+              {lead.notes && (
+                <div className="mt-5 border-t border-line pt-4">
+                  <p className="font-display text-[12.5px] font-semibold text-muted">Their notes</p>
+                  <p className="mt-1 whitespace-pre-line text-[15.5px] leading-relaxed text-ink">{lead.notes}</p>
+                </div>
+              )}
+            </Section>
+          )}
+
           {lead.source === "questions" && (
             <Section icon={PiClipboardText} title="Their answers">
               <dl className="grid grid-cols-2 gap-x-5 gap-y-4 700:grid-cols-4">
@@ -483,6 +521,8 @@ function Design({ lead, d, n, of, onView }) {
     </Section>
   );
 }
+
+const usd = (n) => `$${Math.round(Number(n) || 0).toLocaleString("en-US")}`;
 
 const bestOf = (value) => {
   const t = BEST_TIMES.find((b) => b.value === value);

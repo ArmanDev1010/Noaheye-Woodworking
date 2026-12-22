@@ -18,6 +18,8 @@ const StartContext = createContext(null);
 export function StartProvider({ children }) {
   const [start, setStart] = useState(null); // null, or { room, path, at }
   const [menuOpen, setMenuOpen] = useState(false);
+  // the shop's order dialog (Shop/OrderDialog), locked here too
+  const [orderOpen, setOrderOpen] = useState(false);
 
   const openStart = useCallback((preset = {}) => {
     setMenuOpen(false);
@@ -25,7 +27,7 @@ export function StartProvider({ children }) {
   }, []);
   const closeStart = useCallback(() => setStart(null), []);
 
-  const locked = start !== null || menuOpen;
+  const locked = start !== null || menuOpen || orderOpen;
   useEffect(() => {
     if (!locked) return;
     const y = window.scrollY;
@@ -46,7 +48,7 @@ export function StartProvider({ children }) {
     };
   }, [locked]);
 
-  const value = useMemo(() => ({ start, openStart, closeStart, menuOpen, setMenuOpen }), [start, openStart, closeStart, menuOpen]);
+  const value = useMemo(() => ({ start, openStart, closeStart, menuOpen, setMenuOpen, orderOpen, setOrderOpen }), [start, openStart, closeStart, menuOpen, orderOpen]);
   return <StartContext.Provider value={value}>{children}</StartContext.Provider>;
 }
 

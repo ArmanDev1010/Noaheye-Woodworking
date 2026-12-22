@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { SHOP_FINISHES, SHOP_STYLES, dims, pieceOf, sizeOf } from "@/data/shop";
 import { FINISHES, ROOMS, STYLES, WHEN, titleOf } from "@/data/start";
 import { BEST_TIMES, checkContact, checkPlace, checkZip, digitsOf } from "@/lib/fields";
 import { townOf } from "@/lib/zip-towns";
@@ -8,6 +9,8 @@ import { DELIVER, createLeadRef, leadText, readLeadRef } from "@/lib/leads";
 import { emailConfigured, sendShopEmail } from "@/lib/mail";
 import { getPrices } from "@/lib/prices";
 import { estimate, money } from "@/lib/pricing/estimate";
+import { getShop } from "@/lib/shop";
+import { QTY_MAX, priceOf } from "@/lib/shop/fields";
 import { materialWords } from "@/lib/pricing/fields";
 import { BASE_URL } from "@/lib/seo";
 import { storeKind } from "@/lib/store";
@@ -21,6 +24,10 @@ import { storeKind } from "@/lib/store";
 //              its own name, phone, email, city and ZIP (always asked); with
 //              the reference of a request made a moment ago, the email says
 //              it belongs to that request.
+//   "shop"     a piece ordered from the shop (Shop/OrderDialog, 12-22): the
+//              piece, its size, finish, doors and how many, priced here again
+//              from the shop's own list, and how to reach them (the ZIP's
+//              town looked up); nothing is charged, we call.
 // Checked here as the forms check them, then kept as a lead in the admin
 // (lib/lead-store; a design with a request's reference joins that lead),
 // then emailed with a link to it; while DELIVER is off, written to the
@@ -101,6 +108,30 @@ export async function POST(req) {
       notes: cut(body.notes, 2000),
       at: at(),
     };
+  } else if (body.kind === "shop") {
+    const errors = { ...checkContact(body), ...checkZip(body) };
+    if (Object.keys(errors).length) return NextResponse.json({ error: "Please check the highlighted fields.", errors }, { status: 400 });
+    const piece = pieceOf(String(body.piece ?? ""));
+    const size = piece ? sizeOf(piece, body.size) : null;
+    const finish = SHOP_FINISHES.find((f) => f.slug === body.finish);
+    const style = SHOP_STYLES.find((s) => s.slug === body.style);
+    const qty = Number(body.qty);
+    const each = piece && size && finish && style ? priceOf(await getShop(), piece.slug, size.w, finish.slug, style.slug) : null;
+    if (each == null || !Number.isInteger(qty) || qty < 1 || qty > QTY_MAX) {
+      return NextResponse.json({ error: "This piece can't be ordered as it's picked. Please call us." }, { status: 400 });
+    }
+    lead = {
+      kind: "shop",
+      name: cut(body.name, 120),
+      phone: digitsOf(body.phone),
+      email: cut(body.email, 160),
+      best: null,
+      city: townOf(body.zip) || "",
+      zip: cut(body.zip, 10),
+      notes: cut(body.notes, 2000),
+      order: { slug: piece.slug, piece: piece.name, size: size.w, dims: dims(size), finish: finish.title, finishId: finish.slug, style: style.title, styleId: style.slug, qty, each, total: each * qty },
+      at: at(),
+    };
   } else {
     // (since 12-16 the questions ask the ZIP alone: its town is looked up)
     const errors = { ...checkContact(body), ...checkZip(body) };
@@ -145,7 +176,9 @@ export async function POST(req) {
   let id = null;
   if (storeKind() !== "none") {
     try {
-      if (lead.kind === "project") {
+      if (lead.kind === "shop") {
+        id = (await createLead({ source: "shop", ...contact, project: null, order: lead.order, notes: lead.notes })).id;
+      } else if (lead.kind === "project") {
         id = (
           await createLead({
             source: "questions",
@@ -175,12 +208,12 @@ export async function POST(req) {
     attachments.map((a) => a.filename),
     { link: id ? `${BASE_URL}/admin/leads/${id}` : null, attaching },
   );
-  const who = `${lead.name}${lead.project ? ` · ${lead.project}` : ""}`;
-  const subject = lead.kind === "design" ? `New design: ${who}` : `New project: ${who}`;
+  const who = `${lead.name}${lead.project ? ` · ${lead.project}` : lead.order ? ` · ${lead.order.piece}` : ""}`;
+  const subject = lead.kind === "design" ? `New design: ${who}` : lead.kind === "shop" ? `New order: ${who}` : `New project: ${who}`;
   // the reference names the request (its lead) for the design that may
   // follow it and the files they attach; `attach`: files can be kept
   const ref = createLeadRef({ id, name: lead.name, phone: lead.phone, email: lead.email, best: lead.best, project: lead.project });
-  const reply = { ok: true, ref, attach: Boolean(id), city: lead.city || null };
+  const reply = { ok: true, ref, attach: Boolean(id), city: lead.city || null, ...(lead.order ? { total: lead.order.total } : {}) };
 
   if (!DELIVER) {
     console.log(`[request] delivery off; this would be emailed:\n${subject}\n\n${text}\n`);
@@ -196,7 +229,7 @@ export async function POST(req) {
   try {
     await sendShopEmail({
       subject,
-      heading: lead.kind === "design" ? "A design from the website" : "A project request from the website",
+      heading: lead.kind === "design" ? "A design from the website" : lead.kind === "shop" ? "An order from the website's shop" : "A project request from the website",
       text,
       replyTo: lead.email,
       attachments,
