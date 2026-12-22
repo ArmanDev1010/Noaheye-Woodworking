@@ -4,6 +4,8 @@
 // prices are his to keep at /admin/shop (lib/shop/fields, lib/shop/defaults).
 // The words are ours, for Tigran to check. Safe in the browser.
 
+import { dollars, fromPrice, pluralOf, rangeOf } from "@/lib/shop/fields";
+
 // The shop's hero: his long black cabinet in Reseda (IMG_9098; 3200px, no
 // metadata), its doors and edges traced on a 2000px copy (`lines`, in that
 // copy's pixels: scratchpad shop/prof.cjs, rough.cjs, snap, rect.cjs).
@@ -45,12 +47,54 @@ export const SHOP_HERO = {
   ],
 };
 
+// The shop's words for Google (the user's review, point 4: rank for
+// "custom furniture in los angeles"): its pieces named in a line, the
+// first five ("Nightstands, dressers, desks, floating vanities and media
+// consoles"), "and more" past them.
+export function piecesLine(items, max = 5) {
+  const names = items.map((i) => pluralOf(i).toLowerCase());
+  if (!names.length) return "";
+  const list = names.length > max ? [...names.slice(0, max), "more"] : names;
+  const line = list.length > 1 ? `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}` : list[0];
+  return line[0].toUpperCase() + line.slice(1);
+}
+
+const an = (w) => (/^[aeiou]/i.test(w) ? `an ${w}` : `a ${w}`);
+
+// what custom furniture costs, from the prices the shop shows: on the shop,
+// what each piece starts at; on a piece's page, its own range
+function costFaq(items, item) {
+  if (item) {
+    const { low, high } = rangeOf(item);
+    if (low == null) return null;
+    const noun = item.name.toLowerCase();
+    const picks = ["size", ...(item.colors.length > 1 ? ["color"] : []), ...item.options.map((g) => g.name.toLowerCase())];
+    const what = picks.length > 1 ? `${picks.slice(0, -1).join(", ")} and ${picks[picks.length - 1]}` : picks[0];
+    return {
+      q: `How much does a custom ${noun} cost?`,
+      a: `${low === high ? `Ours is ${dollars(low)}` : `Ours is ${dollars(low)} to ${dollars(high)}`}, built in our Los Angeles shop and delivered. The price follows the ${what} you pick, and it's shown at the top of this page as you choose. Another size, {{tell us what you need}} and we'll price it.`,
+    };
+  }
+  const priced = items.map((i) => ({ i, from: fromPrice(i) })).filter((x) => x.from != null).sort((a, b) => a.from - b.from);
+  if (!priced.length) return null;
+  const parts = priced.slice(0, 6).map(({ i, from }) => `${dollars(from)} for ${an(i.name.toLowerCase())}`);
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
+  return {
+    q: "How much does custom furniture cost?",
+    a: `Ours starts at ${list}, each built in our Los Angeles shop and delivered. A piece's price follows the size, the finish and the doors you pick, and its page shows it as you choose. Another size or a piece that isn't here, {{tell us what you need}} and we'll price it.`,
+  };
+}
+
 // The shop's questions (its page and each piece's), in plain words, only
 // what the shop does as written on these pages. How long a piece takes is
 // told on the call (Tigran hasn't said yet). In an answer, {{words}} opens
-// the Start dialog and {{words|/path}} is a link (Home/FAQ).
-export function shopFaqs() {
+// the Start dialog and {{words|/path}} is a link (Home/FAQ). The first, what
+// it costs, from the prices shown (`items`: the shop's pieces; `item`: the
+// piece whose page it is).
+export function shopFaqs({ items = [], item = null } = {}) {
+  const cost = costFaq(items, item);
   return [
+    ...(cost ? [cost] : []),
     {
       q: "Is delivery included in the price?",
       a: "Yes. We bring it to your home anywhere in Los Angeles, Ventura and Orange counties and set it in place, and a floating vanity we hang on the wall and level. A vanity's top, sink and faucet aren't in its price: we price them with you when we call.",

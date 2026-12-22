@@ -24,12 +24,16 @@ import { SHOP_HERO } from "@/data/shop";
 // cabinet's top clears them (its foot then runs past the hero's). They're
 // one column at the left at every width: the wall's right end has a
 // thermostat and a light switch, which ran into the words set there.
+//
+// The words say what people search (the user's review, point 4): "Custom
+// furniture in Los Angeles", as the room pages' "Custom kitchen cabinets in
+// Los Angeles", and the pieces by name (`pieces`: the shop's, as a line).
 
 const PLAY_MS = 3500;
 const WORDS_MS = 2300;
 const GAP = 28; // between the words and the cabinet's top
 
-export default function ShopHero() {
+export default function ShopHero({ pieces = "" }) {
   const root = useRef(null);
   const stage = useRef(null);
   const zoom = useRef(null);
@@ -169,9 +173,10 @@ export default function ShopHero() {
               >
                 <span className="hero-mask">
                   <span className="hero-line" style={{ "--d": "140ms" }}>
-                    Furniture from our shop
+                    Custom furniture
                   </span>
                 </span>
+                {" "}
                 <span className="hero-mask">
                   <span className="hero-line" style={{ "--d": "240ms" }}>
                     in <em className="font-[450] italic tracking-[-0.01em] text-oak-deep">Los Angeles</em>
@@ -182,7 +187,7 @@ export default function ShopHero() {
                 className="hero-rise pointer-events-none mt-4 max-w-[34em] text-pretty text-[16px] leading-[1.6] text-ink/80 700:mt-6 700:text-[17.5px] 1080:max-w-[36em] 1440:text-[18.5px]"
                 style={{ "--d": "420ms" }}
               >
-                Nightstands, dressers, desks, vanities and media consoles we build all the time, each in a few set sizes with its price. Pick the size, the wood or paint and the doors, and we build it and bring it to you.
+                {pieces ? `${pieces}, made to order in our own shop.` : "Furniture made to order in our own shop."} Pick the size, the wood or paint and the doors, see the price, and we build it and bring it to you.
               </p>
               <div className="hero-rise mt-5 flex flex-wrap gap-3 max-550:flex-col 700:mt-7" style={{ "--d": "540ms" }}>
                 <PillButton look="bark" shine center="phone" href="#pieces" icon={HiArrowDown}>

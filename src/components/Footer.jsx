@@ -10,6 +10,7 @@ import { EDGE, WRAP } from "@/components/UI/wrap";
 import { useStartDialog } from "@/context/StartContext";
 import { BUSINESS, phoneDisplay, phoneHref, smsHref } from "@/data/business";
 import { SERVICE_NAV } from "@/data/serviceNav";
+import { SHOP_PATH } from "@/lib/shop/path";
 import { ROOMS } from "@/data/start";
 
 // The site's foot. 12-11 with the homepage's sections; 12-12 the user's
@@ -25,7 +26,7 @@ import { ROOMS } from "@/data/start";
 const PAGES = [
   { label: "Home", href: "/" },
   { label: "Projects", href: "/projects" },
-  { label: "Shop", href: "/shop" },
+  { label: "Shop", href: SHOP_PATH },
   { label: "3D planner", href: "/design" },
   { label: "Questions", href: "/#faq", name: "Questions" },
   { label: "Where we work", href: "/#areas", name: "Where we work" },

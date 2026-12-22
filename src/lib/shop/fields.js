@@ -11,8 +11,7 @@
 // works the price out as they pick and the server again when they order.
 // The starting catalog is lib/shop/defaults (server only).
 
-export const SHOP_PATH = "/shop";
-export const itemPath = (item) => `${SHOP_PATH}/${item.slug}`;
+export { SHOP_PATH, itemPath } from "./path";
 
 export const LIMITS = {
   items: 40,

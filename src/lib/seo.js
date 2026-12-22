@@ -81,14 +81,16 @@ export function buildServiceSchema({ name, type, description, path, area = null 
 // A piece from the shop (12-22): made to order by the business above, its
 // prices from the lowest (its smallest size, painted, flat doors) to the
 // highest.
-export function buildProductSchema({ name, description, path, image, low, high, count }) {
+export function buildProductSchema({ name, description, path, images = [], sku, low, high, count }) {
   return {
     "@context": "https://schema.org",
     "@type": "Product",
     name,
     description,
     url: `${BASE_URL}${path}`,
-    image: `${BASE_URL}${image}`,
+    image: images.map((src) => `${BASE_URL}${src}`),
+    ...(sku ? { sku } : {}),
+    category: "Furniture",
     brand: { "@type": "Brand", name: BUSINESS.name },
     offers: {
       "@type": "AggregateOffer",
@@ -97,8 +99,19 @@ export function buildProductSchema({ name, description, path, image, low, high, 
       highPrice: high,
       offerCount: count,
       availability: "https://schema.org/MadeToOrder",
+      itemCondition: "https://schema.org/NewCondition",
+      areaServed: COUNTY_AREAS,
       seller: { "@id": `${BASE_URL}/#business` },
     },
+  };
+}
+
+// a page listing pages (the shop's pieces): [{ name, path }]
+export function buildItemListSchema(items) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, url: `${BASE_URL}${it.path}` })),
   };
 }
 

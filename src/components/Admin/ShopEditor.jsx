@@ -563,10 +563,10 @@ function ItemForm({ p, checkedItem, savedOne, categories, projects, error, uploa
               label="Its address on the website"
               htmlFor={`${id}-slug`}
               error={error(`${id}.slug`)}
-              hint={savedOne ? "Change it only if you must: links to the old one stop working." : "Made from the name. Change it if you like."}
+              hint={`${savedOne ? "Change it only if you must: links to the old one stop working." : "Made from the name. Change it if you like."} Its page: ${SHOP_PATH}/${p.slug || slugify(p.name) || "…"}`}
             >
               <div className={`flex h-11 items-center rounded-[12px] border bg-white pl-3 focus-within:border-bark ${error(`${id}.slug`) ? "border-error" : "border-line"}`}>
-                <span className="pointer-events-none shrink-0 text-[15px] text-muted">{SHOP_PATH}/</span>
+                <span className="pointer-events-none shrink-0 text-[15px] text-muted max-1080:hidden">{SHOP_PATH}/</span>
                 <input
                   id={`${id}-slug`}
                   value={p.slug}

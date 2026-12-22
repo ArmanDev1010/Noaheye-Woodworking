@@ -155,6 +155,7 @@ export default function ServiceHero({ room = null, crumbs, title, place, the = f
                   {title}
                 </span>
               </span>
+              {" "}
               <span className="hero-mask">
                 <span className="hero-line" style={{ "--d": "240ms" }}>
                   in {the ? "the " : ""}
