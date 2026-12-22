@@ -74,7 +74,7 @@ export default async function ServicePage({ page }) {
         lines={page.lines}
         facts={FACTS}
       />
-      <Layouts kind={page.kind} noun={page.noun} title={page.layouts.title} line={page.layouts.line} notes={page.layouts.notes} />
+      <Layouts kind={page.kind} title={page.layouts.title} line={page.layouts.line} notes={page.layouts.notes} />
       {demo && (
         <PlannerLive
           demo={demo}
