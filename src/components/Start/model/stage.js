@@ -28,7 +28,10 @@ const rgbOf = (hex) => {
 };
 const same3 = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 1e-4;
 
-export function createStage(canvas, { calm = false, small = false } = {}) {
+// `view`: a single piece (the shop, model/pieces) is seen from in front
+// rather than from the corner: { mid, sway, swayCalm, limit, pitch, lift }
+export function createStage(canvas, { calm = false, small = false, view: look = {} } = {}) {
+  const { mid = MID, sway = SWAY, swayCalm = SWAY_CALM, limit = LIMIT, pitch = PITCH, lift = 6 } = look;
   const R = createRenderer(canvas, { shadowSize: small ? 1024 : 2048 });
   if (!R) return null;
 
@@ -36,7 +39,7 @@ export function createStage(canvas, { calm = false, small = false } = {}) {
   let bounds = null; // { from, to, t0 }
   let slab = null;
   let focusPoints = null;
-  const cam = { yaw: MID, phase: 0, dragging: false, lastDx: 0, a: 0, aTo: 0, k: 1, kTo: 1, at: null };
+  const cam = { yaw: mid, phase: 0, dragging: false, lastDx: 0, a: 0, aTo: 0, k: 1, kTo: 1, at: null };
   let pad = { t: 0, r: 0, b: 0, l: 0 };
   let raf = 0;
   let running = false;
@@ -162,15 +165,15 @@ export function createStage(canvas, { calm = false, small = false } = {}) {
     const w = canvas.width;
     const h = canvas.height;
     const [x0, y0, z0, x1, y1, z1] = b;
-    const centre = [(x0 + x1) / 2, (y0 + y1) / 2 - 6, (z0 + z1) / 2];
+    const centre = [(x0 + x1) / 2, (y0 + y1) / 2 - lift, (z0 + z1) / 2];
     // the model's size seen from anywhere in its sway, so it doesn't grow
     // and shrink as it turns
     let hw = 0;
     let hh = 0;
     const corners = [];
     for (const x of [x0, x1]) for (const y of [y0, y1]) for (const z of [z0, z1]) corners.push([x, y, z]);
-    for (const yaw of [MID - SWAY, MID, MID + SWAY, cam.yaw]) {
-      const dir = [Math.sin(yaw) * Math.cos(PITCH), Math.sin(PITCH), Math.cos(yaw) * Math.cos(PITCH)];
+    for (const yaw of [mid - sway, mid, mid + sway, cam.yaw]) {
+      const dir = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
       const { r, u } = basis(dir, [0, 0, 0]);
       for (const c of corners) {
         const d = [c[0] - centre[0], c[1] - centre[1], c[2] - centre[2]];
@@ -187,7 +190,7 @@ export function createStage(canvas, { calm = false, small = false } = {}) {
     const k = lerp(1, cam.k, a);
     upp /= k;
     const at = cam.at ? lerp3(centre, cam.at, a) : centre;
-    const dir = [Math.sin(cam.yaw) * Math.cos(PITCH), Math.sin(PITCH), Math.cos(cam.yaw) * Math.cos(PITCH)];
+    const dir = [Math.sin(cam.yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(cam.yaw) * Math.cos(pitch)];
     const dist = 1200;
     const eye = [at[0] + dir[0] * dist, at[1] + dir[1] * dist, at[2] + dir[2] * dist];
     const dx = ((pad.l - pad.r) / 2) * dpr * (1 - a);
@@ -205,10 +208,10 @@ export function createStage(canvas, { calm = false, small = false } = {}) {
     const t = clock;
 
     // the sway, and a drag's turn settling back into it
-    const amp = calm ? SWAY_CALM : SWAY;
+    const amp = calm ? swayCalm : sway;
     if (!cam.dragging) {
       cam.phase += (dt / (calm ? PERIOD_CALM : PERIOD)) * Math.PI * 2;
-      const target = MID + amp * Math.sin(cam.phase);
+      const target = mid + amp * Math.sin(cam.phase);
       cam.yaw += (target - cam.yaw) * (1 - Math.exp(-dt / 0.5));
     }
     // the camera's move in and out
@@ -265,14 +268,14 @@ export function createStage(canvas, { calm = false, small = false } = {}) {
       cam.dragging = true;
       canvas.setPointerCapture?.(e.pointerId);
     }
-    cam.yaw = Math.min(LIMIT[1], Math.max(LIMIT[0], drag.yaw - dx * 0.0065));
+    cam.yaw = Math.min(limit[1], Math.max(limit[0], drag.yaw - dx * 0.0065));
     cam.lastDx = dx;
   };
   const up = () => {
     if (drag?.on) {
       // the sway picks up from where it was left, going the way it was turned
-      const amp = calm ? SWAY_CALM : SWAY;
-      const s = Math.max(-1, Math.min(1, (cam.yaw - MID) / amp));
+      const amp = calm ? swayCalm : sway;
+      const s = Math.max(-1, Math.min(1, (cam.yaw - mid) / amp));
       const p = Math.asin(s);
       cam.phase = cam.lastDx > 0 ? Math.PI - p : p;
     }

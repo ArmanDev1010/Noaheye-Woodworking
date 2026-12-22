@@ -10,11 +10,11 @@
 // from the back wall. A run of cabinets is laid out in its own terms (u along
 // the wall, v up, w out from it) and turned onto its wall.
 
-const T = 5; // the walls' thickness
-const SLAB = 7; // the floor's slab
+export const T = 5; // the walls' thickness
+export const SLAB = 7; // the floor's slab
 const H = 104; // the walls' height
 
-const C = {
+export const C = {
   wall: "#efebe5",
   slab: "#b8936b",
   floor: "#dcc39f",
@@ -52,9 +52,9 @@ const BARE = { c: "#ead9bb", grain: true, pull: "#3a332d" };
 const BOOKS = ["#7b4a3a", "#3f5161", "#b89a62", "#56604a", "#8f8578", "#2f2b28", "#a3644a", "#c9b79a"];
 const CLOTHES = ["#e9e4da", "#30353b", "#b9a58a", "#6d7f8f", "#f2efe8", "#8b5a46", "#d8cdbb", "#46504a", "#a7b3b8"];
 
-// ── the scene being made ───────────────────────────────────────────────────
+// ── the scene being made (Start/model/pieces makes the shop's pieces with it) ───────────────────────────────────────────────────
 
-function makeScene({ room, style, finish }) {
+export function makeScene({ room, style, finish }) {
   const clay = !room;
   const fin = finish ? (FIN3[finish] ?? BARE) : BARE;
   const parts = [];
@@ -88,7 +88,7 @@ function makeScene({ room, style, finish }) {
 
 // a run along a wall: "back" (its fronts face +z) or "left" (+x); `at` its
 // start along the wall, `off` how far out from it it stands (an island)
-function runOf(S, wall, off = 0) {
+export function runOf(S, wall, off = 0) {
   return (id, u0, u1, v0, v1, w0, w1, color, more) =>
     wall === "back"
       ? S.box(id, u0, u1, v0, v1, w0 + off, w1 + off, color, { out: [0, 0, 1], ...more })
@@ -184,7 +184,7 @@ function layoutOf(front, w, hFace, place) {
 // (shelves in it), then the doors and drawers as the style makes them.
 // `place`: base, upper or tall (where the pulls go); `open`: shelves only,
 // never doors; `items`: what the open shelves hold.
-function cabinet(S, R, id, { u, w, v = 0, h, d, front, place = "base", kick = place !== "upper", open = false, items = null, order = 0 }) {
+export function cabinet(S, R, id, { u, w, v = 0, h, d, front, place = "base", kick = place !== "upper", open = false, items = null, order = 0 }) {
   const body = S.body ? S.body.c : C.ply;
   const bodyMat = S.body ? (S.body.grain ? "wood" : "plain") : "wood";
   const k = kick ? 4 : 0;
@@ -273,7 +273,7 @@ function frontOf(S, R, id, f, { u, f0, d, place, order }) {
   R(`${id}.pull`, edge - 0.3, edge + 0.3, y - len / 2, y + len / 2, z0, z1, pc, { ...o, order: o.order + 0.08, noShadow: true });
 }
 
-function counter(S, R, id, u0, u1, v, d, { color = C.stone, mat = "plain", order = 0.5, t = 1.5 } = {}) {
+export function counter(S, R, id, u0, u1, v, d, { color = C.stone, mat = "plain", order = 0.5, t = 1.5 } = {}) {
   R(id, u0, u1, v, v + t, 0, d, color, { order, grow: "drop", mat });
 }
 
@@ -285,7 +285,7 @@ function floatingShelf(S, R, id, u0, u1, v, d, order) {
 
 // ── what furnishes it ──────────────────────────────────────────────────────
 
-function plant(S, id, x, z, { y = 0, r = 6, h = 10, leaves = 14, order = 1 } = {}) {
+export function plant(S, id, x, z, { y = 0, r = 6, h = 10, leaves = 14, order = 1 } = {}) {
   const o = { order, grow: "pop", shape: "cyl" };
   S.box(`${id}.pot`, x - r, x + r, y, y + h, z - r, z + r, C.pot, o);
   const k = leaves / 14;
@@ -339,12 +339,12 @@ function books(R, id, u0, u1, y, d, order, seed = 0) {
   }
 }
 
-function jar(S, id, x, y, z, r, h, color, order) {
+export function jar(S, id, x, y, z, r, h, color, order) {
   S.box(id, x - r, x + r, y, y + h, z - r, z + r, color, { order, grow: "pop", shape: "cyl" });
 }
 
 // shade a color (k < 1 darker)
-function shade(hex, k) {
+export function shade(hex, k) {
   const n = parseInt(hex.slice(1), 16);
   const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((x) => Math.max(0, Math.min(255, Math.round(x * k))));
   return `#${c.map((x) => x.toString(16).padStart(2, "0")).join("")}`;

@@ -14,7 +14,11 @@ import { createStage } from "@/components/Start/model/stage";
 // camera in on the doors ("door") or a run of them ("wood"); `pad` keeps the
 // model clear of what lies over its frame (px). Where WebGL isn't there, the
 // old drawing (Start/BuildStage) stands in.
-export default function RoomModel({ room = null, style = null, finish = null, shot = null, pad = null, uid = "room", className = "" }) {
+//
+// The shop's pieces (12-22) use it too: `scene` a scene made elsewhere
+// (model/pieces), redrawn when `sceneKey` changes, `view` how it's looked
+// at (model/stage), `fallback` what stands in without WebGL.
+export default function RoomModel({ room = null, style = null, finish = null, scene = null, sceneKey = "", view = null, fallback = null, shot = null, pad = null, uid = "room", className = "" }) {
   const canvas = useRef(null);
   const stage = useRef(null);
   const first = useRef(true);
@@ -22,6 +26,8 @@ export default function RoomModel({ room = null, style = null, finish = null, sh
   const [ready, setReady] = useState(0);
   // a fresh canvas when the browser takes the drawing's context away (12-18)
   const [gen, setGen] = useState(0);
+  const given = useRef({ scene, view });
+  given.current = { scene, view };
 
   useEffect(() => {
     const el = canvas.current;
@@ -30,7 +36,7 @@ export default function RoomModel({ room = null, style = null, finish = null, sh
     const small = Math.min(window.screen.width, window.screen.height) < 700;
     let s = null;
     try {
-      s = createStage(el, { calm, small });
+      s = createStage(el, { calm, small, view: given.current.view ?? undefined });
     } catch (e) {
       console.warn("RoomModel:", e);
     }
@@ -99,9 +105,9 @@ export default function RoomModel({ room = null, style = null, finish = null, sh
   useEffect(() => {
     const s = stage.current;
     if (!s) return;
-    s.set(sceneOf({ room, style, finish }), { first: first.current });
+    s.set(given.current.scene ?? sceneOf({ room, style, finish }), { first: first.current });
     first.current = false;
-  }, [room, style, finish, ready]);
+  }, [room, style, finish, sceneKey, ready]);
 
   useEffect(() => {
     stage.current?.focus(shot);
@@ -113,6 +119,7 @@ export default function RoomModel({ room = null, style = null, finish = null, sh
     stage.current?.setPad({ t, r, b, l });
   }, [padKey, ready]);
 
+  if (failed && fallback) return fallback;
   if (failed)
     return (
       <div className={`pointer-events-none ${className}`}>
