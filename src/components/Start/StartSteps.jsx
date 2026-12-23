@@ -39,7 +39,9 @@ const QUESTIONS = {
 // foot (sticky, so on a phone or with error lines they stay in view).
 // `page` (12-12): the homepage's contact section (Home/Contact) shows the
 // questions on the page: no choice to go back to, the thank-you's button
-// starts another, and the titles are h3 (the section has its h2).
+// starts another, and the titles are h3 (the section has its h2). Since
+// 12-24 it asks first there too, a room or one piece (but where the room
+// is known): the first question's Back goes back to that.
 export default function StartSteps({ flow, page = false }) {
   const id = STEPS[flow.step].id;
   const H = page ? "h3" : "h2";
@@ -56,7 +58,7 @@ export default function StartSteps({ flow, page = false }) {
 
   const bar = (
     <>
-      {(!page || flow.step > 0) && (
+      {(!page || flow.step > 0 || flow.via === "kind") && (
         <button
           type="button"
           onClick={flow.back}
@@ -102,7 +104,7 @@ export default function StartSteps({ flow, page = false }) {
   // on the homepage's first question, before a room is picked, a phone's
   // bar would be empty (no Back there, no phone on a phone, Continue once
   // there's a pick): no bar then, not its line alone (12-19, the user)
-  const empty = page && flow.step === 0 && !picked;
+  const empty = page && flow.step === 0 && !picked && flow.via !== "kind";
 
   return (
     <Column page={page} bar={bar} barClass={empty ? "max-550:hidden" : ""}>
@@ -455,10 +457,9 @@ function Road() {
 function DoneBar({ flow, page }) {
   const { closeStart } = useStartDialog();
   if (page) {
-    const again = () => {
-      flow.reset();
-      flow.begin();
-    };
+    // (back to its start: "a room, or one piece?", or the room questions
+    // where the room is known: Home/Contact)
+    const again = () => flow.reset();
     return (
       <button type="button" onClick={again} className="btn btn-line btn-sm">
         Start another project

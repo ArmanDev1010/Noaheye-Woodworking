@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { WOODS, camera, draw, fitOf, footprint } from "@/components/Shop/pieceShapes";
+import { CARD, Option } from "@/components/Start/ChoiceCard";
+import { useReplay } from "@/components/Start/ChoicePictures";
 
 // The Start dialog's second question's pictures (StartDialog's Kind, 12-23:
 // a room, or one piece?): what each leads to, put together part by part as
@@ -9,6 +11,8 @@ import { WOODS, camera, draw, fitOf, footprint } from "@/components/Shop/pieceSh
 // a kitchen's wall of cabinets in white oak on the room questions' sand,
 // a nightstand in walnut on the piece form's bark. Played as the question
 // opens, again when pointed at after (Start/ChoicePictures' useReplay).
+// The two cards (KindCards) are the request's on the page too (Home/Contact,
+// 12-24), where they play once a third of them is in view (`waitForView`).
 
 export const KIND_MS = 1500;
 const DROP = 0.3; // of the play, each part's fall
@@ -86,5 +90,35 @@ export function PiecePicture({ className = "" }) {
     <span className={`block ${className}`}>
       <Built type="nightstand" dims={{ W: 22, D: 17, H: 25 }} wood="walnut" scale={0.7} lines={{ floor: "rgb(0 0 0 / 0.16)", stroke: "rgb(255 255 255 / 0.3)", shadow: 0.42 }} />
     </span>
+  );
+}
+
+// the two cards: a room (the room questions), one piece (the piece form)
+export function KindCards({ onRoom, onPiece, className = "", picture = "", waitForView = false }) {
+  const [rKey, replayR] = useReplay(KIND_MS);
+  const [pKey, replayP] = useReplay(KIND_MS);
+  const box = useRef(null);
+  const [seen, setSeen] = useState(!waitForView);
+  useEffect(() => {
+    if (seen || !box.current) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), { threshold: 0.35 });
+    io.observe(box.current);
+    return () => io.disconnect();
+  }, [seen]);
+  return (
+    <div ref={box} className={className}>
+      <button type="button" onClick={onRoom} onPointerEnter={replayR} className={CARD}>
+        <span className={`relative block overflow-hidden bg-[#eadcc6] bg-[radial-gradient(85%_75%_at_50%_42%,#f3eadc_0%,#eadcc6_50%,#dfcbad_100%)] ${picture}`}>
+          {seen && <RoomPicture key={rKey} className="pointer-events-none absolute inset-x-3 bottom-0 top-3 700:inset-x-6 700:top-5" />}
+        </span>
+        <Option title="Cabinets for a room" line="A kitchen, closet, vanity, laundry room or built-ins." />
+      </button>
+      <button type="button" onClick={onPiece} onPointerEnter={replayP} className={CARD}>
+        <span className={`relative block overflow-hidden bg-bark ${picture}`}>
+          {seen && <PiecePicture key={pKey} className="pointer-events-none absolute inset-x-3 bottom-0 top-3 700:inset-x-6 700:top-5" />}
+        </span>
+        <Option title="One piece of furniture" line="A nightstand, desk, bench or anything else." />
+      </button>
+    </div>
   );
 }

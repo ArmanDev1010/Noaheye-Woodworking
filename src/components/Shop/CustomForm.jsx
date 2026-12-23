@@ -47,7 +47,10 @@ import { DIMS, FINISHES, LIMITS, PIECES, PLACES, otherOf, pieceOf } from "@/lib/
 // price; nothing is priced or charged here. Its answers stay if it's closed
 // half way; after the thank-you it starts over (StartDialog). From a
 // piece's page it opens on that piece, its finish and the size picked, at
-// the size.
+// the size. The page's request (Home/Contact, 12-24) shows it too, after
+// "a room, or one piece?": its stage and `CustomSteps` with `page` (the
+// page's scroll, no round phone on a phone, the thank-you's button starts
+// another).
 
 const QUESTIONS = {
   piece: { title: ["What should we ", "build?"], hint: "Pick the closest. You can tell us more at the end." },
@@ -73,19 +76,20 @@ export default function CustomForm({ flow, titleId, onDone, onBack = null }) {
       </h2>
       <div className="grid min-h-full 1080:h-[min(680px,calc(100*var(--svh)-48px))] 1080:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <CustomStage flow={flow} className="h-[300px] 550:h-[350px] max-1080:short:h-[240px] 1080:h-full" />
-        <Steps flow={flow} onDone={onDone} onBack={onBack} />
+        <CustomSteps flow={flow} onDone={onDone} onBack={onBack} />
       </div>
     </>
   );
 }
 
-function Steps({ flow, onDone, onBack }) {
+export function CustomSteps({ flow, onDone, onBack, page = false }) {
   if (flow.done) {
     return (
       <Column
+        page={page}
         bar={
           <button type="button" onClick={onDone} className="btn btn-line btn-sm">
-            Done
+            {page ? "Start another" : "Done"}
           </button>
         }
       >
@@ -122,12 +126,12 @@ function Steps({ flow, onDone, onBack }) {
           <PiArrowRight className="h-4 w-4 transition-transform group-hover:[transform:translateX(3px)]" aria-hidden="true" />
         </button>
       )}
-      <TalkLine round className={`ml-auto ${id === "you" ? "max-400:hidden" : ""}`} />
+      <TalkLine round className={`ml-auto ${page ? "max-550:hidden" : id === "you" ? "max-400:hidden" : ""}`} />
     </>
   );
 
   return (
-    <Column bar={bar}>
+    <Column page={page} bar={bar}>
       <Progress flow={flow} />
       <div key={id} data-dir={flow.dir} className="step-in mt-6 1080:mt-7">
         <h3 className="pointer-events-none font-title text-[26px] font-[400] leading-[1.15] tracking-[-0.01em] text-muted 550:text-[30px] 1080:text-[33px]">

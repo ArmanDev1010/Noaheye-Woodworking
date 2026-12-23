@@ -2,6 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import { HiOutlineChatBubbleOvalLeft, HiOutlineMapPin, HiOutlinePhone } from "react-icons/hi2";
+import CustomStage from "@/components/Shop/CustomStage";
+import { CustomSteps } from "@/components/Shop/CustomForm";
+import { useCustom } from "@/components/Shop/useCustom";
+import { KindCards } from "@/components/Start/KindPictures";
 import StartStage from "@/components/Start/StartStage";
 import StartSteps from "@/components/Start/StartSteps";
 import { useStart } from "@/components/Start/useStart";
@@ -36,17 +40,28 @@ import { phoneDisplay, phoneHref, smsHref } from "@/data/business";
 // same color as the FAQ section… so the contact section across the site
 // are the same"): the FAQs are white, and the room pages' dark version
 // (night, then bark-deep, the same day) is gone.
+//
+// 12-24 (the user: "in the form section… ask whether its one piece or for a
+// room. Lets only not have this in the services pages"): as the Start
+// dialog, it asks first, a room or one piece (Start/KindPictures' cards); a
+// room goes on to the room questions, one piece to the shop's piece form
+// (Shop/CustomStage and its questions, with its own answers), each one's
+// first Back back to it. Where the room is known (`room`: a room's page, a
+// job's page of that room) it starts on the room questions, as before.
 export default function Contact({
   room = null,
   eyebrow = "Free quote",
-  title = "Four questions, then we call you",
-  line = "Pick a room, a door style and a finish, and watch your cabinets take shape as you answer. Then we come and measure, free.",
+  title = "A few questions, then we call you",
+  line = "Cabinets for a room or one piece of furniture: pick which, and watch it take shape as you answer. For a room, we come and measure, free.",
   className = "bg-stone",
 }) {
   const flow = useStart({ idPrefix: "hc", preset: room });
+  const piece = useCustom({ idPrefix: "hp" });
   const card = useRef(null);
   const section = useRef(null);
   const { begin, path } = flow;
+  const asks = !room;
+  const view = asks && (path === null || path === "kind") ? "kind" : path === "piece" ? "piece" : "questions";
 
   // rise in when in view (`.ct-rise`, globals.css): set on the elements
   // themselves, so without script they're simply there
@@ -69,10 +84,11 @@ export default function Contact({
     return () => io.disconnect();
   }, []);
 
-  // no choice here: the questions at once
+  // no choice here (draw it or answer): the questions at once where the
+  // room is known, else "a room, or one piece?" (path null shows it)
   useEffect(() => {
-    if (path === null) begin();
-  }, [path, begin]);
+    if (!asks && path === null) begin();
+  }, [asks, path, begin]);
 
   // under 1080px the card is taller than the window: a new step starts in view
   const first = useRef(true);
@@ -84,7 +100,7 @@ export default function Contact({
     const el = card.current;
     if (!el || window.matchMedia("(min-width: 1080px)").matches) return;
     if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  }, [flow.step, flow.done]);
+  }, [view, flow.step, flow.done, piece.step, piece.done]);
 
   const lines = [
     phoneHref() && { href: phoneHref(), Icon: HiOutlinePhone, label: "Call or text us", value: phoneDisplay() },
@@ -151,13 +167,53 @@ export default function Contact({
           {/* the request: the drawing beside the questions */}
           <div
             ref={card}
-            className={`ct-rise grid scroll-mt-24 overflow-clip rounded-[28px] border bg-paper [grid-area:card] 1080:h-[660px] 1080:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] border-line`}
+            className={`ct-rise grid scroll-mt-24 overflow-clip rounded-[28px] border border-line bg-paper [grid-area:card] 1080:h-[660px] ${
+              view === "questions" ? "1080:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : view === "piece" ? "1080:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" : ""
+            }`}
           >
-            <StartStage flow={flow} compact camera className="h-[200px] border-b border-line 550:h-[260px] 1080:h-full 1080:border-b-0 1080:border-r" />
-            <StartSteps flow={flow} page />
+            {view === "kind" ? (
+              <Kind flow={flow} onRoom={() => begin("kind")} onPiece={() => flow.toPiece("kind")} />
+            ) : view === "piece" ? (
+              <>
+                <CustomStage flow={piece} className="h-[320px] 550:h-[380px] 1080:h-full" />
+                <CustomSteps
+                  flow={piece}
+                  page
+                  onBack={() => flow.ask(-1)}
+                  onDone={() => {
+                    piece.reset();
+                    flow.toChoice();
+                  }}
+                />
+              </>
+            ) : (
+              <>
+                <StartStage flow={flow} compact camera className="h-[200px] border-b border-line 550:h-[260px] 1080:h-full 1080:border-b-0 1080:border-r" />
+                <StartSteps flow={flow} page />
+              </>
+            )}
           </div>
         </div>
       </div>
     </section>
+  );
+}
+
+// a room, or one piece? (the Start dialog's, in the questions' own words:
+// a light lead-in, the key words bold); the pictures play once in view
+function Kind({ flow, onRoom, onPiece }) {
+  return (
+    <div data-dir={flow.dir} className="step-in flex min-w-0 flex-col px-5 pb-6 pt-6 550:px-8 550:pb-8 550:pt-8 1080:px-10 1080:pb-10 1080:pt-10">
+      <h3 className="pointer-events-none font-title text-[26px] font-[400] leading-[1.15] tracking-[-0.01em] text-muted 550:text-[30px] 1080:text-[33px]">
+        Is it for a room, <span className="whitespace-nowrap font-[600] text-ink">or one piece?</span>
+      </h3>
+      <KindCards
+        waitForView
+        onRoom={onRoom}
+        onPiece={onPiece}
+        className="mt-5 grid gap-3 700:grid-cols-2 700:gap-4 1080:mt-7 1080:min-h-0 1080:flex-1"
+        picture="h-[170px] 550:h-[230px] 700:h-[220px] 1080:h-auto 1080:flex-1"
+      />
+    </div>
   );
 }

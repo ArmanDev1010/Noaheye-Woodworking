@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { HiArrowUpRight } from "react-icons/hi2";
 import { PiArrowLeft } from "react-icons/pi";
 import CustomForm from "@/components/Shop/CustomForm";
 import { useCustom } from "@/components/Shop/useCustom";
 import Dialog from "@/components/UI/Dialog";
 import { PLAN_MS, PlannerPicture, QUESTIONS_MS, QuestionsPicture, useReplay } from "@/components/Start/ChoicePictures";
-import { KIND_MS, PiecePicture, RoomPicture } from "@/components/Start/KindPictures";
+import { CARD, Option } from "@/components/Start/ChoiceCard";
+import { KindCards } from "@/components/Start/KindPictures";
 import StartStage from "@/components/Start/StartStage";
 import StartSteps from "@/components/Start/StartSteps";
 import TalkLine from "@/components/Start/TalkLine";
@@ -95,27 +95,8 @@ export default function StartDialog() {
 // planner shows an estimate as they design (its live price, since 12-07).
 // 12-16 (the questions now build their room in 3D): no two 3D kitchens
 // here, each picture plays what that way is like (Start/ChoicePictures).
-const CARD =
-  "group flex flex-col overflow-hidden rounded-[22px] border border-line bg-white text-left transition-[border-color,box-shadow] duration-300 hover:border-bark hover:shadow-[0_24px_50px_-30px_rgb(42_33_27/0.6)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oak/45";
 const PICTURE =
   "relative block h-[150px] overflow-hidden 550:h-[200px] 900:h-[240px] max-1080:short:h-[130px] 1080:h-[320px] 1080:short:h-[250px]";
-
-function Option({ title, line }) {
-  return (
-    <span className="flex items-center gap-4 px-5 py-4 700:px-6 700:py-5">
-      <span className="min-w-0 flex-1">
-        <span className="block text-balance font-title text-[21px] font-[550] leading-[1.15] text-ink 1080:text-[23px]">{title}</span>
-        <span className="mt-1 block text-pretty text-[15px] text-muted">{line}</span>
-      </span>
-      <span
-        aria-hidden="true"
-        className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-stone text-ink transition-[background-color,color,rotate] duration-500 ease-[var(--ease-out-soft)] group-hover:rotate-45 group-hover:bg-bark group-hover:text-cream group-focus-visible:rotate-45 group-focus-visible:bg-bark group-focus-visible:text-cream"
-      >
-        <HiArrowUpRight className="h-[18px] w-[18px]" />
-      </span>
-    </span>
-  );
-}
 
 function Choice({ flow, onAnswer, onDraw }) {
   const room = roomOf(flow.answers.room);
@@ -169,29 +150,18 @@ function Choice({ flow, onAnswer, onDraw }) {
 // a nightstand on the piece form's bark (Start/KindPictures). Back to the
 // choice; the call line.
 function Kind({ flow, onRoom, onPiece }) {
-  const [rKey, replayR] = useReplay(KIND_MS);
-  const [pKey, replayP] = useReplay(KIND_MS);
   return (
     <div className="step-in px-5 pb-6 pt-7 550:px-9 550:pb-8 550:pt-10" data-dir={flow.dir}>
       <h2 id="start-title" className="pointer-events-none text-balance pr-12 font-title text-[29px] font-[500] leading-[1.12] tracking-[-0.01em] text-ink 700:text-[37px]">
         Is it for a room, or one piece?
       </h2>
 
-      <div className="mt-6 grid gap-3 700:mt-7 900:grid-cols-2 900:gap-4">
-        <button type="button" onClick={onRoom} onPointerEnter={replayR} className={CARD}>
-          <span className={`${PICTURE} bg-[#eadcc6] bg-[radial-gradient(85%_75%_at_50%_42%,#f3eadc_0%,#eadcc6_50%,#dfcbad_100%)]`}>
-            <RoomPicture key={rKey} className="pointer-events-none absolute inset-x-3 bottom-0 top-3 700:inset-x-6 700:top-5" />
-          </span>
-          <Option title="Cabinets for a room" line="A kitchen, closet, vanity, laundry room or built-ins." />
-        </button>
-
-        <button type="button" onClick={onPiece} onPointerEnter={replayP} className={CARD}>
-          <span className={`${PICTURE} bg-bark`}>
-            <PiecePicture key={pKey} className="pointer-events-none absolute inset-x-3 bottom-0 top-3 700:inset-x-6 700:top-5" />
-          </span>
-          <Option title="One piece of furniture" line="A nightstand, desk, bench or anything else." />
-        </button>
-      </div>
+      <KindCards
+        onRoom={onRoom}
+        onPiece={onPiece}
+        className="mt-6 grid gap-3 700:mt-7 900:grid-cols-2 900:gap-4"
+        picture="h-[150px] 550:h-[200px] 900:h-[240px] max-1080:short:h-[130px] 1080:h-[320px] 1080:short:h-[250px]"
+      />
 
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 700:mt-6">
         <button type="button" onClick={flow.toChoice} className="btn btn-line btn-sm px-4" aria-label="Back to the choice: draw it or answer questions">
