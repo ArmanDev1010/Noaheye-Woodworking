@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { HiOutlineChatBubbleOvalLeft, HiOutlineMapPin, HiOutlinePhone } from "react-icons/hi2";
 import CustomStage from "@/components/Shop/CustomStage";
 import { CustomSteps } from "@/components/Shop/CustomForm";
@@ -48,6 +48,21 @@ import { phoneDisplay, phoneHref, smsHref } from "@/data/business";
 // (Shop/CustomStage and its questions, with its own answers), each one's
 // first Back back to it. Where the room is known (`room`: a room's page, a
 // job's page of that room) it starts on the room questions, as before.
+//
+// The same day (the user: "when I coose the room or piece in the sections…
+// that option just snaps into place… add like trasnition"): the card picked
+// opens into its form. The heading, the other card and the picked one's
+// words step back (LEAVE), then the form comes in with its drawing growing
+// out of the picture that was picked, from its place and size to the whole
+// panel (OPEN: a uniform scale and a clip, so nothing stretches; the piece's
+// held to its top, where its sentence is), a copy of the picture as it was
+// dissolving over its start, the questions fading in beside it; under
+// 1080px the card eases to its new height. Reduce Motion: no step back, the
+// form fades in. Only here: the dialog's own steps slide as they always have.
+const LEAVE = 240;
+const OPEN = 760;
+const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+
 export default function Contact({
   room = null,
   eyebrow = "Free quote",
@@ -89,6 +104,97 @@ export default function Contact({
   useEffect(() => {
     if (!asks && path === null) begin();
   }, [asks, path, begin]);
+
+  // a room or a piece picked: what's left steps back, then the form opens out
+  // of the picture (`opening`: the picture's box in the card, read just
+  // before the form takes its place)
+  const opening = useRef(null);
+  const leaving = useRef(false);
+  const pick = (which, e) => {
+    const btn = e?.currentTarget;
+    const el = card.current;
+    if (leaving.current) return;
+    const go = () => {
+      leaving.current = false;
+      const pic = btn?.firstElementChild;
+      if (el && pic?.isConnected) {
+        const c = el.getBoundingClientRect();
+        const r = pic.getBoundingClientRect();
+        opening.current = { x: r.left - c.left, y: r.top - c.top, w: r.width, h: r.height, H: c.height, top: which === "piece", ghost: ghostOf(pic) };
+      }
+      if (which === "room") begin("kind");
+      else flow.toPiece("kind");
+    };
+    if (!btn || !el || typeof el.animate !== "function") return go();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      opening.current = { calm: true };
+      if (which === "room") begin("kind");
+      else flow.toPiece("kind");
+      return;
+    }
+    leaving.current = true;
+    const out = { duration: LEAVE, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" };
+    const other = [...btn.parentElement.children].filter((x) => x !== btn);
+    const heading = el.querySelector("h3");
+    for (const x of other) x.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(10px) scale(0.98)" }], out);
+    heading?.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-6px)" }], out);
+    btn.lastElementChild?.animate([{ opacity: 1 }, { opacity: 0 }], { ...out, duration: LEAVE * 0.8 });
+    // (go in a frame of its own: the 3D room's copy is read just after it's drawn)
+    const next = () => requestAnimationFrame(go);
+    btn.animate([{}, { borderColor: "transparent", boxShadow: "none" }], out).finished.then(next, next);
+  };
+  useLayoutEffect(() => {
+    const m = opening.current;
+    opening.current = null;
+    const el = card.current;
+    if (!m || !el || view === "kind") return;
+    if (m.calm) {
+      for (const x of el.children) x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: "ease-out" });
+      return;
+    }
+    const [stage, steps] = el.children;
+    if (!stage) return;
+    const c = el.getBoundingClientRect();
+    const r = stage.getBoundingClientRect();
+    // the panel scaled (the same both ways) to cover the picture, and cut to it
+    const k = Math.max(m.w / r.width, m.h / r.height);
+    const cw = m.w / k;
+    const ch = m.h / k;
+    const u = (r.width - cw) / 2;
+    const v = m.top ? 0 : (r.height - ch) / 2;
+    const tx = m.x - (r.left - c.left) - k * u;
+    const ty = m.y - (r.top - c.top) - k * v;
+    const round = 21 / k;
+    stage.style.zIndex = "1";
+    stage
+      .animate(
+        [
+          { transformOrigin: "0 0", transform: `translate(${tx}px, ${ty}px) scale(${k})`, clipPath: `inset(${v}px ${r.width - u - cw}px ${r.height - v - ch}px ${u}px round ${round}px ${round}px 0px 0px)` },
+          { transformOrigin: "0 0", transform: "translate(0px, 0px) scale(1)", clipPath: "inset(0px 0px 0px 0px round 0px 0px 0px 0px)" },
+        ],
+        { duration: OPEN, easing: EASE },
+      )
+      .finished.then(
+        () => (stage.style.zIndex = ""),
+        () => (stage.style.zIndex = ""),
+      );
+    if (m.ghost) {
+      Object.assign(m.ghost.style, { position: "absolute", left: `${m.x}px`, top: `${m.y}px`, width: `${m.w}px`, height: `${m.h}px`, zIndex: "2", pointerEvents: "none", borderRadius: "21px 21px 0 0" });
+      el.append(m.ghost);
+      m.ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: OPEN * 0.32, easing: "ease-out", fill: "forwards" }).finished.then(
+        () => m.ghost.remove(),
+        () => m.ghost.remove(),
+      );
+    }
+    const wide = window.matchMedia("(min-width: 1080px)").matches;
+    steps?.animate([{ opacity: 0, transform: wide ? "translateX(28px)" : "translateY(18px)" }, { opacity: 1, transform: "none" }], {
+      duration: OPEN * 0.75,
+      delay: OPEN * 0.28,
+      easing: EASE,
+      fill: "backwards",
+    });
+    if (!wide && Math.abs(m.H - c.height) > 2) el.animate([{ height: `${m.H}px` }, { height: `${c.height}px` }], { duration: OPEN, easing: EASE });
+  }, [view]);
 
   // under 1080px the card is taller than the window: a new step starts in view
   const first = useRef(true);
@@ -167,12 +273,12 @@ export default function Contact({
           {/* the request: the drawing beside the questions */}
           <div
             ref={card}
-            className={`ct-rise grid scroll-mt-24 overflow-clip rounded-[28px] border border-line bg-paper [grid-area:card] 1080:h-[660px] ${
+            className={`ct-rise relative grid scroll-mt-24 overflow-clip rounded-[28px] border border-line bg-paper [grid-area:card] 1080:h-[660px] ${
               view === "questions" ? "1080:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : view === "piece" ? "1080:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" : ""
             }`}
           >
             {view === "kind" ? (
-              <Kind flow={flow} onRoom={() => begin("kind")} onPiece={() => flow.toPiece("kind")} />
+              <Kind flow={flow} onRoom={(e) => pick("room", e)} onPiece={(e) => pick("piece", e)} />
             ) : view === "piece" ? (
               <>
                 <CustomStage flow={piece} className="h-[350px] 400:h-[370px] 550:h-[400px] 1080:h-full" />
@@ -217,4 +323,30 @@ function Kind({ flow, onRoom, onPiece }) {
       />
     </div>
   );
+}
+
+// a still copy of a picked picture, to dissolve as its form opens (a canvas
+// doesn't copy its drawing: it's drawn over, read in the frame it was drawn;
+// its ids stay, the picture it copies is gone once it's shown)
+function ghostOf(pic) {
+  try {
+    const copy = pic.cloneNode(true);
+    copy.setAttribute("aria-hidden", "true");
+    // as it was: its words and chips don't come in again
+    for (const x of copy.querySelectorAll("*")) x.style.animation = "none";
+    const from = pic.querySelectorAll("canvas");
+    copy.querySelectorAll("canvas").forEach((cv, i) => {
+      const was = from[i];
+      if (!was) return;
+      const img = document.createElement("canvas");
+      img.width = was.width;
+      img.height = was.height;
+      img.className = was.className;
+      img.getContext("2d")?.drawImage(was, 0, 0);
+      cv.replaceWith(img);
+    });
+    return copy;
+  } catch {
+    return null;
+  }
 }
