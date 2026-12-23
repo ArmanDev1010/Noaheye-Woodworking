@@ -25,7 +25,11 @@ import { CUSTOM_PIECES } from "@/data/shop";
 // (CUSTOM_PIECES, the same as the tile in the list), left to right as if
 // answered one after another, each blank taking its new answer's width as
 // it rolls (the words after it move along with it, never to another row:
-// the rows are set, two from 700px, three on a phone). Under it "Design
+// the rows are set: two, on a phone too since 12-24 (the user: "make it 2
+// rows instead of 3. You can decrease size"): there it's sized to the
+// width it has (its longest row, mid-roll, is 13.5em: "for the family
+// room, 40 inches wide."), at most 30px, and the title over it a little
+// smaller, so the sentence stays the big one). Under it "Design
 // your custom piece" (as the hero's; it does nothing yet).
 // Beside it from 1080px (under the sentence before) the piece the sentence
 // names, drawn as the tile's (Shop/pieceShapes) in its wood, standing in
@@ -95,18 +99,18 @@ export default function CustomBanner() {
         <div className="min-w-0 1080:self-end">
           <h2
             id="custom-banner-title"
-            className="cb-rise pointer-events-none text-balance font-title text-[21px] font-[450] leading-[1.2] tracking-[-0.005em] text-cream/80 700:text-[24px] 1440:text-[26px]"
+            className="cb-rise pointer-events-none text-balance font-title text-[18px] font-[450] leading-[1.2] tracking-[-0.005em] text-cream/80 400:text-[19px] 550:text-[21px] 700:text-[24px] 1440:text-[26px]"
           >
             Not in the shop? Tell us what to build.
           </h2>
           {/* an example, for the eye: what it asks is said in the line under it */}
           <p
             aria-hidden="true"
-            className="cb-rise pointer-events-none mt-4 select-none font-title text-[27px] font-[400] leading-[1.9] tracking-[-0.012em] 400:text-[30px] 700:mt-5 700:text-[40px] 700:leading-[1.8] 1280:text-[44px] 1440:text-[50px] 1600:text-[52px]"
+            className="cb-rise pointer-events-none mt-3 select-none font-title text-[min(calc((100vw-56px)/13.8),30px)] font-[400] leading-[1.9] tracking-[-0.012em] max-700:whitespace-nowrap 700:mt-5 700:text-[40px] 700:leading-[1.8] 1280:text-[44px] 1440:text-[50px] 1600:text-[52px]"
             style={{ "--d": "0.1s" }}
           >
             A {blank("wood", "wood", 0)} {blank("piece", "piece", 1)}
-            <br /> for the {blank("room", "room", 2)},<br className="700:hidden" /> {blank("size", "size", 3)}.
+            <br /> for the {blank("room", "room", 2)}, {blank("size", "size", 3)}.
           </p>
         </div>
         <PieceInRoom s={s} go={go} />
