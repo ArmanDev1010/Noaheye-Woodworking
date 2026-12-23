@@ -1,33 +1,32 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { PiPencilSimpleLine } from "react-icons/pi";
 import { WOODS, camera, draw, fitOf, footprint, widthLine } from "@/components/Shop/pieceShapes";
 import PillButton from "@/components/UI/PillButton";
 import { CUSTOM_PIECES } from "@/data/shop";
 
-// "Made to your measure" in the shop's list, two cards wide in its second
-// row (12-23; the user's third word on it: "I reget decreasing the height.
-// Lets make it the height it was so aligned wth the bottom of those cards…
-// The backround let it be the gray color… For the Custom piece I am think
-// to do the couple of questions but this time its not entire rooms… but
-// rather pieces. So they answer a few questions so we get a rough idea and
-// we call them… come up with something… creative and cool looking").
-// On the cards' gray, as tall as their row from 1080px. At its right (the
-// user: "switch the text and the modal") a card of its own, for a piece that
-// isn't in the shop: the piece drawn on the gray (Shop/pieceShapes), filling
-// it as a photo would, and under it, as the cards have, its kind, its name,
-// its wood and size, and where they show a price "Priced after a call".
+// "Need a custom piece?" in the shop's list, two cards wide in its second
+// row (12-23; the user: "The backround let it be the gray color… For the
+// Custom piece I am think to do the couple of questions but this time its
+// not entire rooms… but rather pieces. So they answer a few questions so we
+// get a rough idea and we call them… come up with something… creative and
+// cool looking"; then "switch the text and the modal", and "The paragraph
+// lets be more simple and direct because people are just lazy… make sure
+// people know what they are clicking for… remove the "Priced after a call"").
+// On the cards' gray, as tall as their row from 1080px. At its left the
+// title, one short line (tell us, we call with a price) and "Get my price".
+// At its right a card of its own, for a piece that isn't in the shop: the
+// piece drawn on the gray (Shop/pieceShapes), filling it as a photo would,
+// and under it, as the cards have, "Custom", its name, its wood and size.
 // Every few seconds it turns into another piece someone could ask for
 // (CUSTOM_PIECES): the one there fades and the new one is put together in
 // its place, its parts dropping in one after another from the back, in its
-// own wood, its width measured on the floor going from the one to the other.
-// At its left the title, a line on how it goes (a few questions, then we
-// call) and the button; a shorter line where the tile is narrow (from 1080
-// to 1279px). On a phone one under the other, the piece on top as the cards'
-// photos are. It plays once it's a third in view, holds out of view and in a
-// hidden tab, and plays with Reduce Motion on too, as the site's other
-// drawings. The button does nothing yet (the user: "lets hold off").
+// own wood, its width measured on the floor going from the one to the other
+// (its shadow may run past the drawing's box: never cut off by it). On a
+// phone one under the other, the piece on top as the cards' photos are. It
+// plays once it's a third in view, holds out of view and in a hidden tab,
+// and plays with Reduce Motion on too, as the site's other drawings. The
+// button does nothing yet (the user: "lets hold off").
 
 const HOLD = 3000; // each piece shown, after it's come
 const MORPH = 1600; // one piece into the next
@@ -103,8 +102,8 @@ export default function CustomTile({ className = "" }) {
   let art = null;
   if (size) {
     const { w, h } = size;
-    const floor = h - 34;
-    const camOf = (p) => camera({ ppi: fitOf(p, w, h), cx: w / 2, floor, mid: 24 });
+    const floor = h - 46;
+    const camOf = (p) => camera({ ppi: fitOf(p, w, h - 12), cx: w / 2, floor, mid: 24 });
     const turning = s.t < 1;
     // first the one there fades where it stands, then the new one is put
     // together in its place, a part at a time from the back, each dropping
@@ -126,7 +125,7 @@ export default function CustomTile({ className = "" }) {
     };
     const paths = (list) => list.map((f, k) => <path key={k} d={f.d} fill={f.fill} stroke={f.stroke} strokeWidth="0.6" strokeLinejoin="round" />);
     art = (
-      <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} className="absolute inset-0" aria-hidden="true">
+      <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} className="absolute inset-0 overflow-visible" aria-hidden="true">
         <defs>
           <radialGradient id="ct-shadow">
             <stop offset="0" stopColor="#000" stopOpacity="0.2" />
@@ -168,17 +167,13 @@ export default function CustomTile({ className = "" }) {
         {/* what it is and the way to it, at the left */}
         <div className="flex flex-col items-start justify-center @min-[620px]:border-r @min-[620px]:border-ink/10 @min-[620px]:pr-6 @min-[760px]:pr-10">
           <h3 className="pointer-events-none text-balance font-title text-[27px] font-[450] leading-[1.1] tracking-[-0.012em] @min-[440px]:text-[23px] @min-[620px]:text-[26px] @min-[760px]:text-[31px] @min-[900px]:text-[34px]">
-            Made to your measure
+            Need a custom piece?
           </h3>
-          <p className="pointer-events-none mt-3 max-w-[26em] text-pretty text-[15px] leading-[1.55] text-ink/75 @min-[440px]:hidden @min-[620px]:block @min-[620px]:text-[14px] @min-[760px]:mt-4 @min-[760px]:text-[15.5px]">
-            Not in the shop, or not in your size? Answer a few questions about the piece, its size and its wood. We call you to go over it, then give you its price.
+          <p className="pointer-events-none mt-3 max-w-[22em] text-balance text-[15px] leading-[1.55] text-ink/75 @min-[440px]:text-[14px] @min-[760px]:mt-4 @min-[760px]:text-[15.5px]">
+            Tell us what you need. We call you with a price.
           </p>
-          <p className="pointer-events-none mt-3 hidden text-pretty text-[14px] leading-[1.5] text-ink/75 @min-[440px]:block @min-[620px]:hidden">
-            Tell us about it in a few questions. We call you, then give you its price.
-          </p>
-          <PillButton look="bark" size="sm" icon={PiPencilSimpleLine} className="mt-5 @max-[439px]:w-full @max-[439px]:justify-between @min-[760px]:mt-7">
-            <span className="@max-[759px]:hidden">Design your own custom piece</span>
-            <span className="@min-[760px]:hidden">Design your own</span>
+          <PillButton look="bark" size="sm" className="mt-5 @max-[439px]:w-full @max-[439px]:justify-between @min-[760px]:mt-7">
+            Get my price
           </PillButton>
         </div>
 
@@ -196,7 +191,6 @@ export default function CustomTile({ className = "" }) {
                 {WOODS[cur.wood].name}, {dimsOf(cur)}
               </p>
             </div>
-            <p className="mt-1 font-display text-[13.5px] font-semibold 700:mt-1.5 700:text-[14.5px]">Priced after a call</p>
           </div>
         </div>
       </div>
