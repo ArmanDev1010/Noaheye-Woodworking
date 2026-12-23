@@ -10,7 +10,8 @@ import { cardPhotos } from "@/lib/shop/fields";
 // Porter's rows): each of his kinds that has a piece, its first piece's
 // photo on the shop's gray, its name and how many. A tap shows only those
 // in the list below (ShopBrowser) and goes down to it. Shown only when
-// there are two kinds or more.
+// there are two kinds or more. On a phone no arrow, so a name as long as
+// "Living & dining" has the tile's width.
 
 export default function ShopRooms({ rooms }) {
   if (rooms.length < 2) return null;
@@ -46,7 +47,7 @@ export default function ShopRooms({ rooms }) {
                     {count} {count === 1 ? "piece" : "pieces"}
                   </span>
                 </span>
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-ink transition-colors duration-300 group-hover:border-bark group-hover:bg-bark group-hover:text-cream 700:h-10 700:w-10">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-ink transition-colors duration-300 group-hover:border-bark group-hover:bg-bark group-hover:text-cream max-550:hidden 700:h-10 700:w-10">
                   <HiArrowRight className="h-4 w-4" aria-hidden="true" />
                 </span>
               </span>

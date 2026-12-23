@@ -84,7 +84,7 @@ export default async function ShopPage() {
       {rooms.length > 1 && (
         <section className={`${EDGE} bg-paper pt-14 700:pt-16 1080:pt-20`} aria-labelledby="rooms-title">
           <div className={WRAP}>
-            <h2 id="rooms-title" className="pointer-events-none font-title text-[26px] font-[450] leading-[1.1] tracking-[-0.01em] text-ink 700:text-[32px] 1440:text-[36px]">
+            <h2 id="rooms-title" className="pointer-events-none font-title text-[30px] font-[450] leading-[1.1] tracking-[-0.012em] text-ink 700:text-[38px] 1440:text-[44px]">
               Shop by room
             </h2>
             <div className="mt-6 700:mt-8">
@@ -94,9 +94,9 @@ export default async function ShopPage() {
         </section>
       )}
 
-      <section id="pieces" className={`${EDGE} scroll-mt-[76px] bg-paper pb-16 pt-14 700:scroll-mt-[84px] 700:pb-20 700:pt-16 1080:scroll-mt-[92px] 1080:pb-24 1080:pt-20`} aria-labelledby="pieces-title">
+      <section id="pieces" className={`${EDGE} scroll-mt-[76px] bg-paper pb-16 pt-[72px] 700:scroll-mt-[84px] 700:pb-20 700:pt-[84px] 1080:scroll-mt-[92px] 1080:pb-24 1080:pt-[100px]`} aria-labelledby="pieces-title">
         <div className={WRAP}>
-          <h2 id="pieces-title" className="pointer-events-none font-title text-[26px] font-[450] leading-[1.1] tracking-[-0.01em] text-ink 700:text-[32px] 1440:text-[36px]">
+          <h2 id="pieces-title" className="pointer-events-none font-title text-[30px] font-[450] leading-[1.1] tracking-[-0.012em] text-ink 700:text-[38px] 1440:text-[44px]">
             Every piece
           </h2>
           <div className="mt-6 700:mt-8">
