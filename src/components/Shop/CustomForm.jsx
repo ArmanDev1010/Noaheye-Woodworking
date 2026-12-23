@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import {
   PiArrowLeft,
   PiArrowRight,
@@ -69,13 +70,27 @@ const LINE = "pointer-events-none mt-0.5 block text-[12px] leading-snug text-mut
 // stays however it's opened); `onBack`, when it came from "a room, or one
 // piece?", is the first question's Back.
 export default function CustomForm({ flow, titleId, onDone, onBack = null }) {
+  // under 1080px the drawing is over the questions: a pick low in a list
+  // leaves it scrolled away, so a new question brings it back into view
+  // (the answer lands in the sentence, the piece changes under it)
+  const box = useRef(null);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const el = box.current;
+    if (!el || window.matchMedia("(min-width: 1080px)").matches) return;
+    if (el.getBoundingClientRect().top < -40) el.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [flow.step, flow.done]);
   return (
     <>
       <h2 id={titleId} className="sr-only">
         Tell us about your piece
       </h2>
-      <div className="grid min-h-full 1080:h-[min(680px,calc(100*var(--svh)-48px))] 1080:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <CustomStage flow={flow} className="h-[300px] 550:h-[350px] max-1080:short:h-[240px] 1080:h-full" />
+      <div ref={box} className="grid min-h-full 1080:h-[min(680px,calc(100*var(--svh)-48px))] 1080:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <CustomStage flow={flow} className="h-[350px] 400:h-[370px] 550:h-[380px] 550:max-1080:short:h-[300px] 1080:h-full" />
         <CustomSteps flow={flow} onDone={onDone} onBack={onBack} />
       </div>
     </>

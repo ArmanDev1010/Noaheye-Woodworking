@@ -175,7 +175,7 @@ export default function Contact({
               <Kind flow={flow} onRoom={() => begin("kind")} onPiece={() => flow.toPiece("kind")} />
             ) : view === "piece" ? (
               <>
-                <CustomStage flow={piece} className="h-[320px] 550:h-[380px] 1080:h-full" />
+                <CustomStage flow={piece} className="h-[350px] 400:h-[370px] 550:h-[400px] 1080:h-full" />
                 <CustomSteps
                   flow={piece}
                   page
