@@ -96,14 +96,9 @@ export default async function ShopPage() {
 
       <section id="pieces" className={`${EDGE} scroll-mt-[76px] bg-paper pb-16 pt-14 700:scroll-mt-[84px] 700:pb-20 700:pt-16 1080:scroll-mt-[92px] 1080:pb-24 1080:pt-20`} aria-labelledby="pieces-title">
         <div className={WRAP}>
-          <div className="flex flex-col gap-2 700:flex-row 700:items-end 700:justify-between 700:gap-10">
-            <h2 id="pieces-title" className="pointer-events-none font-title text-[26px] font-[450] leading-[1.1] tracking-[-0.01em] text-ink 700:text-[32px] 1440:text-[36px]">
-              Every piece
-            </h2>
-            <p className="pointer-events-none max-w-[34em] text-pretty text-[15px] leading-[1.55] text-muted 700:pb-1 700:text-right 700:text-[15.5px]">
-              Priced made, delivered and set in place. Pick the size and the finish on its page.
-            </p>
-          </div>
+          <h2 id="pieces-title" className="pointer-events-none font-title text-[26px] font-[450] leading-[1.1] tracking-[-0.01em] text-ink 700:text-[32px] 1440:text-[36px]">
+            Every piece
+          </h2>
           <div className="mt-6 700:mt-8">
             <ShopBrowser items={items} categories={shop.categories} />
           </div>
