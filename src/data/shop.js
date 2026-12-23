@@ -19,13 +19,15 @@ export const SHOP_HERO = {
   alt: "A long low cabinet in black-stained wood, eight doors in pairs, under a bare white wall",
   // beside it from 1080px, under it on a phone and a tablet (the user's
   // review of 12-23, point 1: "simillar to the nixon watch website… on the
-  // right side there are 2 more images… clean looking images"): two studio
-  // pictures of the shop's pieces, made in Gemini from the prompts page
-  // ("hero-1", "hero-2"; lib/shop heroShots), each a way to its piece. Till
-  // they come (and at launch, as samples), the piece's drawing.
+  // right side there are 2 more images"; then "I did not say to link them to
+  // some of our pieces… clean looking… the clean background and the item at
+  // the bottom"): two pictures only, his vanities in Reseda (the project
+  // black-and-oak-vanities, photos 1 and 2), each cut just under the vanity
+  // with its wall over it, the oak one between its wall lights (scratchpad
+  // hero6/crop.cjs; no metadata), shown from their foot (`pos`)
   side: [
-    { n: 1, item: "nightstand", color: "walnut", alt: "A walnut nightstand with two drawers and round walnut knobs" },
-    { n: 2, item: "dresser", color: "oak", alt: "Close up, the top corner of a white oak dresser, its drawers and round oak knobs" },
+    { src: "/images/shop/hero-oak-vanity.jpg", w: 1400, h: 1515, pos: "50% 100%", alt: "A light oak double vanity we built, rows of drawers under a white stone top with brass faucets, on a white wall" },
+    { src: "/images/shop/hero-black-vanity.jpg", w: 1790, h: 2330, pos: "50% 100%", alt: "A black floating vanity we built, with a gray stone top, a mirror of a free shape and two black pendant lights" },
   ],
   lines: [
     [207, 757.1, 1752, 797.6],

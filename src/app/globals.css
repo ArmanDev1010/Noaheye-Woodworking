@@ -1538,7 +1538,13 @@ details.faq summary::-webkit-details-marker {
 
 /* the shop's hero (Shop/ShopHero): the same play on paper. The lines draw
    in bark on white, the photo comes through under a white veil, and the
-   lines go as the veil lifts, into the black cabinet they drew. */
+   lines go as the veil lifts, into the black cabinet they drew. From 1080px
+   its two pictures take --col at the right: as wide as lets the words,
+   centred on the whole hero (660px at most), end before them, and no wider
+   than about tall, so each of his vanities shows whole over its foot. */
+.shop-hero {
+  --col: clamp(240px, min(50vw - 330px, 46svh), 600px);
+}
 .shop-hero .sv-lines {
   stroke: var(--color-bark);
 }
@@ -1600,7 +1606,7 @@ details.faq summary::-webkit-details-marker {
     opacity: 1;
   }
 }
-/* its two studio pictures (12-23): each uncovers from its foot as the photo
+/* its two pictures (12-23): each uncovers from its foot as the photo
    comes through, the second a moment after the first, settling as it does */
 .shop-hero[data-draw="wait"] .shop-side {
   clip-path: inset(100% 0 0 0);

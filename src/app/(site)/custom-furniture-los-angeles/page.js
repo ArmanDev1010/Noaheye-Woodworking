@@ -7,7 +7,7 @@ import ShopProjects from "@/components/Shop/ShopProjects";
 import { EDGE, WRAP } from "@/components/UI/wrap";
 import { SHOP_HERO, SHOP_PROJECTS, piecesLine } from "@/data/shop";
 import { getProjects } from "@/lib/projects";
-import { getShop, heroShots } from "@/lib/shop";
+import { getShop } from "@/lib/shop";
 import { SHOP_PATH, itemPath, shownItems } from "@/lib/shop/fields";
 import { JsonLd, buildBreadcrumbSchema, buildItemListSchema, buildPageMetadata } from "@/lib/seo";
 
@@ -18,7 +18,7 @@ import { JsonLd, buildBreadcrumbSchema, buildItemListSchema, buildPageMetadata }
 // where we work… should of course have the feel of the site but also feel
 // like a e-commerce store", after Size?, Bucherer, Nixon and Mr Porter):
 //   the hero, his long black cabinet with the words on the wall over it,
-//   two studio pictures of the shop's pieces beside it (heroSide);
+//   two more of his pieces beside it, as pictures only (SHOP_HERO.side);
 //   what every order comes with, in a strip (ShopPerks);
 //   shop by room: his kinds, each its first piece (ShopRooms);
 //   every piece, with a chip per kind and an order by price (ShopBrowser),
@@ -51,22 +51,6 @@ export async function generateMetadata() {
   };
 }
 
-// the hero's two pictures (data/shop SHOP_HERO.side): each with its piece
-// and its studio picture once there is one; a piece he's taken out of the
-// shop gives its place to the next one shown
-function heroSide(items) {
-  const shots = heroShots();
-  const cells = SHOP_HERO.side
-    .map((s) => ({ ...s, item: items.find((i) => i.id === s.item) ?? null }))
-    .filter((s) => s.item)
-    .map((s) => ({ ...s, photo: shots.find((p) => p.n === s.n) ?? null }));
-  for (const item of items) {
-    if (cells.length >= SHOP_HERO.side.length) break;
-    if (!cells.some((c) => c.item.id === item.id)) cells.push({ n: 0, item, color: item.color, alt: "", photo: null });
-  }
-  return cells;
-}
-
 // the projects shown on the shop's page: his three (SHOP_PROJECTS), each
 // with its photo; one hidden gives its place to the next project shown
 async function shopProjects() {
@@ -96,7 +80,7 @@ export default async function ShopPage() {
       />
       <JsonLd data={buildItemListSchema(items.map((i) => ({ name: i.name, path: itemPath(i) })))} />
 
-      <ShopHero pieces={piecesLine(items, 4)} side={heroSide(items)} />
+      <ShopHero pieces={piecesLine(items, 4)} />
       <ShopPerks />
 
       {rooms.length > 1 && (

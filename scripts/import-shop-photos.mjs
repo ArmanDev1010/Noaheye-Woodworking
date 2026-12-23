@@ -6,9 +6,6 @@
 //   npm run import-shop-photos -- <folder>
 //   npm run import-shop-photos -- --remove nightstand-oak-open
 //
-// and the shop hero's two pictures (Shop/ShopHero), saved as hero-1 and
-// hero-2: public/images/shop/hero/1.jpg and 2.jpg, under "hero" in the list.
-//
 // Each becomes public/images/shop/<piece>/<finish>-<shot>.jpg: upright, sRGB,
 // at most 2048 px, and no metadata at all. Each is listed in
 // src/lib/shop/photos.json, marked `sample`: they're made with an image
@@ -31,11 +28,8 @@ const MAX = 2048;
 const SLUGS = [...readFileSync(join(root, "src", "lib", "shop", "defaults.js"), "utf8").matchAll(/^\s*slug: "([a-z0-9-]+)",/gm)].map((m) => m[1]);
 // a name: the piece, its finish, the shot; a "(1)" a browser adds is let be
 const NAME = new RegExp(`^(${SLUGS.join("|")})-(${FINISHES.join("|")})-(${SHOTS.join("|")})(?:\\s*\\(\\d+\\))?$`, "i");
-const HERO = /^hero-([12])(?:\s*\(\d+\))?$/i;
-// where a name goes: { slug, file, entry } (the hero's under "hero"), or null
+// where a name goes: { slug, file, entry }, or null
 function placeOf(name) {
-  const h = HERO.exec(name);
-  if (h) return { slug: "hero", file: `${h[1]}.jpg`, key: `hero/${h[1]}`, entry: { n: Number(h[1]) } };
   const m = NAME.exec(name);
   if (!m) return null;
   const [, slug, color, shot] = m.map((s) => s.toLowerCase());
@@ -47,7 +41,6 @@ const order = (a, b) => FINISHES.indexOf(a.color) - FINISHES.indexOf(b.color) ||
 function write() {
   const out = {};
   for (const slug of SLUGS) if (list[slug]?.length) out[slug] = [...list[slug]].sort(order);
-  if (list.hero?.length) out.hero = [...list.hero].sort((a, b) => a.n - b.n);
   writeFileSync(LIST, `${JSON.stringify(out, null, 2)}\n`);
 }
 
@@ -118,11 +111,11 @@ for (const { name, slug, file, entry } of found.values()) {
   const square = Math.abs(info.width / info.height - 1) <= 0.02;
   list[slug] = [...(list[slug] ?? []).filter((p) => p.file !== file), { file, w: info.width, h: info.height, ...entry, sample: true }];
   made += 1;
-  console.log(`${name} → ${slug}/${file} (${info.width}×${info.height}, ${Math.round(data.length / 1024)} KB)${square || slug === "hero" ? "" : ". Not square: the shop shows it cut to a square"}`);
+  console.log(`${name} → ${slug}/${file} (${info.width}×${info.height}, ${Math.round(data.length / 1024)} KB)${square ? "" : ". Not square: the shop shows it cut to a square"}`);
 }
 write();
 
-if (skipped.length) console.warn(`\nNot brought in (the name isn't <piece>-<finish>-<shot> or hero-1, hero-2): ${skipped.join(", ")}`);
+if (skipped.length) console.warn(`\nNot brought in (the name isn't <piece>-<finish>-<shot>): ${skipped.join(", ")}`);
 console.log(`\n${made} brought in. What each piece has now:`);
 for (const slug of SLUGS) {
   const have = list[slug] ?? [];
@@ -130,5 +123,3 @@ for (const slug of SLUGS) {
   const views = SHOTS.slice(1).filter((s) => have.some((p) => p.shot === s));
   console.log(`  ${slug.padEnd(14)} ${have.length ? `finishes ${angles.join(", ") || "none"}${views.length ? `; ${views.join(", ")}` : ""}` : "none yet (its drawing shows)"}`);
 }
-const heroes = (list.hero ?? []).map((p) => `hero-${p.n}`);
-console.log(`  ${"the hero".padEnd(14)} ${heroes.length ? heroes.join(", ") : "none yet (the pieces' drawings show)"}`);
