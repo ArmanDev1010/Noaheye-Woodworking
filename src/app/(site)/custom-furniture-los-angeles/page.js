@@ -18,7 +18,7 @@ import { JsonLd, buildBreadcrumbSchema, buildItemListSchema, buildPageMetadata }
 // where we work… should of course have the feel of the site but also feel
 // like a e-commerce store", after Size?, Bucherer, Nixon and Mr Porter):
 //   the hero, his long black cabinet with the words on the wall over it,
-//   two more of his pieces beside it, as pictures only (SHOP_HERO.side);
+//   its wall cleaned so the cabinet shows (ShopHero);
 //   what every order comes with, in a strip (ShopPerks);
 //   shop by room: his kinds, each its first piece (ShopRooms);
 //   every piece, with a chip per kind and an order by price (ShopBrowser),

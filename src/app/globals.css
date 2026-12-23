@@ -1554,13 +1554,7 @@ details.faq summary::-webkit-details-marker {
 
 /* the shop's hero (Shop/ShopHero): the same play on paper. The lines draw
    in bark on white, the photo comes through under a white veil, and the
-   lines go as the veil lifts, into the black cabinet they drew. From 1080px
-   its two pictures take --col at the right: as wide as lets the words,
-   centred on the whole hero (660px at most), end before them, and no wider
-   than about tall, so each of his vanities shows whole over its foot. */
-.shop-hero {
-  --col: clamp(240px, min(50vw - 330px, 46svh), 600px);
-}
+   lines go as the veil lifts, into the black cabinet they drew. */
 .shop-hero .sv-lines {
   stroke: var(--color-bark);
 }
@@ -1623,34 +1617,6 @@ details.faq summary::-webkit-details-marker {
     opacity: 1;
   }
 }
-/* its two pictures (12-23): each uncovers from its foot as the photo
-   comes through, the second a moment after the first, settling as it does */
-.shop-hero[data-draw="wait"] .shop-side {
-  clip-path: inset(100% 0 0 0);
-}
-.shop-hero[data-draw="go"] .shop-side {
-  animation: shop-side 1.15s var(--ease-out-soft) calc(1.1s + var(--k, 0) * 0.16s) both;
-}
-.shop-hero[data-draw="go"] .shop-side-in {
-  animation: shop-side-in 1.7s var(--ease-out-soft) calc(1.1s + var(--k, 0) * 0.16s) both;
-}
-@keyframes shop-side {
-  from {
-    clip-path: inset(100% 0 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-@keyframes shop-side-in {
-  from {
-    scale: 1.12;
-  }
-  to {
-    scale: 1;
-  }
-}
-
 /* the shop's wide banner (Shop/CustomBanner, 12-23): once a third of it is
    in view its words come up one after another, then its three stages in
    turn (--d: when each part comes; --dur: how long a line takes to draw):

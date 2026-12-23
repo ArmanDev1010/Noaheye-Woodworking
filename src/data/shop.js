@@ -8,27 +8,26 @@
 import { pluralOf } from "@/lib/shop/fields";
 
 // The shop's hero: his long black cabinet in Reseda (IMG_9098; 3200px, no
-// metadata), its doors and edges traced on a 2000px copy (`lines`, in that
+// metadata, its wall cleaned: see `left`), its doors and edges traced on a 2000px copy (`lines`, in that
 // copy's pixels: scratchpad shop/prof.cjs, rough.cjs, snap, rect.cjs).
 export const SHOP_HERO = {
-  src: "/images/shop/credenza.jpg",
+  src: "/images/shop/credenza-hero.jpg",
   w: 2000,
   h: 1500,
   // where its top is (the ledge, at the left), in those pixels: the words stay above it
   top: 757,
   alt: "A long low cabinet in black-stained wood, eight doors in pairs, under a bare white wall",
-  // beside it from 1080px, under it on a phone and a tablet (the user's
-  // review of 12-23, point 1: "simillar to the nixon watch website… on the
-  // right side there are 2 more images"; then "I did not say to link them to
-  // some of our pieces… clean looking… the clean background and the item at
-  // the bottom"): two pictures only, his vanities in Reseda (the project
-  // black-and-oak-vanities, photos 1 and 2), each cut just under the vanity
-  // with its wall over it, the oak one between its wall lights (scratchpad
-  // hero6/crop.cjs; no metadata), shown from their foot (`pos`)
-  side: [
-    { src: "/images/shop/hero-oak-vanity.jpg", w: 1400, h: 1515, pos: "50% 100%", alt: "A light oak double vanity we built, rows of drawers under a white stone top with brass faucets, on a white wall" },
-    { src: "/images/shop/hero-black-vanity.jpg", w: 1790, h: 2330, pos: "50% 100%", alt: "A black floating vanity we built, with a gray stone top, a mirror of a free shape and two black pendant lights" },
-  ],
+  // the plain wall kept clean (the user, 12-23: "I would like that wall to
+  // be like a background… we can alter this"): the thermostat and the
+  // light switch at its right, and the room's corner, the side wall and the
+  // curtain over the cabinet's left end, filled from the wall round them
+  // (scratchpad h7/retouch.cjs); the cabinet and the floor untouched. Shown
+  // from `left` to `right` at most: the cabinet's two ends (the curtain is
+  // left of it under the counter, a wall's edge and a window right of it).
+  left: 108,
+  right: 1755,
+  // its middle, kept in the middle where the photo is wider than the hero
+  focus: 910,
   lines: [
     [207, 757.1, 1752, 797.6],
     [207, 770.2, 1751.9, 820.6],
