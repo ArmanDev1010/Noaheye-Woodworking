@@ -26,7 +26,8 @@ import { CUSTOM_PIECES } from "@/data/shop";
 // its place, its parts dropping in one after another from the back, in its
 // own wood, its width measured on the floor going from the one to the other
 // (its shadow may run past the drawing's box: never cut off by it). On a
-// phone one under the other, the piece on top as the cards' photos are. It
+// phone one under the other, the words and the button on top, the piece
+// under them (12-24, the user: "Model would be at the bottom"). It
 // plays once it's a third in view, holds out of view and in a hidden tab,
 // and plays with Reduce Motion on too, as the site's other drawings. The
 // button does nothing yet (the user: "lets hold off").
@@ -167,7 +168,7 @@ export default function CustomTile({ className = "" }) {
 
   return (
     <div ref={root} className={`custom-tile @container relative h-full overflow-hidden rounded-[4px] bg-studio text-ink ${className}`}>
-      <div className="grid h-full grid-cols-1 gap-y-6 px-5 pb-6 pt-5 @min-[440px]:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] @min-[440px]:gap-x-5 @min-[440px]:p-5 @min-[620px]:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] @min-[620px]:gap-x-6 @min-[620px]:p-6 @min-[760px]:gap-x-10 @min-[760px]:p-8">
+      <div className="grid h-full grid-cols-1 gap-y-6 px-5 pb-5 pt-6 @min-[440px]:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] @min-[440px]:gap-x-5 @min-[440px]:p-5 @min-[620px]:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] @min-[620px]:gap-x-6 @min-[620px]:p-6 @min-[760px]:gap-x-10 @min-[760px]:p-8">
         {/* what it is and the way to it, at the left */}
         <div className="flex flex-col items-start justify-center @min-[620px]:border-r @min-[620px]:border-ink/10 @min-[620px]:pr-6 @min-[760px]:pr-10">
           <h3 className="pointer-events-none text-balance font-title text-[27px] font-[450] leading-[1.1] tracking-[-0.012em] @min-[440px]:text-[23px] @min-[620px]:text-[26px] @min-[760px]:text-[31px] @min-[900px]:text-[34px]">
@@ -183,7 +184,7 @@ export default function CustomTile({ className = "" }) {
 
         {/* a card of its own, at the right (on top on a phone, as the cards'
             photos): the piece, then its caption */}
-        <div className="flex min-h-0 flex-col @max-[439px]:order-first">
+        <div className="flex min-h-0 flex-col">
           <div ref={stage} className="pointer-events-none relative h-[250px] select-none 550:h-[290px] @min-[440px]:h-auto @min-[440px]:min-h-[180px] @min-[440px]:flex-1 max-1080:@min-[440px]:min-h-[280px]">
             {art}
           </div>

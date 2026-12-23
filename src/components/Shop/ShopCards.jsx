@@ -17,10 +17,11 @@ import { cardPhotos, dollars, fromPrice, itemPath, pickOf, priceOf, queryOf } fr
 // saves it for later (lib/saved). A piece with no photo shows its drawing
 // (Shop/PieceSketch). Two across on a phone and a tablet, four from 1080px.
 // `play`: the cards come up in turn (ShopBrowser, after a filter).
-// `banner`: a tile two cards wide in the second row (Shop/CustomTile: the
-// shop's list): after the first two in the page (a phone's first row), held
-// in the second row from 1080 too once there are four pieces or more; with
-// fewer it follows them. From 1080 the tile is as tall as the cards in its
+// `banner`: a tile two cards wide (Shop/CustomTile: the shop's list): on a
+// phone and a tablet after the first four (12-24, the user: "you would see
+// 4 items then you would see the banner"; after two when there are two or
+// three, so no row is left with a hole), from 1080 held in the second row
+// once there are four pieces or more; with fewer it follows them. From 1080 the tile is as tall as the cards in its
 // row (its item is stretched to the row; it's a container for the tile's
 // own sizes).
 
@@ -34,12 +35,15 @@ export default function ShopCards({ items, headingLevel = 3, play = false, kinds
     </li>
   ));
   if (banner) {
-    const at = Math.min(2, items.length);
-    const style = { ...(items.length >= 4 ? { gridRow: 2, gridColumn: "1 / span 2" } : {}), ...(play ? { "--d": `${at * 55}ms` } : {}) };
+    const at = items.length >= 4 ? 4 : Math.min(2, items.length);
     cells.splice(
       at,
       0,
-      <li key="banner" className={`@container col-span-2 min-w-0 ${play ? "project-in" : ""}`} style={style}>
+      <li
+        key="banner"
+        className={`@container col-span-2 min-w-0 ${items.length >= 4 ? "1080:col-start-1 1080:row-start-2" : ""} ${play ? "project-in" : ""}`}
+        style={play ? { "--d": `${at * 55}ms` } : undefined}
+      >
         {banner}
       </li>,
     );
