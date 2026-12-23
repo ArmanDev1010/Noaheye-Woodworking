@@ -1611,6 +1611,18 @@ details.faq summary::-webkit-details-marker {
 .custom-banner .cb-roll {
   animation-delay: var(--roll-d, 0ms);
 }
+/* the piece in its room beside it: the room's lines and floor fade out
+   toward its sides and its top (and its foot under 1080px, where it
+   doesn't run to the banner's), so the drawing has no edge on the bark */
+.custom-banner .cb-stage {
+  mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent), linear-gradient(to bottom, transparent, #000 16%, #000 90%, transparent);
+  mask-composite: intersect;
+}
+@media (min-width: 1080px) {
+  .custom-banner .cb-stage {
+    mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent), linear-gradient(to bottom, transparent, #000 16%);
+  }
+}
 @keyframes cb-rise {
   from {
     opacity: 0;

@@ -1,5 +1,6 @@
 // Pieces of furniture drawn in perspective as flat shaded boxes, for the
-// shop's "Made to your measure" tile (Shop/CustomTile, 12-23): the same
+// shop's "Made to your measure" tile (Shop/CustomTile, 12-23) and its wide
+// banner (Shop/CustomBanner, where they stand in their room): the same
 // look as the nightstand's placeholder pictures (lit from the front left
 // and above, on the shop's gray, a soft shadow under it), small enough to
 // draw again every frame while one piece turns into the next.
@@ -15,7 +16,7 @@ export const WOODS = {
 const BRASS = [196, 158, 92];
 const GAP = [34, 28, 24]; // the shade between doors and round them
 
-const box = (x0, x1, y0, y1, z0, z1, color, k = 1) => ({ x0, x1, y0, y1, z0, z1, color, k });
+export const box = (x0, x1, y0, y1, z0, z1, color, k = 1) => ({ x0, x1, y0, y1, z0, z1, color, k });
 
 // each shape's boxes at a size (`c` the wood's color, `k` a box's shade),
 // in the order they're drawn, far to near as the camera sees them (from
@@ -191,4 +192,27 @@ export function widthLine({ W, D }, cam, out = 5) {
   const b = cam.at([W / 2, 0, z]);
   const tick = (x) => path([cam.at([x, 0, z - 1.6]), cam.at([x, 0, z + 1.6])]).slice(0, -1);
   return { d: `${path([a, b]).slice(0, -1)}${tick(-W / 2)}${tick(W / 2)}`, x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 };
+}
+
+// a line through points in inches, as an SVG path (`close` to shut it)
+export function line(pts, cam, close = false) {
+  const p = path(pts.map(cam.at));
+  return close ? p : p.slice(0, -1);
+}
+
+// boxes as outlines (a room's furniture behind a piece): each box's faces
+// that are seen, as SVG paths, far to near as given
+export function outline(boxes, cam) {
+  const out = [];
+  for (const b of boxes) {
+    for (const f of faces(b)) {
+      const pts = f.p.map(cam.at);
+      const area = pts.reduce((s, p, i) => {
+        const q = pts[(i + 1) % pts.length];
+        return s + (p[0] * q[1] - q[0] * p[1]);
+      }, 0);
+      if (area < 0) out.push(path(pts));
+    }
+  }
+  return out;
 }
