@@ -709,7 +709,9 @@ body {
    the choices (--det) and the gap leave, out to the navbar's edges; the
    large one is as wide as its column and at most as tall as the window
    with the navbar gone (--fit), held in place while the choices pass
-   (.pdp-stick: under the navbar, at the window's top while it's up,
+   (.pdp-stick: as far under the navbar as the page starts, 48px clear of
+   it (the user, 12-23: "give some spacing from up top, between the nav
+   and the content below"), at the window's top while it's up,
    html[data-nav-up] from Navbar). Where the column is wider than the
    window is tall, a studio photo stands square in the middle of its gray
    (.pdp-shot, its sides fading into it, the same gray the photos are made
@@ -722,7 +724,7 @@ body {
   }
   .pdp-stick {
     position: sticky;
-    top: 92px;
+    top: 128px;
     transition: top 0.5s var(--ease-out-soft);
   }
   html[data-nav-up] .pdp-stick {

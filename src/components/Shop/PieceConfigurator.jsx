@@ -142,7 +142,7 @@ export default function PieceConfigurator({ item, kind = null }) {
 
   return (
     <>
-      <section className={`${EDGE} bg-paper pb-14 pt-[84px] 700:pb-16 700:pt-[100px] 1080:pb-20 1080:pt-[92px]`} aria-labelledby="page-title">
+      <section className={`${EDGE} bg-paper pb-14 pt-[104px] 700:pb-16 700:pt-[124px] 1080:pb-20 1080:pt-[128px]`} aria-labelledby="page-title">
         <div className={`${FRAME} px-4 700:px-6 1080:px-0`}>
           <div className="pdp grid grid-cols-[minmax(0,1fr)] gap-y-7 [grid-template-areas:'crumbs'_'gallery'_'details'] 1080:grid-cols-[minmax(0,1fr)_var(--det)] 1080:grid-rows-[auto_1fr] 1080:gap-x-[var(--gap)] 1080:gap-y-0 1080:[grid-template-areas:'gallery_crumbs'_'gallery_details']">
           <nav aria-label="Breadcrumb" className="-mb-3 [grid-area:crumbs] 700:-mb-2 1080:mb-0">
