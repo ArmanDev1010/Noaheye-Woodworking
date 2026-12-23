@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import CustomTile from "@/components/Shop/CustomTile";
 import ShopCards from "@/components/Shop/ShopCards";
 import Chip from "@/components/UI/Chip";
 import { fromPrice } from "@/lib/shop/fields";
@@ -14,7 +15,8 @@ import { fromPrice } from "@/lib/shop/fields";
 // address (?kind=bedroom) so a filtered list can be shared; the page stays
 // static, so the address is read here once it has loaded and every piece is
 // in the page's HTML. The shop's rooms (Shop/ShopRooms) pick a kind here
-// too (the "noaheye:shop-kind" event).
+// too (the "noaheye:shop-kind" event). In the second row, the tile for a
+// piece of their own (Shop/CustomTile).
 
 export const KIND_EVENT = "noaheye:shop-kind";
 
@@ -108,7 +110,7 @@ export default function ShopBrowser({ items, categories }) {
         {moved ? status : ""}
       </p>
       <div key={`${kind ?? "all"}-${order}`} className="mt-7 700:mt-9">
-        <ShopCards items={shown} play={moved} kinds={kind ? null : categories} />
+        <ShopCards items={shown} play={moved} kinds={kind ? null : categories} banner={<CustomTile />} />
       </div>
     </div>
   );

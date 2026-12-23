@@ -17,20 +17,32 @@ import { cardPhotos, dollars, fromPrice, itemPath, pickOf, priceOf, queryOf } fr
 // saves it for later (lib/saved). A piece with no photo shows its drawing
 // (Shop/PieceSketch). Two across on a phone and a tablet, four from 1080px.
 // `play`: the cards come up in turn (ShopBrowser, after a filter).
+// `banner`: a tile two cards wide in the second row (Shop/CustomTile: the
+// shop's list): after the first two in the page (a phone's first row), held
+// in the second row from 1080 too once there are four pieces or more; with
+// fewer it follows them.
 
 const MOST_SWATCHES = 5;
 const SIZES = "(min-width: 1080px) 25vw, 50vw";
 
-export default function ShopCards({ items, headingLevel = 3, play = false, kinds = null, className = "" }) {
-  return (
-    <ul className={`grid grid-cols-2 gap-x-3 gap-y-9 550:gap-x-4 700:gap-x-5 700:gap-y-12 1080:grid-cols-4 1440:gap-x-7 ${className}`}>
-      {items.map((item, i) => (
-        <li key={item.id} className={`relative min-w-0 ${play ? "project-in" : ""}`} style={play ? { "--d": `${Math.min(i, 8) * 55}ms` } : undefined}>
-          <Card item={item} headingLevel={headingLevel} kind={kinds?.find((k) => k.id === item.category)?.name ?? null} />
-        </li>
-      ))}
-    </ul>
-  );
+export default function ShopCards({ items, headingLevel = 3, play = false, kinds = null, banner = null, className = "" }) {
+  const cells = items.map((item, i) => (
+    <li key={item.id} className={`relative min-w-0 ${play ? "project-in" : ""}`} style={play ? { "--d": `${Math.min(i, 8) * 55}ms` } : undefined}>
+      <Card item={item} headingLevel={headingLevel} kind={kinds?.find((k) => k.id === item.category)?.name ?? null} />
+    </li>
+  ));
+  if (banner) {
+    const at = Math.min(2, items.length);
+    const style = { ...(items.length >= 4 ? { gridRow: 2, gridColumn: "1 / span 2" } : {}), ...(play ? { "--d": `${at * 55}ms` } : {}) };
+    cells.splice(
+      at,
+      0,
+      <li key="banner" className={`col-span-2 min-w-0 ${play ? "project-in" : ""}`} style={style}>
+        {banner}
+      </li>,
+    );
+  }
+  return <ul className={`grid grid-cols-2 gap-x-3 gap-y-9 550:gap-x-4 700:gap-x-5 700:gap-y-12 1080:grid-cols-4 1440:gap-x-7 ${className}`}>{cells}</ul>;
 }
 
 export function Card({ item, headingLevel = 3, kind = null }) {

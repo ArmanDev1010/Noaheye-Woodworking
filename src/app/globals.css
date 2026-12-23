@@ -1534,6 +1534,38 @@ details.faq summary::-webkit-details-marker {
     opacity: 0;
   }
 }
+/* the shop's "Design your own" tile (Shop/CustomTile, 12-23): its console
+   draws itself once in view (data-play, set by script), its plinth and its
+   width after; then the script makes it wider and back */
+.custom-tile .ct-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.custom-tile .ct-fill,
+.custom-tile .ct-dim,
+.custom-tile .ct-figure {
+  opacity: 0;
+}
+.custom-tile[data-play] .ct-line {
+  animation: ct-draw 0.9s var(--ease-out-soft) calc(var(--k, 0) * 0.08s) forwards;
+}
+.custom-tile[data-play] .ct-fill {
+  animation: ct-fade 0.6s ease-out 0.5s forwards;
+}
+.custom-tile[data-play] .ct-dim,
+.custom-tile[data-play] .ct-figure {
+  animation: ct-fade 0.5s ease-out 0.75s forwards;
+}
+@keyframes ct-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ct-fade {
+  to {
+    opacity: 1;
+  }
+}
 /* its two studio pictures (12-23): each uncovers from its foot as the photo
    comes through, the second a moment after the first, settling as it does */
 .shop-hero[data-draw="wait"] .shop-side {
