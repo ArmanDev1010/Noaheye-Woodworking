@@ -14,7 +14,7 @@ export default function ShopStories({ items }) {
   const stories = SHOP_STORIES.map((s) => ({ ...s, piece: items.find((i) => i.id === s.item) })).filter((s) => s.piece);
   if (!stories.length) return null;
   return (
-    <section className={`${EDGE} bg-paper pb-16 700:pb-20 1080:pb-24`} aria-labelledby="stories-title">
+    <section className={`${EDGE} bg-paper py-16 700:py-20 1080:py-24`} aria-labelledby="stories-title">
       <div className={WRAP}>
         <div className="grid gap-4 1080:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] 1080:items-end 1080:gap-16">
           <h2 id="stories-title" className={`pointer-events-none text-ink ${TITLE}`}>

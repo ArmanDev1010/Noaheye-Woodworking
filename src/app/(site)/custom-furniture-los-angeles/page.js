@@ -1,3 +1,4 @@
+import CustomBanner from "@/components/Shop/CustomBanner";
 import ShopBanner from "@/components/Shop/ShopBanner";
 import ShopBrowser from "@/components/Shop/ShopBrowser";
 import ShopHero from "@/components/Shop/ShopHero";
@@ -20,7 +21,9 @@ import { JsonLd, buildBreadcrumbSchema, buildItemListSchema, buildPageMetadata }
 //   two studio pictures of the shop's pieces beside it (heroSide);
 //   what every order comes with, in a strip (ShopPerks);
 //   shop by room: his kinds, each its first piece (ShopRooms);
-//   every piece, with a chip per kind and an order by price (ShopBrowser);
+//   every piece, with a chip per kind and an order by price (ShopBrowser),
+//   "Design your own" a tile two cards wide in its second row (CustomTile);
+//   the wide banner for a piece of their own, edge to edge (CustomBanner);
 //   three pieces beside the jobs they're drawn from (ShopStories);
 //   the banner for another size (ShopBanner); then the footer.
 // No questions and no map: the site's sections stay on the site's pages.
@@ -105,6 +108,7 @@ export default async function ShopPage() {
         </div>
       </section>
 
+      <CustomBanner />
       <ShopStories items={items} />
       <ShopBanner />
     </>

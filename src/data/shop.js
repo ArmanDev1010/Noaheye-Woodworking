@@ -107,6 +107,16 @@ export const SHOP_STORIES = [
   },
 ];
 
+// The wide banner after every piece (12-23, Shop/CustomBanner): his light
+// oak double vanity in Reseda (IMG_8470, the project black-and-oak-vanities)
+// at its full 3024px, cut under the vanity's base; no metadata.
+export const CUSTOM_BANNER = {
+  src: "/images/shop/custom-vanity.jpg",
+  w: 3024,
+  h: 3100,
+  alt: "A long light oak double vanity we built in Reseda, with rows of drawers under a white stone top, two brass faucets and brass wall lights on a white wall",
+};
+
 // The banner for what isn't here (12-23, Mr Porter's wide banner): his
 // walnut bar wall in Burbank, the hero of the built-ins page.
 export const SHOP_BANNER = {

@@ -1594,6 +1594,35 @@ details.faq summary::-webkit-details-marker {
   }
 }
 
+/* the shop's wide banner (Shop/CustomBanner, 12-23): once a quarter of it is
+   in view its photo uncovers from the foot, settling as the hero's pictures
+   do, then its words come up one after another (--d) */
+.custom-banner[data-in="wait"] .cb-photo {
+  clip-path: inset(100% 0 0 0);
+}
+.custom-banner[data-in="wait"] .cb-rise {
+  opacity: 0;
+}
+.custom-banner[data-in="go"] .cb-photo {
+  animation: shop-side 1.3s var(--ease-out-soft) both;
+}
+.custom-banner[data-in="go"] .cb-photo-in > img {
+  animation: shop-side-in 1.9s var(--ease-out-soft) both;
+}
+.custom-banner[data-in="go"] .cb-rise {
+  animation: cb-rise 0.9s var(--ease-out-soft) calc(0.55s + var(--d, 0s)) both;
+}
+@keyframes cb-rise {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
 /* a room's layouts (Services/Layouts, 12-20): every layout on one sheet.
    Once a plate is in view (data-play, set by script) its cabinets drop
    into its room far to near (--i), then its measurements draw themselves
