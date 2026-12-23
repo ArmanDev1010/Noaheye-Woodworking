@@ -1534,6 +1534,33 @@ details.faq summary::-webkit-details-marker {
     opacity: 0;
   }
 }
+/* its two studio pictures (12-23): each uncovers from its foot as the photo
+   comes through, the second a moment after the first, settling as it does */
+.shop-hero[data-draw="wait"] .shop-side {
+  clip-path: inset(100% 0 0 0);
+}
+.shop-hero[data-draw="go"] .shop-side {
+  animation: shop-side 1.15s var(--ease-out-soft) calc(1.1s + var(--k, 0) * 0.16s) both;
+}
+.shop-hero[data-draw="go"] .shop-side-in {
+  animation: shop-side-in 1.7s var(--ease-out-soft) calc(1.1s + var(--k, 0) * 0.16s) both;
+}
+@keyframes shop-side {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes shop-side-in {
+  from {
+    scale: 1.12;
+  }
+  to {
+    scale: 1;
+  }
+}
 
 /* a room's layouts (Services/Layouts, 12-20): every layout on one sheet.
    Once a plate is in view (data-play, set by script) its cabinets drop

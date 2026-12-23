@@ -2,6 +2,7 @@ import { revalidateTag, unstable_cache } from "next/cache";
 import { DEFAULT_SHOP } from "@/lib/shop/defaults";
 import { LAUNCHED } from "@/lib/seo";
 import { checkShop } from "@/lib/shop/fields";
+import PHOTOS from "@/lib/shop/photos.json";
 import { readSetting, writeSetting } from "@/lib/store";
 
 // The shop's catalog as the website shows it: what Tigran saved at
@@ -17,6 +18,12 @@ const valueOf = (saved) => (saved && Array.isArray(saved.items) ? saved : DEFAUL
 // defaults) leave at launch, from his saves too: a piece left without a
 // photo shows its drawing.
 const live = (shop) => (LAUNCHED ? { ...shop, items: shop.items.map((i) => ({ ...i, photos: i.photos.filter((p) => !p.sample) })) } : shop);
+
+// The hero's two studio pictures (Shop/ShopHero, data/shop SHOP_HERO.side),
+// brought in as "hero-1" and "hero-2" by npm run import-shop-photos:
+// samples too, gone at launch. [{ n, src, w, h, sample }]
+export const heroShots = () =>
+  (PHOTOS.hero ?? []).filter((p) => !(p.sample && LAUNCHED)).map((p) => ({ n: p.n, src: `/images/shop/hero/${p.file}`, w: p.w, h: p.h, sample: p.sample === true }));
 
 // as saved, read fresh (the admin page): { shop, savedAt }
 export async function readShop() {

@@ -118,10 +118,11 @@ export function Card({ item, headingLevel = 3, kind = null }) {
 }
 
 // on a photo made for the demo with an image model (lib/shop/defaults):
-// said plainly, till his own photos are in (they leave at launch)
-export function SampleTag({ className = "" }) {
+// said plainly, till his own photos are in (they leave at launch). `at`:
+// where it sits (the lower left of its photo unless told)
+export function SampleTag({ at = "bottom-2 left-2 700:bottom-3 700:left-3" }) {
   return (
-    <span className={`pointer-events-none absolute bottom-2 left-2 rounded-full bg-white/85 px-2 py-[3px] font-display text-[10px] font-semibold text-muted backdrop-blur-sm 700:bottom-3 700:left-3 700:text-[10.5px] ${className}`}>
+    <span className={`pointer-events-none absolute rounded-full bg-white/85 px-2 py-[3px] font-display text-[10px] font-semibold text-muted backdrop-blur-sm 700:text-[10.5px] ${at}`}>
       Sample image
     </span>
   );

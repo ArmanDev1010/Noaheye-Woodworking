@@ -17,6 +17,16 @@ export const SHOP_HERO = {
   // where its top is (the ledge, at the left), in those pixels: the words stay above it
   top: 757,
   alt: "A long low cabinet in black-stained wood, eight doors in pairs, under a bare white wall",
+  // beside it from 1080px, under it on a phone and a tablet (the user's
+  // review of 12-23, point 1: "simillar to the nixon watch website… on the
+  // right side there are 2 more images… clean looking images"): two studio
+  // pictures of the shop's pieces, made in Gemini from the prompts page
+  // ("hero-1", "hero-2"; lib/shop heroShots), each a way to its piece. Till
+  // they come (and at launch, as samples), the piece's drawing.
+  side: [
+    { n: 1, item: "nightstand", color: "walnut", alt: "A walnut nightstand with two drawers and round walnut knobs" },
+    { n: 2, item: "dresser", color: "oak", alt: "Close up, the top corner of a white oak dresser, its drawers and round oak knobs" },
+  ],
   lines: [
     [207, 757.1, 1752, 797.6],
     [207, 770.2, 1751.9, 820.6],
