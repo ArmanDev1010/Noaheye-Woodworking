@@ -1599,51 +1599,17 @@ details.faq summary::-webkit-details-marker {
     translate: 0 0;
   }
 }
-@keyframes ct-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes ct-fade {
-  to {
-    opacity: 1;
-  }
-}
 /* the shop's wide banner (Shop/CustomBanner, 12-23): once a third of it is
-   in view its words come up one after another, then its three stages in
-   turn (--d: when each part comes; --dur: how long a line takes to draw):
-   the sketch's lines scribble themselves, the drawing's draw themselves and
-   its measurements come, the piece is built (up from a little below) */
-.custom-banner[data-in="wait"] .cb-rise,
-.custom-banner .cb-fade,
-.custom-banner .cb-build {
+   in view its words come up one after another (--d); its blanks roll as
+   the hero's word does (.roll), one after another (--roll-d) */
+.custom-banner[data-in="wait"] .cb-rise {
   opacity: 0;
-}
-.custom-banner .cb-line {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
 }
 .custom-banner[data-in="go"] .cb-rise {
   animation: cb-rise 0.9s var(--ease-out-soft) var(--d, 0s) both;
 }
-.custom-banner[data-in="go"] .cb-line {
-  animation: ct-draw var(--dur, 0.6s) var(--ease-out-soft) var(--d, 0s) forwards;
-}
-.custom-banner[data-in="go"] .cb-fade {
-  animation: ct-fade 0.5s ease-out var(--d, 0s) forwards;
-}
-.custom-banner[data-in="go"] .cb-build {
-  animation: cb-build 0.8s var(--ease-out-soft) var(--d, 0s) forwards;
-}
-@keyframes cb-build {
-  from {
-    opacity: 0;
-    translate: 0 5px;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
+.custom-banner .cb-roll {
+  animation-delay: var(--roll-d, 0ms);
 }
 @keyframes cb-rise {
   from {
