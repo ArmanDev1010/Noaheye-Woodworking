@@ -170,7 +170,7 @@ export default function CustomTile({ className = "" }) {
             Need a custom piece?
           </h3>
           <p className="pointer-events-none mt-3 max-w-[22em] text-balance text-[15px] leading-[1.55] text-ink/75 @min-[440px]:text-[14px] @min-[760px]:mt-4 @min-[760px]:text-[15.5px]">
-            Tell us what you need. We call you with a price.
+            Answer a few questions. We call you with a price.
           </p>
           <PillButton look="bark" size="sm" className="mt-5 @max-[439px]:w-full @max-[439px]:justify-between @min-[760px]:mt-7">
             Get my price
