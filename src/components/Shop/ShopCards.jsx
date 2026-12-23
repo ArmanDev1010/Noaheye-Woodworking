@@ -20,7 +20,8 @@ import { cardPhotos, dollars, fromPrice, itemPath, pickOf, priceOf, queryOf } fr
 // `banner`: a tile two cards wide in the second row (Shop/CustomTile: the
 // shop's list): after the first two in the page (a phone's first row), held
 // in the second row from 1080 too once there are four pieces or more; with
-// fewer it follows them.
+// fewer it follows them. Its item is a container, so from 1080 the tile can
+// be as tall as a card's photo (a column's width).
 
 const MOST_SWATCHES = 5;
 const SIZES = "(min-width: 1080px) 25vw, 50vw";
@@ -37,7 +38,7 @@ export default function ShopCards({ items, headingLevel = 3, play = false, kinds
     cells.splice(
       at,
       0,
-      <li key="banner" className={`col-span-2 min-w-0 ${play ? "project-in" : ""}`} style={style}>
+      <li key="banner" className={`@container col-span-2 min-w-0 ${play ? "project-in" : ""}`} style={style}>
         {banner}
       </li>,
     );
