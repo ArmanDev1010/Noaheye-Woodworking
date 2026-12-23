@@ -226,8 +226,8 @@ export default function Navbar() {
                 setSavedOpen(true);
               }}
               aria-haspopup="dialog"
-              aria-label={saved.length ? `Saved for later: ${saved.length} ${saved.length === 1 ? "piece" : "pieces"}` : "Saved for later"}
-              title="Saved for later"
+              aria-label={saved.length ? `Wish list: ${saved.length} ${saved.length === 1 ? "piece" : "pieces"}` : "Wish list"}
+              title="Wish list"
               className={`group relative grid h-11 w-11 place-items-center rounded-full border border-cream/25 transition-colors hover:border-oak hover:bg-oak hover:text-ink max-400:h-10 max-400:w-10 700:h-12 700:w-12 ${tight} ${wideHeart ? "" : "1080:hidden"} ${RING}`}
             >
               {saved.length ? (

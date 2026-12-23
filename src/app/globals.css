@@ -703,6 +703,40 @@ body {
   }
 }
 
+/* a piece's page from 1080px (Shop/PieceConfigurator, 12-23; the user: "The
+   image on the left is too big. Make it so I could see the whole picture"):
+   its square photo as large as the window lets it be whole (--fit: the
+   window less the navbar, the crumbs and a margin under it), beside it the
+   rail of thumbnails (--rail, none for one photo) and the choices (--det);
+   the photo and the choices centred together when the window is wider
+   than they need, the section under them on the same lines */
+@media (min-width: 1080px) {
+  .pdp {
+    --fit: max(400px, calc(100svh - 172px));
+    --det: clamp(360px, 32vw, 460px);
+    --gap: 48px;
+    --rail: 104px;
+    max-width: calc(var(--rail) + var(--fit) + var(--gap) + var(--det));
+    margin-inline: auto;
+  }
+}
+@media (min-width: 1280px) {
+  .pdp {
+    --gap: 64px;
+  }
+}
+@media (min-width: 1440px) {
+  .pdp {
+    --gap: 96px;
+    --rail: 116px;
+  }
+}
+@media (min-width: 1080px) {
+  .pdp[data-rail="0"] {
+    --rail: 0px;
+  }
+}
+
 /* a bar fixed at a phone's foot (.foot-bar: the shop's order bar, the
    site's call to action): the footer ends that much lower, so its last
    line isn't under it */

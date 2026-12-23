@@ -13,7 +13,8 @@ import { addToBag, lineKey, picksQuery } from "@/lib/bag";
 import { unsave, useSaved } from "@/lib/saved";
 import { QTY_MAX, SHOP_PATH, cardPhotos, dimsShort, dollars, itemPath, pickOf, pickWords, priceOf, sizeOf } from "@/lib/shop/fields";
 
-// The pieces saved for later (lib/saved), from the navbar's heart: since
+// The wish list (lib/saved; "Saved for later" until 12-23), from the
+// navbar's heart: since
 // 12-23 a panel at the window's right as the bag is (a sheet from the
 // bottom on a phone). Each as it was picked, its photo, its words and its
 // price as the shop has it now (/api/shop), a way back to its page with
@@ -50,7 +51,7 @@ export default function SavedDialog({ open, onClose }) {
     <Dialog open={open} onClose={onClose} labelId={labelId} size="side">
       <div className="flex flex-1 flex-col px-5 pb-7 pt-5 550:px-7 550:pt-6">
         <h2 id={labelId} className="pointer-events-none pr-12 font-title text-[30px] font-[450] leading-[1.1] tracking-[-0.01em] text-ink 550:text-[32px]">
-          Saved for later
+          Your wish list
           {saved.length > 0 && <span className="ml-2 align-middle font-display text-[15px] font-semibold tabular-nums text-muted">{saved.length}</span>}
         </h2>
         {saved.length > 0 ? (
@@ -75,7 +76,7 @@ export default function SavedDialog({ open, onClose }) {
               <HiOutlineHeart className="h-7 w-7" aria-hidden="true" />
             </span>
             <p className="pointer-events-none mt-4 max-w-[26em] text-[16px] leading-relaxed text-ink/80">
-              Nothing saved yet. Tap the heart on a piece in the shop to keep it here, in the size and finish you picked.
+              Nothing in it yet. Tap the heart on a piece in the shop, or &ldquo;Add to wish list&rdquo; on its page, to keep it here in the size and finish you picked.
             </p>
             <PillButton look="bark" href={SHOP_PATH} onClick={onClose} className="mt-5">
               See the shop
@@ -93,7 +94,7 @@ function Row({ entry, items, failed, onClose, onBag }) {
     <button
       type="button"
       onClick={() => unsave(entry.id)}
-      aria-label={item ? `Take the ${item.name.toLowerCase()} off your saved pieces` : "Take it off your saved pieces"}
+      aria-label={item ? `Take the ${item.name.toLowerCase()} off your wish list` : "Take it off your wish list"}
       className="rounded-sm font-display text-[12.5px] font-semibold text-muted underline decoration-line decoration-2 underline-offset-4 transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak"
     >
       Remove

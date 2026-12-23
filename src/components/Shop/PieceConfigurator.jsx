@@ -4,12 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HiCheck, HiMinus, HiOutlinePhone, HiPlus } from "react-icons/hi2";
-import { PiLinkSimpleBold, PiPhoneCallLight, PiRulerLight, PiTruckLight } from "react-icons/pi";
+import { PiPhoneCallLight, PiRulerLight, PiTruckLight } from "react-icons/pi";
 import ItemGallery from "@/components/Shop/ItemGallery";
 import PieceDrawing from "@/components/Shop/PieceDrawing";
-import SaveHeart from "@/components/Shop/SaveHeart";
+import { WishButton } from "@/components/Shop/SaveHeart";
+import ShopButton from "@/components/Shop/ShopButton";
 import { DOOR_STYLES, DoorIcon, Swatch } from "@/components/Shop/shopBits";
-import PillButton from "@/components/UI/PillButton";
 import { EDGE, WRAP } from "@/components/UI/wrap";
 import { useStartDialog } from "@/context/StartContext";
 import { phoneDisplay, phoneHref } from "@/data/business";
@@ -30,11 +30,17 @@ import { QTY_MAX, SHOP_PATH, colorOf, deltaOf, dims, doorStyleOf, dollars, fitsP
 // into it and its drawing at the size picked. What's picked stays in the
 // address (?size=22&color=walnut&qty=2), so a link opens it the same.
 //
-// The price and "Add to bag" are always in view (the user's review of
-// 12-22, point 7): on a phone and a tablet a white capsule at the window's
-// foot from the first moment (BuyBar: fixed, not sticky, which shook on
-// the user's phone); from 1080px the button row rides at the foot of the
-// window while the choices pass, then rests under them.
+// Since 12-23 (the user's review of the shop as a store, point 8, after
+// Bucherer's and Mr Porter's): under the choices "Add to bag", a black
+// square button the column's width, and under it "Add to wish list", the
+// same outlined (the heart beside the button is gone, and so is "Share it
+// as picked"). From 1080px the photo is as large as the window lets it be
+// whole, the photo and the choices centred together (.pdp, globals.css);
+// the buttons stay where they are ("please dont make the "Add to bag" btn
+// follow the screen or float on desktop"). On a phone and a tablet the
+// price and "Add to bag" are at the window's foot in a white bar (BuyBar:
+// fixed, not sticky, which shook on the user's phone) until the page's own
+// buttons come into view.
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -47,7 +53,7 @@ export default function PieceConfigurator({ item, kind = null }) {
   // what the last pick did, for a moment: { text: "Walnut", d: 340, k }
   const [flash, setFlash] = useState(null);
   const flashes = useRef(0);
-  const [note, setNote] = useState(null); // the bag full, a link copied
+  const [note, setNote] = useState(null); // the bag full
 
   // what the address says, once on arriving
   useEffect(() => {
@@ -119,27 +125,25 @@ export default function PieceConfigurator({ item, kind = null }) {
     }
     openBag(lineKey(item.id, picksQuery(query)));
   };
-  const share = async () => {
-    const url = window.location.href;
-    try {
-      if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
-        await navigator.share({ title: `${item.name} | Noaheye`, url });
-        return;
-      }
-      await navigator.clipboard.writeText(url);
-      setNote("Link copied, with what you've picked.");
-    } catch {
-      // closed, or no clipboard: nothing to say
-    }
-  };
+  // the page's own buttons in view: the bar at the foot steps aside
+  const buy = useRef(null);
+  const [buyShown, setBuyShown] = useState(false);
+  useEffect(() => {
+    const el = buy.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => setBuyShown(e.isIntersecting), { rootMargin: "0px 0px -16px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
-  const bar = { item, total, each, qty, flash, changed, query, onAdd: add };
+  const bar = { item, total, each, qty, flash, changed, onAdd: add };
   const what = qty > 1 ? `${qty} ${pluralOf(item).toLowerCase()}` : `the ${noun}`;
 
   return (
     <>
       <section className={`${EDGE} bg-paper pb-14 pt-[84px] 700:pb-16 700:pt-[100px] 1080:pb-20 1080:pt-[108px]`} aria-labelledby="page-title">
         <div className={WRAP}>
+          <div className="pdp" data-rail={photos.length > 1 ? "1" : "0"}>
           <nav aria-label="Breadcrumb">
             <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 font-display text-[12px] font-medium text-muted 700:text-[12.5px]">
               <Crumb href="/">Home</Crumb>
@@ -151,7 +155,7 @@ export default function PieceConfigurator({ item, kind = null }) {
             </ol>
           </nav>
 
-          <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-y-7 700:mt-5 1080:grid-cols-[minmax(0,1fr)_clamp(360px,32vw,460px)] 1080:gap-x-12 1280:gap-x-16 1440:gap-x-24">
+          <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-y-7 700:mt-5 1080:grid-cols-[minmax(0,1fr)_var(--det)] 1080:gap-x-[var(--gap)]">
             {/* its photos, held in place from 1080 while the choices pass */}
             <div className="min-w-0 1080:sticky 1080:top-[92px] 1080:self-start">
               <ItemGallery item={item} photos={photos} size={size} name={item.name} finishOf={finishOf} />
@@ -301,34 +305,21 @@ export default function PieceConfigurator({ item, kind = null }) {
                 </Row>
               </div>
 
-              {/* from 1080: Add to bag, riding at the window's foot while the choices pass */}
-              <div className="sticky bottom-0 z-10 -mx-3 hidden bg-paper px-3 pb-4 pt-5 before:pointer-events-none before:absolute before:inset-x-0 before:-top-6 before:h-6 before:bg-gradient-to-t before:from-paper before:to-transparent 1080:block">
-                <div className="flex items-center gap-2.5">
-                  <PillButton look="bark" shine onClick={add} disabled={total == null} aria-haspopup="dialog" aria-label={`Add ${what} to your bag`} className="flex-1 justify-center">
-                    Add to bag
-                  </PillButton>
-                  <SaveHeart item={item} query={query} look="page" />
-                </div>
+              {/* Add to bag, and under it the wish list (Bucherer's and Mr Porter's) */}
+              <div ref={buy} className="mt-6 grid gap-2.5">
+                <ShopButton full onClick={add} disabled={total == null} aria-haspopup="dialog" aria-label={`Add ${what} to your bag`}>
+                  Add to bag
+                </ShopButton>
+                <WishButton item={item} query={query} />
               </div>
-
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 1080:mt-1">
-                <button
-                  type="button"
-                  onClick={share}
-                  className="inline-flex items-center gap-2 rounded-sm font-display text-[13px] font-semibold text-ink underline decoration-line decoration-2 underline-offset-[5px] transition-colors hover:decoration-oak focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak"
-                >
-                  <PiLinkSimpleBold className="h-4 w-4" aria-hidden="true" />
-                  Share it as picked
-                </button>
-                <p role="status" className="pointer-events-none min-h-[18px] text-[13px] font-medium text-oak-deep">
-                  {note && (
-                    <span className="buy-flash inline-flex items-center gap-1.5">
-                      <HiCheck className="h-4 w-4" aria-hidden="true" />
-                      {note}
-                    </span>
-                  )}
-                </p>
-              </div>
+              <p role="status" className="pointer-events-none text-[13px] font-medium text-oak-deep">
+                {note && (
+                  <span className="buy-flash mt-3 inline-flex items-center gap-1.5">
+                    <HiCheck className="h-4 w-4" aria-hidden="true" />
+                    {note}
+                  </span>
+                )}
+              </p>
 
               {/* how an order goes, in a box, as stores have their delivery */}
               <ul className="mt-6 divide-y divide-line rounded-[4px] border border-line">
@@ -363,13 +354,15 @@ export default function PieceConfigurator({ item, kind = null }) {
               {item.note && <p className="pointer-events-none mt-4 text-[13px] leading-snug text-muted">{item.note}</p>}
             </div>
           </div>
+          </div>
         </div>
       </section>
 
       {/* what it is: its words, what goes into it, its drawing at the size picked */}
       {(item.about || item.details.length > 0 || (item.drawing !== "none" && size)) && (
         <section className={`${EDGE} border-t border-line bg-paper py-14 700:py-16 1080:py-20`} aria-labelledby="about-title">
-          <div className={`${WRAP} grid grid-cols-[minmax(0,1fr)] gap-12 1080:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] 1080:gap-16 1440:gap-24`}>
+          <div className={WRAP}>
+          <div className="pdp grid grid-cols-[minmax(0,1fr)] gap-12 1080:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] 1080:gap-16 1440:gap-24" data-rail={photos.length > 1 ? "1" : "0"}>
             <div className="min-w-0">
               <h2 id="about-title" className="pointer-events-none font-title text-[28px] font-[450] leading-[1.1] tracking-[-0.01em] text-ink 700:text-[34px]">
                 Made in our shop
@@ -408,14 +401,16 @@ export default function PieceConfigurator({ item, kind = null }) {
               </figure>
             )}
           </div>
+          </div>
         </section>
       )}
 
-      {/* on a phone and a tablet, the price and the bag at the window's foot from the first moment */}
-      <div className="foot-bar pointer-events-none fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom))] z-40 px-2.5 550:bottom-[calc(14px+env(safe-area-inset-bottom))] 550:px-4 1080:hidden">
-        <div className="pointer-events-auto mx-auto max-w-[560px]">
-          <BuyBar {...bar} />
-        </div>
+      {/* on a phone and a tablet, the price and the bag at the window's foot, until the page's own buttons are in view */}
+      <div
+        inert={buyShown}
+        className={`foot-bar fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md transition-[opacity,translate] duration-300 ease-out 1080:hidden ${buyShown ? "pointer-events-none translate-y-3 opacity-0" : ""}`}
+      >
+        <BuyBar {...bar} />
       </div>
     </>
   );
@@ -463,11 +458,11 @@ function Stepper({ qty, onChange, noun }) {
   );
 }
 
-// The price and the bag, in a white capsule (the navbar's shape): what it
+// The price and the bag, in a white bar across the window's foot: what it
 // comes to (ticking when it changes), over it "Delivery included" or
-// "2 × $2,400", and for a moment after a pick what that pick did; the
-// heart; Add to bag.
-function BuyBar({ item, total, each, qty, flash, changed, query, onAdd }) {
+// "2 × $2,400", and for a moment after a pick what that pick did; Add to
+// bag, square as the page's.
+function BuyBar({ item, total, each, qty, flash, changed, onAdd }) {
   const what = qty > 1 ? `${qty} ${pluralOf(item).toLowerCase()}` : `the ${item.name.toLowerCase()}`;
   // "Delivery included" in fewer words where the bar is narrow (it was cut
   // off at 360)
@@ -482,7 +477,7 @@ function BuyBar({ item, total, each, qty, flash, changed, query, onAdd }) {
       </>
     );
   return (
-    <div className="flex items-center gap-2 rounded-full border border-line bg-white/95 py-1.5 pl-5 pr-1.5 shadow-[0_18px_44px_-18px_rgb(42_33_27/0.45)] backdrop-blur-md max-400:gap-1.5 max-400:pl-4">
+    <div className="mx-auto flex max-w-[640px] items-center gap-3 px-4 py-2.5 550:px-6">
       <div className="pointer-events-none min-w-0 flex-1">
         <p className="h-[16px] overflow-hidden font-display text-[12.5px] leading-[16px] max-400:text-[12px]">
           {flash ? (
@@ -501,10 +496,9 @@ function BuyBar({ item, total, each, qty, flash, changed, query, onAdd }) {
           </span>
         </p>
       </div>
-      <SaveHeart item={item} query={query} look="bar" className="max-400:h-11 max-400:w-11" />
-      <PillButton look="bark" size="sm" shine onClick={onAdd} aria-haspopup="dialog" aria-label={`Add ${what} to your bag`} disabled={total == null}>
+      <ShopButton size="sm" onClick={onAdd} aria-haspopup="dialog" aria-label={`Add ${what} to your bag`} disabled={total == null} className="min-w-[148px] max-360:min-w-0 max-360:px-5">
         Add to bag
-      </PillButton>
+      </ShopButton>
     </div>
   );
 }
