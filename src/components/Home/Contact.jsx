@@ -19,8 +19,8 @@ import { phoneDisplay, phoneHref, smsHref } from "@/data/business";
 // 1080px): the room picked drops in as bare boxes, the style hangs the
 // doors, the finish colors them, so the cabinets take shape as they're
 // answered. Its own answers (the dialog keeps its own), straight to the
-// questions; after the thank-you it can start another. On white, the saw
-// faint at the top right.
+// questions; after the thank-you it can start another. On the stone (white
+// until 12-22), the saw faint at the top right.
 //
 // 12-13, the user: "have animation like we have for HB Links". As HB Links'
 // estimate section: each part rises in the first time it's in view (the
@@ -32,19 +32,16 @@ import { phoneDisplay, phoneHref, smsHref } from "@/data/business";
 // heading; on a room's page the room is picked already (`room`), so it
 // starts on the door style.
 //
-// `night` (12-22, the user: on the room pages "give that section… a
-// background. Maybe the color that the testimonial section has"): dark, the
-// words cream, the ways to reach us faint cards with oak icons; the
-// request's card stays white. In bark-deep, the phone menu's brown, since
-// 12-22 (the user: the night "just looks black… a bit of a dark brown");
-// bark itself is the navbar's, which would melt into it.
+// On the stone everywhere since 12-22 (the user: "make sure its not the
+// same color as the FAQ section… so the contact section across the site
+// are the same"): the FAQs are white, and the room pages' dark version
+// (night, then bark-deep, the same day) is gone.
 export default function Contact({
   room = null,
   eyebrow = "Free quote",
   title = "Four questions, then we call you",
   line = "Pick a room, a door style and a finish, and watch your cabinets take shape as you answer. Then we come and measure, free.",
-  className = "bg-paper",
-  night = false,
+  className = "bg-stone",
 }) {
   const flow = useStart({ idPrefix: "hc", preset: room });
   const card = useRef(null);
@@ -101,31 +98,29 @@ export default function Contact({
       ref={section}
       id="contact"
       data-callbar-hide
-      className={`relative isolate overflow-hidden ${night ? "bg-bark-deep text-cream" : className}`}
+      className={`relative isolate overflow-hidden ${className}`}
       aria-labelledby="contact-title"
     >
       <Logo
         mark
-        className={`pointer-events-none absolute -right-28 -top-24 -z-10 h-[420px] w-auto 1080:-right-20 1080:-top-28 1080:h-[620px] ${
-          night ? "text-cream opacity-[0.04]" : "text-bark opacity-[0.035]"
-        }`}
+        className="pointer-events-none absolute -right-28 -top-24 -z-10 h-[420px] w-auto text-bark opacity-[0.035] 1080:-right-20 1080:-top-28 1080:h-[620px]"
       />
       <div className={`${EDGE} ${SECTION}`}>
         <div
           className={`${WRAP} grid grid-cols-[minmax(0,1fr)] gap-8 [grid-template-areas:'intro'_'card'_'reach'] 1080:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] 1080:items-end 1080:gap-x-16 1080:gap-y-12 1080:[grid-template-areas:'intro_reach'_'card_card'] 1440:gap-y-14`}
         >
           <div className="[grid-area:intro]">
-            <Eyebrow dark={night} className="ct-rise">
+            <Eyebrow className="ct-rise">
               {eyebrow}
             </Eyebrow>
             <h2
               id="contact-title"
-              className={`ct-rise pointer-events-none mt-4 max-w-[12em] ${night ? "text-cream" : "text-ink"} ${TITLE}`}
+              className={`ct-rise pointer-events-none mt-4 max-w-[12em] text-ink ${TITLE}`}
             >
               {title}
             </h2>
             <p
-              className={`ct-rise pointer-events-none mt-5 max-w-[30em] text-pretty text-[17px] leading-relaxed 700:text-[18px] ${night ? "text-cream/70" : "text-muted"}`}
+              className={`ct-rise pointer-events-none mt-5 max-w-[30em] text-pretty text-[17px] leading-relaxed 700:text-[18px] text-muted`}
               style={{ "--d": "0.1s" }}
             >
               {line}
@@ -137,22 +132,16 @@ export default function Contact({
               <li key={label} className="ct-rise" style={{ "--d": `${(0.12 + i * 0.09).toFixed(2)}s` }}>
                 <a
                   href={href}
-                  className={`group flex items-center gap-4 rounded-[18px] border p-3 pr-5 outline-none transition-[border-color,box-shadow,background-color] duration-300 focus-visible:ring-4 focus-visible:ring-oak/45 ${
-                    night
-                      ? "border-cream/12 bg-cream/[0.04] hover:border-cream/30 hover:bg-cream/[0.07]"
-                      : "border-line bg-paper hover:border-bark/30 hover:shadow-[0_14px_30px_-18px_rgb(42_33_27/0.35)]"
-                  }`}
+                  className={`group flex items-center gap-4 rounded-[18px] border p-3 pr-5 outline-none transition-[border-color,box-shadow,background-color] duration-300 focus-visible:ring-4 focus-visible:ring-oak/45 border-line bg-paper hover:border-bark/30 hover:shadow-[0_14px_30px_-18px_rgb(42_33_27/0.35)]`}
                 >
                   <span
-                    className={`pointer-events-none grid h-12 w-12 shrink-0 place-items-center rounded-full text-oak transition-colors duration-300 group-hover:bg-oak group-hover:text-ink ${
-                      night ? "bg-cream/[0.08]" : "bg-bark"
-                    }`}
+                    className={`pointer-events-none grid h-12 w-12 shrink-0 place-items-center rounded-full text-oak transition-colors duration-300 group-hover:bg-oak group-hover:text-ink bg-bark`}
                   >
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <span className="pointer-events-none min-w-0">
-                    <span className={`block font-display text-[13px] font-semibold ${night ? "text-oak" : "text-oak-deep"}`}>{label}</span>
-                    <span className={`block text-pretty text-[17px] leading-snug tabular-nums ${night ? "text-cream" : "text-ink"}`}>{value}</span>
+                    <span className={`block font-display text-[13px] font-semibold text-oak-deep`}>{label}</span>
+                    <span className={`block text-pretty text-[17px] leading-snug tabular-nums text-ink`}>{value}</span>
                   </span>
                 </a>
               </li>
@@ -162,7 +151,7 @@ export default function Contact({
           {/* the request: the drawing beside the questions */}
           <div
             ref={card}
-            className={`ct-rise grid scroll-mt-24 overflow-clip rounded-[28px] border bg-paper [grid-area:card] 1080:h-[660px] 1080:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] ${night ? "border-cream/10" : "border-line"}`}
+            className={`ct-rise grid scroll-mt-24 overflow-clip rounded-[28px] border bg-paper [grid-area:card] 1080:h-[660px] 1080:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] border-line`}
           >
             <StartStage flow={flow} compact camera className="h-[200px] border-b border-line 550:h-[260px] 1080:h-full 1080:border-b-0 1080:border-r" />
             <StartSteps flow={flow} page />

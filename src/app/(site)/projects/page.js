@@ -63,7 +63,7 @@ export default async function ProjectsPage({ searchParams }) {
           )}
         </div>
       </div>
-      <Contact className="bg-stone" />
+      <Contact />
       <JsonLd
         data={buildBreadcrumbSchema([
           { name: "Home", path: "/" },

@@ -88,7 +88,7 @@ export default async function CityPage({ city }) {
         className={`bg-stone ${SECTION}`}
       />
       <Process />
-      <Contact line={`Pick a room, a door style and a finish, and watch your cabinets take shape as you answer. Then we come to your home in ${city.inName} and measure, free.`} className="bg-stone" />
+      <Contact line={`Pick a room, a door style and a finish, and watch your cabinets take shape as you answer. Then we come to your home in ${city.inName} and measure, free.`} />
       <FAQ faqs={faqs} title={`What people in ${city.shortIn} ask us`} />
       <Areas links={cityLinks()} current={city.place} />
     </>

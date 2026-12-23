@@ -18,13 +18,14 @@ import { JsonLd, buildBreadcrumbSchema, buildFaqSchema, buildServiceSchema } fro
 // A room's page (12-20, data/servicePages.js), in the order of what matters
 // most, as LeTara's and HB Links' service pages (the user liked theirs):
 //   the hero, his photo of that room drawing itself in (Services/ServiceHero);
+//   his jobs of that room, on white (Projects/ProjectsSection; none:
+//     nothing), right under the hero since 12-22 (the user);
 //   the layouts the room usually takes, as models (Services/Layouts);
 //   its room in the live planner, priced (Home/PlannerLive, lib/plannerDemo);
 //   how a job goes, told and drawn for that room (the homepage's Process);
-//   his jobs of that room (Projects/ProjectsSection; none: nothing);
-//   the request, the room picked (the homepage's Contact), dark (12-22,
-//     the user: "the color that the testimonial section has", then "a bit
-//     of a dark brown": bark-deep);
+//   the request, the room picked (the homepage's Contact), on the stone as
+//     on every page (12-22, the user: not the FAQ's color, "so the contact
+//     section across the site are the same"; dark for a day before);
 //   the room's questions (the homepage's FAQ, with its FAQPage schema), on white;
 //   where we work, each place to its page (the homepage's Areas);
 //   the other rooms, to their pages (the homepage's Rooms).
@@ -76,6 +77,7 @@ export default async function ServicePage({ page }) {
         lines={page.lines}
         facts={FACTS}
       />
+      <ProjectsSection service={page.service} projects={projects} title={page.projectsTitle} className={`bg-paper ${SECTION}`} />
       <Layouts kind={page.kind} title={page.layouts.title} line={page.layouts.line} notes={page.layouts.notes} />
       {demo && (
         <PlannerLive
@@ -91,12 +93,10 @@ export default async function ServicePage({ page }) {
         />
       )}
       <Process room={page.room} />
-      <ProjectsSection service={page.service} projects={projects} title={page.projectsTitle} className={`bg-stone ${SECTION}`} />
       <Contact
         room={page.room}
         title={`Tell us about your ${page.noun}`}
         line={`Pick a door style and a finish, and watch your ${page.noun} take shape as you answer. Then we call you and come to measure, free.`}
-        night
       />
       <FAQ faqs={faqs} room={page.room} title={`What people ask about ${page.plural}`} className="bg-paper" />
       <Areas links={cityLinks()} />

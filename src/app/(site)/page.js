@@ -75,6 +75,9 @@ export default async function Home() {
   // quote it as the cost's example, in the materials it starts on
   const { demo, choices, example } = await plannerDemo();
   const faqs = homeFaqs({ example, choices, counties: SERVICE_COUNTIES });
+  // the samples go at launch; with no real reviews yet the request would
+  // meet Our work's stone, so it takes the white then
+  const reviews = TESTIMONIALS.filter((r) => !r.sample || !LAUNCHED);
 
   return (
     <>
@@ -83,8 +86,8 @@ export default async function Home() {
       {demo && <PlannerLive demo={demo} poster={PLANNER_POSTER} />}
       <Process />
       <OurWork jobs={jobs} />
-      <Testimonials reviews={TESTIMONIALS.filter((r) => !r.sample || !LAUNCHED)} links={REVIEW_LINKS} />
-      <Contact />
+      <Testimonials reviews={reviews} links={REVIEW_LINKS} />
+      <Contact className={reviews.length ? undefined : "bg-paper"} />
       <Areas links={cityLinks({ home: false })} />
       <FAQ faqs={faqs} />
       <JsonLd data={buildFaqSchema(faqs)} />

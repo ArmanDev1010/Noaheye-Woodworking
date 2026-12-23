@@ -126,10 +126,9 @@ export default async function ProjectPage({ params }) {
           room={room.slug}
           title={`Tell us about your ${noun}`}
           line={`Pick a door style and a finish, and watch your ${noun} take shape as you answer. Then we call you and come to measure, free.`}
-          className="bg-stone"
         />
       ) : (
-        <Contact className="bg-stone" />
+        <Contact />
       )}
       <JsonLd
         data={buildBreadcrumbSchema([
