@@ -17,6 +17,7 @@ const LOOKS = {
   light: "bg-white text-ink hover:bg-oak active:bg-oak-soft",
 };
 const SIZES = {
+  xs: "h-9 px-4 text-[11px]",
   sm: "h-12 px-6 text-[12px]",
   md: "h-[54px] px-8 text-[12.5px]",
 };

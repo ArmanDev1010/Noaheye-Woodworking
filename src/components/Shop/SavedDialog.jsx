@@ -6,8 +6,8 @@ import { useEffect, useId, useState } from "react";
 import { HiOutlineHeart } from "react-icons/hi2";
 import { loadShop } from "@/components/Shop/catalog";
 import PieceSketch from "@/components/Shop/PieceSketch";
+import ShopButton from "@/components/Shop/ShopButton";
 import Dialog from "@/components/UI/Dialog";
-import PillButton from "@/components/UI/PillButton";
 import { useStartDialog } from "@/context/StartContext";
 import { addToBag, lineKey, picksQuery } from "@/lib/bag";
 import { unsave, useSaved } from "@/lib/saved";
@@ -71,16 +71,16 @@ export default function SavedDialog({ open, onClose }) {
             </Link>
           </>
         ) : (
-          <div className="mt-6 flex flex-col items-start">
+          <div className="flex flex-1 flex-col items-center pb-10 pt-8 text-center 550:pt-12">
             <span className="pointer-events-none grid h-14 w-14 place-items-center rounded-full bg-stone text-[#b5492c]">
               <HiOutlineHeart className="h-7 w-7" aria-hidden="true" />
             </span>
-            <p className="pointer-events-none mt-4 max-w-[26em] text-[16px] leading-relaxed text-ink/80">
+            <p className="pointer-events-none mt-4 max-w-[24em] text-pretty text-[16px] leading-relaxed text-ink/80">
               Nothing in it yet. Tap the heart on a piece in the shop, or &ldquo;Add to wish list&rdquo; on its page, to keep it here in the size and finish you picked.
             </p>
-            <PillButton look="bark" href={SHOP_PATH} onClick={onClose} className="mt-5">
+            <ShopButton href={SHOP_PATH} onClick={onClose} className="mt-6 min-w-[220px]">
               See the shop
-            </PillButton>
+            </ShopButton>
           </div>
         )}
       </div>
@@ -141,15 +141,9 @@ function Row({ entry, items, failed, onClose, onBag }) {
         </div>
         <p className="pointer-events-none mt-1 text-[13px] leading-snug text-muted">{words}</p>
         <div className="mt-2.5 flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => onBag(item, entry.query)}
-            disabled={each == null}
-            aria-haspopup="dialog"
-            className="rounded-full border border-ink/25 px-3.5 py-1.5 font-display text-[12.5px] font-semibold text-ink transition-colors hover:border-bark hover:bg-bark hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak disabled:opacity-40"
-          >
+          <ShopButton look="line" size="xs" onClick={() => onBag(item, entry.query)} disabled={each == null} aria-haspopup="dialog">
             Add to bag
-          </button>
+          </ShopButton>
           {remove}
         </div>
       </div>

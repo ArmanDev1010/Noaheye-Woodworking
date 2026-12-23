@@ -6,9 +6,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import { HiArrowLeft, HiCheck, HiMinus, HiPlus } from "react-icons/hi2";
 import { PiToteSimpleLight } from "react-icons/pi";
 import { loadShop } from "@/components/Shop/catalog";
+import ShopButton from "@/components/Shop/ShopButton";
 import PieceSketch from "@/components/Shop/PieceSketch";
 import Dialog from "@/components/UI/Dialog";
-import PillButton from "@/components/UI/PillButton";
 import { useStartDialog } from "@/context/StartContext";
 import { phoneDisplay, phoneHref } from "@/data/business";
 import { bagCount, emptyBag, removeFromBag, setBagQty, useBag } from "@/lib/bag";
@@ -180,9 +180,9 @@ export default function BagDialog() {
           </ul>
           <Total total={sent.total} className="mt-4" />
           <div className="mt-7">
-            <PillButton look="bark" onClick={closeBag}>
+            <ShopButton full onClick={closeBag}>
               Done
-            </PillButton>
+            </ShopButton>
           </div>
         </div>
       ) : view === "details" && ready ? (
@@ -234,9 +234,9 @@ export default function BagDialog() {
           </div>
           <Foot>
             <Total total={total} pieces={pieces} />
-            <PillButton look="bark" type="submit" disabled={sending} className="mt-4 w-full justify-center">
+            <ShopButton full type="submit" disabled={sending} className="mt-4">
               {sending ? "Sending…" : "Send my order"}
-            </PillButton>
+            </ShopButton>
             {phoneHref() && (
               <p className="pointer-events-none mt-3 text-center text-[13px] text-muted">
                 Rather talk?{" "}
@@ -263,14 +263,14 @@ export default function BagDialog() {
           </div>
 
           {lines.length === 0 ? (
-            <div className="flex flex-1 flex-col items-start px-5 pb-8 pt-6 550:px-7">
+            <div className="flex flex-1 flex-col items-center px-5 pb-10 pt-8 text-center 550:px-7 550:pt-12">
               <span className="pointer-events-none grid h-14 w-14 place-items-center rounded-full bg-stone text-ink">
                 <PiToteSimpleLight className="h-7 w-7" aria-hidden="true" />
               </span>
-              <p className="pointer-events-none mt-4 max-w-[26em] text-[16px] leading-relaxed text-ink/80">Your bag is empty. Pick a piece in the shop, its size and its finish, and add it here.</p>
-              <PillButton look="bark" href={SHOP_PATH} onClick={closeBag} className="mt-5">
+              <p className="pointer-events-none mt-4 max-w-[24em] text-pretty text-[16px] leading-relaxed text-ink/80">Your bag is empty. Pick a piece in the shop, its size and its finish, and add it here.</p>
+              <ShopButton href={SHOP_PATH} onClick={closeBag} className="mt-6 min-w-[220px]">
                 See the shop
-              </PillButton>
+              </ShopButton>
             </div>
           ) : (
             <>
@@ -282,9 +282,9 @@ export default function BagDialog() {
               {gone.length > 0 && <p className="pointer-events-none px-5 pt-3 text-[13.5px] text-error 550:px-7">Take out what&apos;s no longer in the shop to send your order.</p>}
               <Foot>
                 <Total total={items ? total : null} pieces={pieces} />
-                <PillButton look="bark" shine onClick={() => setView("details")} disabled={!ready} className="mt-4 w-full justify-center">
+                <ShopButton full onClick={() => setView("details")} disabled={!ready} className="mt-4">
                   Send my order
-                </PillButton>
+                </ShopButton>
                 <div className="mt-3 flex items-center justify-between gap-3">
                   <p className="pointer-events-none text-[13px] leading-snug text-muted">Nothing is charged online.</p>
                   <button
