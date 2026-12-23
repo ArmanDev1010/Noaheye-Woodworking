@@ -209,6 +209,7 @@ function Kind({ flow, onRoom, onPiece }) {
       </h3>
       <KindCards
         waitForView
+        place="page"
         onRoom={onRoom}
         onPiece={onPiece}
         className="mt-5 grid gap-3 700:grid-cols-2 700:gap-4 1080:mt-7 1080:min-h-0 1080:flex-1"
