@@ -16,7 +16,7 @@ const StartContext = createContext(null);
 // above its keyboard and leaves it there; once no field has focus, the page
 // goes back to where it was (LeTara's fix).
 export function StartProvider({ children }) {
-  const [start, setStart] = useState(null); // null, or { room, path, at }
+  const [start, setStart] = useState(null); // null, or { room, path, piece, at }
   const [menuOpen, setMenuOpen] = useState(false);
   // the shop's bag (Shop/BagDialog: null, or { at, added: the line just
   // added }), locked here too, and the saved pieces' (Shop/SavedDialog,
@@ -41,19 +41,19 @@ export function StartProvider({ children }) {
   // all go to the same place: the shop hero's and the wide banner's "Design
   // your custom piece", the tile's "Get my price", a piece's "Custom" size
   // and its "Tell us what you need" (the user: "as if you would click on the
-  // design your custom piece"). It opens the form (Shop/CustomDialog: null,
-  // or { at, piece, name, wood, size }): a piece's page brings that piece,
-  // its finish and the size picked, so it opens on the size.
-  const [custom, setCustom] = useState(null);
+  // design your custom piece"). It opens the Start dialog on the piece form
+  // (Shop/CustomForm, `path` "piece", the same form its "Answer a few
+  // questions" leads to for one piece): a piece's page brings that piece
+  // ({ piece, name, wood, size }), its finish and the size picked, so it
+  // opens on the size.
   const openCustom = useCallback((preset = {}) => {
     setMenuOpen(false);
     setBag(null);
     setSavedOpen(false);
-    setCustom({ at: Date.now(), piece: preset.piece ?? null, name: preset.name ?? null, wood: preset.wood ?? null, size: preset.size ?? null });
+    setStart({ room: null, path: "piece", piece: { piece: preset.piece ?? null, name: preset.name ?? null, wood: preset.wood ?? null, size: preset.size ?? null }, at: Date.now() });
   }, []);
-  const closeCustom = useCallback(() => setCustom(null), []);
 
-  const locked = start !== null || menuOpen || bag !== null || savedOpen || custom !== null;
+  const locked = start !== null || menuOpen || bag !== null || savedOpen;
   useEffect(() => {
     if (!locked) return;
     const y = window.scrollY;
@@ -75,8 +75,8 @@ export function StartProvider({ children }) {
   }, [locked]);
 
   const value = useMemo(
-    () => ({ start, openStart, closeStart, custom, openCustom, closeCustom, menuOpen, setMenuOpen, bag, openBag, closeBag, savedOpen, setSavedOpen }),
-    [start, openStart, closeStart, custom, openCustom, closeCustom, menuOpen, bag, openBag, closeBag, savedOpen],
+    () => ({ start, openStart, closeStart, openCustom, menuOpen, setMenuOpen, bag, openBag, closeBag, savedOpen, setSavedOpen }),
+    [start, openStart, closeStart, openCustom, menuOpen, bag, openBag, closeBag, savedOpen],
   );
   return <StartContext.Provider value={value}>{children}</StartContext.Provider>;
 }

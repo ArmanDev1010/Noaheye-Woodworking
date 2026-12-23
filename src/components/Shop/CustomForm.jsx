@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import {
   PiArrowLeft,
   PiArrowRight,
@@ -23,12 +22,9 @@ import {
 } from "react-icons/pi";
 import CustomStage from "@/components/Shop/CustomStage";
 import { WOODS, camera, draw } from "@/components/Shop/pieceShapes";
-import { useCustom } from "@/components/Shop/useCustom";
 import { Card, Column, Field } from "@/components/Start/StartSteps";
 import TalkLine from "@/components/Start/TalkLine";
-import Dialog from "@/components/UI/Dialog";
 import NotesBox from "@/components/UI/NotesBox";
-import { useStartDialog } from "@/context/StartContext";
 import LOGO from "@/data/logo.json";
 import { phoneDisplay, smsHref } from "@/data/business";
 import { DIMS, FINISHES, LIMITS, PIECES, PLACES, otherOf, pieceOf } from "@/lib/shop/custom";
@@ -38,7 +34,9 @@ import { DIMS, FINISHES, LIMITS, PIECES, PLACES, otherOf, pieceOf } from "@/lib/
 // questions so we get a rough idea and we call them", then "Ok now lets
 // work the shop form, just be creative"): what every "Design your custom
 // piece", "Get my price", a piece's "Custom" size and its "Tell us what you
-// need" open (StartContext's openCustom). The shop banner's sentence made
+// need" open (StartContext's openCustom), and the Start dialog's "One piece
+// of furniture" (12-23: after "Answer a few questions", a room or one
+// piece?), all in that one dialog (Start/StartDialog). The shop banner's sentence made
 // theirs: on the left (on top on a phone) "A [wood] [piece] for the [room],
 // [size]." with the piece drawn under it as they answer (Shop/CustomStage);
 // on the right the questions, one at a time, as the room questions look
@@ -47,8 +45,9 @@ import { DIMS, FINISHES, LIMITS, PIECES, PLACES, otherOf, pieceOf } from "@/lib/
 // where we call them, with anything else and their photos. Sent, it's a
 // lead in the admin (app/api/request, kind "custom") and we call with its
 // price; nothing is priced or charged here. Its answers stay if it's closed
-// half way; after the thank-you it starts over. From a piece's page it
-// opens on that piece, its finish and the size picked, at the size.
+// half way; after the thank-you it starts over (StartDialog). From a
+// piece's page it opens on that piece, its finish and the size picked, at
+// the size.
 
 const QUESTIONS = {
   piece: { title: ["What should we ", "build?"], hint: "Pick the closest. You can tell us more at the end." },
@@ -63,33 +62,24 @@ const ROOM_ICONS = { bedroom: PiBed, living: PiCouch, dining: PiForkKnife, entry
 const NAME = "pointer-events-none mt-1.5 block font-display text-[13px] font-semibold leading-tight text-ink 550:text-[14px]";
 const LINE = "pointer-events-none mt-0.5 block text-[12px] leading-snug text-muted 550:text-[12.5px]";
 
-export default function CustomDialog() {
-  const { custom, closeCustom } = useStartDialog();
-  const flow = useCustom({ idPrefix: "cp" });
-
-  // opened: after a thank-you it starts over; from a piece's page, on it
-  useEffect(() => {
-    if (!custom) return;
-    if (flow.done) flow.reset();
-    if (custom.piece || custom.name) flow.preset(custom);
-    // only when it opens
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [custom?.at]);
-
+// `flow` Shop/useCustom's (the Start dialog holds it, so what's answered
+// stays however it's opened); `onBack`, when it came from "a room, or one
+// piece?", is the first question's Back.
+export default function CustomForm({ flow, titleId, onDone, onBack = null }) {
   return (
-    <Dialog open={custom !== null} onClose={closeCustom} labelId="custom-title" size="xl">
-      <h2 id="custom-title" className="sr-only">
+    <>
+      <h2 id={titleId} className="sr-only">
         Tell us about your piece
       </h2>
       <div className="grid min-h-full 1080:h-[min(680px,calc(100*var(--svh)-48px))] 1080:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <CustomStage flow={flow} className="h-[300px] 550:h-[350px] max-1080:short:h-[240px] 1080:h-full" />
-        <Steps flow={flow} onDone={closeCustom} />
+        <Steps flow={flow} onDone={onDone} onBack={onBack} />
       </div>
-    </Dialog>
+    </>
   );
 }
 
-function Steps({ flow, onDone }) {
+function Steps({ flow, onDone, onBack }) {
   if (flow.done) {
     return (
       <Column
@@ -109,8 +99,13 @@ function Steps({ flow, onDone }) {
   const pending = flow.files.some((f) => f.pending);
   const bar = (
     <>
-      {flow.step > 0 && (
-        <button type="button" onClick={flow.back} className="btn btn-line btn-sm px-4" aria-label="Back to the previous question">
+      {(flow.step > 0 || onBack) && (
+        <button
+          type="button"
+          onClick={flow.step > 0 ? flow.back : onBack}
+          className="btn btn-line btn-sm px-4"
+          aria-label={flow.step > 0 ? "Back to the previous question" : "Back: a room, or one piece?"}
+        >
           <PiArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back
         </button>

@@ -24,14 +24,22 @@ const ADVANCE_DELAY = 300; // long enough to see the pick land, and the build re
 export const LEAD_KEY = "noaheye-lead"; // the request, for the 3D planner's "Send" (app/design)
 
 // "Start your project" (round 4): first the choice (`path` null): draw the
-// room in the 3D planner, or answer the questions (`path` "questions").
+// room in the 3D planner, or answer the questions. Answering asks first
+// whether it's for a room or one piece (`path` "kind", 12-23, the user:
+// "what if the person just wants one piece"), then the room questions
+// (`path` "questions") or the piece form (`path` "piece", Shop/useCustom's
+// own flow; the shop's ways to a piece of their own open it straight). A
+// room already picked (a room page's "Plan my kitchen") skips the "kind".
+// `via`: "kind" when the questions or the piece came from it, so the first
+// question's Back goes back to it.
 // The last question (their details and ZIP, 12-16) sends the request and opens the thank-you (`done`),
 // which still offers the planner (the request goes with them in
 // sessionStorage, so a design joins it). Once sent, the steps are locked.
 // The files they attach on the last step (UI/NotesBox, 12-11) go right
 // after the request, one by one, onto its lead in the admin.
 export function useStart({ idPrefix, preset = null }) {
-  const [path, setPath] = useState(null); // null: the choice; "questions"
+  const [path, setPath] = useState(null); // null: the choice; "kind"; "questions"; "piece"
+  const [via, setVia] = useState(null);
   const [answers, setAnswers] = useState(() => ({ ...EMPTY, room: preset }));
   const [step, setStep] = useState(preset ? 1 : 0);
   const [reached, setReached] = useState(preset ? 1 : 0);
@@ -80,18 +88,36 @@ export function useStart({ idPrefix, preset = null }) {
     el.focus({ preventScroll: true });
   };
   const next = () => goTo(Math.min(step + 1, STEPS.length - 1));
-  // back from the first question is back to the choice
+  // back from the first question is back to where they came from
   const back = () => {
     if (locked) return;
     if (step > 0) goTo(step - 1);
     else {
       setDir(-1);
-      setPath(null);
+      setPath(via === "kind" ? "kind" : null);
     }
   };
-  const begin = () => {
+  // to the room questions, straight (a room already picked) or from "kind"
+  const begin = (from = null) => {
     setDir(1);
+    setVia(from);
     setPath("questions");
+  };
+  // a room, or one piece? (from the choice, or back from either)
+  const ask = (dir = 1) => {
+    setDir(dir);
+    setPath("kind");
+  };
+  // the piece form, from "kind" or straight from the shop
+  const toPiece = (from = null) => {
+    setDir(1);
+    setVia(from);
+    setPath("piece");
+  };
+  const toChoice = () => {
+    setDir(-1);
+    setVia(null);
+    setPath(null);
   };
   const jump = (index) => {
     if (locked || index === step || index > reached) return;
@@ -164,6 +190,7 @@ export function useStart({ idPrefix, preset = null }) {
   const reset = () => {
     clearTimeout(timer.current);
     setPath(null);
+    setVia(null);
     setAnswers(EMPTY);
     setLead(null);
     setDone(false);
@@ -188,7 +215,11 @@ export function useStart({ idPrefix, preset = null }) {
 
   return {
     path,
+    via,
     begin,
+    ask,
+    toPiece,
+    toChoice,
     answers,
     step,
     reached,

@@ -79,6 +79,11 @@ function carcass(W, D, y0, y1, rows, c) {
   const { front, pulls } = fronts(-W / 2, W / 2, y0, y1, D / 2, rows, c);
   return [{ ...box(-W / 2, W / 2, y0, y1, -D / 2, D / 2, c), front }, ...pulls];
 }
+// the same, anywhere: from x0 to x1, z0 back to z1 its front
+function body(x0, x1, y0, y1, z0, z1, rows, c) {
+  const { front, pulls } = fronts(x0, x1, y0, y1, z1, rows, c);
+  return [{ ...box(x0, x1, y0, y1, z0, z1, c), front }, ...pulls];
+}
 const plinth = (W, D, c, p = 3) => box(-W / 2 + 1, W / 2 - 1, 0, p, -D / 2 + 1, D / 2 - 1.5, c, 0.55);
 const across = (W, size) => Math.max(2, Math.round(W / size));
 
@@ -180,6 +185,23 @@ const SHAPES = {
       },
       box(-2.1, -1.5, mid - pull, mid + pull, z, z + 0.9, BRASS),
       box(1.5, 2.1, mid - pull, mid + pull, z, z + 0.9, BRASS),
+    ];
+  },
+  // not a piece: a kitchen's wall of cabinets (the Start dialog's "Cabinets
+  // for a room" beside "One piece of furniture"), a tall pantry at its far
+  // end, wall cabinets up to H over a run of drawers and doors under a stone
+  // top; W the whole wall, D the bases' depth
+  kitchen(W, D, H, c) {
+    const x1 = W / 2 - 24;
+    const n = across(W - 24, 19);
+    const top = 34.5;
+    return [
+      box(x1 + 1, W / 2 - 1, 0, 3.5, -D / 2 + 1, D / 2 - 1.5, c, 0.55),
+      ...body(x1, W / 2, 3.5, H, -D / 2, D / 2, [{ h: 1.7, n: 1, kind: "door" }, { h: 1, n: 1, kind: "door" }], c),
+      ...body(-W / 2, x1, 54, H, -D / 2, -D / 2 + 13, [{ h: 1, n, kind: "door" }], c),
+      box(-W / 2 + 1, x1, 0, 3.5, -D / 2 + 1, D / 2 - 1.5, c, 0.55),
+      ...body(-W / 2, x1, 3.5, top, -D / 2, D / 2, [{ h: 0.3, n }, { h: 1, n, kind: "door" }], c),
+      box(-W / 2 - 0.6, x1, top, top + 1.5, -D / 2, D / 2 + 1, STONE),
     ];
   },
   // a slab top on four square legs, a shelf low between them

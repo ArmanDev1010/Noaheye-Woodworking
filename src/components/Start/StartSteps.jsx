@@ -61,7 +61,7 @@ export default function StartSteps({ flow, page = false }) {
           type="button"
           onClick={flow.back}
           className="btn btn-line btn-sm px-4"
-          aria-label={flow.step > 0 ? "Back to the previous question" : "Back to the choice: draw it or answer questions"}
+          aria-label={flow.step > 0 ? "Back to the previous question" : flow.via === "kind" ? "Back: a room, or one piece?" : "Back to the choice: draw it or answer questions"}
         >
           <PiArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back
