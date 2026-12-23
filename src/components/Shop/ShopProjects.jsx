@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import ShopButton from "@/components/Shop/ShopButton";
+import PillButton from "@/components/UI/PillButton";
 import { EDGE, TITLE, WRAP } from "@/components/UI/wrap";
 import { placeAndYear } from "@/lib/projects/fields";
 
@@ -49,9 +49,9 @@ export default function ShopProjects({ projects }) {
           ))}
         </ul>
         <div className="mt-10 flex justify-center 700:mt-12">
-          <ShopButton href="/projects" look="line" className="max-550:w-full 550:min-w-[240px]">
+          <PillButton href="/projects" look="line">
             See more projects
-          </ShopButton>
+          </PillButton>
         </div>
       </div>
     </section>

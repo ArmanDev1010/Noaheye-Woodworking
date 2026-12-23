@@ -141,9 +141,15 @@ function Row({ entry, items, failed, onClose, onBag }) {
         </div>
         <p className="pointer-events-none mt-1 text-[13px] leading-snug text-muted">{words}</p>
         <div className="mt-2.5 flex items-center justify-between gap-3">
-          <ShopButton look="line" size="xs" onClick={() => onBag(item, entry.query)} disabled={each == null} aria-haspopup="dialog">
+          <button
+            type="button"
+            onClick={() => onBag(item, entry.query)}
+            disabled={each == null}
+            aria-haspopup="dialog"
+            className="rounded-full border border-ink/25 px-3.5 py-1.5 font-display text-[12.5px] font-semibold text-ink transition-colors hover:border-bark hover:bg-bark hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak disabled:opacity-40"
+          >
             Add to bag
-          </ShopButton>
+          </button>
           {remove}
         </div>
       </div>

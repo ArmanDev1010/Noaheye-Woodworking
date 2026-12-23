@@ -4,10 +4,12 @@ import Link from "next/link";
 // to Bag… not rounded… more serious, and please remove the icon… take
 // inspiration from bucherer", "Add to Wish List… mrporter.com", the bag's
 // "See the shop" not rounded, with no icon): square, their words alone in
-// spaced capitals, as a store's. The rest of the site keeps its pills.
-//   solid  ink, bark when pointed at (Add to bag, Shop now)
-//   line   an ink outline, a light ink wash when pointed at (Add to Wish
-//          List, Design your own)
+// spaced capitals, as a store's. Only those: the rest of the site, the
+// shop's other buttons and the bag's keep the pills (the user, 12-23: "I
+// did not say for the whole site").
+//   solid  ink, bark when pointed at (Add to bag, See the shop)
+//   line   an ink outline, a light ink wash when pointed at (Add to wish
+//          list)
 //   light  white on a photo or the dark, oak when pointed at
 // `full` takes the column's width. With `href` a link: the site's own
 // through Next's Link, "#…" and the rest plain.

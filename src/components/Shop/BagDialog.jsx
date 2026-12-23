@@ -6,9 +6,10 @@ import { useEffect, useId, useRef, useState } from "react";
 import { HiArrowLeft, HiCheck, HiMinus, HiPlus } from "react-icons/hi2";
 import { PiToteSimpleLight } from "react-icons/pi";
 import { loadShop } from "@/components/Shop/catalog";
-import ShopButton from "@/components/Shop/ShopButton";
 import PieceSketch from "@/components/Shop/PieceSketch";
+import ShopButton from "@/components/Shop/ShopButton";
 import Dialog from "@/components/UI/Dialog";
+import PillButton from "@/components/UI/PillButton";
 import { useStartDialog } from "@/context/StartContext";
 import { phoneDisplay, phoneHref } from "@/data/business";
 import { bagCount, emptyBag, removeFromBag, setBagQty, useBag } from "@/lib/bag";
@@ -180,9 +181,9 @@ export default function BagDialog() {
           </ul>
           <Total total={sent.total} className="mt-4" />
           <div className="mt-7">
-            <ShopButton full onClick={closeBag}>
+            <PillButton look="bark" onClick={closeBag}>
               Done
-            </ShopButton>
+            </PillButton>
           </div>
         </div>
       ) : view === "details" && ready ? (
@@ -234,9 +235,9 @@ export default function BagDialog() {
           </div>
           <Foot>
             <Total total={total} pieces={pieces} />
-            <ShopButton full type="submit" disabled={sending} className="mt-4">
+            <PillButton look="bark" type="submit" disabled={sending} className="mt-4 w-full justify-center">
               {sending ? "Sending…" : "Send my order"}
-            </ShopButton>
+            </PillButton>
             {phoneHref() && (
               <p className="pointer-events-none mt-3 text-center text-[13px] text-muted">
                 Rather talk?{" "}
@@ -282,9 +283,9 @@ export default function BagDialog() {
               {gone.length > 0 && <p className="pointer-events-none px-5 pt-3 text-[13.5px] text-error 550:px-7">Take out what&apos;s no longer in the shop to send your order.</p>}
               <Foot>
                 <Total total={items ? total : null} pieces={pieces} />
-                <ShopButton full onClick={() => setView("details")} disabled={!ready} className="mt-4">
+                <PillButton look="bark" shine onClick={() => setView("details")} disabled={!ready} className="mt-4 w-full justify-center">
                   Send my order
-                </ShopButton>
+                </PillButton>
                 <div className="mt-3 flex items-center justify-between gap-3">
                   <p className="pointer-events-none text-[13px] leading-snug text-muted">Nothing is charged online.</p>
                   <button
