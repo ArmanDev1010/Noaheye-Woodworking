@@ -12,17 +12,20 @@ import { CUSTOM_PIECES } from "@/data/shop";
 // you about the custom piece just think fo something creative please", the
 // custom piece being "a couple of questions… rather pieces… we get a rough
 // idea and we call them"; then "I like the text moving thing very much
-// just add a visual thing alongside").
-// On the bark, edge to edge: "Have something else in mind?" and under it
-// its answer as a sentence with blanks, as a form would have them: "A
+// just add a visual thing alongside"; then "instead of this "Have something
+// else in mind?"… something so people understand what this is for. Remove
+// this paragraph").
+// On the bark, edge to edge: "Not in the shop? Tell us what to build." and
+// under it, as the example of what they'd tell us, a sentence with blanks,
+// as a form would have them: "A
 // [walnut] [bench] for the [entryway], [60 inches long]." Each blank is
 // underlined with what it asks under it (wood, piece, room, size), and
 // every few seconds they roll to another piece someone could ask for
 // (CUSTOM_PIECES, the same as the tile in the list), left to right as if
 // answered one after another, each blank taking its new answer's width as
 // it rolls (the words after it move along with it, never to another row:
-// the rows are set, two from 700px, three on a phone). Under it how it goes and "Design
-// your own custom piece" (it does nothing yet).
+// the rows are set, two from 700px, three on a phone). Under it "Design
+// your custom piece" (as the hero's; it does nothing yet).
 // Beside it from 1080px (under the sentence before) the piece the sentence
 // names, drawn as the tile's (Shop/pieceShapes) in its wood, standing in
 // the room it names, a few faint lines of that room's wall round it (a
@@ -90,9 +93,9 @@ export default function CustomBanner() {
         <div className="min-w-0 1080:self-end">
           <h2
             id="custom-banner-title"
-            className="cb-rise pointer-events-none font-title text-[21px] font-[450] leading-[1.2] tracking-[-0.005em] text-cream/80 700:text-[24px] 1440:text-[26px]"
+            className="cb-rise pointer-events-none text-balance font-title text-[21px] font-[450] leading-[1.2] tracking-[-0.005em] text-cream/80 700:text-[24px] 1440:text-[26px]"
           >
-            Have something else in mind?
+            Not in the shop? Tell us what to build.
           </h2>
           {/* an example, for the eye: what it asks is said in the line under it */}
           <p
@@ -105,13 +108,9 @@ export default function CustomBanner() {
           </p>
         </div>
         <PieceInRoom s={s} go={go} />
-        <div className="cb-rise min-w-0 1080:col-start-1 1080:row-start-2 1080:mt-9 1080:self-start 1280:flex 1280:items-center 1280:gap-x-10" style={{ "--d": "0.2s" }}>
-          <p className="pointer-events-none max-w-[30em] text-pretty text-[15.5px] leading-[1.6] text-cream/75 700:text-[16.5px] 1280:max-w-[23em] 1280:text-[15.5px] 1600:max-w-[26em] 1600:text-[16.5px]">
-            Answer a few questions about it. We call you to go over it, then give you its price.
-          </p>
-          <PillButton look="oak" size="sm" icon={PiPencilSimpleLine} className="mt-6 shrink-0 max-550:w-full max-550:justify-between 1280:mt-0">
-            <span className="max-550:hidden">Design your own custom piece</span>
-            <span className="550:hidden">Design your own</span>
+        <div className="cb-rise min-w-0 1080:col-start-1 1080:row-start-2 1080:mt-9 1080:self-start" style={{ "--d": "0.2s" }}>
+          <PillButton look="oak" size="sm" icon={PiPencilSimpleLine} className="mt-6 max-550:w-full max-550:justify-between 1080:mt-0">
+            Design your custom piece
           </PillButton>
         </div>
       </div>
