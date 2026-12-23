@@ -40,8 +40,10 @@ import { QTY_MAX, SHOP_PATH, colorOf, deltaOf, dims, doorStyleOf, dollars, fitsP
 // down here), the crumbs over the choices; the buttons stay where they are ("please dont make the "Add to bag" btn
 // follow the screen or float on desktop"). On a phone and a tablet the
 // price and "Add to bag" are at the window's foot in a white bar (BuyBar:
-// fixed, not sticky, which shook on the user's phone) until the page's own
-// buttons come into view.
+// fixed, not sticky, which shook on the user's phone) once the page's own
+// buttons have gone by: not before them, not while they're in view (12-24,
+// the user: "I dont want the fixed part to be visible If I am above those
+// buttons, below most definetly").
 //
 // The sizes end with "Custom" (dashed: not a size, a way to one of their
 // own), and "Tell us what you need" in the box under the buttons goes to
@@ -134,13 +136,15 @@ export default function PieceConfigurator({ item, kind = null }) {
     }
     openBag(lineKey(item.id, picksQuery(query)));
   };
-  // the page's own buttons in view: the bar at the foot steps aside
+  // the bar at the foot only once the page's own buttons have gone by, up
+  // past the window's top (or where the navbar sits when it's down): over
+  // them, and while they're in view, there's none
   const buy = useRef(null);
-  const [buyShown, setBuyShown] = useState(false);
+  const [buyPast, setBuyPast] = useState(false);
   useEffect(() => {
     const el = buy.current;
     if (!el || !("IntersectionObserver" in window)) return;
-    const io = new IntersectionObserver(([e]) => setBuyShown(e.isIntersecting), { rootMargin: "0px 0px -16px 0px" });
+    const io = new IntersectionObserver(([e]) => setBuyPast(!e.isIntersecting && e.boundingClientRect.top < (e.rootBounds?.top ?? 0)), { rootMargin: "-64px 0px 0px 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -428,10 +432,10 @@ export default function PieceConfigurator({ item, kind = null }) {
         </section>
       )}
 
-      {/* on a phone and a tablet, the price and the bag at the window's foot, until the page's own buttons are in view */}
+      {/* on a phone and a tablet, the price and the bag at the window's foot, once the page's own buttons have gone by */}
       <div
-        inert={buyShown}
-        className={`foot-bar fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md transition-[opacity,translate] duration-300 ease-out 1080:hidden ${buyShown ? "pointer-events-none translate-y-3 opacity-0" : ""}`}
+        inert={!buyPast}
+        className={`foot-bar fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md transition-[opacity,translate] duration-300 ease-out 1080:hidden ${buyPast ? "" : "pointer-events-none translate-y-3 opacity-0"}`}
       >
         <BuyBar {...bar} />
       </div>
