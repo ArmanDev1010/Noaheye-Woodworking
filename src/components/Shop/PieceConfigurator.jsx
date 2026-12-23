@@ -158,7 +158,7 @@ export default function PieceConfigurator({ item, kind = null }) {
 
             {/* its photos, held in place from 1080 while the choices pass */}
             <div className="pdp-stick min-w-0 [grid-area:gallery] 1080:self-start">
-              <ItemGallery item={item} photos={photos} size={size} name={item.name} finishOf={finishOf} />
+              <ItemGallery item={item} photos={photos} size={size} name={item.name} finish={color?.name ?? null} finishOf={finishOf} />
             </div>
 
             <div className="min-w-0 [grid-area:details] 1080:mt-8">

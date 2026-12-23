@@ -111,6 +111,15 @@ export default function Navbar() {
     document.documentElement.toggleAttribute("data-nav-up", up);
     return () => document.documentElement.removeAttribute("data-nav-up");
   }, [up]);
+  // a piece's photos opened large (Shop/PieceViewer): the bar goes up out of
+  // their way and comes back as they're closed, the page under it held as
+  // it was (no data-nav-up)
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    const on = (e) => setAway(Boolean(e.detail));
+    window.addEventListener("noaheye:nav-away", on);
+    return () => window.removeEventListener("noaheye:nav-away", on);
+  }, []);
 
   // a new page closes the menu and the panels; Escape closes them too
   useEffect(() => {
@@ -170,7 +179,7 @@ export default function Navbar() {
       <nav
         aria-label="Main"
         onFocus={() => setTucked(false)}
-        className={`pointer-events-auto relative ${FRAME} transition-transform duration-500 ease-[var(--ease-out-soft)] ${up ? "-translate-y-[calc(100%+64px)]" : ""}`}
+        className={`pointer-events-auto relative ${FRAME} transition-transform duration-500 ease-[var(--ease-out-soft)] ${up || away ? "-translate-y-[calc(100%+64px)]" : ""}`}
       >
         <div
           aria-hidden="true"

@@ -882,6 +882,47 @@ body {
   animation: fade-in 0.25s ease both;
 }
 
+/* a piece's photos opened large (Shop/PieceViewer, 12-23): side by side,
+   each as tall as lets all of them fit across the window (--n photos,
+   --sum their widths over their heights), but never under 44% of the room
+   it has (86% of its width at most: a phone), where the row slides
+   instead; never taller than that room. They come up in turn (--i). */
+.pv-area {
+  container-type: size;
+}
+.pv-row {
+  --pv-pad: 20px;
+  --pv-gap: 12px;
+}
+@media (min-width: 700px) {
+  .pv-row {
+    --pv-pad: 32px;
+    --pv-gap: 16px;
+  }
+}
+@media (min-width: 1080px) {
+  .pv-row {
+    --pv-pad: 48px;
+    --pv-gap: 20px;
+  }
+}
+.pv-shot {
+  height: min(100cqh - 16px, max((100cqw - 2 * var(--pv-pad) - (var(--n) - 1) * var(--pv-gap)) / var(--sum), min(44cqh, 86cqw)));
+}
+.pv-in {
+  animation: pv-in 0.6s var(--ease-out-soft) calc(var(--i, 0) * 70ms + 60ms) both;
+}
+@keyframes pv-in {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   @keyframes project-in {
     from {

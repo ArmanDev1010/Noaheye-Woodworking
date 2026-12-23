@@ -3,20 +3,23 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { PiArrowsOutSimpleBold, PiCaretLeftBold, PiCaretRightBold } from "react-icons/pi";
-import { Viewer } from "@/components/Projects/ProjectPhotos";
 import PieceSketch from "@/components/Shop/PieceSketch";
+import PieceViewer from "@/components/Shop/PieceViewer";
 import { SampleTag } from "@/components/Shop/ShopCards";
 
 // A piece's photos as a store shows them (12-23, after Size?'s product
 // page): square, on the shop's light gray. From 1080px the photos stand in
 // a rail of thumbnails at the left of the large one, arrows on it; under
 // it they're a row to swipe, the next one showing at the edge, with marks
-// under it. A tap opens them large (the projects' viewer). The ones showing
+// under it. A tap opens them large (Shop/PieceViewer: the photos of the
+// finish picked side by side on frosted glass; one standing in from another
+// finish opens with the others shown here). The ones showing
 // what's picked come first (lib/shop/fields photosFor); one in another
 // finish says which ("Shown in walnut"). When a pick brings other photos,
 // each fades to its new one once it's loaded, so no frame is ever empty.
 // No photo at all: the piece's drawing at the size picked (PieceSketch).
-// `finishOf(photo)`: the finish to name on it, or null.
+// `finishOf(photo)`: the finish to name on it, or null; `finish`: the
+// finish picked, by name.
 //
 // From 1080px (12-23, the user: "the image is too small… bucherer.com") the
 // large one is as wide as its column and at most as tall as the window
@@ -24,7 +27,7 @@ import { SampleTag } from "@/components/Shop/ShopCards";
 // made on the shop's gray) stands square in the middle of it, its sides
 // fading into the gray; any other photo fills it.
 
-export default function ItemGallery({ item, photos, size, name, finishOf = () => null }) {
+export default function ItemGallery({ item, photos, size, name, finish = null, finishOf = () => null }) {
   const track = useRef(null);
   const [at, setAt] = useState(0);
   const [open, setOpen] = useState(null);
@@ -146,9 +149,19 @@ export default function ItemGallery({ item, photos, size, name, finishOf = () =>
         )}
       </div>
 
-      {open !== null && photos[open] && <Viewer photos={photos} index={open} title={name} onIndex={setOpen} onClose={() => setOpen(null)} />}
+      {open !== null && photos[open] && <Large photos={photos} open={open} name={name} finish={finish} finishOf={finishOf} onClose={() => setOpen(null)} />}
     </div>
   );
+}
+
+// opened large: the photos of the finish picked (the user: "the images which
+// are related to current finish I am on"); one tapped that stands in from
+// another finish, with the others as they're shown here
+function Large({ photos, open, name, finish, finishOf, onClose }) {
+  const own = photos.filter((ph) => !finishOf(ph));
+  const list = own.includes(photos[open]) ? own : photos;
+  const title = finish && list === own ? `${name} in ${finish.toLowerCase()}` : name;
+  return <PieceViewer photos={list} index={list.indexOf(photos[open])} title={title} onClose={onClose} />;
 }
 
 // one photo, fading in over the one before it once it's loaded
