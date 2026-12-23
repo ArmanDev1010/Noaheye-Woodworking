@@ -44,13 +44,14 @@ import { QTY_MAX, SHOP_PATH, colorOf, deltaOf, dims, doorStyleOf, dollars, fitsP
 // buttons come into view.
 //
 // The sizes end with "Custom" (dashed: not a size, a way to one of their
-// own): StartContext's openCustom, as the shop's "Design your custom piece"
-// (12-23).
+// own), and "Tell us what you need" in the box under the buttons goes to
+// the same place: StartContext's openCustom, as the shop's "Design your
+// custom piece" (12-23).
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export default function PieceConfigurator({ item, kind = null }) {
-  const { openBag, openCustom, openStart } = useStartDialog();
+  const { openBag, openCustom } = useStartDialog();
   const [pick, setPick] = useState(() => pickOf(item));
   const [qty, setQty] = useState(1);
   // picked by them (not what the page opened on): the price ticks, the address follows
@@ -363,8 +364,7 @@ export default function PieceConfigurator({ item, kind = null }) {
                   Every piece is built to order.{" "}
                   <button
                     type="button"
-                    onClick={() => openStart({ room: "other", path: "questions" })}
-                    aria-haspopup="dialog"
+                    onClick={() => openCustom()}
                     className="pointer-events-auto font-semibold text-ink underline decoration-oak decoration-2 underline-offset-4 hover:text-bark"
                   >
                     Tell us what you need
