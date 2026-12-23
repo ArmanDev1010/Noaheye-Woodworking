@@ -1584,28 +1584,20 @@ details.faq summary::-webkit-details-marker {
     opacity: 0;
   }
 }
-/* the shop's "Made to measure" tile (Shop/CustomTile, 12-23): the console
-   in its "Draw it in 3D" picture (Shop/CustomPictures) draws itself once
-   the tile is in view (data-play, set by script), its plinth and its width
-   after; then the script drags it wider and builds it in oak */
-.custom-tile .ct-line {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
+/* the shop's "Made to your measure" tile (Shop/CustomTile, 12-23): the
+   next piece's name, wood and size come up as the piece turns into it */
+.ct-cap {
+  animation: ct-cap 0.75s var(--ease-out-soft) 0.25s both;
 }
-.custom-tile .ct-fill,
-.custom-tile .ct-dim,
-.custom-tile .ct-figure {
-  opacity: 0;
-}
-.custom-tile[data-play] .ct-line {
-  animation: ct-draw 0.9s var(--ease-out-soft) calc(var(--k, 0) * 0.08s) forwards;
-}
-.custom-tile[data-play] .ct-fill {
-  animation: ct-fade 0.6s ease-out 0.5s forwards;
-}
-.custom-tile[data-play] .ct-dim,
-.custom-tile[data-play] .ct-figure {
-  animation: ct-fade 0.5s ease-out 0.75s forwards;
+@keyframes ct-cap {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 @keyframes ct-draw {
   to {

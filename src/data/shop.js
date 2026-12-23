@@ -82,3 +82,19 @@ export const SHOP_PROJECTS = [
   { slug: "oak-vanity", photo: 0, focus: "50% 50%" },
   { slug: "black-glass-wardrobe", photo: 0, focus: "50% 50%" },
 ];
+
+// A piece of their own (12-23; the user: "For the Custom piece I am think to
+// do the couple of questions but this time its not entire rooms and stuff
+// but rather pieces. So they answer a few questions so we get a rough idea
+// and we call them"). What the shop's two calls to it show as answers to
+// those questions: the tile in its list draws each piece (Shop/CustomTile),
+// the banner after it says it as a sentence with the answers in its blanks
+// (Shop/CustomBanner). Pieces not in the shop, so they read as anything.
+// `type` the drawing's shape, W×D×H in inches; `wood` a key of WOODS in
+// Shop/pieceShapes; the rest the sentence's blanks.
+export const CUSTOM_PIECES = [
+  { type: "bench", name: "Entryway bench", piece: "bench", room: "entryway", wood: "walnut", W: 60, D: 16, H: 18, size: "60 inches long" },
+  { type: "bookcase", name: "Bookcase", piece: "bookcase", room: "living room", wood: "oak", W: 36, D: 13, H: 72, size: "72 inches tall" },
+  { type: "cabinet", name: "Shoe cabinet", piece: "shoe cabinet", room: "hallway", wood: "white", W: 40, D: 14, H: 36, size: "40 inches wide" },
+  { type: "table", name: "Coffee table", piece: "coffee table", room: "family room", wood: "black", W: 48, D: 24, H: 16, size: "48 inches long" },
+];

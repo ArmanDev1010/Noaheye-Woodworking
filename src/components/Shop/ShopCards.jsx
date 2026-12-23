@@ -20,8 +20,9 @@ import { cardPhotos, dollars, fromPrice, itemPath, pickOf, priceOf, queryOf } fr
 // `banner`: a tile two cards wide in the second row (Shop/CustomTile: the
 // shop's list): after the first two in the page (a phone's first row), held
 // in the second row from 1080 too once there are four pieces or more; with
-// fewer it follows them. Its item is a container, so from 1080 the tile can
-// be as tall as a card's photo (a column's width).
+// fewer it follows them. From 1080 the tile is as tall as the cards in its
+// row (its item is stretched to the row; it's a container for the tile's
+// own sizes).
 
 const MOST_SWATCHES = 5;
 const SIZES = "(min-width: 1080px) 25vw, 50vw";
