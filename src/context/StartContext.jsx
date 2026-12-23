@@ -36,6 +36,15 @@ export function StartProvider({ children }) {
   }, []);
   const closeStart = useCallback(() => setStart(null), []);
 
+  // A piece of their own (the user's idea, 12-23: a few questions about one
+  // piece, not a room, then we call): every way to it calls this, so they
+  // all go to the same place: the shop hero's and the wide banner's "Design
+  // your custom piece", the tile's "Get my price", a piece's "Custom" size
+  // and its "Tell us what you need" (the user: "as if you would click on the
+  // design your custom piece"). Not built yet ("well get to it later"), so
+  // for now it does nothing.
+  const openCustom = useCallback(() => {}, []);
+
   const locked = start !== null || menuOpen || bag !== null || savedOpen;
   useEffect(() => {
     if (!locked) return;
@@ -58,8 +67,8 @@ export function StartProvider({ children }) {
   }, [locked]);
 
   const value = useMemo(
-    () => ({ start, openStart, closeStart, menuOpen, setMenuOpen, bag, openBag, closeBag, savedOpen, setSavedOpen }),
-    [start, openStart, closeStart, menuOpen, bag, openBag, closeBag, savedOpen],
+    () => ({ start, openStart, closeStart, openCustom, menuOpen, setMenuOpen, bag, openBag, closeBag, savedOpen, setSavedOpen }),
+    [start, openStart, closeStart, openCustom, menuOpen, bag, openBag, closeBag, savedOpen],
   );
   return <StartContext.Provider value={value}>{children}</StartContext.Provider>;
 }

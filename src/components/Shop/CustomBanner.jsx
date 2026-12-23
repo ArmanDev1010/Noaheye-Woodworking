@@ -5,6 +5,7 @@ import { PiPencilSimpleLine } from "react-icons/pi";
 import { WOODS, box, camera, draw, fitOf, footprint, line, outline, widthLine } from "@/components/Shop/pieceShapes";
 import PillButton from "@/components/UI/PillButton";
 import { EDGE, WRAP } from "@/components/UI/wrap";
+import { useStartDialog } from "@/context/StartContext";
 import { CUSTOM_PIECES } from "@/data/shop";
 
 // The shop's wide banner, after every piece (12-23; redone twice the same
@@ -51,6 +52,7 @@ const ANSWERS = {
 };
 
 export default function CustomBanner() {
+  const { openCustom } = useStartDialog();
   const root = useRef(null);
   const [s, setS] = useState({ at: 0, was: null, n: 0 });
   const [go, setGo] = useState(false);
@@ -109,7 +111,7 @@ export default function CustomBanner() {
         </div>
         <PieceInRoom s={s} go={go} />
         <div className="cb-rise min-w-0 1080:col-start-1 1080:row-start-2 1080:mt-9 1080:self-start" style={{ "--d": "0.2s" }}>
-          <PillButton look="oak" size="sm" icon={PiPencilSimpleLine} className="mt-6 max-550:w-full max-550:justify-between 1080:mt-0">
+          <PillButton look="oak" size="sm" icon={PiPencilSimpleLine} onClick={() => openCustom()} className="mt-6 max-550:w-full max-550:justify-between 1080:mt-0">
             Design your custom piece
           </PillButton>
         </div>

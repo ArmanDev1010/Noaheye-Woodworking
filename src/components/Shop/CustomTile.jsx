@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { WOODS, camera, draw, fitOf, footprint, widthLine } from "@/components/Shop/pieceShapes";
 import PillButton from "@/components/UI/PillButton";
+import { useStartDialog } from "@/context/StartContext";
 import { CUSTOM_PIECES } from "@/data/shop";
 
 // "Need a custom piece?" in the shop's list, two cards wide in its second
@@ -14,7 +15,9 @@ import { CUSTOM_PIECES } from "@/data/shop";
 // lets be more simple and direct because people are just lazy… make sure
 // people know what they are clicking for… remove the "Priced after a call"").
 // On the cards' gray, as tall as their row from 1080px. At its left the
-// title, one short line (tell us, we call with a price) and "Get my price".
+// title, one short line ("Answer a few questions. We call you with a
+// price.") and "Get my price" (StartContext's openCustom, as every way to
+// a piece of their own).
 // At its right a card of its own, for a piece that isn't in the shop: the
 // piece drawn on the gray (Shop/pieceShapes), filling it as a photo would,
 // and under it, as the cards have, "Custom", its name, its wood and size.
@@ -41,6 +44,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const dimsOf = (p) => `${p.W} × ${p.D} × ${p.H} in`;
 
 export default function CustomTile({ className = "" }) {
+  const { openCustom } = useStartDialog();
   const root = useRef(null);
   const stage = useRef(null);
   const [size, setSize] = useState(null);
@@ -172,7 +176,7 @@ export default function CustomTile({ className = "" }) {
           <p className="pointer-events-none mt-3 max-w-[22em] text-balance text-[15px] leading-[1.55] text-ink/75 @min-[440px]:text-[14px] @min-[760px]:mt-4 @min-[760px]:text-[15.5px]">
             Answer a few questions. We call you with a price.
           </p>
-          <PillButton look="bark" size="sm" className="mt-5 @max-[439px]:w-full @max-[439px]:justify-between @min-[760px]:mt-7">
+          <PillButton look="bark" size="sm" onClick={() => openCustom()} className="mt-5 @max-[439px]:w-full @max-[439px]:justify-between @min-[760px]:mt-7">
             Get my price
           </PillButton>
         </div>

@@ -7,6 +7,7 @@ import { HiArrowDown } from "react-icons/hi2";
 import { PiPencilSimpleLine } from "react-icons/pi";
 import PhotoLines from "@/components/UI/PhotoLines";
 import PillButton from "@/components/UI/PillButton";
+import { useStartDialog } from "@/context/StartContext";
 import { SHOP_HERO } from "@/data/shop";
 
 // The shop's hero (12-22, Tigran's point 6; laid out again 12-23, the user's
@@ -42,6 +43,7 @@ const SHOW = 0.55; // the least of the cabinet's height in the hero
 const FOOT = 743; // the cabinet from its top to the photo's foot, in the photo's pixels
 
 export default function ShopHero({ pieces = "" }) {
+  const { openCustom } = useStartDialog();
   const root = useRef(null);
   const main = useRef(null);
   const stage = useRef(null);
@@ -198,7 +200,7 @@ export default function ShopHero({ pieces = "" }) {
               <PillButton look="bark" shine center="600" href="#pieces" icon={HiArrowDown}>
                 Shop now
               </PillButton>
-              <PillButton look="line" center="600" icon={PiPencilSimpleLine}>
+              <PillButton look="line" center="600" icon={PiPencilSimpleLine} onClick={() => openCustom()}>
                 Design your custom piece
               </PillButton>
             </div>

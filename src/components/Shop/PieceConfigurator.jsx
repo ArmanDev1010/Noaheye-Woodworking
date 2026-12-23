@@ -42,11 +42,15 @@ import { QTY_MAX, SHOP_PATH, colorOf, deltaOf, dims, doorStyleOf, dollars, fitsP
 // price and "Add to bag" are at the window's foot in a white bar (BuyBar:
 // fixed, not sticky, which shook on the user's phone) until the page's own
 // buttons come into view.
+//
+// The sizes end with "Custom" (dashed: not a size, a way to one of their
+// own): StartContext's openCustom, as the shop's "Design your custom piece"
+// (12-23).
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export default function PieceConfigurator({ item, kind = null }) {
-  const { openBag, openStart } = useStartDialog();
+  const { openBag, openCustom, openStart } = useStartDialog();
   const [pick, setPick] = useState(() => pickOf(item));
   const [qty, setQty] = useState(1);
   // picked by them (not what the page opened on): the price ticks, the address follows
@@ -252,7 +256,7 @@ export default function PieceConfigurator({ item, kind = null }) {
 
                 {item.sizes.length > 0 && (
                   <Row label="Size" value={size ? dims(size) : null}>
-                    <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${Math.min(4, item.sizes.length)}, minmax(0, 1fr))` }}>
+                    <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${sizeCols(item.sizes.length + 1)}, minmax(0, 1fr))` }}>
                       {item.sizes.map((s) => {
                         const on = s.id === pick.size;
                         const d = on ? null : deltaOf(item, pick, { size: s.id });
@@ -271,6 +275,18 @@ export default function PieceConfigurator({ item, kind = null }) {
                           </button>
                         );
                       })}
+                      {/* a size of their own: the way to a piece of their own
+                          (the user: "another options where it will say like
+                          custom… as if you would click on the design your
+                          custom piece") */}
+                      <button
+                        type="button"
+                        onClick={() => openCustom()}
+                        className="flex min-h-[56px] min-w-0 flex-col items-center justify-center rounded-[4px] border border-dashed border-ink/35 bg-white px-1.5 py-1.5 font-display text-[14.5px] font-semibold max-400:px-1 max-400:text-[13px] leading-tight text-ink transition-colors duration-200 hover:border-ink/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak"
+                      >
+                        <span className="max-w-full truncate">Custom</span>
+                        <span className="mt-0.5 max-w-full truncate text-[11px] font-medium text-muted">Any size</span>
+                      </button>
                     </div>
                   </Row>
                 )}
@@ -508,6 +524,13 @@ function BuyBar({ item, total, each, qty, flash, changed, onAdd }) {
 }
 
 // one choice: its name, and what's picked beside it
+// the size buttons' columns, the "Custom" one counted: one row up to four,
+// then rows as full as they can be (5 and 6 in threes, 7 and 8 in fours)
+function sizeCols(n) {
+  if (n <= 4) return n;
+  return n % 4 === 0 || n === 7 ? 4 : 3;
+}
+
 function Row({ label, value, children }) {
   return (
     <div role="group" aria-label={label} className="border-b border-line py-4 700:py-5">
