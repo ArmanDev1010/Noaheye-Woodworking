@@ -47,7 +47,8 @@ export function createStage(canvas, { calm = false, small = false, view: look = 
   let clock = 0; // s, advances only while running
   let moving = true; // something changed shape since the last shadow
 
-  function set(scene, { first = false } = {}) {
+  // `instant`: the parts there at once (a picture seen again: Start/KindPictures)
+  function set(scene, { first = false, instant = false } = {}) {
     const now = clock;
     const leaving = [...live.values()].filter((p) => !scene.parts.some((q) => q.id === p.id));
     // what goes first, quickly, then what's new comes in
@@ -75,11 +76,11 @@ export function createStage(canvas, { calm = false, small = false, view: look = 
           rgbTo: rgb,
           tc: 0,
           grow: calm && q.grow !== "none" ? "pop" : q.grow ?? "pop",
-          appear: q.grow === "none" && !first ? null : { t0: now + later + (q.order ?? 0) * (calm ? 0.7 : 1), dur: calm ? 0.5 : q.grow === "slide" ? 0.45 : 0.6 },
+          appear: instant || (q.grow === "none" && !first) ? null : { t0: now + later + (q.order ?? 0) * (calm ? 0.7 : 1), dur: calm ? 0.5 : q.grow === "slide" ? 0.45 : 0.6 },
           leave: null,
           cur: null,
         });
-        if (first && q.grow === "none") Object.assign(live.get(q.id), { grow: "up", appear: { t0: now, dur: calm ? 0.5 : 0.6 } });
+        if (first && !instant && q.grow === "none") Object.assign(live.get(q.id), { grow: "up", appear: { t0: now, dur: calm ? 0.5 : 0.6 } });
         continue;
       }
       // there already: to its new place and size, its new color (a finish

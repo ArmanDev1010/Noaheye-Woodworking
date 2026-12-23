@@ -17,8 +17,10 @@ import { createStage } from "@/components/Start/model/stage";
 //
 // The shop's pieces used it till 12-23 (photos since): `scene` a scene made
 // elsewhere, redrawn when `sceneKey` changes, `view` how it's looked
-// at (model/stage), `fallback` what stands in without WebGL.
-export default function RoomModel({ room = null, style = null, finish = null, scene = null, sceneKey = "", view = null, fallback = null, shot = null, pad = null, uid = "room", className = "" }) {
+// at (model/stage), `fallback` what stands in without WebGL. `still`: the
+// room there at once, not built (12-24: the picture of "Cabinets for a
+// room", seen again).
+export default function RoomModel({ still = false, room = null, style = null, finish = null, scene = null, sceneKey = "", view = null, fallback = null, shot = null, pad = null, uid = "room", className = "" }) {
   const canvas = useRef(null);
   const stage = useRef(null);
   const first = useRef(true);
@@ -105,9 +107,9 @@ export default function RoomModel({ room = null, style = null, finish = null, sc
   useEffect(() => {
     const s = stage.current;
     if (!s) return;
-    s.set(given.current.scene ?? sceneOf({ room, style, finish }), { first: first.current });
+    s.set(given.current.scene ?? sceneOf({ room, style, finish }), { first: first.current, instant: still && first.current });
     first.current = false;
-  }, [room, style, finish, sceneKey, ready]);
+  }, [room, style, finish, sceneKey, ready, still]);
 
   useEffect(() => {
     stage.current?.focus(shot);

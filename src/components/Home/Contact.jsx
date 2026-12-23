@@ -213,7 +213,7 @@ function Kind({ flow, onRoom, onPiece }) {
         onRoom={onRoom}
         onPiece={onPiece}
         className="mt-5 grid gap-3 700:grid-cols-2 700:gap-4 1080:mt-7 1080:min-h-0 1080:flex-1"
-        picture="h-[170px] 550:h-[230px] 700:h-[220px] 1080:h-auto 1080:flex-1"
+        picture="h-[240px] 550:h-[260px] 1080:h-auto 1080:flex-1"
       />
     </div>
   );

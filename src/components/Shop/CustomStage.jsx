@@ -17,6 +17,10 @@ import { STEPS } from "@/components/Shop/useCustom";
 // pick, a few faint lines of that room round it; on the size question its
 // three measures in oak, growing and shrinking with what they type (the
 // camera pulls back only when it would leave the picture).
+// `compact` (12-24): the same, small, as the picture of "One piece of
+// furniture" in "Is it for a room, or one piece?" (Start/KindPictures):
+// a smaller sentence and tighter margins round the piece. `still`: drawn
+// as it ends, without putting it together (that card is seen again).
 
 const BUILD = 1100; // ms, a piece put together
 const DROP = 0.3; // of it, each part's fall
@@ -32,29 +36,33 @@ const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const baseOf = (type) => (type === "vanity" ? 12 : 0);
 
-export default function CustomStage({ flow, className = "" }) {
+export default function CustomStage({ flow, className = "", compact = false, still = false }) {
   // the drawing takes the whole panel, the piece in what the sentence leaves
   // under it (on a phone that's little), the room's lines fading under the words
   const top = useRef(null);
   return (
     <div className={`custom-stage relative isolate min-h-0 overflow-hidden bg-bark text-cream ${className}`}>
-      <Drawing flow={flow} top={top} />
-      <Sentence flow={flow} ref={top} />
+      <Drawing flow={flow} top={top} compact={compact} still={still} />
+      <Sentence flow={flow} ref={top} compact={compact} />
     </div>
   );
 }
 
 // ── the sentence ────────────────────────────────────────────────────────
-function Sentence({ flow, ref }) {
+function Sentence({ flow, ref, compact = false }) {
   const a = flow.answers;
   const p = pieceOf(a.piece);
   // the size reads as it's typed, a shade lighter until it's answered
   const live = sentenceOf({ ...a, size: a.unsure ? null : flow.size, sized: Boolean(p) && (flow.sized || flow.id === "size") });
   const blank = (id, label) => <Blank key={id} flow={flow} id={id} label={label} word={live.words[id]} pending={id === "size" && !flow.sized} />;
   return (
-    <div ref={ref} className="relative z-10 px-5 pb-1 pr-16 pt-5 550:px-8 550:pr-16 550:pt-7 1080:px-10 1080:pt-10 1440:px-12">
-      <p className="pointer-events-none font-display text-[10.5px] font-semibold uppercase tracking-[0.18em] text-cream/55 700:text-[11px]">Your piece</p>
-      <p className="mt-1.5 font-title text-[20px] font-[400] leading-[1.95] tracking-[-0.01em] text-cream 400:text-[22px] 550:text-[26px] 1080:mt-3 1080:text-[29px] 1080:leading-[1.9] 1440:text-[32px]">
+    <div ref={ref} className={`relative z-10 ${compact ? "px-4 pb-0.5 pt-3.5 550:px-6 550:pt-5" : "px-5 pb-1 pr-16 pt-5 550:px-8 550:pr-16 550:pt-7 1080:px-10 1080:pt-10 1440:px-12"}`}>
+      <p className={`pointer-events-none font-display font-semibold uppercase tracking-[0.18em] text-cream/55 ${compact ? "text-[9.5px] 550:text-[10px]" : "text-[10.5px] 700:text-[11px]"}`}>Your piece</p>
+      <p
+        className={`font-title font-[400] leading-[1.95] tracking-[-0.01em] text-cream ${
+          compact ? "mt-0.5 text-[15px] 400:text-[16px] 550:mt-1 550:text-[18px] 1080:text-[19px] 1440:text-[20px]" : "mt-1.5 text-[20px] 400:text-[22px] 550:text-[26px] 1080:mt-3 1080:text-[29px] 1080:leading-[1.9] 1440:text-[32px]"
+        }`}
+      >
         <span className="pointer-events-none">A </span>
         {blank("wood", "wood")} {blank("piece", "piece")}
         <span className="pointer-events-none"> for the </span>
@@ -181,8 +189,8 @@ function roomOf(room, type, { W, D, H }) {
 // corner and the measures under it need to stay in the picture, else so the
 // piece and its room's lines sit in the middle of what the sentence leaves
 // (never past 24px under it)
-function liftOf(frame, ppi, type, room, dims) {
-  const cam = camera({ ppi, cx: frame.w / 2, floor: frame.h - 50, mid: 24 });
+function liftOf(frame, ppi, type, room, dims, M) {
+  const cam = camera({ ppi, cx: frame.w / 2, floor: frame.h - M.floor, mid: 24 });
   const fp = footprint({ W: dims.W, D: dims.D }, cam);
   const bottom = fp.cy + fp.h / 2 + (type ? 34 : 8);
   if (bottom > frame.h - 10) return bottom - (frame.h - 10);
@@ -190,11 +198,16 @@ function liftOf(frame, ppi, type, room, dims) {
   let high = crown;
   for (const l of roomOf(room, type, dims).lines) for (const pt of l) high = Math.min(high, cam.at(pt)[1]);
   const below = frame.h - 10 - bottom;
-  const above = high - (frame.top + 24);
-  return Math.max(0, Math.min((below - above) / 2, crown - (frame.top + 24)));
+  const above = high - (frame.top + M.gap);
+  return Math.max(0, Math.min((below - above) / 2, crown - (frame.top + M.gap)));
 }
 
-function Drawing({ flow, top }) {
+// the floor over the picture's foot, the room left under the sentence (px)
+const ROOMY = { floor: 50, gap: 24 };
+const TIGHT = { floor: 36, gap: 20 };
+
+function Drawing({ flow, top, compact = false, still = false }) {
+  const M = compact ? TIGHT : ROOMY;
   const area = useRef(null);
   const fade = `cs${useId().replace(/[^a-z0-9]/gi, "")}`;
   const [frame, setFrame] = useState(null);
@@ -227,20 +240,21 @@ function Drawing({ flow, top }) {
   // (in what the sentence leaves: the piece's top 24px under it, its floor
   // 50px over the foot; its place, before one is picked, a little smaller)
   const base = baseOf(type);
-  const fitTo = (d) => fitOf(d, frame.w * (frame.w < 500 ? 0.66 : 0.7), frame.h - frame.top - 14);
+  // (fitOf keeps 60px: the floor's 50 and 10 over the piece)
+  const fitTo = (d) => fitOf(d, frame.w * (frame.w < 500 ? 0.66 : 0.7), frame.h - frame.top - M.floor - M.gap + 60);
   const ppi = frame ? (p ? Math.min(fitTo({ W: p.W, D: p.D, H: p.H + base }), fitTo({ W: dims.W, D: dims.D, H: dims.H + base })) : fitTo(GHOST) * 0.8) : null;
 
   // what's drawn, easing toward what's answered (one loop, until it settles)
   const anim = useRef(null);
   const want = useRef(null);
-  const lift = frame && ppi ? liftOf(frame, ppi, type, a.room, dims) : 0;
+  const lift = frame && ppi ? liftOf(frame, ppi, type, a.room, dims, M) : 0;
   want.current = { ...dims, rgb, m: Math.min(1, measures), ppi, lift };
   const raf = useRef(0);
   useEffect(() => {
     const now = performance.now();
     const st = anim.current;
     if (!st) {
-      anim.current = { type, room: a.room, ...dims, rgb: [...rgb], ppi, lift, m: Math.min(1, measures), builtAt: type ? now : -1e9, roomAt: now, was: null, last: now };
+      anim.current = { type, room: a.room, ...dims, rgb: [...rgb], ppi, lift, m: Math.min(1, measures), builtAt: type && !still ? now : -1e9, roomAt: still ? -1e9 : now, was: null, last: now };
     } else {
       if (st.type !== type) {
         st.was = st.type ? { type: st.type, W: st.W, D: st.D, H: st.H, rgb: [...st.rgb], at: now } : null;
@@ -307,7 +321,7 @@ function Drawing({ flow, top }) {
   const s = anim.current;
   let art = null;
   if (frame && s && s.ppi != null) {
-    const cam = camera({ ppi: s.ppi, cx: frame.w / 2, floor: frame.h - 50 - (s.lift ?? 0), mid: 24 });
+    const cam = camera({ ppi: s.ppi, cx: frame.w / 2, floor: frame.h - M.floor - (s.lift ?? 0), mid: 24 });
     art = <Scene w={frame.w} h={frame.h} top={frame.top} fade={fade} cam={cam} s={s} now={performance.now()} cur={{ W: s.W, D: s.D, H: s.H }} answers={a} p={p} measures={measures} dims={dims} />;
   }
 

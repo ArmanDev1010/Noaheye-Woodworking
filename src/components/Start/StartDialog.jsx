@@ -145,10 +145,10 @@ function Choice({ flow, onAnswer, onDraw }) {
 }
 
 // ── A room, or one piece? (12-23): after "Answer a few questions" (unless a
-// room is already picked). Two cards as the choice's, each picture what its
-// form builds: a kitchen's wall of cabinets on the room questions' sand,
-// a nightstand on the piece form's bark (Start/KindPictures). Back to the
-// choice; the call line.
+// room is already picked). Two cards as the choice's, each picture its form
+// as it looks answered: the room questions' 3D kitchen on their sand, the
+// piece form's sentence and nightstand on its bark (Start/KindPictures,
+// 12-24). Back to the choice; the call line.
 function Kind({ flow, onRoom, onPiece }) {
   return (
     <div className="step-in px-5 pb-6 pt-7 550:px-9 550:pb-8 550:pt-10" data-dir={flow.dir}>
@@ -160,7 +160,7 @@ function Kind({ flow, onRoom, onPiece }) {
         onRoom={onRoom}
         onPiece={onPiece}
         className="mt-6 grid gap-3 700:mt-7 900:grid-cols-2 900:gap-4"
-        picture="h-[150px] 550:h-[200px] 900:h-[240px] max-1080:short:h-[130px] 1080:h-[320px] 1080:short:h-[250px]"
+        picture="h-[232px] 550:h-[240px] 700:h-[290px] 900:h-[260px] 550:max-1080:short:h-[190px] 1080:h-[320px] 1080:short:h-[260px]"
       />
 
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 700:mt-6">
