@@ -29,8 +29,8 @@ import { SHOP_HERO } from "@/data/shop";
 // hero is the window's height, or more where the window is short, so at
 // least SHOW of the cabinet is in it.
 //
-// "Shop now" goes down to every piece (#pieces). "Design your own custom
-// piece" does nothing yet: the way to a piece of their own comes once the
+// "Shop now" goes down to every piece (#pieces). "Design your custom piece"
+// (12-23, the user: "get rid of the own part") does nothing yet: the way to a piece of their own comes once the
 // design is done (the user: "just make it do nothing well get to it
 // later"). The site's pills, not the shop's square buttons (the user: "I
 // did not say for the whole site"), a pencil in its circle.
@@ -194,12 +194,12 @@ export default function ShopHero({ pieces = "" }) {
             >
               {pieces ? `${pieces}, made to order in our own shop.` : "Furniture made to order in our own shop."} Pick the size and the finish, and we bring it to your home.
             </p>
-            <div className="hero-rise mt-6 flex w-full flex-col gap-3 550:w-auto 550:flex-row 550:justify-center 700:mt-7" style={{ "--d": "540ms" }}>
-              <PillButton look="bark" shine center="phone" href="#pieces" icon={HiArrowDown}>
+            <div className="hero-rise mt-6 flex w-full flex-col gap-3 min-[600px]:w-auto min-[600px]:flex-row min-[600px]:justify-center 700:mt-7" style={{ "--d": "540ms" }}>
+              <PillButton look="bark" shine center="600" href="#pieces" icon={HiArrowDown}>
                 Shop now
               </PillButton>
-              <PillButton look="line" center="phone" icon={PiPencilSimpleLine} short="Design your own" shortUnder={1280}>
-                Design your own custom piece
+              <PillButton look="line" center="600" icon={PiPencilSimpleLine}>
+                Design your custom piece
               </PillButton>
             </div>
           </div>
