@@ -716,7 +716,7 @@ body {
    on); any other photo fills it. */
 @media (min-width: 1080px) {
   .pdp {
-    --det: clamp(380px, 30vw, 540px);
+    --det: clamp(360px, 28vw, 520px);
     --gap: 40px;
     --fit: max(420px, calc(100svh - 32px));
   }

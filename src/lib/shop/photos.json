@@ -1,1 +1,52 @@
-{}
+{
+  "nightstand": [
+    {
+      "file": "oak-angle.jpg",
+      "w": 2048,
+      "h": 2048,
+      "color": "oak",
+      "shot": "angle",
+      "sample": true
+    },
+    {
+      "file": "walnut-angle.jpg",
+      "w": 2048,
+      "h": 2048,
+      "color": "walnut",
+      "shot": "angle",
+      "sample": true
+    },
+    {
+      "file": "walnut-front.jpg",
+      "w": 2048,
+      "h": 2048,
+      "color": "walnut",
+      "shot": "front",
+      "sample": true
+    },
+    {
+      "file": "walnut-open.jpg",
+      "w": 2048,
+      "h": 2048,
+      "color": "walnut",
+      "shot": "open",
+      "sample": true
+    },
+    {
+      "file": "black-angle.jpg",
+      "w": 2048,
+      "h": 2048,
+      "color": "black",
+      "shot": "angle",
+      "sample": true
+    },
+    {
+      "file": "white-angle.jpg",
+      "w": 2048,
+      "h": 2048,
+      "color": "white",
+      "shot": "angle",
+      "sample": true
+    }
+  ]
+}

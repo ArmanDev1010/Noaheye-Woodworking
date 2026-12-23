@@ -62,7 +62,7 @@ export default function ItemGallery({ item, photos, size, name, finishOf = () =>
   }
 
   return (
-    <div className={`min-w-0 ${count > 1 ? "1080:grid 1080:grid-cols-[88px_minmax(0,1fr)] 1080:gap-4 1440:grid-cols-[96px_minmax(0,1fr)] 1440:gap-5" : ""}`}>
+    <div className={`min-w-0 ${count > 1 ? "1080:grid 1080:grid-cols-[80px_minmax(0,1fr)] 1080:gap-4 1440:grid-cols-[88px_minmax(0,1fr)]" : ""}`}>
       {/* from 1080: the rail, as tall as the large photo (more scroll in it) */}
       {count > 1 && (
         <div className="relative hidden 1080:block">
