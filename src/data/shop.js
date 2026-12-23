@@ -72,14 +72,15 @@ export function piecesLine(items, max = 5) {
 }
 
 // His projects on the shop's page (12-23, Shop/ShopProjects; the user:
-// "make sure those images look good"): his bar cabinet, oak vanity and
-// wardrobe wall, a project each for the shop's living, bathroom and bedroom
-// pieces, by the project's address; `photo` the one shown (its index),
-// `focus` where the square keeps. One he hides gives its place to his
-// next shown project.
+// "make sure those images look good", then "Select thing where it would be
+// impressive… The first one can be the kitchen"): the oak kitchen with open
+// shelves in Chatsworth, the light oak double vanity in Reseda (the user's
+// two picks) and the black glass wardrobe wall, by the project's address;
+// `photo` the one shown (its index), `focus` where the square keeps. One he
+// hides gives its place to his next shown project.
 export const SHOP_PROJECTS = [
-  { slug: "glass-bar-cabinet", photo: 0, focus: "50% 40%" },
-  { slug: "oak-vanity", photo: 0, focus: "50% 50%" },
+  { slug: "light-oak-kitchen-chatsworth", photo: 0, focus: "62% 50%" },
+  { slug: "black-and-oak-vanities", photo: 0, focus: "50% 66%" },
   { slug: "black-glass-wardrobe", photo: 0, focus: "50% 50%" },
 ];
 

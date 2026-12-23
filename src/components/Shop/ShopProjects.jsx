@@ -8,9 +8,10 @@ import { placeAndYear } from "@/lib/projects/fields";
 // shop as a store, point 6: "instead of this section have a project section…
 // similar to the ones you have now but… decrease the height of those
 // images", the line under the title, "make sure those images look good",
-// "a see more projects"). His bar cabinet, oak vanity and wardrobe wall
-// (data/shop SHOP_PROJECTS: one for each of the shop's rooms but the
-// office), each its best photo, square from 900px; the whole card goes to
+// "a see more projects"; then "Select thing where it would be impressive").
+// His oak kitchen with open shelves, light oak double vanity and black glass
+// wardrobe wall (data/shop SHOP_PROJECTS: the first two the user's picks),
+// each its best photo, square from 900px; the whole card goes to
 // the project. A row that slides sideways on a phone, the next one showing
 // at the edge. "See more projects" to all of them.
 
