@@ -86,6 +86,32 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, [pathname]);
 
+  // on a piece's page the bar goes up as they scroll down and comes back as
+  // they scroll up (12-23, the user: "make it so the nav goes up then when
+  // we scroll up it comes down, So we see the full image"); html gets
+  // data-nav-up, so the photos held in place there move up with it
+  const piecePage = Boolean(pathname?.startsWith(`${SHOP_PATH}/`));
+  const [tucked, setTucked] = useState(false);
+  useEffect(() => {
+    setTucked(false);
+    if (!piecePage) return;
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y < 80) setTucked(false);
+      else if (Math.abs(y - last) < 8) return;
+      else setTucked(y > last);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [piecePage, pathname]);
+  const up = tucked && !open && !panel;
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-nav-up", up);
+    return () => document.documentElement.removeAttribute("data-nav-up");
+  }, [up]);
+
   // a new page closes the menu and the panels; Escape closes them too
   useEffect(() => {
     setOpen(false);
@@ -141,7 +167,11 @@ export default function Navbar() {
 
   return (
     <header className={`pointer-events-none fixed inset-x-0 top-0 z-50 pt-2 700:pt-2.5 1080:pt-3 ${EDGE}`}>
-      <nav aria-label="Main" className={`pointer-events-auto relative ${FRAME}`}>
+      <nav
+        aria-label="Main"
+        onFocus={() => setTucked(false)}
+        className={`pointer-events-auto relative ${FRAME} transition-transform duration-500 ease-[var(--ease-out-soft)] ${up ? "-translate-y-[calc(100%+64px)]" : ""}`}
+      >
         <div
           aria-hidden="true"
           className={`absolute inset-0 rounded-full border backdrop-blur-xl backdrop-saturate-150 transition-[background-color,border-color,box-shadow] duration-500 ${

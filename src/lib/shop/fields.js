@@ -290,8 +290,9 @@ export function checkShop(raw, { projects = null } = {}) {
         const c = m.from != null ? m.choices.get(ph.choices?.[m.from]) : null;
         if (c) choices[m.to] = c;
       }
-      // `sample`: made with an image model for the demo (lib/shop/defaults), shown marked and gone at launch (lib/shop)
-      photos.push({ src: ph.src, w: w > 0 ? w : 1600, h: h > 0 ? h : 1200, alt: alt.slice(0, LIMITS.alt), color, choices, ...(ph.sample === true ? { sample: true } : {}) });
+      // `sample`: made with an image model for the demo (lib/shop/defaults), shown marked and gone at launch (lib/shop);
+      // `studio`: on the shop's gray, so a piece's page can stand it in the middle of more of it (Shop/ItemGallery)
+      photos.push({ src: ph.src, w: w > 0 ? w : 1600, h: h > 0 ? h : 1200, alt: alt.slice(0, LIMITS.alt), color, choices, ...(ph.sample === true ? { sample: true } : {}), ...(ph.studio === true ? { studio: true } : {}) });
     });
 
     const shown = it.shown !== false;

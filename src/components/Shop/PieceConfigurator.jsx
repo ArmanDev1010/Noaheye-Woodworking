@@ -10,7 +10,7 @@ import PieceDrawing from "@/components/Shop/PieceDrawing";
 import { WishButton } from "@/components/Shop/SaveHeart";
 import ShopButton from "@/components/Shop/ShopButton";
 import { DOOR_STYLES, DoorIcon, Swatch } from "@/components/Shop/shopBits";
-import { EDGE, WRAP } from "@/components/UI/wrap";
+import { EDGE, FRAME, WRAP } from "@/components/UI/wrap";
 import { useStartDialog } from "@/context/StartContext";
 import { phoneDisplay, phoneHref } from "@/data/business";
 import { addToBag, lineKey, picksQuery } from "@/lib/bag";
@@ -34,9 +34,10 @@ import { QTY_MAX, SHOP_PATH, colorOf, deltaOf, dims, doorStyleOf, dollars, fitsP
 // Bucherer's and Mr Porter's): under the choices "Add to bag", a black
 // square button the column's width, and under it "Add to wish list", the
 // same outlined (the heart beside the button is gone, and so is "Share it
-// as picked"). From 1080px the photo is as large as the window lets it be
-// whole, the photo and the choices centred together (.pdp, globals.css);
-// the buttons stay where they are ("please dont make the "Add to bag" btn
+// as picked"). From 1080px the photos take the page out to the navbar's
+// edges beside the choices, the large one as tall as the window with the
+// navbar gone up (.pdp, globals.css; the navbar goes up as they scroll
+// down here), the crumbs over the choices; the buttons stay where they are ("please dont make the "Add to bag" btn
 // follow the screen or float on desktop"). On a phone and a tablet the
 // price and "Add to bag" are at the window's foot in a white bar (BuyBar:
 // fixed, not sticky, which shook on the user's phone) until the page's own
@@ -141,10 +142,10 @@ export default function PieceConfigurator({ item, kind = null }) {
 
   return (
     <>
-      <section className={`${EDGE} bg-paper pb-14 pt-[84px] 700:pb-16 700:pt-[100px] 1080:pb-20 1080:pt-[108px]`} aria-labelledby="page-title">
-        <div className={WRAP}>
-          <div className="pdp" data-rail={photos.length > 1 ? "1" : "0"}>
-          <nav aria-label="Breadcrumb">
+      <section className={`${EDGE} bg-paper pb-14 pt-[84px] 700:pb-16 700:pt-[100px] 1080:pb-20 1080:pt-[92px]`} aria-labelledby="page-title">
+        <div className={`${FRAME} px-4 700:px-6 1080:px-0`}>
+          <div className="pdp grid grid-cols-[minmax(0,1fr)] gap-y-7 [grid-template-areas:'crumbs'_'gallery'_'details'] 1080:grid-cols-[minmax(0,1fr)_var(--det)] 1080:grid-rows-[auto_1fr] 1080:gap-x-[var(--gap)] 1080:gap-y-0 1080:[grid-template-areas:'gallery_crumbs'_'gallery_details']">
+          <nav aria-label="Breadcrumb" className="-mb-3 [grid-area:crumbs] 700:-mb-2 1080:mb-0">
             <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 font-display text-[12px] font-medium text-muted 700:text-[12.5px]">
               <Crumb href="/">Home</Crumb>
               <Crumb href={SHOP_PATH}>Shop</Crumb>
@@ -155,13 +156,12 @@ export default function PieceConfigurator({ item, kind = null }) {
             </ol>
           </nav>
 
-          <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-y-7 700:mt-5 1080:grid-cols-[minmax(0,1fr)_var(--det)] 1080:gap-x-[var(--gap)]">
             {/* its photos, held in place from 1080 while the choices pass */}
-            <div className="min-w-0 1080:sticky 1080:top-[92px] 1080:self-start">
+            <div className="pdp-stick min-w-0 [grid-area:gallery] 1080:self-start">
               <ItemGallery item={item} photos={photos} size={size} name={item.name} finishOf={finishOf} />
             </div>
 
-            <div className="min-w-0">
+            <div className="min-w-0 [grid-area:details] 1080:mt-8">
               {kind && <p className="pointer-events-none font-display text-[11.5px] font-semibold uppercase tracking-[0.16em] text-muted">{kind.name}</p>}
               <h1 id="page-title" className="pointer-events-none mt-1.5 text-balance font-title text-[34px] font-[450] leading-[1.08] tracking-[-0.015em] text-ink 700:text-[40px] 1440:text-[46px]">
                 {item.name}
@@ -354,7 +354,6 @@ export default function PieceConfigurator({ item, kind = null }) {
               {item.note && <p className="pointer-events-none mt-4 text-[13px] leading-snug text-muted">{item.note}</p>}
             </div>
           </div>
-          </div>
         </div>
       </section>
 
@@ -362,7 +361,7 @@ export default function PieceConfigurator({ item, kind = null }) {
       {(item.about || item.details.length > 0 || (item.drawing !== "none" && size)) && (
         <section className={`${EDGE} border-t border-line bg-paper py-14 700:py-16 1080:py-20`} aria-labelledby="about-title">
           <div className={WRAP}>
-          <div className="pdp grid grid-cols-[minmax(0,1fr)] gap-12 1080:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] 1080:gap-16 1440:gap-24" data-rail={photos.length > 1 ? "1" : "0"}>
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-12 1080:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] 1080:gap-16 1440:gap-24">
             <div className="min-w-0">
               <h2 id="about-title" className="pointer-events-none font-title text-[28px] font-[450] leading-[1.1] tracking-[-0.01em] text-ink 700:text-[34px]">
                 Made in our shop

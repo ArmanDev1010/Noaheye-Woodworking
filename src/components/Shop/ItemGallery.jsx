@@ -17,6 +17,12 @@ import { SampleTag } from "@/components/Shop/ShopCards";
 // each fades to its new one once it's loaded, so no frame is ever empty.
 // No photo at all: the piece's drawing at the size picked (PieceSketch).
 // `finishOf(photo)`: the finish to name on it, or null.
+//
+// From 1080px (12-23, the user: "the image is too small… bucherer.com") the
+// large one is as wide as its column and at most as tall as the window
+// (SLOT; .pdp in globals.css): wider than tall, a studio photo (`studio`,
+// made on the shop's gray) stands square in the middle of it, its sides
+// fading into the gray; any other photo fills it.
 
 export default function ItemGallery({ item, photos, size, name, finishOf = () => null }) {
   const track = useRef(null);
@@ -49,9 +55,8 @@ export default function ItemGallery({ item, photos, size, name, finishOf = () =>
 
   if (!count) {
     return (
-      <div className="min-w-0">
-        <PieceSketch item={item} size={size} className="aspect-square w-full rounded-[4px]" pad="inset-x-[16%] inset-y-[18%]" />
-        <p className="pointer-events-none mt-3 text-center text-[13px] text-muted">Drawn to the size you pick. Photos of it are on their way.</p>
+      <div className="@container min-w-0">
+        <PieceSketch item={item} size={size} className={`aspect-square w-full rounded-[4px] ${SLOT}`} pad="inset-x-[16%] inset-y-[18%]" />
       </div>
     );
   }
@@ -81,7 +86,7 @@ export default function ItemGallery({ item, photos, size, name, finishOf = () =>
         </div>
       )}
 
-      <div className="group/g relative min-w-0">
+      <div className="group/g @container relative min-w-0">
         <div
           ref={track}
           onScroll={onScroll}
@@ -94,14 +99,16 @@ export default function ItemGallery({ item, photos, size, name, finishOf = () =>
             return (
               <div
                 key={i}
-                className={`relative aspect-square shrink-0 snap-start overflow-hidden rounded-[4px] bg-studio ${count > 1 ? "w-[86%] 550:w-[78%] 700:w-[64%]" : "w-full"} 1080:w-full ${
+                className={`pdp-slot relative aspect-square shrink-0 snap-start overflow-hidden rounded-[4px] bg-studio ${count > 1 ? "w-[86%] 550:w-[78%] 700:w-[64%]" : "w-full"} 1080:w-full ${SLOT} ${
                   i === at ? "" : "1080:hidden"
                 }`}
                 role="group"
                 aria-roledescription="slide"
                 aria-label={`${i + 1} of ${count}`}
               >
-                <Fade photo={ph} priority={i === 0} />
+                <div className={`absolute inset-0 ${ph.studio ? "pdp-shot 1080:right-auto 1080:left-1/2 1080:aspect-square 1080:-translate-x-1/2" : ""}`}>
+                  <Fade photo={ph} priority={i === 0} />
+                </div>
                 {finish && (
                   <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-1 font-display text-[11px] font-semibold text-ink backdrop-blur-sm 700:left-3.5 700:top-3.5 700:text-[11.5px]">
                     Shown in {finish.toLowerCase()}
@@ -145,6 +152,9 @@ export default function ItemGallery({ item, photos, size, name, finishOf = () =>
 }
 
 // one photo, fading in over the one before it once it's loaded
+// the large one from 1080: its column's width, the window's height at most
+const SLOT = "1080:aspect-auto 1080:h-[min(100cqw,var(--fit))]";
+
 function Fade({ photo, priority }) {
   const [shown, setShown] = useState({ now: photo, was: null });
   const [loaded, setLoaded] = useState(false);
@@ -158,7 +168,7 @@ function Fade({ photo, priority }) {
     const t = setTimeout(() => setShown((s) => ({ ...s, was: null })), 560);
     return () => clearTimeout(t);
   }, [loaded, shown.was]);
-  const sizes = "(min-width: 1080px) 52vw, 86vw";
+  const sizes = "(min-width: 1080px) 56vw, 86vw";
   return (
     <>
       {shown.was && <Image key={`w${shown.was.src}`} src={shown.was.src} alt="" fill sizes={sizes} className="pointer-events-none object-cover" />}

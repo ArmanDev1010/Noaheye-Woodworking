@@ -44,6 +44,8 @@ function photos(slug, own, noun, views) {
       color: p.color,
       choices: {},
       ...(p.sample ? { sample: true } : {}),
+      // made on the studio's gray (all but the one in a room)
+      ...(p.shot !== "room" ? { studio: true } : {}),
     }));
 }
 

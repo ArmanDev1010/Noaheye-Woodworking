@@ -703,37 +703,53 @@ body {
   }
 }
 
-/* a piece's page from 1080px (Shop/PieceConfigurator, 12-23; the user: "The
-   image on the left is too big. Make it so I could see the whole picture"):
-   its square photo as large as the window lets it be whole (--fit: the
-   window less the navbar, the crumbs and a margin under it), beside it the
-   rail of thumbnails (--rail, none for one photo) and the choices (--det);
-   the photo and the choices centred together when the window is wider
-   than they need, the section under them on the same lines */
+/* a piece's page from 1080px (Shop/PieceConfigurator; 12-23, the user:
+   "the image is too small… the size that bucherer.com… has", "too much
+   space from the sides… mrporter.com or nixon.com"): the photos take what
+   the choices (--det) and the gap leave, out to the navbar's edges; the
+   large one is as wide as its column and at most as tall as the window
+   with the navbar gone (--fit), held in place while the choices pass
+   (.pdp-stick: under the navbar, at the window's top while it's up,
+   html[data-nav-up] from Navbar). Where the column is wider than the
+   window is tall, a studio photo stands square in the middle of its gray
+   (.pdp-shot, its sides fading into it, the same gray the photos are made
+   on); any other photo fills it. */
 @media (min-width: 1080px) {
   .pdp {
-    --fit: max(400px, calc(100svh - 172px));
-    --det: clamp(360px, 32vw, 460px);
-    --gap: 48px;
-    --rail: 104px;
-    max-width: calc(var(--rail) + var(--fit) + var(--gap) + var(--det));
-    margin-inline: auto;
+    --det: clamp(380px, 30vw, 540px);
+    --gap: 40px;
+    --fit: max(420px, calc(100svh - 32px));
+  }
+  .pdp-stick {
+    position: sticky;
+    top: 92px;
+    transition: top 0.5s var(--ease-out-soft);
+  }
+  html[data-nav-up] .pdp-stick {
+    top: 16px;
+  }
+  .pdp-slot {
+    container-type: size;
+  }
+  @container (min-aspect-ratio: 1.02) {
+    .pdp-shot {
+      mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+    }
   }
 }
 @media (min-width: 1280px) {
   .pdp {
-    --gap: 64px;
+    --gap: 56px;
   }
 }
 @media (min-width: 1440px) {
   .pdp {
-    --gap: 96px;
-    --rail: 116px;
+    --gap: 72px;
   }
 }
-@media (min-width: 1080px) {
-  .pdp[data-rail="0"] {
-    --rail: 0px;
+@media (min-width: 1600px) {
+  .pdp {
+    --gap: 96px;
   }
 }
 
