@@ -131,11 +131,13 @@ export default function StartSteps({ flow, page = false }) {
 }
 
 // The column: what scrolls (only when it must) and the bar at its foot
+// (Column, Card and Field are the shop's custom-piece form's too:
+// Shop/CustomDialog)
 // (sticky: on a phone the dialog's body is what scrolls). In the dialog a
 // scroll stays in it; on the homepage it goes on to the page (12-19, the
 // user: with the pointer over the questions the page wouldn't scroll: a
 // column that doesn't even overflow still kept the wheel to itself).
-function Column({ children, bar, barClass = "", page = false }) {
+export function Column({ children, bar, barClass = "", page = false }) {
   return (
     <div className={`flex min-w-0 flex-col px-5 pt-5 550:px-8 550:pt-7 1080:min-h-0 1080:overflow-y-auto ${page ? "" : "1080:overscroll-contain"}`}>
       <div className="pb-6">{children}</div>
@@ -184,7 +186,7 @@ function Progress({ flow }) {
 // 12-16, the user, from a phone's screenshot: each option a card, its picture
 // centred over its name, a ring in the corner that fills with a check when
 // it's picked, the card warming as it is.
-function Card({ on, onClick, children, className = "" }) {
+export function Card({ on, onClick, children, className = "" }) {
   return (
     <button
       type="button"
@@ -320,7 +322,7 @@ function Swatch({ f }) {
 const INPUT =
   "mt-1 block w-full rounded-[14px] border bg-white px-4 py-2.5 text-[16px] text-ink outline-none transition-[border-color,box-shadow] placeholder:text-muted/60 focus:border-bark focus:shadow-[0_0_0_3px_rgb(75_60_48/0.15)]";
 
-function Field({ flow, name, label, optional = false, className = "", ...props }) {
+export function Field({ flow, name, label, optional = false, className = "", ...props }) {
   const err = flow.errors[name];
   const fid = flow.fieldId(name);
   return (

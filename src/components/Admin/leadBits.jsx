@@ -1,4 +1,5 @@
 import { orderLines, statusOf } from "@/lib/lead-fields";
+import { fmt } from "@/lib/shop/fields";
 
 // What the leads' list and a lead's page share.
 
@@ -22,9 +23,11 @@ export function whenShort(iso) {
 export const whenLong = (iso) =>
   new Date(iso).toLocaleString("en-US", { timeZone: TZ, month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
 
-// what they asked for, in a line: their answers, an order from the shop,
-// else their design
+// what they asked for, in a line: their answers, an order from the shop, a
+// piece of their own, else their design
 export function whatOf(lead) {
+  const c = lead.custom;
+  if (c) return `Custom: ${c.pieceName}, ${c.woodName.toLowerCase()}${c.size ? `, ${fmt(c.size.W)} × ${fmt(c.size.D)} × ${fmt(c.size.H)} in` : ""}`;
   const lines = orderLines(lead.order);
   const o = lines[0];
   if (o && lines.length > 1) return `Order: ${lines.map((l) => `${l.qty > 1 ? `${l.qty} × ` : ""}${l.piece}`).join(", ")}`;

@@ -9,6 +9,7 @@ import { emailConfigured, sendShopEmail } from "@/lib/mail";
 import { getPrices } from "@/lib/prices";
 import { estimate, money } from "@/lib/pricing/estimate";
 import { getShop } from "@/lib/shop";
+import { checkCustom } from "@/lib/shop/custom";
 import { QTY_MAX, colorOf, dims, pickOf, priceOf, queryOf, shownItems, sizeLabel, sizeOf } from "@/lib/shop/fields";
 import { materialWords } from "@/lib/pricing/fields";
 import { BASE_URL } from "@/lib/seo";
@@ -28,6 +29,9 @@ import { storeKind } from "@/lib/store";
 //              size, color, other choices and how many, priced here again
 //              from the shop's own catalog (lib/shop), and how to reach them
 //              (the ZIP's town looked up); nothing is charged, we call.
+//   "custom"   a piece of their own (Shop/CustomDialog, 12-23): which piece,
+//              its wood, its room and its size (or none: sized when we
+//              talk), as the sentence they made; no price, we call with it.
 // Checked here as the forms check them, then kept as a lead in the admin
 // (lib/lead-store; a design with a request's reference joins that lead),
 // then emailed with a link to it; while DELIVER is off, written to the
@@ -146,6 +150,22 @@ export async function POST(req) {
       order: { lines, total: lines.reduce((n, l) => n + l.total, 0) },
       at: at(),
     };
+  } else if (body.kind === "custom") {
+    const { errors: asked, custom } = checkCustom(body);
+    const errors = { ...asked, ...checkContact(body), ...checkZip(body) };
+    if (Object.keys(errors).length) return NextResponse.json({ error: "Please check the highlighted fields.", errors }, { status: 400 });
+    lead = {
+      kind: "custom",
+      name: cut(body.name, 120),
+      phone: digitsOf(body.phone),
+      email: cut(body.email, 160),
+      best: null,
+      city: townOf(body.zip) || "",
+      zip: cut(body.zip, 10),
+      notes: cut(body.notes, 2000),
+      custom,
+      at: at(),
+    };
   } else {
     // (since 12-16 the questions ask the ZIP alone: its town is looked up)
     const errors = { ...checkContact(body), ...checkZip(body) };
@@ -192,6 +212,8 @@ export async function POST(req) {
     try {
       if (lead.kind === "shop") {
         id = (await createLead({ source: "shop", ...contact, project: null, order: lead.order, notes: lead.notes })).id;
+      } else if (lead.kind === "custom") {
+        id = (await createLead({ source: "custom", ...contact, project: null, custom: lead.custom, notes: lead.notes })).id;
       } else if (lead.kind === "project") {
         id = (
           await createLead({
@@ -222,8 +244,9 @@ export async function POST(req) {
     attachments.map((a) => a.filename),
     { link: id ? `${BASE_URL}/admin/leads/${id}` : null, attaching },
   );
-  const who = `${lead.name}${lead.project ? ` · ${lead.project}` : lead.order ? ` · ${lead.order.piece}` : ""}`;
-  const subject = lead.kind === "design" ? `New design: ${who}` : lead.kind === "shop" ? `New order: ${who}` : `New project: ${who}`;
+  const who = `${lead.name}${lead.project ? ` · ${lead.project}` : lead.order ? ` · ${lead.order.lines?.[0]?.piece ?? lead.order.piece}` : lead.custom ? ` · ${lead.custom.pieceName}` : ""}`;
+  const subject =
+    lead.kind === "design" ? `New design: ${who}` : lead.kind === "shop" ? `New order: ${who}` : lead.kind === "custom" ? `New custom piece: ${who}` : `New project: ${who}`;
   // the reference names the request (its lead) for the design that may
   // follow it and the files they attach; `attach`: files can be kept
   const ref = createLeadRef({ id, name: lead.name, phone: lead.phone, email: lead.email, best: lead.best, project: lead.project });
@@ -243,7 +266,14 @@ export async function POST(req) {
   try {
     await sendShopEmail({
       subject,
-      heading: lead.kind === "design" ? "A design from the website" : lead.kind === "shop" ? "An order from the website's shop" : "A project request from the website",
+      heading:
+        lead.kind === "design"
+          ? "A design from the website"
+          : lead.kind === "shop"
+            ? "An order from the website's shop"
+            : lead.kind === "custom"
+              ? "A custom piece asked for in the website's shop"
+              : "A project request from the website",
       text,
       replyTo: lead.email,
       attachments,

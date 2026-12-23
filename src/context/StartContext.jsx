@@ -41,11 +41,19 @@ export function StartProvider({ children }) {
   // all go to the same place: the shop hero's and the wide banner's "Design
   // your custom piece", the tile's "Get my price", a piece's "Custom" size
   // and its "Tell us what you need" (the user: "as if you would click on the
-  // design your custom piece"). Not built yet ("well get to it later"), so
-  // for now it does nothing.
-  const openCustom = useCallback(() => {}, []);
+  // design your custom piece"). It opens the form (Shop/CustomDialog: null,
+  // or { at, piece, name, wood, size }): a piece's page brings that piece,
+  // its finish and the size picked, so it opens on the size.
+  const [custom, setCustom] = useState(null);
+  const openCustom = useCallback((preset = {}) => {
+    setMenuOpen(false);
+    setBag(null);
+    setSavedOpen(false);
+    setCustom({ at: Date.now(), piece: preset.piece ?? null, name: preset.name ?? null, wood: preset.wood ?? null, size: preset.size ?? null });
+  }, []);
+  const closeCustom = useCallback(() => setCustom(null), []);
 
-  const locked = start !== null || menuOpen || bag !== null || savedOpen;
+  const locked = start !== null || menuOpen || bag !== null || savedOpen || custom !== null;
   useEffect(() => {
     if (!locked) return;
     const y = window.scrollY;
@@ -67,8 +75,8 @@ export function StartProvider({ children }) {
   }, [locked]);
 
   const value = useMemo(
-    () => ({ start, openStart, closeStart, openCustom, menuOpen, setMenuOpen, bag, openBag, closeBag, savedOpen, setSavedOpen }),
-    [start, openStart, closeStart, openCustom, menuOpen, bag, openBag, closeBag, savedOpen],
+    () => ({ start, openStart, closeStart, custom, openCustom, closeCustom, menuOpen, setMenuOpen, bag, openBag, closeBag, savedOpen, setSavedOpen }),
+    [start, openStart, closeStart, custom, openCustom, closeCustom, menuOpen, bag, openBag, closeBag, savedOpen],
   );
   return <StartContext.Provider value={value}>{children}</StartContext.Provider>;
 }

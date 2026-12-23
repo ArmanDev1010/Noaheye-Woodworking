@@ -1,6 +1,7 @@
 // Pieces of furniture drawn in perspective as flat shaded boxes, for the
-// shop's "Made to your measure" tile (Shop/CustomTile, 12-23) and its wide
-// banner (Shop/CustomBanner, where they stand in their room): the same
+// shop's "Made to your measure" tile (Shop/CustomTile, 12-23), its wide
+// banner (Shop/CustomBanner, where they stand in their room) and the form
+// for a piece of their own (Shop/CustomStage: built as they answer): the same
 // look as the nightstand's placeholder pictures (lit from the front left
 // and above, on the shop's gray, a soft shadow under it), small enough to
 // draw again every frame while one piece turns into the next.
@@ -12,11 +13,74 @@ export const WOODS = {
   oak: { name: "White oak", rgb: [204, 172, 128] },
   black: { name: "Black oak", rgb: [52, 47, 43] },
   white: { name: "Painted white", rgb: [247, 246, 243] },
+  painted: { name: "Painted", rgb: [128, 142, 124] }, // a sage, for "a color"
+  unsure: { name: "Maple", rgb: [226, 204, 168] }, // bare wood: not picked yet
 };
 const BRASS = [196, 158, 92];
 const GAP = [34, 28, 24]; // the shade between doors and round them
+const GLASS = [58, 64, 62];
+const STONE = [238, 235, 229];
 
 export const box = (x0, x1, y0, y1, z0, z1, color, k = 1) => ({ x0, x1, y0, y1, z0, z1, color, k });
+
+// A front: the gap round it, then its doors or drawers in rows from the
+// top (each row { h: its share, n: how many across, kind: "drawer" or
+// "door", glass }), the line between them a hair wide; and their pulls,
+// boxes standing off the face (a drawer's a bar across, a door's a bar
+// upright by the edge it opens from).
+function fronts(x0, x1, y0, y1, z, rows, c) {
+  const g = 0.3;
+  const r = 0.16;
+  const front = [{ x0: x0 + g, x1: x1 - g, y0: y0 + g, y1: y1 - g, color: GAP }];
+  const pulls = [];
+  const W = x1 - x0 - 2 * g;
+  const total = rows.reduce((n, row) => n + row.h, 0);
+  let top = y1 - g;
+  for (const row of rows) {
+    const h = ((y1 - y0 - 2 * g) * row.h) / total;
+    for (let k = 0; k < row.n; k++) {
+      const a = x0 + g + (W * k) / row.n;
+      const b = x0 + g + (W * (k + 1)) / row.n;
+      const f = { x0: a + r, x1: b - r, y0: top - h + r, y1: top - r, color: c };
+      front.push(f);
+      if (row.glass) front.push({ x0: f.x0 + 2.2, x1: f.x1 - 2.2, y0: f.y0 + 2.2, y1: f.y1 - 2.2, color: GLASS });
+      const fh = f.y1 - f.y0;
+      if (row.kind === "door") {
+        const len = Math.min(5, fh * 0.2);
+        const y = fh > 24 ? f.y1 - Math.min(9, fh * 0.28) : (f.y0 + f.y1) / 2;
+        // doors open from the middle of each pair; a lone one from its right
+        const x = row.n > 1 && k % 2 === 1 ? f.x0 + 1.6 : f.x1 - 1.6;
+        pulls.push(box(x - 0.3, x + 0.3, y - len, y + len, z, z + 0.9, BRASS));
+      } else {
+        const len = Math.min(3.5, (f.x1 - f.x0) * 0.18);
+        const x = (f.x0 + f.x1) / 2;
+        const y = f.y1 - Math.min(2.6, fh * 0.32);
+        pulls.push(box(x - len, x + len, y - 0.3, y + 0.3, z, z + 0.9, BRASS));
+      }
+    }
+    top -= h;
+  }
+  return { front, pulls };
+}
+
+// four square legs, `l` thick and in from the corners by `i`, the back two
+// first (as the camera sees them)
+function legs(W, D, h, c, l = 1.5, i = 1) {
+  return [
+    [W / 2 - i - l, -D / 2 + i],
+    [-W / 2 + i, -D / 2 + i],
+    [W / 2 - i - l, D / 2 - i - l],
+    [-W / 2 + i, D / 2 - i - l],
+  ].map(([x, z]) => box(x, x + l, 0, h, z, z + l, c, 0.9));
+}
+
+// a body with its fronts and their pulls, from `y0` up to `y1`
+function carcass(W, D, y0, y1, rows, c) {
+  const { front, pulls } = fronts(-W / 2, W / 2, y0, y1, D / 2, rows, c);
+  return [{ ...box(-W / 2, W / 2, y0, y1, -D / 2, D / 2, c), front }, ...pulls];
+}
+const plinth = (W, D, c, p = 3) => box(-W / 2 + 1, W / 2 - 1, 0, p, -D / 2 + 1, D / 2 - 1.5, c, 0.55);
+const across = (W, size) => Math.max(2, Math.round(W / size));
 
 // each shape's boxes at a size (`c` the wood's color, `k` a box's shade),
 // in the order they're drawn, far to near as the camera sees them (from
@@ -32,6 +96,56 @@ const SHAPES = {
       box(-W / 2, -W / 2 + t, 0, H - t, -D / 2, D / 2, c),
       box(-W / 2, W / 2, H - t, H, -D / 2, D / 2, c),
     ];
+  },
+  // two drawers on short legs
+  nightstand(W, D, H, c) {
+    const l = Math.min(5, H * 0.2);
+    return [...legs(W, D, l, c), ...carcass(W, D, l, H, [{ h: 1, n: 1 }, { h: 1, n: 1 }], c)];
+  },
+  // three rows of drawers on a plinth, two across once it's wide
+  dresser(W, D, H, c) {
+    const n = W > 40 ? 2 : 1;
+    return [plinth(W, D, c), ...carcass(W, D, 3, H, [{ h: 0.85, n }, { h: 1, n }, { h: 1.15, n }], c)];
+  },
+  // a top on a panel at its left and a pedestal of drawers at its right,
+  // a modesty panel between them at the back
+  desk(W, D, H, c) {
+    const t = 1.25;
+    const ped = Math.min(18, W * 0.36);
+    const { front, pulls } = fronts(W / 2 - ped, W / 2, 0, H - t, D / 2, [{ h: 0.8, n: 1 }, { h: 1, n: 1 }, { h: 1.3, n: 1 }], c);
+    return [
+      box(-W / 2 + t, W / 2 - ped, H - t - Math.min(12, H * 0.4), H - t, -D / 2 + 1, -D / 2 + 1.75, c, 0.8),
+      { ...box(W / 2 - ped, W / 2, 0, H - t, -D / 2, D / 2, c), front },
+      ...pulls,
+      box(-W / 2, -W / 2 + t, 0, H - t, -D / 2, D / 2, c),
+      box(-W / 2, W / 2, H - t, H, -D / 2, D / 2, c),
+    ];
+  },
+  // low and long: doors on short legs
+  console(W, D, H, c) {
+    const l = Math.min(4, H * 0.18);
+    return [...legs(W, D, l, c), ...carcass(W, D, l, H, [{ h: 1, n: across(W, 22), kind: "door" }], c)];
+  },
+  // doors on taller legs
+  sideboard(W, D, H, c) {
+    const l = Math.min(6, H * 0.18);
+    return [...legs(W, D, l, c), ...carcass(W, D, l, H, [{ h: 1, n: across(W, 18), kind: "door" }], c)];
+  },
+  // glass doors over wood ones, on a plinth
+  bar(W, D, H, c) {
+    const n = W > 26 ? 2 : 1;
+    return [plinth(W, D, c), ...carcass(W, D, 3, H, [{ h: 2.3, n, kind: "door", glass: true }, { h: 1, n, kind: "door" }], c)];
+  },
+  // hung on the wall a foot off the floor: drawers under a stone top
+  vanity(W, D, H, c) {
+    const y = 12;
+    const t = 1.25;
+    const n = W > 40 ? 2 : 1;
+    return [...carcass(W, D, y, y + H - t, [{ h: 1, n }, { h: 1, n }], c), box(-W / 2, W / 2, y + H - t, y + H, -D / 2, D / 2 + 0.4, STONE)];
+  },
+  // something else: a plain cabinet, its doors on a plinth
+  other(W, D, H, c) {
+    return [plinth(W, D, c), ...carcass(W, D, 3, H, [{ h: 1, n: W > 24 ? 2 : 1, kind: "door" }], c)];
   },
   // open shelves on a toe kick, its back a shade darker
   bookcase(W, D, H, c) {

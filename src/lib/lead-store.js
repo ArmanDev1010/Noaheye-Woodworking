@@ -151,10 +151,12 @@ async function dropBytes(leadId, fileId, mime) {
 
 // ── a new lead ──
 // `fields`: name, phone, email, city, zip, best, source ("questions",
-// "planner" or "shop"), project ({ room, style, finish, when } or null),
-// order (from the shop's bag: { lines: [{ item, slug, piece, size, dims,
-// picks: [{ label, value }], query, qty, each, total }], total }; one piece
-// before 12-23, read through lib/lead-fields orderLines), notes
+// "planner", "shop" or "custom"), project ({ room, style, finish, when } or
+// null), order (from the shop's bag: { lines: [{ item, slug, piece, size,
+// dims, picks: [{ label, value }], query, qty, each, total }], total }; one
+// piece before 12-23, read through lib/lead-fields orderLines), custom (a
+// piece of their own: { piece, pieceName, wood, woodName, room, roomName,
+// size: { W, D, H } or null, sentence }, lib/shop/custom), notes
 export async function createLead(fields) {
   const kind = kindOrThrow();
   const id = crypto.randomBytes(9).toString("base64url");
@@ -275,6 +277,7 @@ function rowOf(l, designs, last) {
     source: l.source,
     project: l.project ?? null,
     order: l.order ?? null,
+    custom: l.custom ?? null,
     designs,
     design: last ? { title: last.title, thumb: last.thumb ?? null, at: last.at } : null,
     files: l.files?.length ?? 0,

@@ -15,13 +15,16 @@ import {
   PiEnvelopeSimple,
   PiFilePdf,
   PiPaperclip,
+  PiPencilRuler,
   PiPhone,
   PiTrash,
   PiWarningCircle,
 } from "react-icons/pi";
+import { WOODS, camera, draw, fitOf } from "@/components/Shop/pieceShapes";
 import Dialog from "@/components/UI/Dialog";
 import { BEST_TIMES, formatPhone } from "@/lib/fields";
 import { NOTE_MAX, STATUSES, fileSize, orderLines, orderTotal } from "@/lib/lead-fields";
+import { pieceOf, sizeWords } from "@/lib/shop/custom";
 import { SHOP_PATH } from "@/lib/shop/fields";
 import { StatusPill, fileUrl, pictureLabel, whatOf, whenLong, whenShort } from "./leadBits";
 
@@ -105,7 +108,9 @@ export default function LeadView({ lead, others }) {
   const source =
     lead.source === "shop"
       ? "An order from the shop"
-      : lead.source === "questions"
+      : lead.source === "custom"
+        ? "A custom piece, from the shop"
+        : lead.source === "questions"
         ? designs.length
           ? "From the questions, then the 3D planner"
           : "From the questions"
@@ -267,6 +272,28 @@ export default function LeadView({ lead, others }) {
                   <span className="tabular-nums">{usd(orderTotal(order))}</span>
                 </p>
               )}
+              {lead.notes && (
+                <div className="mt-5 border-t border-line pt-4">
+                  <p className="font-display text-[12.5px] font-semibold text-muted">Their notes</p>
+                  <p className="mt-1 whitespace-pre-line text-[15.5px] leading-relaxed text-ink">{lead.notes}</p>
+                </div>
+              )}
+            </Section>
+          )}
+
+          {lead.custom && (
+            <Section icon={PiPencilRuler} title="Their piece" aside="No price was shown: call them with one">
+              {/* the sentence they made in the shop's form, the piece as they saw it drawn, its answers */}
+              <p className="text-pretty font-title text-[22px] leading-snug text-ink 700:text-[24px]">{lead.custom.sentence}</p>
+              <div className="mt-4 grid gap-4 border-t border-line pt-4 700:grid-cols-[200px_minmax(0,1fr)] 700:items-center">
+                <PieceDrawing custom={lead.custom} />
+                <dl className="grid grid-cols-2 gap-x-5 gap-y-4">
+                  <Fact stacked label="Piece" value={lead.custom.pieceName} />
+                  <Fact stacked label="Wood" value={lead.custom.woodName} />
+                  <Fact stacked label="Room" value={lead.custom.roomName} />
+                  <Fact stacked label="Size" value={sizeWords(lead.custom.size)} />
+                </dl>
+              </div>
               {lead.notes && (
                 <div className="mt-5 border-t border-line pt-4">
                   <p className="font-display text-[12.5px] font-semibold text-muted">Their notes</p>
@@ -552,6 +579,24 @@ function Card({ title, line, children }) {
       {line && <p className="mt-0.5 text-[13.5px] text-muted">{line}</p>}
       <div className="mt-3.5">{children}</div>
     </section>
+  );
+}
+
+// a piece of their own, drawn as the form drew it (Shop/pieceShapes): at
+// the size they gave, or its usual one
+function PieceDrawing({ custom }) {
+  const p = pieceOf(custom.piece);
+  if (!p) return null;
+  const size = custom.size ?? { W: p.W, D: p.D, H: p.H };
+  const base = p.type === "vanity" ? 12 : 0;
+  const cam = camera({ ppi: fitOf({ ...size, H: size.H + base }, 200, 150), cx: 100, floor: 128, mid: 24 });
+  const parts = draw(p.type, size, (WOODS[custom.wood] ?? WOODS.unsure).rgb, cam).flat();
+  return (
+    <svg viewBox="0 0 200 150" className="h-auto w-full max-w-[260px] rounded-[14px] bg-stone" aria-hidden="true">
+      {parts.map((x, k) => (
+        <path key={k} d={x.d} fill={x.fill} stroke={x.stroke} strokeWidth="0.6" strokeLinejoin="round" />
+      ))}
+    </svg>
   );
 }
 

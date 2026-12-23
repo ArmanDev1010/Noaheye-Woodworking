@@ -109,6 +109,9 @@ export default function PieceConfigurator({ item, kind = null }) {
   }, [item, pick, qty, changed]);
 
   const size = sizeOf(item, pick);
+  // their own size of this piece starts from what they picked here: the
+  // piece, its finish and this size, for them to change
+  const askCustom = () => openCustom({ piece: item.slug, name: item.name, wood: pick.color, size });
   const color = colorOf(item, pick);
   const each = priceOf(item, pick);
   const total = each == null ? null : each * qty;
@@ -282,7 +285,7 @@ export default function PieceConfigurator({ item, kind = null }) {
                           custom piece") */}
                       <button
                         type="button"
-                        onClick={() => openCustom()}
+                        onClick={askCustom}
                         className="flex min-h-[56px] min-w-0 flex-col items-center justify-center rounded-[4px] border border-dashed border-ink/35 bg-white px-1.5 py-1.5 font-display text-[14.5px] font-semibold max-400:px-1 max-400:text-[13px] leading-tight text-ink transition-colors duration-200 hover:border-ink/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oak"
                       >
                         <span className="max-w-full truncate">Custom</span>
@@ -364,7 +367,7 @@ export default function PieceConfigurator({ item, kind = null }) {
                   Every piece is built to order.{" "}
                   <button
                     type="button"
-                    onClick={() => openCustom()}
+                    onClick={askCustom}
                     className="pointer-events-auto font-semibold text-ink underline decoration-oak decoration-2 underline-offset-4 hover:text-bark"
                   >
                     Tell us what you need

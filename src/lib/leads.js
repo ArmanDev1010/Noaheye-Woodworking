@@ -1,6 +1,7 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { BEST_TIMES, formatPhone } from "@/lib/fields";
 import { orderLines, orderTotal } from "@/lib/lead-fields";
+import { sizeWords } from "@/lib/shop/custom";
 
 // Whether requests are emailed (lib/mail). Off until Tigran says where they
 // should go and the email account is set: with DELIVER off, a request is
@@ -59,6 +60,8 @@ export function leadText(lead, design, files = [], { link = null, attaching = 0 
   const lines = [
     lead.kind === "shop"
       ? "An order from the website's shop (nothing was charged: call them to confirm it)"
+      : lead.kind === "custom"
+      ? "A custom piece asked for in the website's shop (no price was shown: call them with one)"
       : lead.kind === "design"
       ? lead.joined
         ? "A design from the 3D planner, for this request (sent earlier from the website)"
@@ -81,6 +84,15 @@ export function leadText(lead, design, files = [], { link = null, attaching = 0 
             line("Price shown", o.qty > 1 ? `${usd(o.each)} each, ${usd(o.total)} in all` : usd(o.total)),
           ]),
           line("Order total", `${usd(orderTotal(lead.order))}, delivery included`),
+        ]
+      : []),
+    ...(lead.custom
+      ? [
+          line("Their piece", lead.custom.sentence),
+          line("Piece", lead.custom.pieceName),
+          line("Wood", lead.custom.woodName),
+          line("Room", lead.custom.roomName),
+          line("Size", sizeWords(lead.custom.size)),
         ]
       : []),
     line("Project", lead.project),

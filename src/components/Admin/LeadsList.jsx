@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { PiArmchair, PiClipboardText, PiCube, PiMagnifyingGlass, PiPaperclip, PiPhone } from "react-icons/pi";
+import { PiArmchair, PiClipboardText, PiCube, PiMagnifyingGlass, PiPaperclip, PiPencilRuler, PiPhone } from "react-icons/pi";
 import { digitsOf, formatPhone } from "@/lib/fields";
 import { STATUSES } from "@/lib/lead-fields";
 import { StatusPill, fileUrl, whatOf, whenShort } from "./leadBits";
@@ -125,7 +125,13 @@ function Row({ row }) {
           <img src={fileUrl(row.id, row.design.thumb)} alt="" loading="lazy" className="h-full w-full object-cover" />
         ) : (
           <span className="grid h-full w-full place-items-center text-bark/60">
-            {row.order ? <PiArmchair className="h-7 w-7" aria-hidden="true" /> : <PiClipboardText className="h-7 w-7" aria-hidden="true" />}
+            {row.order ? (
+              <PiArmchair className="h-7 w-7" aria-hidden="true" />
+            ) : row.custom ? (
+              <PiPencilRuler className="h-7 w-7" aria-hidden="true" />
+            ) : (
+              <PiClipboardText className="h-7 w-7" aria-hidden="true" />
+            )}
           </span>
         )}
       </div>
