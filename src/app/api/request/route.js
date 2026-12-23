@@ -23,10 +23,11 @@ import { storeKind } from "@/lib/store";
 //              its own name, phone, email, city and ZIP (always asked); with
 //              the reference of a request made a moment ago, the email says
 //              it belongs to that request.
-//   "shop"     a piece ordered from the shop (Shop/OrderDialog, 12-22): the
-//              piece, its size, color, other choices and how many, priced
-//              here again from the shop's own catalog (lib/shop), and how to reach them (the ZIP's
-//              town looked up); nothing is charged, we call.
+//   "shop"     an order from the shop's bag (Shop/BagDialog; one piece
+//              from 12-22, the bag's lines since 12-23): each piece, its
+//              size, color, other choices and how many, priced here again
+//              from the shop's own catalog (lib/shop), and how to reach them
+//              (the ZIP's town looked up); nothing is charged, we call.
 // Checked here as the forms check them, then kept as a lead in the admin
 // (lib/lead-store; a design with a request's reference joins that lead),
 // then emailed with a link to it; while DELIVER is off, written to the
@@ -37,6 +38,7 @@ const cut = (v, n) => String(v ?? "").trim().slice(0, n);
 const MAX_IMAGES = 8;
 const MAX_IMAGE_BYTES = 1_500_000;
 const MAX_DESIGN_CHARS = 400_000;
+const MAX_LINES = 12; // the bag's (lib/bag)
 
 function readImages(list) {
   if (!Array.isArray(list)) return [];
@@ -110,19 +112,27 @@ export async function POST(req) {
   } else if (body.kind === "shop") {
     const errors = { ...checkContact(body), ...checkZip(body) };
     if (Object.keys(errors).length) return NextResponse.json({ error: "Please check the highlighted fields.", errors }, { status: 400 });
-    // only a piece that's shown, picked only in its own ways
-    const item = shownItems(await getShop()).find((i) => i.id === body.item) ?? null;
-    const given = body.choices && typeof body.choices === "object" ? body.choices : {};
-    const valid =
-      item &&
-      item.sizes.some((s) => s.id === body.size) &&
-      (!item.colors.length || item.colors.some((c) => c.id === body.color)) &&
-      item.options.every((g) => g.choices.some((c) => c.id === given[g.id]));
-    const pick = valid ? pickOf(item, { size: body.size, color: body.color, choices: given }) : null;
-    const qty = Number(body.qty);
-    const each = pick ? priceOf(item, pick) : null;
-    if (each == null || !Number.isInteger(qty) || qty < 1 || qty > QTY_MAX) {
-      return NextResponse.json({ error: "This piece can't be ordered as it's picked. Please call us." }, { status: 400 });
+    // the bag's lines (one piece, the way it came before the bag): only
+    // pieces that are shown, picked only in their own ways
+    const asked = Array.isArray(body.lines) ? body.lines : [body];
+    if (!asked.length || asked.length > MAX_LINES) return NextResponse.json({ error: "Your bag can't be sent as it is. Please call us." }, { status: 400 });
+    const pieces = shownItems(await getShop());
+    const lines = [];
+    for (const l of asked) {
+      const item = pieces.find((i) => i.id === l?.item) ?? null;
+      const given = l?.choices && typeof l.choices === "object" ? l.choices : {};
+      const valid =
+        item &&
+        item.sizes.some((s) => s.id === l.size) &&
+        (!item.colors.length || item.colors.some((c) => c.id === l.color)) &&
+        item.options.every((g) => g.choices.some((c) => c.id === given[g.id]));
+      const pick = valid ? pickOf(item, { size: l.size, color: l.color, choices: given }) : null;
+      const qty = Number(l?.qty);
+      const each = pick ? priceOf(item, pick) : null;
+      if (each == null || !Number.isInteger(qty) || qty < 1 || qty > QTY_MAX) {
+        return NextResponse.json({ error: `${item ? `The ${item.name.toLowerCase()}` : "A piece in your bag"} can't be ordered as it's picked. Please check your bag, or call us.` }, { status: 400 });
+      }
+      lines.push(orderOf(item, pick, qty, each));
     }
     lead = {
       kind: "shop",
@@ -133,7 +143,7 @@ export async function POST(req) {
       city: townOf(body.zip) || "",
       zip: cut(body.zip, 10),
       notes: cut(body.notes, 2000),
-      order: orderOf(item, pick, qty, each),
+      order: { lines, total: lines.reduce((n, l) => n + l.total, 0) },
       at: at(),
     };
   } else {
@@ -247,14 +257,15 @@ export async function POST(req) {
   return NextResponse.json(reply);
 }
 
-// a shop order as it's kept on the lead: what it was and how it was picked
-// in words (the catalog may change later), and the address that opens it
-// again as picked
+// a line of a shop order as it's kept on the lead: what it was and how it
+// was picked in words (the catalog may change later), and the address that
+// opens it again as picked. The lead's order is { lines, total } since
+// 12-23; one piece before it (lib/lead-fields orderLines reads both).
 function orderOf(item, pick, qty, each) {
   const size = sizeOf(item, pick);
   const color = colorOf(item, pick);
   const picks = [];
-  if (color) picks.push({ label: "Color", value: color.name });
+  if (color) picks.push({ label: "Finish", value: color.name });
   for (const g of item.options) picks.push({ label: g.name, value: g.choices.find((c) => c.id === pick.choices[g.id])?.name ?? "" });
   return { item: item.id, slug: item.slug, piece: item.name, size: sizeLabel(size).replace(/\u00a0/g, " "), dims: dims(size).replace(/\u00a0/g, " "), picks, query: queryOf(item, pick, qty), qty, each, total: each * qty };
 }

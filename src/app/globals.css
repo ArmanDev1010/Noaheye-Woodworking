@@ -33,6 +33,7 @@
   --color-stone: #f4f4f4; /* a fill on white: chips, table heads, drawing panels */
   --color-paper: #ffffff; /* the page and cards */
   --color-sand: #ebebeb;
+  --color-studio: #ecebe8; /* the shop's photo backdrop (its pieces are shot on it: lib/shop/defaults) */
   --color-line: #dddddd;
   --color-muted: #6e6256; /* 6.2:1 on white */
   --color-oak: #cba571;
@@ -488,6 +489,49 @@ body {
       opacity: 0;
       transform: translateY(8px);
     }
+  }
+}
+
+/* the shop's bag: from 550px it comes in from the right (UI/Dialog `side`) */
+@media (min-width: 550px) {
+  .dialog-panel[data-side] {
+    animation-name: side-in;
+    animation-duration: 0.45s;
+  }
+
+  [data-state="closing"] .dialog-panel[data-side] {
+    animation-name: side-out;
+    animation-duration: 0.26s;
+  }
+}
+
+@keyframes side-in {
+  from {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+}
+
+@keyframes side-out {
+  to {
+    opacity: 0;
+    transform: translateX(36px);
+  }
+}
+
+/* a piece just added to the bag, warm for a moment */
+.bag-fresh {
+  animation: bag-fresh 1.8s ease-out 0.2s both;
+}
+
+@keyframes bag-fresh {
+  from {
+    background-color: rgb(203 165 113 / 0.18);
+    box-shadow: 0 0 0 10px rgb(203 165 113 / 0.18);
+  }
+  to {
+    background-color: rgb(203 165 113 / 0);
+    box-shadow: 0 0 0 10px rgb(203 165 113 / 0);
   }
 }
 

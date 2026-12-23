@@ -52,7 +52,7 @@ const BARE = { c: "#ead9bb", grain: true, pull: "#3a332d" };
 const BOOKS = ["#7b4a3a", "#3f5161", "#b89a62", "#56604a", "#8f8578", "#2f2b28", "#a3644a", "#c9b79a"];
 const CLOTHES = ["#e9e4da", "#30353b", "#b9a58a", "#6d7f8f", "#f2efe8", "#8b5a46", "#d8cdbb", "#46504a", "#a7b3b8"];
 
-// ── the scene being made (Start/model/pieces makes the shop's pieces with it) ───────────────────────────────────────────────────
+// ── the scene being made ───────────────────────────────────────────────────
 
 export function makeScene({ room, style, finish }) {
   const clay = !room;

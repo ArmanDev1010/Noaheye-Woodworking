@@ -11,7 +11,10 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
 // stays in (Tab) and goes back where it was; Escape and the dimmed page
 // close it. It doesn't lock the page's scroll: on the site RequestContext
 // does (one lock, LeTara's rule), and the planner's page doesn't scroll.
-const SIZES = { md: "max-w-[680px]", lg: "max-w-[880px]", xl: "max-w-[1120px]" };
+// `side` (the shop's bag, as stores have it): from 550px a panel the
+// window's height at its right, coming in from the side; its body is a
+// column, so what's at its foot can stay there (sticky).
+const SIZES = { md: "max-w-[680px]", lg: "max-w-[880px]", xl: "max-w-[1120px]", side: "max-w-[640px] 550:h-full 550:max-w-[440px] 1080:max-w-[470px]" };
 
 export default function Dialog({ open, onClose, labelId, children, size = "md" }) {
   const [mounted, setMounted] = useState(false);
@@ -101,22 +104,24 @@ export default function Dialog({ open, onClose, labelId, children, size = "md" }
   }, [mounted]);
 
   if (!mounted) return null;
+  const side = size === "side";
 
   return (
     <div className="fixed inset-0 z-[200]" data-state={leaving ? "closing" : "open"}>
       {/* the dimmed page reaches a screen past the top and the bottom (an
           iPhone's see-through keyboard showed the page undimmed: LeTara) */}
       <div aria-hidden="true" onClick={onClose} className="dialog-backdrop fixed inset-x-0 -bottom-[100vh] -top-[100vh] bg-ink/60 backdrop-blur-[3px]" />
-      <div className="pointer-events-none relative flex h-full items-end justify-center 550:items-center 550:p-4 900:p-6">
+      <div className={`pointer-events-none relative flex h-full items-end justify-center ${side ? "550:justify-end 550:p-2.5 900:p-3" : "550:items-center 550:p-4 900:p-6"}`}>
         <div
           ref={panelRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby={labelId}
           tabIndex={-1}
+          data-side={side ? "" : undefined}
           className={`dialog-panel pointer-events-auto relative flex max-h-[calc(100%-12px)] w-full flex-col overflow-hidden rounded-t-[22px] bg-paper text-ink shadow-[0_40px_120px_-30px_rgb(42_33_27/0.7)] outline-none 550:max-h-full 550:rounded-[26px] ${SIZES[size]}`}
         >
-          <div ref={bodyRef} className="min-h-0 overflow-y-auto overscroll-contain">
+          <div ref={bodyRef} className={`min-h-0 overflow-y-auto overscroll-contain ${side ? "flex flex-1 flex-col" : ""}`}>
             {children}
           </div>
           <button

@@ -1,10 +1,11 @@
 // The shop's page words (Tigran's email, point 6: "add a shop section with
-// set-size items, like desks, vanities and nightstands"; 12-22): its hero
-// and its questions. The pieces themselves, their photos, sizes, colors and
+// set-size items, like desks, vanities and nightstands"; 12-22): its hero,
+// and since 12-23 (the shop as a store) the jobs its pieces are drawn from
+// and the banner for another size. The pieces themselves, their photos, sizes, colors and
 // prices are his to keep at /admin/shop (lib/shop/fields, lib/shop/defaults).
 // The words are ours, for Tigran to check. Safe in the browser.
 
-import { dollars, fromPrice, pluralOf, rangeOf } from "@/lib/shop/fields";
+import { pluralOf } from "@/lib/shop/fields";
 
 // The shop's hero: his long black cabinet in Reseda (IMG_9098; 3200px, no
 // metadata), its doors and edges traced on a 2000px copy (`lines`, in that
@@ -59,65 +60,48 @@ export function piecesLine(items, max = 5) {
   return line[0].toUpperCase() + line.slice(1);
 }
 
-const an = (w) => (/^[aeiou]/i.test(w) ? `an ${w}` : `a ${w}`);
+// Drawn from our jobs (12-23, as Mr Porter sets two stories side by side):
+// three pieces of the shop next to the job each was drawn from, his own
+// photos (no metadata; the desk's framed photos blurred). `item` the
+// piece's id: a story whose piece isn't shown is left out.
+export const SHOP_STORIES = [
+  {
+    item: "desk",
+    src: "/images/rooms/office.jpg",
+    w: 1500,
+    h: 2000,
+    alt: "A light oak desk we built in Burbank, with drawers in each pedestal, a wide drawer over the knee space and brass knobs",
+    where: "A home office in Burbank",
+    title: "Our desk, drawn from this one",
+    link: "Shop the desk",
+  },
+  {
+    item: "vanity",
+    src: "/images/projects/white-floating-vanity/1.jpg",
+    w: 2000,
+    h: 2667,
+    alt: "A long white floating vanity we built in Northridge, with two vessel sinks, black faucets and drawers opened by black channels",
+    where: "A bathroom in Northridge",
+    title: "The floating vanity, black channels and all",
+    link: "Shop the vanity",
+  },
+  {
+    item: "bar-cabinet",
+    src: "/images/projects/glass-bar-cabinet/1.jpg",
+    w: 2000,
+    h: 2667,
+    alt: "A tall bar cabinet we built in Glendale, with black-framed glass doors over lit glass shelves",
+    where: "A living room in Glendale",
+    title: "The bar cabinet, with its lit glass shelves",
+    link: "Shop the bar cabinet",
+  },
+];
 
-// what custom furniture costs, from the prices the shop shows: on the shop,
-// what each piece starts at; on a piece's page, its own range
-function costFaq(items, item) {
-  if (item) {
-    const { low, high } = rangeOf(item);
-    if (low == null) return null;
-    const noun = item.name.toLowerCase();
-    const picks = ["size", ...(item.colors.length > 1 ? ["color"] : []), ...item.options.map((g) => g.name.toLowerCase())];
-    const what = picks.length > 1 ? `${picks.slice(0, -1).join(", ")} and ${picks[picks.length - 1]}` : picks[0];
-    return {
-      q: `How much does a custom ${noun} cost?`,
-      a: `${low === high ? `Ours is ${dollars(low)}` : `Ours is ${dollars(low)} to ${dollars(high)}`}, built in our Los Angeles shop and delivered. The price follows the ${what} you pick, and it's shown beside the order button as you choose. Another size, {{tell us what you need}} and we'll price it.`,
-    };
-  }
-  const priced = items.map((i) => ({ i, from: fromPrice(i) })).filter((x) => x.from != null).sort((a, b) => a.from - b.from);
-  if (!priced.length) return null;
-  const parts = priced.slice(0, 6).map(({ i, from }) => `${dollars(from)} for ${an(i.name.toLowerCase())}`);
-  const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
-  return {
-    q: "How much does custom furniture cost?",
-    a: `Ours starts at ${list}, each built in our Los Angeles shop and delivered. A piece's price follows the size, the finish and the doors you pick, and its page shows it as you choose. Another size or a piece that isn't here, {{tell us what you need}} and we'll price it.`,
-  };
-}
-
-// The shop's questions (its page and each piece's), in plain words, only
-// what the shop does as written on these pages. How long a piece takes is
-// told on the call (Tigran hasn't said yet). In an answer, {{words}} opens
-// the Start dialog and {{words|/path}} is a link (Home/FAQ). The first, what
-// it costs, from the prices shown (`items`: the shop's pieces; `item`: the
-// piece whose page it is).
-export function shopFaqs({ items = [], item = null } = {}) {
-  const cost = costFaq(items, item);
-  return [
-    ...(cost ? [cost] : []),
-    {
-      q: "Is delivery included in the price?",
-      a: "Yes. We bring it to your home anywhere in Los Angeles, Ventura and Orange counties and set it in place, and a floating vanity we hang on the wall and level. A vanity's top, sink and faucet aren't in its price: we price them with you when we call.",
-    },
-    {
-      q: "How do I pay?",
-      a: "Nothing is charged on the website. When you order, we call you to go over the piece, the finish and the day we bring it, and you pay only once we've talked it through.",
-    },
-    {
-      q: "How long does it take?",
-      a: "Every piece is built for your order in our shop. When we call, we tell you when yours will be ready and set the day we bring it.",
-    },
-    {
-      q: "Can you make it in another size?",
-      a: "Yes. These are the sizes we build most, but every piece is made to order, so it can be wider, narrower, deeper or taller. {{Tell us what you need}} and we'll price it, or call us.",
-    },
-    {
-      q: "What are the pieces made of?",
-      a: "Plywood boxes with every edge banded on our machine, drawers on soft-close slides that open all the way, and the finish you pick: white oak, walnut, or painted. Painted color can be any color you like: we match it when we call.",
-    },
-    {
-      q: "Can I see the wood and the paint before you build it?",
-      a: "Yes. Ask when we call and we'll show you samples of the finish before we start.",
-    },
-  ];
-}
+// The banner for what isn't here (12-23, Mr Porter's wide banner): his
+// walnut bar wall in Burbank, the hero of the built-ins page.
+export const SHOP_BANNER = {
+  src: "/images/services/bar-bookcase.jpg",
+  w: 3200,
+  h: 2260,
+  alt: "A walnut bar wall and bookcase we built in Burbank, up into the gabled ceiling, with shelves of bottles and books over doors along the base",
+};

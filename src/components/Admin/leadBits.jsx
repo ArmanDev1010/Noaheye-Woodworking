@@ -1,4 +1,4 @@
-import { statusOf } from "@/lib/lead-fields";
+import { orderLines, statusOf } from "@/lib/lead-fields";
 
 // What the leads' list and a lead's page share.
 
@@ -25,7 +25,9 @@ export const whenLong = (iso) =>
 // what they asked for, in a line: their answers, an order from the shop,
 // else their design
 export function whatOf(lead) {
-  const o = lead.order;
+  const lines = orderLines(lead.order);
+  const o = lines[0];
+  if (o && lines.length > 1) return `Order: ${lines.map((l) => `${l.qty > 1 ? `${l.qty} × ` : ""}${l.piece}`).join(", ")}`;
   if (o) return `Order: ${o.qty > 1 ? `${o.qty} × ` : ""}${o.piece}, ${o.size}${o.picks?.[0] ? ` · ${o.picks[0].value}` : ""}`;
   const p = lead.project;
   const answers = p ? [p.room, p.style, p.finish].filter(Boolean).join(" · ") : "";

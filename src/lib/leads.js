@@ -1,5 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { BEST_TIMES, formatPhone } from "@/lib/fields";
+import { orderLines, orderTotal } from "@/lib/lead-fields";
 
 // Whether requests are emailed (lib/mail). Off until Tigran says where they
 // should go and the email account is set: with DELIVER off, a request is
@@ -74,9 +75,12 @@ export function leadText(lead, design, files = [], { link = null, attaching = 0 
     line("Best time to call", best && `${best.label} (${best.hint})`),
     ...(lead.order
       ? [
-          line("Order", `${lead.order.qty > 1 ? `${lead.order.qty} × ` : ""}${lead.order.piece}, ${lead.order.size} (${lead.order.dims})`),
-          ...(lead.order.picks ?? []).map((p) => line(p.label, p.value)),
-          line("Price shown", lead.order.qty > 1 ? `${usd(lead.order.each)} each, ${usd(lead.order.total)} in all, delivery included` : `${usd(lead.order.total)}, delivery included`),
+          ...orderLines(lead.order).flatMap((o, i, all) => [
+            line(all.length > 1 ? `Piece ${i + 1}` : "Order", `${o.qty > 1 ? `${o.qty} × ` : ""}${o.piece}, ${o.size} (${o.dims})`),
+            ...(o.picks ?? []).map((p) => line(p.label, p.value)),
+            line("Price shown", o.qty > 1 ? `${usd(o.each)} each, ${usd(o.total)} in all` : usd(o.total)),
+          ]),
+          line("Order total", `${usd(orderTotal(lead.order))}, delivery included`),
         ]
       : []),
     line("Project", lead.project),

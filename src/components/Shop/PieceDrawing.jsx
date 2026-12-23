@@ -6,9 +6,19 @@
 // to be smaller. The figures are HTML laid over the drawing, so they keep
 // their size on any screen. Inches; y up from the floor. `model` is one of
 // lib/shop/fields DRAWINGS (a piece he adds may be drawn as a plain box).
+//
+// 12-23 (the shop as a store): the bookcase, the sideboard and the bar
+// cabinet, the desk with a pedestal at each end, and each piece's own way of
+// opening (MODEL_STYLE: knobs, a push, black channels, glass doors) unless a
+// door style is picked. `bare`: the front alone, no figures, standing in
+// for a photo until the piece has one (Shop/PieceSketch).
 
 const PAD = { l: 13, r: 5, t: 9, b: 15 };
+const BARE = { l: 4, r: 4, t: 4, b: 3 };
 const GAP = 20; // between the front and the side
+
+// how each piece's doors and drawers open when no door style is picked
+export const MODEL_STYLE = { nightstand: "knob", dresser: "knob", desk: "knob", bookcase: "push", vanity: "gola", console: "push", sideboard: "push", bar: "slab" };
 
 // what the front shows: boxes, fronts (doors and drawers), legs, a top, a
 // plinth; and the side's outline
@@ -38,19 +48,83 @@ function partsOf(model, { w, d, h }) {
       { x: 0, y: L, w: d, h: h - L },
     ];
   } else if (model === "desk") {
+    // a middle drawer under the top between two pedestals of three (one at 48 in)
     const T = 1.25;
     const under = h - T;
-    const ped = 16;
+    const ped = Math.min(17, w * 0.28);
+    const mid = 4.75;
+    const two = w >= 56;
     P.top = { x: 0, y: under, w, h: T };
     P.boxes.push({ x: w - ped, y: 0, w: ped, h: under });
-    drawers(w - ped, 0, ped, under, [0.24, 0.36, 0.4]);
-    if (w >= 72) {
+    drawers(w - ped, 0, ped, under, [0.24, 0.32, 0.44]);
+    if (two) {
       P.boxes.push({ x: 0, y: 0, w: ped, h: under });
-      drawers(0, 0, ped, under, [0.24, 0.36, 0.4]);
+      drawers(0, 0, ped, under, [0.24, 0.32, 0.44]);
     } else P.boxes.push({ x: 0, y: 0, w: T, h: under });
+    const x0 = two ? ped : T;
+    P.boxes.push({ x: x0, y: under - mid, w: w - ped - x0, h: mid });
+    P.fronts.push({ x: x0, y: under - mid, w: w - ped - x0, h: mid, kind: "drawer" });
     P.side = [
       { x: 0, y: under, w: d, h: T },
       { x: 0, y: 0, w: d - 1.5, h: under },
+    ];
+  } else if (model === "bookcase") {
+    // open shelves over a cabinet of doors, on a plinth set back
+    const K = 3;
+    const low = Math.min(30, h * 0.36);
+    const T = 1;
+    P.plinth = { x: 0.5, y: 0, w: w - 1, h: K };
+    P.boxes.push({ x: 0, y: K, w, h: h - K });
+    const pairs = w >= 44 ? 2 : 1;
+    const bw = w / pairs;
+    for (let i = 0; i < pairs; i++) {
+      P.fronts.push({ x: i * bw, y: K, w: bw / 2, h: low - K, kind: "door", pull: "r" }, { x: i * bw + bw / 2, y: K, w: bw / 2, h: low - K, kind: "door", pull: "l" });
+    }
+    // the shelves: the cabinet's top, four between, and a divider at 44 in and over
+    const inner = h - T - low;
+    P.shelves = [low];
+    for (let k = 1; k <= 4; k++) P.shelves.push(low + (inner * k) / 5);
+    if (pairs > 1) P.divider = { x: w / 2, y0: low, y1: h - T };
+    P.side = [
+      { x: 0, y: 0, w: d - 3, h: K, leg: true },
+      { x: 0, y: K, w: d, h: h - K },
+    ];
+  } else if (model === "sideboard") {
+    // doors set flush in a frame, in pairs; a thin top with a ledge at its back; a toe kick
+    const K = 4;
+    const T = 1;
+    const F = 1.5;
+    const top = h - 1; // the top's face; the ledge stands 1 in over it, to the height
+    P.plinth = { x: 2, y: 0, w: w - 4, h: K };
+    P.boxes.push({ x: 0, y: K, w, h: top - K - T });
+    const bays = w >= 66 ? 3 : 2;
+    const inner = (w - F * (bays + 1)) / bays;
+    for (let i = 0; i < bays; i++) {
+      const x = F + i * (inner + F);
+      P.fronts.push({ x, y: K + F, w: inner / 2, h: top - K - T - F * 2, kind: "door", pull: "r", inset: true }, { x: x + inner / 2, y: K + F, w: inner / 2, h: top - K - T - F * 2, kind: "door", pull: "l", inset: true });
+    }
+    P.top = { x: -0.5, y: top - T, w: w + 1, h: T };
+    P.ledge = { x: 0, y: top, w, h: 1 };
+    P.side = [
+      { x: 0, y: 0, w: d - 3, h: K, leg: true },
+      { x: 0, y: K, w: d - 0.5, h: top - K - T },
+      { x: -0.5, y: top - T, w: d + 0.5, h: T },
+      { x: d - 0.75, y: top, w: 0.75, h: 1 },
+    ];
+  } else if (model === "bar") {
+    // two glass doors over two drawers, on a plinth set back
+    const K = 3;
+    const dr = 8;
+    P.plinth = { x: 0.5, y: 0, w: w - 1, h: K };
+    P.boxes.push({ x: 0, y: K, w, h: h - K });
+    drawers(0, K, w, dr * 2, [0.5, 0.5]);
+    P.fronts.push(
+      { x: 0, y: K + dr * 2, w: w / 2, h: h - K - dr * 2, kind: "glass", pull: "r" },
+      { x: w / 2, y: K + dr * 2, w: w / 2, h: h - K - dr * 2, kind: "glass", pull: "l" },
+    );
+    P.side = [
+      { x: 0, y: 0, w: d - 3, h: K, leg: true },
+      { x: 0, y: K, w: d, h: h - K },
     ];
   } else if (model === "vanity") {
     const v = 13;
@@ -89,12 +163,31 @@ function partsOf(model, { w, d, h }) {
 
 // a front in its style, as lines (in drawing units, y down)
 function frontLines(f, style, Y) {
-  const g = 0.15;
+  const g = f.inset ? 0.3 : 0.15;
   const x0 = f.x + g;
   const x1 = f.x + f.w - g;
   const yb = f.y + g;
   const yt = f.y + f.h - g;
   const out = [{ r: [x0, Y(yt), x1 - x0, yt - yb] }];
+  if (f.kind === "glass") {
+    // a thin black frame round the glass, its shelves seen through it
+    const m = 1.1;
+    out.push({ glass: [x0 + m, Y(yt - m), x1 - x0 - m * 2, yt - yb - m * 2] });
+    const n = 4;
+    for (let k = 1; k < n; k++) {
+      const y = yb + m + ((yt - yb - m * 2) * k) / n;
+      out.push({ line: [x0 + m, Y(y), x1 - m, Y(y)] });
+    }
+    return out;
+  }
+  if (style === "push") return out;
+  if (style === "knob") {
+    const r = Math.min(0.75, f.w * 0.05);
+    const cy = f.kind === "drawer" ? (f.h > 9 ? yt - Math.min(3.2, f.h * 0.3) : (yb + yt) / 2) : yt - Math.min(5, f.h * 0.2);
+    const cx = f.kind === "drawer" ? (x0 + x1) / 2 : f.pull === "l" ? x0 + 1.8 : x1 - 1.8;
+    out.push({ knob: [cx, Y(cy), r] });
+    return out;
+  }
   if (style === "shaker" && f.w > 8 && f.h > 5.5) {
     const rail = Math.min(2.6, f.w * 0.16, f.h * 0.22);
     out.push({ r: [x0 + rail, Y(yt - rail), x1 - x0 - rail * 2, yt - yb - rail * 2], thin: true });
@@ -118,14 +211,16 @@ function frontLines(f, style, Y) {
   return out;
 }
 
-export default function PieceDrawing({ model, sizes, size, style, className = "" }) {
-  const big = sizes.reduce((a, s) => ({ w: Math.max(a.w, s.w), d: Math.max(a.d, s.d), h: Math.max(a.h, s.h) }), { w: 0, d: 0, h: 0 });
+export default function PieceDrawing({ model, sizes, size, style = null, bare = false, className = "" }) {
+  const big = bare ? size : sizes.reduce((a, s) => ({ w: Math.max(a.w, s.w), d: Math.max(a.d, s.d), h: Math.max(a.h, s.h) }), { w: 0, d: 0, h: 0 });
+  const pad = bare ? BARE : PAD;
   const tall = model === "vanity" ? big.h + 13 + 1.25 : big.h;
-  const VW = PAD.l + big.w + GAP + big.d + PAD.r;
-  const VH = PAD.t + tall + PAD.b;
-  const floor = PAD.t + tall; // the floor, in drawing units from the top
+  const VW = bare ? pad.l + big.w + pad.r : PAD.l + big.w + GAP + big.d + PAD.r;
+  const VH = pad.t + tall + pad.b;
+  const floor = pad.t + tall; // the floor, in drawing units from the top
   const Y = (y) => floor - y;
   const P = partsOf(model, size);
+  const look = style ?? MODEL_STYLE[model] ?? "slab";
   // the top drawer of each column takes a handleless channel
   const tops = new Map();
   for (const f of P.fronts) {
@@ -135,8 +230,8 @@ export default function PieceDrawing({ model, sizes, size, style, className = ""
   }
   for (const f of tops.values()) f.top = true;
 
-  const fx = PAD.l; // the front's left
-  const sx = PAD.l + big.w + GAP; // the side's left
+  const fx = pad.l; // the front's left
+  const sx = pad.l + big.w + GAP; // the side's left
   const lo = P.hang ?? 0; // the height measured is the piece's own (a vanity's box, not its hanging height)
   const dimY = floor + 7; // the width's and depth's line
   const dimX = fx - 6.5; // the height's line
@@ -148,8 +243,8 @@ export default function PieceDrawing({ model, sizes, size, style, className = ""
       <svg viewBox={`0 0 ${VW} ${VH}`} className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
         <g fill="none" stroke="currentColor" strokeLinejoin="round" vectorEffect="non-scaling-stroke">
           {/* the floor (and the wall behind a vanity) */}
-          <path d={`M${fx - 4} ${floor}H${sx + big.d + 3}`} className="text-ink/35" strokeWidth="1" vectorEffect="non-scaling-stroke" strokeDasharray="0" />
-          {P.hang != null && <path d={`M${sx} ${floor}V${PAD.t - 2}`} className="text-ink/30" strokeWidth="1" vectorEffect="non-scaling-stroke" strokeDasharray="5 4" />}
+          <path d={`M${fx - (bare ? 3 : 4)} ${floor}H${bare ? fx + big.w + 3 : sx + big.d + 3}`} className="text-ink/35" strokeWidth="1" vectorEffect="non-scaling-stroke" strokeDasharray="0" />
+          {P.hang != null && !bare && <path d={`M${sx} ${floor}V${PAD.t - 2}`} className="text-ink/30" strokeWidth="1" vectorEffect="non-scaling-stroke" strokeDasharray="5 4" />}
 
           {/* the front */}
           <g transform={`translate(${fx} 0)`} className="text-ink">
@@ -160,9 +255,20 @@ export default function PieceDrawing({ model, sizes, size, style, className = ""
             {P.boxes.map((b, i) => (
               <rect key={`b${i}`} x={b.x} y={Y(b.y + b.h)} width={b.w} height={b.h} strokeWidth="1.4" vectorEffect="non-scaling-stroke" fill="#fff" />
             ))}
+            {P.shelves?.map((y, i) => (
+              <rect key={`sh${i}`} x={0.6} y={Y(y + 1)} width={size.w - 1.2} height={1} strokeWidth="1" vectorEffect="non-scaling-stroke" fill="#fff" />
+            ))}
+            {P.divider && <path d={`M${P.divider.x} ${Y(P.divider.y0)}V${Y(P.divider.y1)}`} strokeWidth="1.2" vectorEffect="non-scaling-stroke" />}
+            {P.ledge && <rect x={P.ledge.x} y={Y(P.ledge.y + P.ledge.h)} width={P.ledge.w} height={P.ledge.h} strokeWidth="1" vectorEffect="non-scaling-stroke" fill="#fff" />}
             {P.fronts.map((f, i) =>
-              frontLines(f, style, Y).map((q, k) =>
-                q.r ? (
+              frontLines(f, look, Y).map((q, k) =>
+                q.glass ? (
+                  <rect key={`f${i}-${k}`} x={q.glass[0]} y={q.glass[1]} width={q.glass[2]} height={q.glass[3]} strokeWidth="1.6" vectorEffect="non-scaling-stroke" fill="rgb(42 33 27 / 0.07)" />
+                ) : q.line ? (
+                  <path key={`f${i}-${k}`} d={`M${q.line[0]} ${q.line[1]}H${q.line[2]}`} strokeWidth="0.8" vectorEffect="non-scaling-stroke" className="text-ink/45" />
+                ) : q.knob ? (
+                  <circle key={`f${i}-${k}`} cx={q.knob[0]} cy={q.knob[1]} r={q.knob[2]} strokeWidth="1.3" vectorEffect="non-scaling-stroke" fill="#fff" />
+                ) : q.r ? (
                   <rect key={`f${i}-${k}`} x={q.r[0]} y={q.r[1]} width={q.r[2]} height={q.r[3]} strokeWidth={q.thin ? 0.8 : 1} vectorEffect="non-scaling-stroke" className={q.thin ? "text-ink/55" : ""} />
                 ) : q.band ? (
                   <rect key={`f${i}-${k}`} x={q.band[0]} y={q.band[1]} width={q.band[2]} height={q.band[3]} fill="rgb(42 33 27 / 0.85)" stroke="none" />
@@ -177,6 +283,7 @@ export default function PieceDrawing({ model, sizes, size, style, className = ""
           </g>
 
           {/* the side */}
+          {!bare && (
           <g transform={`translate(${sx} 0)`} className="text-ink">
             {P.side.map((s, i) => (
               <rect
@@ -187,21 +294,26 @@ export default function PieceDrawing({ model, sizes, size, style, className = ""
                 height={s.h}
                 strokeWidth={s.leg ? 1.1 : 1.4}
                 vectorEffect="non-scaling-stroke"
-                fill={s.leg && model === "console" ? "rgb(42 33 27 / 0.75)" : "#fff"}
-                stroke={s.leg && model === "console" ? "none" : "currentColor"}
+                fill={s.leg && P.plinth ? "rgb(42 33 27 / 0.75)" : "#fff"}
+                stroke={s.leg && P.plinth ? "none" : "currentColor"}
                 strokeDasharray={s.shown ? "4 3" : undefined}
               />
             ))}
           </g>
+          )}
 
           {/* the dimensions: width under the front, depth under the side, height at the left */}
+          {!bare && (
           <g className="text-oak-deep" strokeWidth="1" vectorEffect="non-scaling-stroke">
             <Dim x1={fx} y1={dimY} x2={fx + size.w} y2={dimY} ext={[floor + 1, dimY + 1.5]} />
             <Dim x1={sx} y1={dimY} x2={sx + size.d} y2={dimY} ext={[floor + 1, dimY + 1.5]} />
             <Dim x1={dimX} y1={Y(lo)} x2={dimX} y2={Y(lo + size.h)} ext={[fx - 1, dimX - 1.5]} vertical />
           </g>
+          )}
         </g>
       </svg>
+      {!bare && (
+        <>
       <Figure at={pct(fx + size.w / 2, dimY + 3.4)}>{size.w} in</Figure>
       <Figure at={pct(sx + size.d / 2, dimY + 3.4)}>{size.d} in</Figure>
       <Figure at={pct(dimX - 3.2, Y(lo + size.h / 2))} vertical>
@@ -209,6 +321,8 @@ export default function PieceDrawing({ model, sizes, size, style, className = ""
       </Figure>
       <Label at={pct(fx, PAD.t)}>Front</Label>
       <Label at={pct(sx, PAD.t)}>Side</Label>
+        </>
+      )}
     </div>
   );
 }

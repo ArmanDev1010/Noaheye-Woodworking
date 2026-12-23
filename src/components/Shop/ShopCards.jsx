@@ -1,87 +1,128 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { HiArrowUpRight } from "react-icons/hi2";
-import CustomCard from "@/components/Shop/CustomCard";
+import { useState } from "react";
+import PieceSketch from "@/components/Shop/PieceSketch";
 import SaveHeart from "@/components/Shop/SaveHeart";
 import { Swatch } from "@/components/Shop/shopBits";
-import { cardPhotos, dollars, fromPrice, itemPath, pickOf, queryOf, widths } from "@/lib/shop/fields";
+import { cardPhotos, dollars, fromPrice, itemPath, pickOf, priceOf, queryOf } from "@/lib/shop/fields";
 
-// The shop's pieces, all of them at once (12-22): each its first photo, its
-// name, its lowest price, its colors and its sizes. Pointed at, the photo
-// turns to the same piece in another color (its own photos, at /admin/shop).
-// The last cell asks for what isn't here (CustomCard). Three across from
-// 1080px, two from 700. `items` the ones to show (those he shows). A heart
-// on each photo saves it for later, as its page opens (lib/saved).
+// The shop's pieces as a store shows them (12-23, the user: "feel like a
+// e-commerce store", after Size?, Nixon and Mr Porter): a square photo on
+// the shop's light gray, the piece's name and what it starts at, and its
+// finishes as swatches under it. A swatch shows the piece in that finish
+// (its own photo, from /admin/shop) and the card then opens on it, priced
+// in it. Pointed at, the photo turns to its next view. A heart on the photo
+// saves it for later (lib/saved). A piece with no photo shows its drawing
+// (Shop/PieceSketch). Two across on a phone and a tablet, four from 1080px.
 // `play`: the cards come up in turn (ShopBrowser, after a filter).
 
-const MOST_SWATCHES = 6;
+const MOST_SWATCHES = 5;
+const SIZES = "(min-width: 1080px) 25vw, 50vw";
 
-export default function ShopCards({ items, custom = true, headingLevel = 3, play = false }) {
-  const H = `h${headingLevel}`;
+export default function ShopCards({ items, headingLevel = 3, play = false, kinds = null, className = "" }) {
   return (
-    <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-5 gap-y-10 700:grid-cols-2 700:gap-x-6 700:gap-y-12 1080:grid-cols-3 1080:gap-x-7 1440:gap-x-9">
-      {items.map((item, i) => {
-        const from = fromPrice(item);
-        const { cover, hover } = cardPhotos(item);
-        const more = item.colors.length - MOST_SWATCHES;
-        return (
-          <li key={item.id} className={`relative min-w-0 ${play ? "project-in" : ""}`} style={play ? { "--d": `${Math.min(i, 8) * 55}ms` } : undefined}>
-            <Link
-              href={itemPath(item)}
-              data-name={item.name}
-              className="shop-card group block rounded-[22px] outline-none focus-visible:ring-4 focus-visible:ring-oak/45 focus-visible:ring-offset-4 focus-visible:ring-offset-paper"
-            >
-              <div className="relative aspect-[4/3] overflow-hidden rounded-[20px] bg-[#eadcc6]">
-                <div className="absolute inset-0 transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:scale-[1.03]">
-                  {cover && <Image src={cover.src} alt={cover.alt} fill sizes="(min-width: 1080px) 33vw, (min-width: 700px) 50vw, 100vw" className="pointer-events-none object-cover" />}
-                  {hover && (
-                    <Image
-                      src={hover.src}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1080px) 33vw, (min-width: 700px) 50vw, 100vw"
-                      className="pointer-events-none object-cover opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100 group-focus-visible:opacity-100"
-                    />
-                  )}
-                </div>
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute bottom-3 right-3 grid h-11 w-11 place-items-center rounded-full bg-white/90 text-ink shadow-[0_8px_22px_-12px_rgb(42_33_27/0.6)] transition-[background-color,color,rotate] duration-500 ease-[var(--ease-out-soft)] group-hover:rotate-45 group-hover:bg-bark group-hover:text-oak 700:bottom-4 700:right-4"
-                >
-                  <HiArrowUpRight className="h-[18px] w-[18px]" />
-                </span>
-              </div>
-              <div className="pointer-events-none mt-4 flex items-baseline justify-between gap-4 px-1">
-                <H className="min-w-0 truncate font-title text-[25px] font-[450] leading-tight tracking-[-0.01em] text-ink 1440:text-[28px]">{item.name}</H>
-                {from != null && (
-                  <p className="shrink-0 font-display text-[14.5px] font-semibold tabular-nums text-ink 1440:text-[15.5px]">
-                    <span className="font-normal text-muted">from </span>
-                    {dollars(from)}
-                  </p>
-                )}
-              </div>
-              {item.line && <p className="pointer-events-none mt-1.5 px-1 text-[15.5px] leading-snug text-muted">{item.line}</p>}
-              <div className="pointer-events-none mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 px-1">
-                {item.colors.length > 0 && (
-                  <span className="flex items-center gap-1.5" aria-label={`${item.colors.length} ${item.colors.length === 1 ? "color" : "colors"}: ${item.colors.map((c) => c.name).join(", ")}`}>
-                    {item.colors.slice(0, MOST_SWATCHES).map((c) => (
-                      <Swatch key={c.id} color={c} className="h-[18px] w-[18px]" />
-                    ))}
-                    {more > 0 && <span className="font-display text-[12px] font-semibold text-muted">+{more}</span>}
-                  </span>
-                )}
-                <span className="font-display text-[12px] font-semibold uppercase tracking-[0.14em] text-oak-deep">{widths(item)}</span>
-              </div>
-            </Link>
-            <SaveHeart item={item} query={queryOf(item, pickOf(item), 1)} className="absolute right-3 top-3 z-10 700:right-4 700:top-4" />
-          </li>
-        );
-      })}
-      {custom && (
-        <li className={`min-w-0 ${play ? "project-in" : ""}`} style={play ? { "--d": `${Math.min(items.length, 8) * 55}ms` } : undefined}>
-          <CustomCard />
+    <ul className={`grid grid-cols-2 gap-x-3 gap-y-9 550:gap-x-4 700:gap-x-5 700:gap-y-12 1080:grid-cols-4 1440:gap-x-7 ${className}`}>
+      {items.map((item, i) => (
+        <li key={item.id} className={`relative min-w-0 ${play ? "project-in" : ""}`} style={play ? { "--d": `${Math.min(i, 8) * 55}ms` } : undefined}>
+          <Card item={item} headingLevel={headingLevel} kind={kinds?.find((k) => k.id === item.category)?.name ?? null} />
         </li>
-      )}
+      ))}
     </ul>
+  );
+}
+
+export function Card({ item, headingLevel = 3, kind = null }) {
+  const H = `h${headingLevel}`;
+  const [color, setColor] = useState(null); // a swatch picked on the card
+  const pick = { ...pickOf(item), ...(color ? { color } : {}) };
+  const { cover, hover } = cardPhotos(item, color);
+  const href = color ? `${itemPath(item)}?${queryOf(item, pick)}` : itemPath(item);
+  const from = fromPrice(item);
+  // a finish picked: what the piece costs in it, in its smallest size
+  const price = color ? priceOf(item, { ...pick, size: item.sizes[0]?.id }) : from;
+  const finish = item.colors.find((c) => c.id === pick.color);
+  const more = item.colors.length - MOST_SWATCHES;
+
+  return (
+    <>
+      <Link
+        href={href}
+        data-name={item.name}
+        className="group block rounded-[4px] outline-none focus-visible:ring-4 focus-visible:ring-oak/45 focus-visible:ring-offset-4 focus-visible:ring-offset-paper"
+      >
+        <div className="relative aspect-square overflow-hidden rounded-[4px] bg-studio">
+          {cover ? (
+            <div className="absolute inset-0 transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:scale-[1.035]">
+              <Image key={cover.src} src={cover.src} alt={cover.alt} fill sizes={SIZES} className="pointer-events-none object-cover" />
+              {hover && (
+                <Image
+                  src={hover.src}
+                  alt=""
+                  fill
+                  sizes={SIZES}
+                  className="pointer-events-none object-cover opacity-0 transition-opacity duration-500 ease-out [@media(hover:hover)]:group-hover:opacity-100"
+                />
+              )}
+            </div>
+          ) : (
+            <PieceSketch item={item} className="absolute inset-0 transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:scale-[1.035]" />
+          )}
+          {cover?.sample && <SampleTag />}
+        </div>
+        <div className="pointer-events-none mt-3 px-0.5 700:mt-4">
+          {kind && <p className="font-display text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted 700:text-[11px]">{kind}</p>}
+          <H className={`truncate font-title text-[18px] font-[450] leading-tight tracking-[-0.005em] text-ink underline-offset-[5px] group-hover:underline 700:text-[21px] 1440:text-[23px] ${kind ? "mt-1" : ""}`}>{item.name}</H>
+          {price != null && (
+            <p className="mt-1 font-display text-[13.5px] font-semibold tabular-nums text-ink 700:mt-1.5 700:text-[14.5px]">
+              <span className="font-normal text-muted">From </span>
+              {dollars(price)}
+            </p>
+          )}
+        </div>
+      </Link>
+
+      {/* its finishes: each shows the piece in it */}
+      {item.colors.length > 1 && (
+        <div className="mt-2.5 flex items-center gap-1 px-0.5 700:mt-3" role="group" aria-label={`${item.name} finishes`}>
+          {item.colors.slice(0, MOST_SWATCHES).map((c) => {
+            const on = c.id === pick.color;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setColor(c.id === item.color ? null : c.id)}
+                onPointerEnter={(e) => e.pointerType === "mouse" && setColor(c.id === item.color ? null : c.id)}
+                aria-pressed={on}
+                aria-label={`Show it in ${c.name.toLowerCase()}`}
+                title={c.name}
+                className="grid h-7 w-7 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-oak 700:h-8 700:w-8"
+              >
+                <span className={`grid place-items-center rounded-full p-[2px] ring-1 transition-shadow duration-200 ${on ? "ring-ink" : "ring-transparent"}`}>
+                  <Swatch color={c} className="h-[17px] w-[17px] 700:h-[19px] 700:w-[19px]" />
+                </span>
+              </button>
+            );
+          })}
+          {more > 0 && <span className="pointer-events-none pl-1 font-display text-[12px] font-semibold text-muted">+{more}</span>}
+          <span className="sr-only" aria-live="polite">
+            {color && finish ? `Showing ${finish.name.toLowerCase()}` : ""}
+          </span>
+        </div>
+      )}
+
+      <SaveHeart item={item} query={queryOf(item, pick, 1)} className="absolute right-2 top-2 z-10 max-550:h-10 max-550:w-10 700:right-3 700:top-3" />
+    </>
+  );
+}
+
+// on a photo made for the demo with an image model (lib/shop/defaults):
+// said plainly, till his own photos are in (they leave at launch)
+export function SampleTag({ className = "" }) {
+  return (
+    <span className={`pointer-events-none absolute bottom-2 left-2 rounded-full bg-white/85 px-2 py-[3px] font-display text-[10px] font-semibold text-muted backdrop-blur-sm 700:bottom-3 700:left-3 700:text-[10.5px] ${className}`}>
+      Sample image
+    </span>
   );
 }

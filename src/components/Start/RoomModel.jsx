@@ -15,8 +15,8 @@ import { createStage } from "@/components/Start/model/stage";
 // model clear of what lies over its frame (px). Where WebGL isn't there, the
 // old drawing (Start/BuildStage) stands in.
 //
-// The shop's pieces (12-22) use it too: `scene` a scene made elsewhere
-// (model/pieces), redrawn when `sceneKey` changes, `view` how it's looked
+// The shop's pieces used it till 12-23 (photos since): `scene` a scene made
+// elsewhere, redrawn when `sceneKey` changes, `view` how it's looked
 // at (model/stage), `fallback` what stands in without WebGL.
 export default function RoomModel({ room = null, style = null, finish = null, scene = null, sceneKey = "", view = null, fallback = null, shot = null, pad = null, uid = "room", className = "" }) {
   const canvas = useRef(null);

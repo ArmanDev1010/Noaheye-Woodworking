@@ -1,23 +1,22 @@
 import { notFound } from "next/navigation";
-import FAQ from "@/components/Home/FAQ";
 import ProjectsSection from "@/components/Projects/ProjectsSection";
 import PieceConfigurator from "@/components/Shop/PieceConfigurator";
 import ShopCards from "@/components/Shop/ShopCards";
-import Eyebrow from "@/components/UI/Eyebrow";
-import { EDGE, SECTION, TITLE, WRAP } from "@/components/UI/wrap";
-import { shopFaqs } from "@/data/shop";
+import { EDGE, WRAP } from "@/components/UI/wrap";
 import { getProjects } from "@/lib/projects";
 import { getShop } from "@/lib/shop";
 import { SHOP_PATH, dollars, itemBySlug, itemPath, photosFor, pickOf, pluralOf, rangeOf, shownItems, widths } from "@/lib/shop/fields";
-import { JsonLd, buildBreadcrumbSchema, buildFaqSchema, buildPageMetadata, buildProductSchema } from "@/lib/seo";
+import { JsonLd, buildBreadcrumbSchema, buildPageMetadata, buildProductSchema } from "@/lib/seo";
 
-// A piece's page (12-22): its photos with what can be picked and its price,
-// ordered from there (Shop/PieceConfigurator), what goes into it, drawn at
-// the size picked; the projects he picked as like it (the user's review,
-// point 3: "the projects we did that is similar to that item… Tiko can add
-// those projects"), the shop's other pieces; the shop's questions. Made at
-// build time for the pieces there are, a new one on its first visit, again
-// within the hour after he changes the catalog; one he hides is a 404.
+// A piece's page (12-22; a store's product page since 12-23, after Size?'s):
+// its photos with what can be picked, its price and "Add to bag" (Shop/
+// PieceConfigurator), what goes into it and its drawing at the size picked;
+// the projects he picked as like it (the user's review of 12-22, point 3:
+// "the projects we did that is similar to that item… Tiko can add those
+// projects"); "You may also like", the same kind first. No questions and no
+// map (the user, 12-23: the shop "has its own section"). Made at build time
+// for the pieces there are, a new one on its first visit, again within the
+// hour after he changes the catalog; one he hides is a 404.
 export const revalidate = 3600;
 
 export async function generateStaticParams() {
@@ -69,14 +68,16 @@ export default async function PiecePage({ params }) {
   const shop = await getShop();
 
   const range = rangeOf(item);
-  const others = shownItems(shop).filter((i) => i.id !== item.id);
+  const kind = shop.categories.find((c) => c.id === item.category) ?? null;
+  // the same kind first, then the rest, four
+  const rest = shownItems(shop).filter((i) => i.id !== item.id);
+  const others = [...rest.filter((i) => i.category === item.category), ...rest.filter((i) => i.category !== item.category)].slice(0, 4);
   // his picks, in his order, as long as they're shown on the website
   const shownProjects = await getProjects();
   const projects = item.projects.map((id) => shownProjects.find((p) => p.id === id)).filter(Boolean);
-  const turn = projects.length > 0;
-  const faqs = shopFaqs({ item });
   const path = itemPath(item);
   const photos = photosFor(item, pickOf(item));
+  const images = [...new Set([...photos, ...item.photos].map((p) => p.src))].slice(0, 8);
 
   return (
     <>
@@ -86,7 +87,7 @@ export default async function PiecePage({ params }) {
             name: item.name,
             description: item.about || item.line,
             path,
-            images: [...new Set([...photos, ...item.photos].map((p) => p.src))].slice(0, 8),
+            images,
             sku: item.id,
             low: range.low,
             high: range.high,
@@ -101,9 +102,8 @@ export default async function PiecePage({ params }) {
           { name: item.name, path },
         ])}
       />
-      <JsonLd data={buildFaqSchema(faqs)} />
 
-      <PieceConfigurator item={item} />
+      <PieceConfigurator item={item} kind={kind ? { id: kind.id, name: kind.name } : null} />
 
       <ProjectsSection
         projects={projects}
@@ -111,24 +111,21 @@ export default async function PiecePage({ params }) {
         title="Similar things we've built"
         line="Each one made in our shop for a home or a business in Los Angeles. Open one for its photos and its story."
         href="/projects"
-        className={`${SECTION} bg-stone`}
+        className="bg-stone py-16 700:py-20 1080:py-24"
       />
 
       {others.length > 0 && (
-        <section className={`${EDGE} ${SECTION} ${turn ? "bg-paper" : "bg-stone"}`} aria-labelledby="more-title">
+        <section className={`${EDGE} bg-paper py-16 700:py-20 1080:py-24`} aria-labelledby="more-title">
           <div className={WRAP}>
-            <Eyebrow>The shop</Eyebrow>
-            <h2 id="more-title" className={`pointer-events-none mt-4 text-ink ${TITLE}`}>
-              More from the shop
+            <h2 id="more-title" className="pointer-events-none font-title text-[26px] font-[450] leading-[1.1] tracking-[-0.01em] text-ink 700:text-[32px] 1440:text-[36px]">
+              You may also like
             </h2>
-            <div className="mt-12 700:mt-14">
-              <ShopCards items={others} />
+            <div className="mt-7 700:mt-9">
+              <ShopCards items={others} kinds={shop.categories} />
             </div>
           </div>
         </section>
       )}
-
-      <FAQ faqs={faqs} room="other" title="What people ask about the shop" className={turn ? "bg-stone" : "bg-paper"} />
     </>
   );
 }

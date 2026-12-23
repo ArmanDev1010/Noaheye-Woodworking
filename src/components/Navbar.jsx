@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { HiArrowRight, HiArrowUpRight, HiChevronDown, HiHeart, HiOutlineHeart, HiOutlinePhone } from "react-icons/hi2";
+import { HiArrowRight, HiArrowUpRight, HiChevronDown, HiHeart, HiOutlineHeart, HiOutlinePhone, HiOutlineShoppingBag } from "react-icons/hi2";
+import BagDialog from "@/components/Shop/BagDialog";
 import SavedDialog from "@/components/Shop/SavedDialog";
 import { ROOM_ICONS } from "@/components/Start/roomIcons";
 import Logo from "@/components/UI/Logo";
@@ -14,6 +15,7 @@ import { BUSINESS, phoneDisplay, phoneHref } from "@/data/business";
 import { NAV_LINKS } from "@/data/navigation";
 import { SERVICE_NAV } from "@/data/serviceNav";
 import { ROOMS } from "@/data/start";
+import { bagCount, useBag } from "@/lib/bag";
 import { useSaved } from "@/lib/saved";
 import { SHOP_PATH } from "@/lib/shop/path";
 
@@ -47,13 +49,27 @@ const RING = "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring
 // later"): the pieces saved (lib/saved), counted, listed in a dialog. On a
 // phone and a tablet always (the user, 12-22: "in the nav of moble lets have
 // the heart icon", once the phone and text had gone); from 1080px on the
-// shop's pages, and anywhere once something is saved.
+// shop's pages, and anywhere once something is saved. Since 12-23 (the shop
+// as a store) a bag beside it, counting the pieces in it (lib/bag, Shop/
+// BagDialog): on the shop's pages, and anywhere once something is in it;
+// on the shop's pages the bag is the call to action, so "Get my free quote"
+// steps aside there.
 export default function Navbar() {
   const pathname = usePathname();
-  const { menuOpen: open, setMenuOpen: setOpen, openStart, savedOpen, setSavedOpen } = useStartDialog();
+  const { menuOpen: open, setMenuOpen: setOpen, openStart, savedOpen, setSavedOpen, openBag } = useStartDialog();
   const saved = useSaved();
+  const bag = useBag();
+  const pieces = bagCount(bag);
+  const inShop = Boolean(pathname?.startsWith(SHOP_PATH));
+  const showBag = inShop || bag.length > 0;
   // from 1080px; under it the heart is always there
-  const wideHeart = pathname?.startsWith(SHOP_PATH) || saved.length > 0;
+  const wideHeart = inShop || saved.length > 0 || showBag;
+  // off the shop with the bag in the bar: the heart, the bag, the phone and
+  // the pill; the links keep between the logo and them up to 1440, and the
+  // pill says "Free quote" under 1280 (shop3/navfit.cjs)
+  const crowded = !inShop && showBag;
+  // and the round buttons a little smaller there, closer together
+  const tight = crowded ? "1080:max-1280:h-11! 1080:max-1280:w-11!" : "";
   const [scrolled, setScrolled] = useState(false);
   const [pill, setPill] = useState(null); // { x, w } under the hovered link
   const [panel, setPanel] = useState(null); // "services" | "phone" | null
@@ -151,7 +167,9 @@ export default function Navbar() {
             ref={linksRef}
             onMouseLeave={() => setPill((p) => p && { ...p, gone: true })}
             className={
-              wideHeart
+              crowded
+                ? "hidden 1080:relative 1080:flex 1080:min-w-0 1080:flex-1 1080:justify-center 1440:absolute 1440:left-1/2 1440:-translate-x-1/2"
+                : wideHeart
                 ? "hidden 1080:relative 1080:flex 1080:min-w-0 1080:flex-1 1080:justify-center 1280:absolute 1280:left-1/2 1280:-translate-x-1/2"
                 : "hidden 1080:absolute 1080:left-1/2 1080:flex 1080:-translate-x-1/2 1080:justify-center"
             }
@@ -200,7 +218,7 @@ export default function Navbar() {
             </ul>
           </div>
 
-          <div className="relative z-10 flex items-center gap-2 max-400:gap-1.5 700:gap-3 1080:gap-2 1280:gap-3">
+          <div className={`relative z-10 flex items-center gap-2 max-400:gap-1.5 700:gap-3 1080:gap-2 1280:gap-3 ${crowded ? "1080:max-1280:gap-1.5" : ""}`}>
             <button
               type="button"
               onClick={() => {
@@ -210,7 +228,7 @@ export default function Navbar() {
               aria-haspopup="dialog"
               aria-label={saved.length ? `Saved for later: ${saved.length} ${saved.length === 1 ? "piece" : "pieces"}` : "Saved for later"}
               title="Saved for later"
-              className={`group relative grid h-11 w-11 place-items-center rounded-full border border-cream/25 transition-colors hover:border-oak hover:bg-oak hover:text-ink max-400:h-10 max-400:w-10 700:h-12 700:w-12 ${wideHeart ? "" : "1080:hidden"} ${RING}`}
+              className={`group relative grid h-11 w-11 place-items-center rounded-full border border-cream/25 transition-colors hover:border-oak hover:bg-oak hover:text-ink max-400:h-10 max-400:w-10 700:h-12 700:w-12 ${tight} ${wideHeart ? "" : "1080:hidden"} ${RING}`}
             >
               {saved.length ? (
                 <HiHeart className="h-[19px] w-[19px] text-oak transition-colors group-hover:text-ink" aria-hidden="true" />
@@ -227,6 +245,27 @@ export default function Navbar() {
                 </span>
               )}
             </button>
+            {showBag && (
+              <button
+                type="button"
+                onClick={() => openBag()}
+                aria-haspopup="dialog"
+                aria-label={pieces ? `Your bag: ${pieces} ${pieces === 1 ? "piece" : "pieces"}` : "Your bag"}
+                title="Your bag"
+                className={`group relative grid h-11 w-11 place-items-center rounded-full border border-cream/25 transition-colors hover:border-oak hover:bg-oak hover:text-ink max-400:h-10 max-400:w-10 700:h-12 700:w-12 ${tight} ${RING}`}
+              >
+                <HiOutlineShoppingBag className="h-[19px] w-[19px]" aria-hidden="true" />
+                {pieces > 0 && (
+                  <span
+                    key={pieces}
+                    aria-hidden="true"
+                    className="saved-pop pointer-events-none absolute -right-1 -top-1 grid h-[19px] min-w-[19px] place-items-center rounded-full bg-oak px-1 font-display text-[11px] font-bold tabular-nums leading-none text-ink ring-2 ring-bark"
+                  >
+                    {pieces}
+                  </span>
+                )}
+              </button>
+            )}
             {/* the phone, from 1080: it calls; the pointer on it (or the
                 keyboard's focus) shows the number under it */}
             {phoneHref() && (
@@ -243,19 +282,21 @@ export default function Navbar() {
                 <a
                   href={phoneHref()}
                   aria-label={`Call or text us at ${phoneDisplay()}`}
-                  className={`grid h-12 w-12 place-items-center rounded-full border transition-colors hover:border-oak hover:bg-oak hover:text-ink ${RING} ${
+                  className={`grid h-12 w-12 place-items-center rounded-full border transition-colors hover:border-oak hover:bg-oak hover:text-ink ${tight} ${RING} ${
                     panel === "phone" ? "border-oak bg-oak text-ink" : "border-cream/25"
                   }`}
                 >
                   <HiOutlinePhone className="h-[18px] w-[18px]" aria-hidden="true" />
                 </a>
-                <PhonePanel open={panel === "phone"} />
+                <PhonePanel open={panel === "phone"} last={inShop} />
               </div>
             )}
             {/* from QUOTE_FROM (data/navigation); the call bar under it */}
-            <PillButton size="sm" onClick={() => openStart()} aria-haspopup="dialog" className="max-[600px]:hidden">
-              Get my free quote
-            </PillButton>
+            {!inShop && (
+              <PillButton size="sm" onClick={() => openStart()} aria-haspopup="dialog" className="max-[600px]:hidden" short={crowded ? "Free quote" : undefined} shortUnder={1280}>
+                Get my free quote
+              </PillButton>
+            )}
             <button
               type="button"
               onClick={() => setOpen(!open)}
@@ -276,6 +317,7 @@ export default function Navbar() {
 
       <PhoneMenu open={open} path={pathname} onNavigate={() => setOpen(false)} list={menuList} setList={setMenuList} onStart={startWith} />
       <SavedDialog open={savedOpen} onClose={() => setSavedOpen(false)} />
+      <BagDialog />
     </header>
   );
 }
@@ -300,9 +342,11 @@ function PanelShell({ id, open, width, className = "", children }) {
 // Call or text us"). The icon's label reads the number out, so this is
 // hidden from screen readers, and its number is a second way in, kept out of
 // the Tab order.
-function PhonePanel({ open }) {
+// `last`: the bar's last button (the shop, with no pill after it): held to
+// its right edge, not centred, so it stays in the window
+function PhonePanel({ open, last = false }) {
   return (
-    <PanelShell open={open} width="w-max">
+    <PanelShell open={open} width="w-max" className={last ? "right-0 left-auto! translate-x-0!" : ""}>
       <div aria-hidden="true" className="px-3 pb-2 pt-1">
         <p className="pointer-events-none pb-1.5 font-display text-[11px] font-semibold uppercase tracking-[0.22em] text-oak-deep">Call or text us</p>
         <a

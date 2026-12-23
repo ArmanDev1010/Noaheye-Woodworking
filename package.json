@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "import-planner": "node scripts/import-planner.mjs"
+    "import-planner": "node scripts/import-planner.mjs",
+    "import-shop-photos": "node --disable-warning=ExperimentalWarning scripts/import-shop-photos.mjs"
   },
   "dependencies": {
     "next": "^15.5.29",

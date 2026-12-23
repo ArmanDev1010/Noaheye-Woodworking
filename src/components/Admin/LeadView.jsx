@@ -21,7 +21,7 @@ import {
 } from "react-icons/pi";
 import Dialog from "@/components/UI/Dialog";
 import { BEST_TIMES, formatPhone } from "@/lib/fields";
-import { NOTE_MAX, STATUSES, fileSize } from "@/lib/lead-fields";
+import { NOTE_MAX, STATUSES, fileSize, orderLines, orderTotal } from "@/lib/lead-fields";
 import { SHOP_PATH } from "@/lib/shop/fields";
 import { StatusPill, fileUrl, pictureLabel, whatOf, whenLong, whenShort } from "./leadBits";
 
@@ -111,6 +111,7 @@ export default function LeadView({ lead, others }) {
           : "From the questions"
         : "From the 3D planner";
   const order = lead.order ?? null;
+  const lines = orderLines(order);
 
   return (
     <>
@@ -233,25 +234,38 @@ export default function LeadView({ lead, others }) {
         <div className="grid min-w-0 gap-5 1080:order-1">
           {order && (
             <Section icon={PiArmchair} title="Their order" aside="Nothing was charged: call them to confirm it">
-              <dl className="grid grid-cols-2 gap-x-5 gap-y-4 700:grid-cols-3">
-                <Fact stacked label="Piece" value={order.piece} />
-                <Fact stacked label="Size" value={`${order.size} (${order.dims})`} className="col-span-2 700:col-span-1" />
-                <Fact stacked label="How many" value={order.qty} />
-                {(order.picks ?? []).map((p) => (
-                  <Fact key={p.label} stacked label={p.label} value={p.value} />
+              {/* each piece of the bag (one before 12-23), then what it all came to */}
+              <ol className="grid gap-5">
+                {lines.map((o, i) => (
+                  <li key={i} className={i ? "border-t border-line pt-5" : ""}>
+                    <dl className="grid grid-cols-2 gap-x-5 gap-y-4 700:grid-cols-3">
+                      <Fact stacked label={lines.length > 1 ? `Piece ${i + 1}` : "Piece"} value={o.piece} />
+                      <Fact stacked label="Size" value={`${o.size} (${o.dims})`} className="col-span-2 700:col-span-1" />
+                      <Fact stacked label="How many" value={o.qty} />
+                      {(o.picks ?? []).map((p) => (
+                        <Fact key={p.label} stacked label={p.label} value={p.value} />
+                      ))}
+                      <Fact stacked label="Price shown" value={o.qty > 1 ? `${usd(o.total)} (${usd(o.each)} each)` : usd(o.total)} />
+                    </dl>
+                    {o.query && (
+                      <a
+                        href={`${SHOP_PATH}/${o.slug}?${o.query}`}
+                        target="_blank"
+                        rel="noopener"
+                        className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-[14px] font-semibold text-ink transition-colors hover:border-bark hover:bg-bark hover:text-cream"
+                      >
+                        See it as they picked it
+                        <PiArrowSquareOut className="h-4 w-4" aria-hidden="true" />
+                      </a>
+                    )}
+                  </li>
                 ))}
-                <Fact stacked label="Price shown" value={order.qty > 1 ? `${usd(order.total)} (${usd(order.each)} each)` : usd(order.total)} />
-              </dl>
-              {order.query && (
-                <a
-                  href={`${SHOP_PATH}/${order.slug}?${order.query}`}
-                  target="_blank"
-                  rel="noopener"
-                  className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-[14px] font-semibold text-ink transition-colors hover:border-bark hover:bg-bark hover:text-cream"
-                >
-                  See it as they picked it
-                  <PiArrowSquareOut className="h-4 w-4" aria-hidden="true" />
-                </a>
+              </ol>
+              {lines.length > 1 && (
+                <p className="mt-5 flex items-baseline justify-between gap-4 border-t border-line pt-4 font-display text-[15px] font-semibold text-ink">
+                  <span>The whole order</span>
+                  <span className="tabular-nums">{usd(orderTotal(order))}</span>
+                </p>
               )}
               {lead.notes && (
                 <div className="mt-5 border-t border-line pt-4">

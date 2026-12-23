@@ -15,8 +15,9 @@ import { HiArrowUpRight } from "react-icons/hi2";
 // link: the site's own through Next's Link, tel: and the rest plain.
 // `short`: the words under `shortUnder` (550, or 360 for a narrow phone),
 // for a label too long there (the pill doesn't wrap, and a squeezed one hid
-// its arrow: "Draw my laundry room in 3D" at 390, 12-22).
-const SHORT = { 550: ["max-550:hidden", "hidden max-550:inline"], 360: ["max-360:hidden", "hidden max-360:inline"] };
+// its arrow: "Draw my laundry room in 3D" at 390, 12-22); 1280 for the
+// navbar's when the bag and the heart are in it too.
+const SHORT = { 550: ["max-550:hidden", "hidden max-550:inline"], 360: ["max-360:hidden", "hidden max-360:inline"], 1280: ["max-1280:hidden", "hidden max-1280:inline"] };
 const LOOKS = {
   oak: { button: "bg-oak text-ink hover:bg-oak-soft", dot: "bg-bark text-oak" },
   bark: { button: "bg-bark text-cream hover:bg-bark-deep", dot: "bg-oak text-ink" },

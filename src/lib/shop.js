@@ -1,5 +1,6 @@
 import { revalidateTag, unstable_cache } from "next/cache";
 import { DEFAULT_SHOP } from "@/lib/shop/defaults";
+import { LAUNCHED } from "@/lib/seo";
 import { checkShop } from "@/lib/shop/fields";
 import { readSetting, writeSetting } from "@/lib/store";
 
@@ -12,11 +13,16 @@ const KEY = "shop";
 
 const valueOf = (saved) => (saved && Array.isArray(saved.items) ? saved : DEFAULT_SHOP);
 
+// The sample photos (made with an image model for the demo, lib/shop/
+// defaults) leave at launch, from his saves too: a piece left without a
+// photo shows its drawing.
+const live = (shop) => (LAUNCHED ? { ...shop, items: shop.items.map((i) => ({ ...i, photos: i.photos.filter((p) => !p.sample) })) } : shop);
+
 // as saved, read fresh (the admin page): { shop, savedAt }
 export async function readShop() {
   const saved = await readSetting(KEY);
   const ok = saved && Array.isArray(saved.value?.items);
-  return { shop: checkShop(valueOf(saved?.value)).shop, savedAt: ok ? saved.savedAt : null };
+  return { shop: live(checkShop(valueOf(saved?.value)).shop), savedAt: ok ? saved.savedAt : null };
 }
 
 // kept between requests (an hour at most), dropped on each save. Keyed to
@@ -36,7 +42,7 @@ export async function getShop() {
   } catch (error) {
     // the database out of reach: the starting catalog, rather than none
     console.error("[shop] couldn't read the saved catalog", error);
-    return checkShop(DEFAULT_SHOP).shop;
+    return live(checkShop(DEFAULT_SHOP).shop);
   }
 }
 

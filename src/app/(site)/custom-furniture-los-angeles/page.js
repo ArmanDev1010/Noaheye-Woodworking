@@ -1,26 +1,28 @@
-import Areas from "@/components/Home/Areas";
-import FAQ from "@/components/Home/FAQ";
+import ShopBanner from "@/components/Shop/ShopBanner";
 import ShopBrowser from "@/components/Shop/ShopBrowser";
 import ShopHero from "@/components/Shop/ShopHero";
-import ShopSteps from "@/components/Shop/ShopSteps";
-import Eyebrow from "@/components/UI/Eyebrow";
-import { EDGE, SECTION, TITLE, WRAP } from "@/components/UI/wrap";
-import { cityLinks } from "@/data/cityPages";
-import { SHOP_HERO, piecesLine, shopFaqs } from "@/data/shop";
+import ShopPerks from "@/components/Shop/ShopPerks";
+import ShopRooms from "@/components/Shop/ShopRooms";
+import ShopStories from "@/components/Shop/ShopStories";
+import { EDGE, WRAP } from "@/components/UI/wrap";
+import { SHOP_HERO, piecesLine } from "@/data/shop";
 import { getShop } from "@/lib/shop";
 import { SHOP_PATH, itemPath, shownItems } from "@/lib/shop/fields";
-import { JsonLd, buildBreadcrumbSchema, buildFaqSchema, buildItemListSchema, buildPageMetadata } from "@/lib/seo";
+import { JsonLd, buildBreadcrumbSchema, buildItemListSchema, buildPageMetadata } from "@/lib/seo";
 
-// The shop (Tigran's email, point 6, 12-22): pieces we build all the time
-// in set sizes, priced, ordered from their pages. At the words people
-// search since the user's review, point 4 ("custom furniture in los
-// angeles"): /custom-furniture-los-angeles/<piece> (/shop redirects).
+// The shop (Tigran's email, point 6, 12-22), at the words people search
+// ("custom furniture in los angeles": /custom-furniture-los-angeles/<piece>;
+// /shop redirects). Since 12-23 a store of its own (the user: "this page I
+// think should not follow the rest of the page… it has its own section and
+// where we work… should of course have the feel of the site but also feel
+// like a e-commerce store", after Size?, Bucherer, Nixon and Mr Porter):
 //   the hero, his long black cabinet with the words on the wall over it;
-//   every piece at once, with its lowest price, and what isn't there;
-//     a chip per kind to show only those (ShopBrowser);
-//   how an order goes;
-//   its questions;
-//   where we deliver (the homepage's Areas).
+//   what every order comes with, in a strip (ShopPerks);
+//   shop by room: his kinds, each its first piece (ShopRooms);
+//   every piece, with a chip per kind and an order by price (ShopBrowser);
+//   three pieces beside the jobs they're drawn from (ShopStories);
+//   the banner for another size (ShopBanner); then the footer.
+// No questions and no map: the site's sections stay on the site's pages.
 // Static, made again within the hour after he changes the catalog.
 export const revalidate = 3600;
 
@@ -48,7 +50,7 @@ export async function generateMetadata() {
 export default async function ShopPage() {
   const shop = await getShop();
   const items = shownItems(shop);
-  const faqs = shopFaqs({ items });
+  const rooms = shop.categories.map((c) => ({ ...c, list: items.filter((i) => i.category === c.id) })).filter((c) => c.list.length).map((c) => ({ id: c.id, name: c.name, count: c.list.length, item: c.list[0] }));
   return (
     <>
       <JsonLd
@@ -58,32 +60,41 @@ export default async function ShopPage() {
         ])}
       />
       <JsonLd data={buildItemListSchema(items.map((i) => ({ name: i.name, path: itemPath(i) })))} />
-      <JsonLd data={buildFaqSchema(faqs)} />
 
       <ShopHero pieces={piecesLine(items)} />
+      <ShopPerks />
 
-      <section id="pieces" className={`${EDGE} ${SECTION} bg-paper`} aria-labelledby="pieces-title">
-        <div className={WRAP}>
-          <div className="grid gap-5 1080:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] 1080:items-end 1080:gap-16">
-            <div>
-              <Eyebrow>The pieces</Eyebrow>
-              <h2 id="pieces-title" className={`pointer-events-none mt-4 max-w-[14em] text-ink ${TITLE}`}>
-                The pieces and their prices
-              </h2>
+      {rooms.length > 1 && (
+        <section className={`${EDGE} bg-paper pt-14 700:pt-16 1080:pt-20`} aria-labelledby="rooms-title">
+          <div className={WRAP}>
+            <h2 id="rooms-title" className="pointer-events-none font-title text-[26px] font-[450] leading-[1.1] tracking-[-0.01em] text-ink 700:text-[32px] 1440:text-[36px]">
+              Shop by room
+            </h2>
+            <div className="mt-6 700:mt-8">
+              <ShopRooms rooms={rooms} />
             </div>
-            <p className="pointer-events-none max-w-[32em] text-pretty text-[17px] leading-[1.6] text-muted 700:text-[18px] 1080:justify-self-end 1080:pb-1.5">
-              Each in the sizes we build most, in white oak, walnut or paint, with flat, Shaker or handleless fronts. The price is for the piece made, delivered and set in place.
+          </div>
+        </section>
+      )}
+
+      <section id="pieces" className={`${EDGE} scroll-mt-[76px] bg-paper pb-16 pt-14 700:scroll-mt-[84px] 700:pb-20 700:pt-16 1080:scroll-mt-[92px] 1080:pb-24 1080:pt-20`} aria-labelledby="pieces-title">
+        <div className={WRAP}>
+          <div className="flex flex-col gap-2 700:flex-row 700:items-end 700:justify-between 700:gap-10">
+            <h2 id="pieces-title" className="pointer-events-none font-title text-[26px] font-[450] leading-[1.1] tracking-[-0.01em] text-ink 700:text-[32px] 1440:text-[36px]">
+              Every piece
+            </h2>
+            <p className="pointer-events-none max-w-[34em] text-pretty text-[15px] leading-[1.55] text-muted 700:pb-1 700:text-right 700:text-[15.5px]">
+              Priced made, delivered and set in place. Pick the size and the finish on its page.
             </p>
           </div>
-          <div className="mt-10 700:mt-12">
+          <div className="mt-6 700:mt-8">
             <ShopBrowser items={items} categories={shop.categories} />
           </div>
         </div>
       </section>
 
-      <ShopSteps />
-      <FAQ faqs={faqs} room="other" title="What people ask about the shop" />
-      <Areas links={cityLinks()} />
+      <ShopStories items={items} />
+      <ShopBanner />
     </>
   );
 }

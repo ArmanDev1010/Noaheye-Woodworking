@@ -18,10 +18,17 @@ const StartContext = createContext(null);
 export function StartProvider({ children }) {
   const [start, setStart] = useState(null); // null, or { room, path, at }
   const [menuOpen, setMenuOpen] = useState(false);
-  // the shop's order dialog (Shop/OrderDialog), locked here too, and the
-  // saved pieces' (Shop/SavedDialog, from the navbar's heart)
-  const [orderOpen, setOrderOpen] = useState(false);
+  // the shop's bag (Shop/BagDialog: null, or { at, added: the line just
+  // added }), locked here too, and the saved pieces' (Shop/SavedDialog,
+  // both from the navbar)
+  const [bag, setBag] = useState(null);
   const [savedOpen, setSavedOpen] = useState(false);
+  const openBag = useCallback((added = null) => {
+    setMenuOpen(false);
+    setSavedOpen(false);
+    setBag({ at: Date.now(), added });
+  }, []);
+  const closeBag = useCallback(() => setBag(null), []);
 
   const openStart = useCallback((preset = {}) => {
     setMenuOpen(false);
@@ -29,7 +36,7 @@ export function StartProvider({ children }) {
   }, []);
   const closeStart = useCallback(() => setStart(null), []);
 
-  const locked = start !== null || menuOpen || orderOpen || savedOpen;
+  const locked = start !== null || menuOpen || bag !== null || savedOpen;
   useEffect(() => {
     if (!locked) return;
     const y = window.scrollY;
@@ -51,8 +58,8 @@ export function StartProvider({ children }) {
   }, [locked]);
 
   const value = useMemo(
-    () => ({ start, openStart, closeStart, menuOpen, setMenuOpen, orderOpen, setOrderOpen, savedOpen, setSavedOpen }),
-    [start, openStart, closeStart, menuOpen, orderOpen, savedOpen],
+    () => ({ start, openStart, closeStart, menuOpen, setMenuOpen, bag, openBag, closeBag, savedOpen, setSavedOpen }),
+    [start, openStart, closeStart, menuOpen, bag, openBag, closeBag, savedOpen],
   );
   return <StartContext.Provider value={value}>{children}</StartContext.Provider>;
 }

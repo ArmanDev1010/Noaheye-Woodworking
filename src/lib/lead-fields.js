@@ -28,4 +28,9 @@ export const ATTACH = {
   accept: "image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf,.heic,.heif,.pdf",
 };
 
+// a shop order's lines: { lines, total } since 12-23 (the bag), one piece
+// before it (its own fields at the top level); and what it comes to
+export const orderLines = (order) => (!order ? [] : Array.isArray(order.lines) ? order.lines : [order]);
+export const orderTotal = (order) => orderLines(order).reduce((n, l) => n + (l.total ?? 0), 0);
+
 export const fileSize = (n) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);

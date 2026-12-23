@@ -46,11 +46,14 @@ export const QTY_MAX = 6;
 
 // how a piece is drawn under its photos, at the size picked (Shop/PieceDrawing)
 export const DRAWINGS = [
-  { id: "nightstand", label: "Nightstand: two drawers on legs" },
-  { id: "dresser", label: "Dresser: rows of drawers on legs" },
-  { id: "desk", label: "Desk: a top on a drawer pedestal" },
+  { id: "nightstand", label: "Nightstand: two drawers with knobs, on legs" },
+  { id: "dresser", label: "Dresser: rows of drawers with knobs, on legs" },
+  { id: "desk", label: "Desk: a middle drawer between drawer pedestals" },
+  { id: "bookcase", label: "Bookcase: open shelves over two doors" },
   { id: "vanity", label: "Floating vanity: drawers, hung on the wall" },
   { id: "console", label: "Media console: doors in pairs on a plinth" },
+  { id: "sideboard", label: "Sideboard: doors set in a frame, a ledge at the back" },
+  { id: "bar", label: "Bar cabinet: glass doors over two drawers" },
   { id: "box", label: "A plain box: just its outline and sizes" },
   { id: "none", label: "No drawing" },
 ];
@@ -287,11 +290,14 @@ export function checkShop(raw, { projects = null } = {}) {
         const c = m.from != null ? m.choices.get(ph.choices?.[m.from]) : null;
         if (c) choices[m.to] = c;
       }
-      photos.push({ src: ph.src, w: w > 0 ? w : 1600, h: h > 0 ? h : 1200, alt: alt.slice(0, LIMITS.alt), color, choices });
+      // `sample`: made with an image model for the demo (lib/shop/defaults), shown marked and gone at launch (lib/shop)
+      photos.push({ src: ph.src, w: w > 0 ? w : 1600, h: h > 0 ? h : 1200, alt: alt.slice(0, LIMITS.alt), color, choices, ...(ph.sample === true ? { sample: true } : {}) });
     });
 
     const shown = it.shown !== false;
-    if (shown && !photos.length) E("photos", "Add a photo, or switch off \u201cShown in the shop\u201d.");
+    const drawing = DRAWINGS.some((d) => d.id === it.drawing) ? it.drawing : "box";
+    // with no photo yet, its drawing stands in for one (on the shop's gray)
+    if (shown && !photos.length && drawing === "none") E("photos", "Add a photo or pick a drawing, or switch off \u201cShown in the shop\u201d.");
 
     let pj = Array.isArray(it.projects) ? it.projects.filter((s) => typeof s === "string" && /^[a-z0-9-]{1,80}$/.test(s)) : [];
     pj = [...new Set(pj)];
@@ -314,7 +320,7 @@ export function checkShop(raw, { projects = null } = {}) {
       colors,
       color: colorMap.get(it.color) ?? colors[0]?.id ?? "",
       options,
-      drawing: DRAWINGS.some((d) => d.id === it.drawing) ? it.drawing : "box",
+      drawing,
       projects: pj.slice(0, LIMITS.projects),
       shown,
     });
@@ -463,32 +469,43 @@ const plural = (w) => (/(s|x|z|ch|sh)$/i.test(w) ? `${w}es` : /[^aeiou]y$/i.test
 
 // ── photos ──────────────────────────────────────────────────────────────────
 
+// does a photo show what's picked (its color and choices, where it says)?
+export const fitsPick = (ph, pick) => (!ph.color || ph.color === pick.color) && Object.entries(ph.choices ?? {}).every(([g, c]) => !c || pick.choices?.[g] === c);
+
 // the photos for what's picked: those showing it first (the more they show
-// of it, the sooner), then those that show any; none that show something
-// else. If none fit, all of them.
+// of it, the sooner); then, standing in for the shots that color hasn't
+// got, those of the piece in its own color (its first one left out when
+// the pick has its own: the same view twice), each to be marked "Shown in
+// walnut" (12-23, the shop's photos: one view in every color, the rest in
+// the piece's own). If nothing fits, all of them.
 export function photosFor(item, pick) {
-  const fits = (ph) => (!ph.color || ph.color === pick.color) && Object.entries(ph.choices ?? {}).every(([g, c]) => !c || pick.choices?.[g] === c);
   const score = (ph) => (ph.color ? 1 : 0) + Object.values(ph.choices ?? {}).filter(Boolean).length;
-  const list = item.photos.filter(fits);
+  const list = item.photos.filter((ph) => fitsPick(ph, pick));
   if (!list.length) return item.photos;
-  return list.map((ph, i) => ({ ph, i, s: score(ph) })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.ph);
+  const own = list.map((ph, i) => ({ ph, i, s: score(ph) })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.ph);
+  if (pick.color === item.color) return own;
+  const home = item.photos.filter((ph) => ph.color === item.color && !list.includes(ph));
+  return [...own, ...(own.some((ph) => ph.color) ? home.slice(1) : home)];
 }
 
-// the card's two: its first photo as it opens, and one of it in another color
-export function cardPhotos(item) {
-  const pick = pickOf(item);
-  const own = photosFor(item, pick);
-  const cover = own[0] ?? null;
-  const other = item.photos.find((ph) => ph.color && ph.color !== pick.color && photosFor(item, { ...pick, color: ph.color })[0] === ph) ?? own[1] ?? null;
-  return { cover, hover: other && other !== cover ? other : null };
+// the card's two: its first photo as it opens, and its next one (another
+// view of it) for the pointer; `color` a swatch picked on the card
+export function cardPhotos(item, color = null) {
+  const pick = { ...pickOf(item), ...(color ? { color } : {}) };
+  const own = photosFor(item, pick).filter((ph) => fitsPick(ph, pick));
+  const cover = own[0] ?? photosFor(item, pick)[0] ?? null;
+  const hover = own[1] ?? null;
+  return { cover, hover: hover && hover !== cover ? hover : null };
 }
 
-// a piece as customers may see it (all of it is theirs to see)
-export const shownItems = (shop) => shop.items.filter((i) => i.shown && i.photos.length && i.sizes.length);
+// a piece as customers may see it (all of it is theirs to see): photos, or
+// its drawing standing in for them until there are
+export const shownItems = (shop) => shop.items.filter((i) => i.shown && (i.photos.length || i.drawing !== "none") && i.sizes.length);
 export const itemBySlug = (shop, slug) => shop.items.find((i) => i.slug === slug) ?? null;
 
-// the door style a pick has, if it's one the drawing knows
+// the door style a pick has, if it's one the drawing knows; none, and the
+// drawing opens the piece its own way (PieceDrawing MODEL_STYLE)
 export function doorStyleOf(item, pick) {
   for (const id of Object.values(pick.choices ?? {})) if (id === "slab" || id === "shaker" || id === "gola") return id;
-  return "slab";
+  return null;
 }

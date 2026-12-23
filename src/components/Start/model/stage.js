@@ -28,7 +28,7 @@ const rgbOf = (hex) => {
 };
 const same3 = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 1e-4;
 
-// `view`: a single piece (the shop, model/pieces) is seen from in front
+// `view`: a single piece (the shop's, till 12-23) is seen from in front
 // rather than from the corner: { mid, sway, swayCalm, limit, pitch, lift }
 export function createStage(canvas, { calm = false, small = false, view: look = {} } = {}) {
   const { mid = MID, sway = SWAY, swayCalm = SWAY_CALM, limit = LIMIT, pitch = PITCH, lift = 6 } = look;
