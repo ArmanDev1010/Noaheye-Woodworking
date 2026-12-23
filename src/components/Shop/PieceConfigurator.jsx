@@ -194,7 +194,10 @@ export default function PieceConfigurator({ item, kind = null }) {
                 {item.colors.length > 0 && (
                   <Row label="Finish" value={color?.name}>
                     {byPhoto ? (
-                      <div className="grid grid-cols-4 gap-2 550:grid-cols-5 1080:grid-cols-4 1440:grid-cols-5">
+                      // the one picked stands taller: lifted, a shadow under it (the
+                      // user: "make it so the selected is standing taller"); the
+                      // others keep to the top, their price change under them
+                      <div className="grid grid-cols-4 items-start gap-2 pt-1.5 550:grid-cols-5 1080:grid-cols-4 1440:grid-cols-5">
                         {item.colors.map((c) => {
                           const on = c.id === pick.color;
                           const d = on ? null : deltaOf(item, pick, { color: c.id });
@@ -207,9 +210,11 @@ export default function PieceConfigurator({ item, kind = null }) {
                               aria-label={d ? `${c.name}, ${signed(d)}` : c.name}
                               title={c.name}
                               onClick={() => choose({ color: c.id }, c.name)}
-                              className="group min-w-0 rounded-[4px] text-left outline-none focus-visible:ring-2 focus-visible:ring-oak focus-visible:ring-offset-2"
+                              className="group flex min-w-0 flex-col rounded-[4px] text-left outline-none focus-visible:ring-2 focus-visible:ring-oak focus-visible:ring-offset-2"
                             >
-                              <span className={`relative block aspect-square overflow-hidden rounded-[4px] bg-studio transition-shadow duration-200 ${on ? "ring-1 ring-ink" : "group-hover:ring-1 group-hover:ring-ink/30"}`}>
+                              <span
+                                className={`relative block aspect-square overflow-hidden rounded-[4px] bg-studio transition-[translate,box-shadow] duration-300 ease-[var(--ease-out-soft)] ${on ? "-translate-y-1.5 shadow-[0_10px_18px_-10px_rgb(42_33_27/0.45)] ring-1 ring-ink" : "group-hover:ring-1 group-hover:ring-ink/30"}`}
+                              >
                                 <Image src={ph.src} alt="" fill sizes="96px" className="pointer-events-none object-cover" />
                               </span>
                               {d ? <span className="pointer-events-none mt-1 block truncate text-center font-display text-[11px] font-medium tabular-nums text-muted">{signed(d)}</span> : null}
@@ -218,7 +223,7 @@ export default function PieceConfigurator({ item, kind = null }) {
                         })}
                       </div>
                     ) : (
-                      <div className="flex flex-wrap gap-x-2 gap-y-2.5">
+                      <div className="flex flex-wrap items-start gap-x-2 gap-y-2.5 pt-1">
                         {item.colors.map((c) => {
                           const on = c.id === pick.color;
                           const d = on ? null : deltaOf(item, pick, { color: c.id });
@@ -232,7 +237,7 @@ export default function PieceConfigurator({ item, kind = null }) {
                               onClick={() => choose({ color: c.id }, c.name)}
                               className="group flex w-[58px] flex-col items-center rounded-[6px] outline-none focus-visible:ring-2 focus-visible:ring-oak"
                             >
-                              <span className={`rounded-full p-[3px] ring-1 transition-shadow duration-200 ${on ? "ring-ink" : "ring-transparent group-hover:ring-ink/30"}`}>
+                              <span className={`rounded-full p-[3px] ring-1 transition-[translate,box-shadow] duration-300 ease-[var(--ease-out-soft)] ${on ? "-translate-y-1 ring-ink" : "ring-transparent group-hover:ring-ink/30"}`}>
                                 <Swatch color={c} className="h-11 w-11" />
                               </span>
                               {d ? <span className="pointer-events-none mt-1 font-display text-[11px] font-medium tabular-nums text-muted">{signed(d)}</span> : null}
