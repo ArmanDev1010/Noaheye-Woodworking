@@ -1,5 +1,4 @@
 import CustomBanner from "@/components/Shop/CustomBanner";
-import ShopBanner from "@/components/Shop/ShopBanner";
 import ShopBrowser from "@/components/Shop/ShopBrowser";
 import ShopHero from "@/components/Shop/ShopHero";
 import ShopPerks from "@/components/Shop/ShopPerks";
@@ -25,8 +24,8 @@ import { JsonLd, buildBreadcrumbSchema, buildItemListSchema, buildPageMetadata }
 //   every piece, with a chip per kind and an order by price (ShopBrowser),
 //   "Design your own" a tile two cards wide in its second row (CustomTile);
 //   the wide banner for a piece of their own, edge to edge (CustomBanner);
-//   three of his projects and the way to the rest (ShopProjects);
-//   the banner for another size (ShopBanner); then the footer.
+//   three of his projects and the way to the rest (ShopProjects); then
+//   the footer.
 // No questions and no map: the site's sections stay on the site's pages.
 // Static, made again within the hour after he changes the catalog.
 export const revalidate = 3600;
@@ -126,7 +125,6 @@ export default async function ShopPage() {
 
       <CustomBanner />
       <ShopProjects projects={await shopProjects()} />
-      <ShopBanner />
     </>
   );
 }
