@@ -72,8 +72,10 @@ function Sentence({ flow, ref }) {
   );
 }
 
-// a blank: its answer in oak (or, empty, a line with a caret while it's the
-// one being asked), what it asks under it; tapped, its question
+// a blank: its answer in oak (or, empty, a line: the one being asked in
+// oak, 2px; no caret: a pick isn't typed (the user, 12-23: "It just seems
+// like you have to type something")), what it asks under it; tapped, its
+// question
 function Blank({ flow, id, label, word, pending }) {
   const i = STEPS.indexOf(id);
   const now = flow.id === id && !flow.done;
@@ -92,7 +94,6 @@ function Blank({ flow, id, label, word, pending }) {
         </span>
       ) : (
         <span aria-hidden="true" className="inline-block w-[3.4em]">
-          {now && <span className="cs-caret ml-[0.15em] inline-block h-[0.95em] w-[2px] translate-y-[0.12em] bg-oak" />}
           {"\u00a0"}
         </span>
       )}
