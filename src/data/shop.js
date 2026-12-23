@@ -70,41 +70,16 @@ export function piecesLine(items, max = 5) {
   return line[0].toUpperCase() + line.slice(1);
 }
 
-// Drawn from our jobs (12-23, as Mr Porter sets two stories side by side):
-// three pieces of the shop next to the job each was drawn from, his own
-// photos (no metadata; the desk's framed photos blurred). `item` the
-// piece's id: a story whose piece isn't shown is left out.
-export const SHOP_STORIES = [
-  {
-    item: "desk",
-    src: "/images/rooms/office.jpg",
-    w: 1500,
-    h: 2000,
-    alt: "A light oak desk we built in Burbank, with drawers in each pedestal, a wide drawer over the knee space and brass knobs",
-    where: "A home office in Burbank",
-    title: "Our desk, drawn from this one",
-    link: "Shop the desk",
-  },
-  {
-    item: "vanity",
-    src: "/images/projects/white-floating-vanity/1.jpg",
-    w: 2000,
-    h: 2667,
-    alt: "A long white floating vanity we built in Northridge, with two vessel sinks, black faucets and drawers opened by black channels",
-    where: "A bathroom in Northridge",
-    title: "The floating vanity, black channels and all",
-    link: "Shop the vanity",
-  },
-  {
-    item: "bar-cabinet",
-    src: "/images/projects/glass-bar-cabinet/1.jpg",
-    w: 2000,
-    h: 2667,
-    alt: "A tall bar cabinet we built in Glendale, with black-framed glass doors over lit glass shelves",
-    where: "A living room in Glendale",
-    title: "The bar cabinet, with its lit glass shelves",
-    link: "Shop the bar cabinet",
-  },
+// His projects on the shop's page (12-23, Shop/ShopProjects; the user:
+// "make sure those images look good"): his bar cabinet, oak vanity and
+// wardrobe wall, a project each for the shop's living, bathroom and bedroom
+// pieces, by the project's address; `photo` the one shown (its index),
+// `focus` where the square keeps. One he hides gives its place to his
+// next shown project.
+export const SHOP_PROJECTS = [
+  { slug: "glass-bar-cabinet", photo: 0, focus: "50% 40%" },
+  { slug: "oak-vanity", photo: 0, focus: "50% 50%" },
+  { slug: "black-glass-wardrobe", photo: 0, focus: "50% 50%" },
 ];
 
 // The wide banner after every piece (12-23, Shop/CustomBanner): his light

@@ -4,9 +4,10 @@ import ShopBrowser from "@/components/Shop/ShopBrowser";
 import ShopHero from "@/components/Shop/ShopHero";
 import ShopPerks from "@/components/Shop/ShopPerks";
 import ShopRooms from "@/components/Shop/ShopRooms";
-import ShopStories from "@/components/Shop/ShopStories";
+import ShopProjects from "@/components/Shop/ShopProjects";
 import { EDGE, WRAP } from "@/components/UI/wrap";
-import { SHOP_HERO, piecesLine } from "@/data/shop";
+import { SHOP_HERO, SHOP_PROJECTS, piecesLine } from "@/data/shop";
+import { getProjects } from "@/lib/projects";
 import { getShop, heroShots } from "@/lib/shop";
 import { SHOP_PATH, itemPath, shownItems } from "@/lib/shop/fields";
 import { JsonLd, buildBreadcrumbSchema, buildItemListSchema, buildPageMetadata } from "@/lib/seo";
@@ -24,7 +25,7 @@ import { JsonLd, buildBreadcrumbSchema, buildItemListSchema, buildPageMetadata }
 //   every piece, with a chip per kind and an order by price (ShopBrowser),
 //   "Design your own" a tile two cards wide in its second row (CustomTile);
 //   the wide banner for a piece of their own, edge to edge (CustomBanner);
-//   three pieces beside the jobs they're drawn from (ShopStories);
+//   three of his projects and the way to the rest (ShopProjects);
 //   the banner for another size (ShopBanner); then the footer.
 // No questions and no map: the site's sections stay on the site's pages.
 // Static, made again within the hour after he changes the catalog.
@@ -65,6 +66,21 @@ function heroSide(items) {
     if (!cells.some((c) => c.item.id === item.id)) cells.push({ n: 0, item, color: item.color, alt: "", photo: null });
   }
   return cells;
+}
+
+// the projects shown on the shop's page: his three (SHOP_PROJECTS), each
+// with its photo; one hidden gives its place to the next project shown
+async function shopProjects() {
+  const all = await getProjects();
+  const list = SHOP_PROJECTS.map((s) => {
+    const p = all.find((x) => x.slug === s.slug);
+    return p && { slug: p.slug, title: p.title, place: p.place, year: p.year, photo: p.photos[s.photo] ?? p.photos[0], focus: s.focus };
+  }).filter(Boolean);
+  for (const p of all) {
+    if (list.length >= SHOP_PROJECTS.length) break;
+    if (!list.some((x) => x.slug === p.slug)) list.push({ slug: p.slug, title: p.title, place: p.place, year: p.year, photo: p.photos[0] });
+  }
+  return list;
 }
 
 export default async function ShopPage() {
@@ -109,7 +125,7 @@ export default async function ShopPage() {
       </section>
 
       <CustomBanner />
-      <ShopStories items={items} />
+      <ShopProjects projects={await shopProjects()} />
       <ShopBanner />
     </>
   );
