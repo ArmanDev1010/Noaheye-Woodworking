@@ -13,21 +13,21 @@ import { CUSTOM_PIECES } from "@/data/shop";
 // to do the couple of questions but this time its not entire rooms… but
 // rather pieces. So they answer a few questions so we get a rough idea and
 // we call them… come up with something… creative and cool looking").
-// On the cards' gray, as tall as their row from 1080px. At its left a card
-// of its own, for a piece that isn't in the shop: the piece drawn on the
-// gray (Shop/pieceShapes), filling it as a photo would, and under it, as
-// the cards have, its kind, its name, its wood and size, and where they
-// show a price "Priced after a call". Every few seconds it turns into
-// another piece someone could ask for (CUSTOM_PIECES): the one there fades
-// and the new one is put together in its place, its parts dropping in one
-// after another from the back, in its own wood, its width measured on the
-// floor going from the one to the other. At its right the title, a
-// line on how it goes (a few questions, then we call) and the button; a
-// shorter line where the tile is narrow (from 1080 to 1279px). On a phone
-// one under the other. It plays once it's a third in view, holds out
-// of view and in a hidden tab, and plays with Reduce Motion on too, as the
-// site's other drawings. The button does nothing yet (the user: "lets hold
-// off").
+// On the cards' gray, as tall as their row from 1080px. At its right (the
+// user: "switch the text and the modal") a card of its own, for a piece that
+// isn't in the shop: the piece drawn on the gray (Shop/pieceShapes), filling
+// it as a photo would, and under it, as the cards have, its kind, its name,
+// its wood and size, and where they show a price "Priced after a call".
+// Every few seconds it turns into another piece someone could ask for
+// (CUSTOM_PIECES): the one there fades and the new one is put together in
+// its place, its parts dropping in one after another from the back, in its
+// own wood, its width measured on the floor going from the one to the other.
+// At its left the title, a line on how it goes (a few questions, then we
+// call) and the button; a shorter line where the tile is narrow (from 1080
+// to 1279px). On a phone one under the other, the piece on top as the cards'
+// photos are. It plays once it's a third in view, holds out of view and in a
+// hidden tab, and plays with Reduce Motion on too, as the site's other
+// drawings. The button does nothing yet (the user: "lets hold off").
 
 const HOLD = 3000; // each piece shown, after it's come
 const MORPH = 1600; // one piece into the next
@@ -164,26 +164,9 @@ export default function CustomTile({ className = "" }) {
 
   return (
     <div ref={root} className={`custom-tile @container relative h-full overflow-hidden rounded-[4px] bg-studio text-ink ${className}`}>
-      <div className="grid h-full grid-cols-1 gap-y-6 px-5 pb-6 pt-5 @min-[440px]:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] @min-[440px]:gap-x-5 @min-[440px]:p-5 @min-[620px]:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] @min-[620px]:gap-x-6 @min-[620px]:p-6 @min-[760px]:gap-x-10 @min-[760px]:p-8">
-        {/* a card of its own: the piece, then its caption */}
-        <div className="flex min-h-0 flex-col">
-          <div ref={stage} className="pointer-events-none relative h-[250px] select-none 550:h-[290px] @min-[440px]:h-auto @min-[440px]:min-h-[180px] @min-[440px]:flex-1 max-1080:@min-[440px]:min-h-[280px]">
-            {art}
-          </div>
-          <div className="pointer-events-none mt-2 px-0.5">
-            <p className="font-display text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted 700:text-[11px]">Custom</p>
-            <div key={s.at} className={s.n ? "ct-cap" : undefined}>
-              <p className="mt-1 truncate font-title text-[18px] font-[450] leading-tight tracking-[-0.005em] 700:text-[21px]">{cur.name}</p>
-              <p className="mt-1 truncate text-[13.5px] tabular-nums text-muted 700:text-[14px]">
-                {WOODS[cur.wood].name}, {dimsOf(cur)}
-              </p>
-            </div>
-            <p className="mt-1 font-display text-[13.5px] font-semibold 700:mt-1.5 700:text-[14.5px]">Priced after a call</p>
-          </div>
-        </div>
-
-        {/* what it is and the way to it */}
-        <div className="flex flex-col items-start justify-center @min-[620px]:border-l @min-[620px]:border-ink/10 @min-[620px]:pl-6 @min-[760px]:pl-10">
+      <div className="grid h-full grid-cols-1 gap-y-6 px-5 pb-6 pt-5 @min-[440px]:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] @min-[440px]:gap-x-5 @min-[440px]:p-5 @min-[620px]:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] @min-[620px]:gap-x-6 @min-[620px]:p-6 @min-[760px]:gap-x-10 @min-[760px]:p-8">
+        {/* what it is and the way to it, at the left */}
+        <div className="flex flex-col items-start justify-center @min-[620px]:border-r @min-[620px]:border-ink/10 @min-[620px]:pr-6 @min-[760px]:pr-10">
           <h3 className="pointer-events-none text-balance font-title text-[27px] font-[450] leading-[1.1] tracking-[-0.012em] @min-[440px]:text-[23px] @min-[620px]:text-[26px] @min-[760px]:text-[31px] @min-[900px]:text-[34px]">
             Made to your measure
           </h3>
@@ -197,6 +180,24 @@ export default function CustomTile({ className = "" }) {
             <span className="@max-[759px]:hidden">Design your own custom piece</span>
             <span className="@min-[760px]:hidden">Design your own</span>
           </PillButton>
+        </div>
+
+        {/* a card of its own, at the right (on top on a phone, as the cards'
+            photos): the piece, then its caption */}
+        <div className="flex min-h-0 flex-col @max-[439px]:order-first">
+          <div ref={stage} className="pointer-events-none relative h-[250px] select-none 550:h-[290px] @min-[440px]:h-auto @min-[440px]:min-h-[180px] @min-[440px]:flex-1 max-1080:@min-[440px]:min-h-[280px]">
+            {art}
+          </div>
+          <div className="pointer-events-none mt-2 px-0.5">
+            <p className="font-display text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted 700:text-[11px]">Custom</p>
+            <div key={s.at} className={s.n ? "ct-cap" : undefined}>
+              <p className="mt-1 truncate font-title text-[18px] font-[450] leading-tight tracking-[-0.005em] 700:text-[21px]">{cur.name}</p>
+              <p className="mt-1 truncate text-[13.5px] tabular-nums text-muted 700:text-[14px]">
+                {WOODS[cur.wood].name}, {dimsOf(cur)}
+              </p>
+            </div>
+            <p className="mt-1 font-display text-[13.5px] font-semibold 700:mt-1.5 700:text-[14.5px]">Priced after a call</p>
+          </div>
         </div>
       </div>
     </div>
