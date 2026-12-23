@@ -11,7 +11,9 @@ import { save, savedOf, unsave, useSaved } from "@/lib/saved";
 //
 // SaveHeart: on a card, a white circle over the photo. Saved, the heart
 // fills in the planner's terracotta (the red people know a saved heart by,
-// in the site's own).
+// in the site's own). Pointed at, it turns that red and grows a little
+// (12-23, the user: "on the hover the heart becomes red, because there is
+// no hover animation currently").
 export default function SaveHeart({ item, query, className = "" }) {
   const list = useSaved();
   const on = Boolean(savedOf(list, item.id));
@@ -30,9 +32,13 @@ export default function SaveHeart({ item, query, className = "" }) {
       aria-pressed={on}
       aria-label={on ? `In your wish list: take the ${name} off it` : `Add the ${name} to your wish list`}
       title={on ? "In your wish list" : "Add to wish list"}
-      className={`grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/90 shadow-[0_8px_22px_-12px_rgb(42_33_27/0.6)] backdrop-blur-sm transition-colors duration-300 hover:bg-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oak/45 ${on ? "text-[#b5492c]" : "text-ink"} ${className}`}
+      className={`group grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/90 shadow-[0_8px_22px_-12px_rgb(42_33_27/0.6)] backdrop-blur-sm transition-colors duration-300 hover:bg-white hover:text-[#b5492c] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oak/45 ${on ? "text-[#b5492c]" : "text-ink"} ${className}`}
     >
-      <Icon key={on ? "on" : "off"} className={`h-[20px] w-[20px] ${on ? "saved-pop" : ""}`} aria-hidden="true" />
+      <Icon
+        key={on ? "on" : "off"}
+        className={`h-[20px] w-[20px] transition-[scale] duration-300 ease-[var(--ease-out-soft)] group-hover:scale-[1.15] ${on ? "saved-pop" : ""}`}
+        aria-hidden="true"
+      />
     </button>
   );
 }
