@@ -38,12 +38,15 @@ export default function SaveHeart({ item, query, className = "" }) {
 }
 
 // WishButton: on a piece's page, under "Add to bag" (Mr Porter's "Add to
-// Wish List"), outlined and square, no icon. In the wish list it says so
-// and a press takes it off.
+// Wish List"), outlined and square, a heart at the left of its words (the
+// user, 12-23: "a heart on the left side of the "Add to wish list", like it
+// is in the "mrporter.com""), filled in the terracotta once it's in the
+// wish list. In the wish list it says so and a press takes it off.
 export function WishButton({ item, query, className = "" }) {
   const list = useSaved();
   const on = Boolean(savedOf(list, item.id));
   const [pressed, setPressed] = useState(false); // its words come up only once pressed
+  const Icon = on ? HiHeart : HiOutlineHeart;
   return (
     <ShopButton
       look="line"
@@ -57,7 +60,8 @@ export function WishButton({ item, query, className = "" }) {
       }}
       className={className}
     >
-      <span key={on ? "on" : "off"} className={pressed ? "buy-flash" : ""}>
+      <span key={on ? "on" : "off"} className={`inline-flex items-center gap-2.5 ${pressed ? "buy-flash" : ""}`}>
+        <Icon className={`-my-1 h-[18px] w-[18px] shrink-0 ${on ? `text-[#b5492c] ${pressed ? "saved-pop" : ""}` : ""}`} aria-hidden="true" />
         {on ? "Added to wish list" : "Add to wish list"}
       </span>
     </ShopButton>
