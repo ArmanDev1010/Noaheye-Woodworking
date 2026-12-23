@@ -1,8 +1,8 @@
 // The shop's page words (Tigran's email, point 6: "add a shop section with
 // set-size items, like desks, vanities and nightstands"; 12-22): its hero,
-// and since 12-23 (the shop as a store) the jobs its pieces are drawn from
-// and the banner for another size. The pieces themselves, their photos, sizes, colors and
-// prices are his to keep at /admin/shop (lib/shop/fields, lib/shop/defaults).
+// and since 12-23 (the shop as a store) the projects shown on it. The
+// pieces themselves, their photos, sizes, colors and prices are his to keep
+// at /admin/shop (lib/shop/fields, lib/shop/defaults).
 // The words are ours, for Tigran to check. Safe in the browser.
 
 import { pluralOf } from "@/lib/shop/fields";
@@ -83,13 +83,3 @@ export const SHOP_PROJECTS = [
   { slug: "oak-vanity", photo: 0, focus: "50% 50%" },
   { slug: "black-glass-wardrobe", photo: 0, focus: "50% 50%" },
 ];
-
-// The wide banner after every piece (12-23, Shop/CustomBanner): his light
-// oak double vanity in Reseda (IMG_8470, the project black-and-oak-vanities)
-// at its full 3024px, cut under the vanity's base; no metadata.
-export const CUSTOM_BANNER = {
-  src: "/images/shop/custom-vanity.jpg",
-  w: 3024,
-  h: 3100,
-  alt: "A long light oak double vanity we built in Reseda, with rows of drawers under a white stone top, two brass faucets and brass wall lights on a white wall",
-};

@@ -1635,23 +1635,41 @@ details.faq summary::-webkit-details-marker {
   }
 }
 
-/* the shop's wide banner (Shop/CustomBanner, 12-23): once a quarter of it is
-   in view its photo uncovers from the foot, settling as the hero's pictures
-   do, then its words come up one after another (--d) */
-.custom-banner[data-in="wait"] .cb-photo {
-  clip-path: inset(100% 0 0 0);
-}
-.custom-banner[data-in="wait"] .cb-rise {
+/* the shop's wide banner (Shop/CustomBanner, 12-23): once a third of it is
+   in view its words come up one after another, then its three stages in
+   turn (--d: when each part comes; --dur: how long a line takes to draw):
+   the sketch's lines scribble themselves, the drawing's draw themselves and
+   its measurements come, the piece is built (up from a little below) */
+.custom-banner[data-in="wait"] .cb-rise,
+.custom-banner .cb-fade,
+.custom-banner .cb-build {
   opacity: 0;
 }
-.custom-banner[data-in="go"] .cb-photo {
-  animation: shop-side 1.3s var(--ease-out-soft) both;
-}
-.custom-banner[data-in="go"] .cb-photo-in > img {
-  animation: shop-side-in 1.9s var(--ease-out-soft) both;
+.custom-banner .cb-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
 }
 .custom-banner[data-in="go"] .cb-rise {
-  animation: cb-rise 0.9s var(--ease-out-soft) calc(0.55s + var(--d, 0s)) both;
+  animation: cb-rise 0.9s var(--ease-out-soft) var(--d, 0s) both;
+}
+.custom-banner[data-in="go"] .cb-line {
+  animation: ct-draw var(--dur, 0.6s) var(--ease-out-soft) var(--d, 0s) forwards;
+}
+.custom-banner[data-in="go"] .cb-fade {
+  animation: ct-fade 0.5s ease-out var(--d, 0s) forwards;
+}
+.custom-banner[data-in="go"] .cb-build {
+  animation: cb-build 0.8s var(--ease-out-soft) var(--d, 0s) forwards;
+}
+@keyframes cb-build {
+  from {
+    opacity: 0;
+    translate: 0 5px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 @keyframes cb-rise {
   from {
