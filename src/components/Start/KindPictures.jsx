@@ -10,19 +10,20 @@ import RoomModel from "@/components/Start/RoomModel";
 // to as it looks answered (12-24, the user: the first pictures "look
 // boring… feel empty… dont look like the models the forms have"):
 // - "Cabinets for a room": the room questions' own 3D room (Start/RoomModel,
-//   on their sand), a Shaker kitchen in white oak with its island, and the
-//   answers' chips along its foot, Kitchen, Shaker, White oak;
-// - "One piece of furniture": the piece form's own stage (Shop/CustomStage,
-//   small), on the bark, "A walnut nightstand for the bedroom, 22 inches
-//   wide." over the nightstand in its room with its measure.
+//   on their sand), a Shaker kitchen in white oak with its island;
+// - "One piece of furniture": the piece form's own drawing (Shop/CustomStage,
+//   small), on the bark, the walnut nightstand in its room with its measure.
+// Only the pictures: the answers' chips over the room and the piece's
+// sentence ("Your piece: A walnut nightstand for the bedroom…") came off the
+// same day (the user: the cards could confuse a first-time visitor; "remove
+// that text above and that text that says Your piece… also remove those 3
+// bubbles").
 // Built the first time they're seen (in the dialog as the question opens;
 // on the page once a third of them is in view: `waitForView`), and only
 // then: seen again (back from a form, the dialog opened again) they're
 // there whole, and pointing at them plays nothing ("remove the hover
 // animation… lets only have that when we first see it"). The room turns
 // slowly back and forth as the form's does.
-
-const CHIPS = ["Kitchen", "Shaker", "White oak"];
 
 // the piece form, answered (what CustomStage reads of its flow)
 const SAMPLE = {
@@ -39,28 +40,15 @@ const SAMPLE = {
 
 function RoomCard({ still }) {
   return (
-    <>
-      <RoomModel
-        room="kitchen"
-        style="shaker"
-        finish="oak"
-        still={still}
-        pad={{ t: 10, b: 40, l: 10, r: 10 }}
-        uid="kind-room"
-        className="pointer-events-none absolute inset-0 h-full w-full"
-      />
-      <span className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap gap-1.5 p-2.5 700:p-3">
-        {CHIPS.map((t, i) => (
-          <span
-            key={t}
-            className={`rounded-full border border-bark/15 bg-paper/90 px-2.5 py-1 font-display text-[11.5px] font-semibold text-ink shadow-[0_6px_16px_-10px_rgb(42_33_27/0.5)] backdrop-blur 700:px-3 700:py-1.5 700:text-[12px] ${still ? "" : "fade-in"}`}
-            style={still ? undefined : { animationDelay: `${0.9 + i * 0.25}s` }}
-          >
-            {t}
-          </span>
-        ))}
-      </span>
-    </>
+    <RoomModel
+      room="kitchen"
+      style="shaker"
+      finish="oak"
+      still={still}
+      pad={{ t: 14, b: 14, l: 14, r: 14 }}
+      uid="kind-room"
+      className="pointer-events-none absolute inset-0 h-full w-full"
+    />
   );
 }
 
@@ -92,7 +80,7 @@ export function KindCards({ onRoom, onPiece, className = "", picture = "", waitF
         <span aria-hidden="true" className={`relative block overflow-hidden bg-bark ${picture}`}>
           {seen && (
             <span className="pointer-events-none absolute inset-0">
-              <CustomStage flow={SAMPLE} compact still={still} className={`h-full ${still ? "[&_.cs-word]:[animation:none]" : ""}`} />
+              <CustomStage flow={SAMPLE} compact bare still={still} className="h-full" />
             </span>
           )}
         </span>

@@ -21,6 +21,8 @@ import { STEPS } from "@/components/Shop/useCustom";
 // furniture" in "Is it for a room, or one piece?" (Start/KindPictures):
 // a smaller sentence and tighter margins round the piece. `still`: drawn
 // as it ends, without putting it together (that card is seen again).
+// `bare`: no sentence, only the drawing (that card, since the user: "remove
+// that text above and that text that says Your piece").
 
 const BUILD = 1100; // ms, a piece put together
 const DROP = 0.3; // of it, each part's fall
@@ -36,14 +38,14 @@ const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const baseOf = (type) => (type === "vanity" ? 12 : 0);
 
-export default function CustomStage({ flow, className = "", compact = false, still = false }) {
+export default function CustomStage({ flow, className = "", compact = false, still = false, bare = false }) {
   // the drawing takes the whole panel, the piece in what the sentence leaves
   // under it (on a phone that's little), the room's lines fading under the words
   const top = useRef(null);
   return (
     <div className={`custom-stage relative isolate min-h-0 overflow-hidden bg-bark text-cream ${className}`}>
-      <Drawing flow={flow} top={top} compact={compact} still={still} />
-      <Sentence flow={flow} ref={top} compact={compact} />
+      <Drawing flow={flow} top={top} compact={compact} still={still} bare={bare} />
+      {bare ? <div ref={top} aria-hidden="true" /> : <Sentence flow={flow} ref={top} compact={compact} />}
     </div>
   );
 }
@@ -206,11 +208,12 @@ function liftOf(frame, ppi, type, room, dims, M) {
 const ROOMY = { floor: 50, gap: 24 };
 const TIGHT = { floor: 36, gap: 20 };
 
-function Drawing({ flow, top, compact = false, still = false }) {
-  const M = compact ? TIGHT : ROOMY;
+function Drawing({ flow, top, compact = false, still = false, bare = false }) {
   const area = useRef(null);
-  const fade = `cs${useId().replace(/[^a-z0-9]/gi, "")}`;
   const [frame, setFrame] = useState(null);
+  // (bare, the piece about half the picture's height, with air over it)
+  const M = bare ? { floor: 40, gap: Math.round((frame?.h ?? 0) * 0.27) } : compact ? TIGHT : ROOMY;
+  const fade = `cs${useId().replace(/[^a-z0-9]/gi, "")}`;
   const [, setTick] = useState(0);
   const a = flow.answers;
   const p = pieceOf(a.piece);
@@ -322,7 +325,9 @@ function Drawing({ flow, top, compact = false, still = false }) {
   let art = null;
   if (frame && s && s.ppi != null) {
     const cam = camera({ ppi: s.ppi, cx: frame.w / 2, floor: frame.h - M.floor - (s.lift ?? 0), mid: 24 });
-    art = <Scene w={frame.w} h={frame.h} top={frame.top} fade={fade} cam={cam} s={s} now={performance.now()} cur={{ W: s.W, D: s.D, H: s.H }} answers={a} p={p} measures={measures} dims={dims} />;
+    // (bare, the room's lines fade out over the piece as under a sentence:
+    // a picture over a nightstand would be cut by the frame's top)
+    art = <Scene w={frame.w} h={frame.h} top={bare ? Math.round(M.gap * 0.6) : frame.top} fade={fade} cam={cam} s={s} now={performance.now()} cur={{ W: s.W, D: s.D, H: s.H }} answers={a} p={p} measures={measures} dims={dims} />;
   }
 
   return (
