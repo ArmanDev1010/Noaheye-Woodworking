@@ -20,14 +20,19 @@ const BRASS = [196, 158, 92];
 const GAP = [34, 28, 24]; // the shade between doors and round them
 const GLASS = [58, 64, 62];
 const STONE = [238, 235, 229];
+const STEEL = [206, 206, 202];
+const BASIN = [120, 122, 122];
 
 export const box = (x0, x1, y0, y1, z0, z1, color, k = 1) => ({ x0, x1, y0, y1, z0, z1, color, k });
 
 // A front: the gap round it, then its doors or drawers in rows from the
 // top (each row { h: its share, n: how many across, kind: "drawer" or
-// "door", glass }), the line between them a hair wide; and their pulls,
-// boxes standing off the face (a drawer's a bar across, a door's a bar
-// upright by the edge it opens from).
+// "door", glass, shaker: a frame round a panel set in, plain: no pull (a
+// sink's false front), from: "left" a lone door opening from its left,
+// pull: "low" or "high" a door's pull by its foot (a wall cabinet's) or its
+// top (a base cabinet's) }), the line between them a hair wide; and their
+// pulls, boxes standing off the face (a drawer's a bar across, a door's a
+// bar upright by the edge it opens from).
 function fronts(x0, x1, y0, y1, z, rows, c) {
   const g = 0.3;
   const r = 0.16;
@@ -45,16 +50,24 @@ function fronts(x0, x1, y0, y1, z, rows, c) {
       front.push(f);
       if (row.glass) front.push({ x0: f.x0 + 2.2, x1: f.x1 - 2.2, y0: f.y0 + 2.2, y1: f.y1 - 2.2, color: GLASS });
       const fh = f.y1 - f.y0;
+      // (a Shaker panel: a shade darker, its edge darker still; not on a
+      // front too small to hold one)
+      const rail = Math.min(2.4, (f.x1 - f.x0) * 0.17, fh * 0.2);
+      if (row.shaker && fh > 6.5) front.push({ x0: f.x0 + rail, x1: f.x1 - rail, y0: f.y0 + rail, y1: f.y1 - rail, color: c, k: 0.95, ks: 0.8 });
+      if (row.plain) continue;
       if (row.kind === "door") {
         const len = Math.min(5, fh * 0.2);
-        const y = fh > 24 ? f.y1 - Math.min(9, fh * 0.28) : (f.y0 + f.y1) / 2;
+        const off = Math.min(9, fh * 0.28);
+        const y = row.pull === "low" ? f.y0 + off : row.pull === "high" || fh > 24 ? f.y1 - off : (f.y0 + f.y1) / 2;
         // doors open from the middle of each pair; a lone one from its right
-        const x = row.n > 1 && k % 2 === 1 ? f.x0 + 1.6 : f.x1 - 1.6;
+        // (or its left: `from`)
+        const left = row.n > 1 ? k % 2 === 1 : row.from === "left";
+        const x = left ? f.x0 + 1.6 : f.x1 - 1.6;
         pulls.push(box(x - 0.3, x + 0.3, y - len, y + len, z, z + 0.9, BRASS));
       } else {
         const len = Math.min(3.5, (f.x1 - f.x0) * 0.18);
         const x = (f.x0 + f.x1) / 2;
-        const y = f.y1 - Math.min(2.6, fh * 0.32);
+        const y = row.shaker ? (f.y0 + f.y1) / 2 : f.y1 - Math.min(2.6, fh * 0.32);
         pulls.push(box(x - len, x + len, y - 0.3, y + 0.3, z, z + 0.9, BRASS));
       }
     }
@@ -79,6 +92,22 @@ function carcass(W, D, y0, y1, rows, c) {
   const { front, pulls } = fronts(-W / 2, W / 2, y0, y1, D / 2, rows, c);
   return [{ ...box(-W / 2, W / 2, y0, y1, -D / 2, D / 2, c), front }, ...pulls];
 }
+// one carcass from x0 to x1 (z1 its front), its fronts in columns
+// ({ w, rows }) from x0
+function run(x0, x1, y0, y1, z0, z1, cols, c) {
+  const front = [];
+  const pulls = [];
+  let x = x0;
+  for (const col of cols) {
+    const f = fronts(x, x + col.w, y0, y1, z1, col.rows, c);
+    front.push(...f.front);
+    pulls.push(...f.pulls);
+    x += col.w;
+  }
+  return [{ ...box(x0, x1, y0, y1, z0, z1, c), front }, ...pulls];
+}
+// boxes that go together (`g`: the step of a build they drop in at)
+const step = (g, boxes) => boxes.map((b) => ({ ...b, g }));
 const plinth = (W, D, c, p = 3) => box(-W / 2 + 1, W / 2 - 1, 0, p, -D / 2 + 1, D / 2 - 1.5, c, 0.55);
 const across = (W, size) => Math.max(2, Math.round(W / size));
 
@@ -182,6 +211,53 @@ const SHAPES = {
       box(1.5, 2.1, mid - pull, mid + pull, z, z + 0.9, BRASS),
     ];
   },
+  // not a piece: a kitchen's wall of cabinets ("Cabinets for a room" in "Is
+  // it for a room, or one piece?", Start/KitchenWall): W the whole wall, D
+  // the bases' depth, H the wall cabinets' top. From its near end: a stack
+  // of drawers, the sink's doors under a window (the gap between the wall
+  // cabinets), doors under two drawers, and a tall pantry at its far end;
+  // Shaker fronts, a stone top, a brass faucet. Built bases first, then the
+  // pantry, the top, the wall cabinets, the sink and its faucet (`g`).
+  kitchen(W, D, H, c) {
+    const kick = 3.5;
+    const top = 34.5;
+    const stone = 1.5;
+    const zb = -D / 2;
+    const zw = zb + 13;
+    const up = 54;
+    const xp = W / 2 - 24;
+    const c1 = -W / 2 + 24;
+    const c2 = c1 + 36;
+    const sh = (h, n, kind, more) => ({ h, n, kind, shaker: true, ...more });
+    const s = { x: (c1 + c2) / 2, w: 25, z: 0, d: 16 };
+    const y = top + stone;
+    const f = { x: s.x, z: zb + 2.5 };
+    return [
+      ...step(1, [
+        box(xp + 1, W / 2 - 1, 0, kick, zb + 1, D / 2 - 2.5, c, 0.55),
+        ...run(xp, W / 2, kick, H, zb, D / 2, [{ w: 24, rows: [sh(1.75, 1, "door", { from: "left", pull: "low" }), sh(1, 1, "door", { from: "left", pull: "high" })] }], c),
+      ]),
+      ...step(4, run(c2, xp, up, H, zb, zw, [{ w: xp - c2, rows: [sh(1, 2, "door", { pull: "low" })] }], c)),
+      ...step(3, run(-W / 2, c1, up, H, zb, zw, [{ w: 24, rows: [sh(1, 1, "door", { pull: "low" })] }], c)),
+      ...step(0, [
+        box(-W / 2 + 0.5, xp, 0, kick, zb + 1, D / 2 - 2.5, c, 0.55),
+        // (its near end finished down to the floor, over the kick)
+        box(-W / 2, -W / 2 + 0.75, 0, kick, zb, D / 2, c),
+        ...run(-W / 2, xp, kick, top, zb, D / 2, [
+          { w: 24, rows: [sh(0.72, 1), sh(1, 1), sh(1.18, 1)] },
+          { w: 36, rows: [{ h: 0.24, n: 1, plain: true }, sh(1, 2, "door", { pull: "high" })] },
+          { w: xp - c2, rows: [{ h: 0.24, n: 2 }, sh(1, 2, "door", { pull: "high" })] },
+        ], c),
+      ]),
+      ...step(2, [box(-W / 2 - 0.75, xp, top, y, zb, D / 2 + 1, STONE)]),
+      ...step(5, [
+        box(s.x - s.w / 2, s.x + s.w / 2, y, y + 0.05, s.z - s.d / 2, s.z + s.d / 2, STEEL),
+        box(s.x - s.w / 2 + 1.3, s.x + s.w / 2 - 1.3, y + 0.05, y + 0.07, s.z - s.d / 2 + 1.3, s.z + s.d / 2 - 1.3, BASIN),
+        box(f.x - 0.55, f.x + 0.55, y, y + 13, f.z - 0.55, f.z + 0.55, BRASS),
+        box(f.x - 0.45, f.x + 0.45, y + 12.1, y + 13, f.z + 0.55, f.z + 8, BRASS),
+      ]),
+    ];
+  },
   // a slab top on four square legs, a shelf low between them
   table(W, D, H, c) {
     const t = 1.6;
@@ -245,13 +321,16 @@ function faces(b) {
 }
 
 // a shape at a size: its boxes far to near, each as SVG paths ({d, fill,
-// stroke}); `lift` raises a box by its index (it drops into place)
+// stroke}, and `g`: its build step, else its index); `lift` raises a box
+// by its step (it drops into place)
 export function draw(type, { W, D, H }, color, cam, lift = () => 0) {
   const boxes = [];
   SHAPES[type](W, D, H, color).forEach((b0, i) => {
-    const up = lift(i);
+    const g = b0.g ?? i;
+    const up = lift(g);
     const b = up ? { ...b0, y0: b0.y0 + up, y1: b0.y1 + up } : b0;
     const out = [];
+    out.g = g;
     boxes.push(out);
     for (const f of faces(b)) {
       // a face is seen when its corners go round anticlockwise on the screen
@@ -269,7 +348,7 @@ export function draw(type, { W, D, H }, color, cam, lift = () => 0) {
           const z = b.z1 + 0.02;
           const q = [[r.x0, r.y0, z], [r.x1, r.y0, z], [r.x1, r.y1, z], [r.x0, r.y1, z]].map(cam.at);
           const same = r.color === b.color;
-          out.push({ d: path(q), fill: same ? rgb(r.color, lit * 1.02) : rgb(r.color, 1), stroke: same ? rgb(r.color, lit) : rgb(r.color, 1) });
+          out.push({ d: path(q), fill: same ? rgb(r.color, lit * (r.k ?? 1.02)) : rgb(r.color, 1), stroke: same ? rgb(r.color, lit * (r.ks ?? 1)) : rgb(r.color, 1) });
         }
       }
     }

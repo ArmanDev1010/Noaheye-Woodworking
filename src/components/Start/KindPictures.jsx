@@ -3,14 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import CustomStage from "@/components/Shop/CustomStage";
 import { CARD, Option } from "@/components/Start/ChoiceCard";
-import RoomModel from "@/components/Start/RoomModel";
+import KitchenWall from "@/components/Start/KitchenWall";
 
 // "Is it for a room, or one piece?" (the Start dialog's Kind, and the
 // page's request, Home/Contact): two cards, each picture the form it leads
 // to as it looks answered (12-24, the user: the first pictures "look
 // boring… feel empty… dont look like the models the forms have"):
-// - "Cabinets for a room": the room questions' own 3D room (Start/RoomModel,
-//   on their sand), a Shaker kitchen in white oak with its island;
+// - "Cabinets for a room": a kitchen's wall of cabinets on the room
+//   questions' sand (Start/KitchenWall), drawn as the nightstand beside it
+//   (the same day the 3D room it had was taken back out: the user found the
+//   first picture, a wall of cabinets, "more simple and easy to understand",
+//   only not as well made);
 // - "One piece of furniture": the piece form's own drawing (Shop/CustomStage,
 //   small), on the bark, the walnut nightstand in its room with its measure.
 // Only the pictures: the answers' chips over the room and the piece's
@@ -22,8 +25,7 @@ import RoomModel from "@/components/Start/RoomModel";
 // on the page once a third of them is in view: `waitForView`), and only
 // then: seen again (back from a form, the dialog opened again) they're
 // there whole, and pointing at them plays nothing ("remove the hover
-// animation… lets only have that when we first see it"). The room turns
-// slowly back and forth as the form's does.
+// animation… lets only have that when we first see it").
 
 // the piece form, answered (what CustomStage reads of its flow)
 const SAMPLE = {
@@ -37,20 +39,6 @@ const SAMPLE = {
   answered: () => true,
   jump: () => {},
 };
-
-function RoomCard({ still }) {
-  return (
-    <RoomModel
-      room="kitchen"
-      style="shaker"
-      finish="oak"
-      still={still}
-      pad={{ t: 14, b: 14, l: 14, r: 14 }}
-      uid="kind-room"
-      className="pointer-events-none absolute inset-0 h-full w-full"
-    />
-  );
-}
 
 // where the cards have played already ("dialog", "page"), this visit
 const PLAYED = new Set();
@@ -72,7 +60,7 @@ export function KindCards({ onRoom, onPiece, className = "", picture = "", waitF
     <div ref={box} className={className}>
       <button type="button" onClick={onRoom} className={CARD}>
         <span aria-hidden="true" className={`relative block overflow-hidden bg-[#eadcc6] bg-[radial-gradient(85%_75%_at_50%_42%,#f3eadc_0%,#eadcc6_50%,#dfcbad_100%)] ${picture}`}>
-          {seen && <RoomCard still={still} />}
+          {seen && <KitchenWall still={still} className="absolute inset-0" />}
         </span>
         <Option title="Cabinets for a room" line="A kitchen, closet, vanity, laundry room or built-ins." />
       </button>
