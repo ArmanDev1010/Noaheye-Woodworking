@@ -463,9 +463,9 @@ float cavityAO(vec3 p) {
   // picture is measured: where every part lands on screen now, the middle of
   // all of it, and the view is shifted (the camera's view offset, a pure
   // sideways move of the picture, so turning is untouched) until that middle
-  // is the frame's middle. It follows the doors as they open, and is redone
-  // after a size, a pose or a resize, but never while a finger or the mouse is
-  // turning it.
+  // is the frame's middle. It's redone on every frame the picture changes: the
+  // doors opening, a pose, a size, a resize, and (12-26) turning and zooming it,
+  // so the cabinet is in the middle at every angle, not only after the doors move.
   const shift = { x: 0, y: 0 }; // of the picture, in the frame's own units (-1..1)
   let viewW = 0;
   let viewH = 0;
@@ -484,14 +484,24 @@ float cavityAO(vec3 p) {
       if (!g.boundingBox) g.computeBoundingBox();
       const b = g.boundingBox;
       for (let i = 0; i < 8; i++) {
-        corner.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(o.matrixWorld).project(camera);
+        corner.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(o.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
+        // zoomed right in, an opened door's corner can be at or behind the
+        // camera: it has no place on the screen, and projecting it throws the
+        // sum off, so it's left out
+        if (corner.z > -camera.near) continue;
+        corner.applyMatrix4(camera.projectionMatrix);
         if (corner.x < x0) x0 = corner.x;
         if (corner.x > x1) x1 = corner.x;
         if (corner.y < y0) y0 = corner.y;
         if (corner.y > y1) y1 = corner.y;
       }
     });
-    return Number.isFinite(x0 + x1 + y0 + y1) ? { x: (x0 + x1) / 2, y: (y0 + y1) / 2 } : null;
+    if (!Number.isFinite(x0 + x1 + y0 + y1)) return null;
+    // a part far out of the frame (zoomed in) counts only as far as 1.5 frames
+    // out, so the picture eases rather than flings; when it overflows both
+    // sides the two cancel and it stays where it is
+    const clamp = (v) => Math.max(-1.5, Math.min(1.5, v));
+    return { x: (clamp(x0) + clamp(x1)) / 2, y: (clamp(y0) + clamp(y1)) / 2 };
   }
   function applyShift() {
     if (!viewW) return camera.updateProjectionMatrix();
@@ -532,16 +542,24 @@ float cavityAO(vec3 p) {
       moving = true;
     }
     const changed = controls.update();
-    if (moving) settle = true;
-    if (settle && !turning && cfg) {
+    // centred all the time (12-26, the user: "it need to be all the time not just
+    // when I open and close the doors"): any frame the picture changes, turning,
+    // its glide after a swipe, a zoom, the doors, a pose, is measured again. While
+    // the camera moves the correction is exact, so the cabinet stays pinned to
+    // the middle and never trails the finger; otherwise it eases. A
+    // finger resting without moving changes nothing, so it costs no frames.
+    if (moving || changed) settle = true;
+    if (settle && cfg) {
       const c = middle();
       if (c) {
-        const k = 1 - Math.exp(-dt * 14);
-        shift.x -= c.x * k;
-        shift.y -= c.y * k;
-        applyShift();
-        dirty = true;
-        if (!moving && Math.hypot(c.x, c.y) < 0.002) settle = false;
+        const k = changed ? 1 : 1 - Math.exp(-dt * 14);
+        if (Math.abs(c.x) + Math.abs(c.y) > 1e-4) {
+          shift.x -= c.x * k;
+          shift.y -= c.y * k;
+          applyShift();
+          dirty = true;
+        }
+        if (!moving && !changed && Math.hypot(c.x, c.y) < 0.002) settle = false;
       } else settle = false;
     }
     // sharp again once it has been still for a moment. The glide after a swipe
