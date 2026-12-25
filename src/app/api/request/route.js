@@ -8,6 +8,8 @@ import { DELIVER, createLeadRef, leadText, readLeadRef } from "@/lib/leads";
 import { emailConfigured, sendShopEmail } from "@/lib/mail";
 import { getPrices } from "@/lib/prices";
 import { estimate, money } from "@/lib/pricing/estimate";
+import { configFrom, describe, inch, priceOf as cabinetPrice, queryOf as cabinetQuery } from "@/lib/cabinets/pricing";
+import { shownCabinetById } from "@/lib/cabinets/server";
 import { getShop } from "@/lib/shop";
 import { checkCustom } from "@/lib/shop/custom";
 import { QTY_MAX, colorOf, dims, pickOf, priceOf, queryOf, shownItems, sizeLabel, sizeOf } from "@/lib/shop/fields";
@@ -123,6 +125,18 @@ export async function POST(req) {
     const pieces = shownItems(await getShop());
     const lines = [];
     for (const l of asked) {
+      // a cabinet (12-25): its picks arrive as the page's address, made safe and priced again here
+      if (l?.cabinet) {
+        const cab = shownCabinetById(l.item);
+        const cfg = cab ? configFrom(cab, String(l.query ?? "")) : null;
+        const qty = Number(l.qty);
+        const each = cfg ? (cabinetPrice(cab.table, cfg)?.price ?? null) : null;
+        if (each == null || !Number.isInteger(qty) || qty < 1 || qty > QTY_MAX) {
+          return NextResponse.json({ error: `${cab ? `The ${cab.name.toLowerCase()}` : "A cabinet in your bag"} can't be ordered as it's picked. Please check your bag, or call us.` }, { status: 400 });
+        }
+        lines.push(orderOfCabinet(cab, cfg, qty, each));
+        continue;
+      }
       const item = pieces.find((i) => i.id === l?.item) ?? null;
       const given = l?.choices && typeof l.choices === "object" ? l.choices : {};
       const valid =
@@ -285,6 +299,31 @@ export async function POST(req) {
     return NextResponse.json({ error: "We couldn't send it right now. Please try again." }, { status: 502 });
   }
   return NextResponse.json(reply);
+}
+
+// a cabinet's line (12-25): everything a cabinet needs to be placed, in words:
+// the panel by name and code, the grain, the inside color, the hardware and the
+// exact size
+function orderOfCabinet(cab, cfg, qty, each) {
+  const d = describe(cab, cfg);
+  return {
+    item: cab.id,
+    cabinet: true,
+    slug: cab.slug,
+    piece: cab.name,
+    size: `${inch(cfg.w)} × ${inch(cfg.h)} × ${inch(cfg.d)} in`,
+    dims: `width × box height × depth, on ${cab.legs}″ legs`,
+    picks: [
+      { label: "Panel", value: d.panel },
+      { label: "Grain", value: d.grain },
+      { label: "Inside", value: d.inside },
+      { label: "Hardware", value: d.hardware },
+    ],
+    query: cabinetQuery(cfg, qty),
+    qty,
+    each,
+    total: each * qty,
+  };
 }
 
 // a line of a shop order as it's kept on the lead: what it was and how it

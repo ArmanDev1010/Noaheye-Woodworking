@@ -1,5 +1,7 @@
 import { CITY_PAGES } from "@/data/cityPages";
 import { SERVICE_NAV } from "@/data/serviceNav";
+import { cabinetPath } from "@/lib/cabinets/catalog";
+import { shownCabinets } from "@/lib/cabinets/server";
 import { getProjects } from "@/lib/projects";
 import { getShop } from "@/lib/shop";
 import { SHOP_PATH, itemPath, shownItems } from "@/lib/shop/fields";
@@ -18,6 +20,7 @@ export default async function sitemap() {
     { url: `${BASE_URL}/design`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     // the shop and its pieces (12-22)
     { url: `${BASE_URL}${SHOP_PATH}`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    ...shownCabinets().map((c) => ({ url: `${BASE_URL}${cabinetPath(c)}`, lastModified: now, changeFrequency: "monthly", priority: 0.6 })),
     ...shownItems(shop).map((i) => ({ url: `${BASE_URL}${itemPath(i)}`, lastModified: now, changeFrequency: "monthly", priority: 0.6 })),
   ];
 }

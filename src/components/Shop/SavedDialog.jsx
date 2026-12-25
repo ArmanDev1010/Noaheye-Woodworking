@@ -10,6 +10,8 @@ import ShopButton from "@/components/Shop/ShopButton";
 import Dialog from "@/components/UI/Dialog";
 import { useStartDialog } from "@/context/StartContext";
 import { addToBag, lineKey, picksQuery } from "@/lib/bag";
+import { cabinetPath } from "@/lib/cabinets/catalog";
+import { configFrom, priceOf as cabinetPrice, wordsOf } from "@/lib/cabinets/pricing";
 import { unsave, useSaved } from "@/lib/saved";
 import { QTY_MAX, SHOP_PATH, cardPhotos, dimsShort, dollars, itemPath, pickOf, pickWords, priceOf, sizeOf } from "@/lib/shop/fields";
 
@@ -115,13 +117,14 @@ function Row({ entry, items, failed, onClose, onBag }) {
   }
 
   const q = new URLSearchParams(entry.query);
-  const pick = pickOf(item, q);
+  const cabinet = Boolean(item.cabinet);
+  const pick = cabinet ? configFrom(item, q) : pickOf(item, q);
   const qty = Math.min(QTY_MAX, Math.max(1, Number(q.get("qty")) || 1));
-  const each = priceOf(item, pick);
-  const size = sizeOf(item, pick);
-  const { cover } = cardPhotos(item, pick.color);
-  const href = `${itemPath(item)}?${entry.query}`;
-  const words = [...pickWords(item, pick), size ? dimsShort(size) : null].filter(Boolean).join(", ");
+  const each = cabinet ? (cabinetPrice(item.table, pick)?.price ?? null) : priceOf(item, pick);
+  const size = cabinet ? null : sizeOf(item, pick);
+  const { cover } = cabinet ? { cover: { src: `/images/cabinets/${item.id}.jpg` } } : cardPhotos(item, pick.color);
+  const href = `${cabinet ? cabinetPath(item) : itemPath(item)}?${entry.query}`;
+  const words = (cabinet ? wordsOf(pick) : [...pickWords(item, pick), size ? dimsShort(size) : null].filter(Boolean)).join(", ");
   return (
     <li className="flex gap-4 py-4">
       <Link href={href} onClick={onClose} tabIndex={-1} aria-hidden="true" className="relative h-[84px] w-[84px] shrink-0 overflow-hidden rounded-[4px] bg-studio 550:h-[96px] 550:w-[96px]">

@@ -1,8 +1,12 @@
 import { notFound } from "next/navigation";
+import CabinetConfigurator from "@/components/Cabinets/CabinetConfigurator";
 import ProjectsSection from "@/components/Projects/ProjectsSection";
 import PieceConfigurator from "@/components/Shop/PieceConfigurator";
 import ShopCards from "@/components/Shop/ShopCards";
 import { EDGE, WRAP } from "@/components/UI/wrap";
+import { cabinetPath, kindOf } from "@/lib/cabinets/catalog";
+import { highestOf, shownCabinetBySlug, shownCabinets } from "@/lib/cabinets/server";
+import { dollars as cabinetDollars } from "@/lib/cabinets/pricing";
 import { getProjects } from "@/lib/projects";
 import { getShop } from "@/lib/shop";
 import { SHOP_PATH, dollars, itemBySlug, itemPath, photosFor, pickOf, pluralOf, rangeOf, shownItems, widths } from "@/lib/shop/fields";
@@ -20,8 +24,20 @@ import { JsonLd, buildBreadcrumbSchema, buildPageMetadata, buildProductSchema } 
 export const revalidate = 3600;
 
 export async function generateStaticParams() {
-  return shownItems(await getShop()).map((i) => ({ slug: i.slug }));
+  return [...shownCabinets().map((c) => ({ slug: c.slug })), ...shownItems(await getShop()).map((i) => ({ slug: i.slug }))];
 }
+
+// a cabinet's page (12-25): the same address as a piece's, the product it sells
+// is a cabinet made to its size, in a panel of his
+const cabinetTitle = (c) => {
+  const tries = [c.low != null ? `${c.name}, from ${cabinetDollars(c.low)} | Noaheye` : null, `${c.name} | Noaheye`].filter(Boolean);
+  return tries.find((t) => t.length <= 62) ?? tries[tries.length - 1];
+};
+const cabinetDescription = (c) => {
+  const from = c.low != null ? `, from ${cabinetDollars(c.low)}` : "";
+  const tries = [`${c.name}, made to your size in our Los Angeles shop${from}. Over 100 panels, in 3D, with Häfele or Blum soft-close hardware.`, `${c.name}, made to your size in our Los Angeles shop${from}. Over 100 panels to pick from.`];
+  return tries.find((t) => t.length <= 160) ?? tries[tries.length - 1];
+};
 
 // "Custom Nightstands in Los Angeles, from $750 | Noaheye": what's searched,
 // then its price (the user's review, point 4); shorter where it won't fit
@@ -47,6 +63,13 @@ const shown = async (slug) => {
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
+  const cabinet = shownCabinetBySlug(slug);
+  if (cabinet) {
+    const t = cabinetTitle(cabinet);
+    const image = `/images/cabinets/${cabinet.id}.jpg`;
+    const meta = buildPageMetadata({ title: t, description: cabinetDescription(cabinet), path: cabinetPath(cabinet), image });
+    return { ...meta, title: { absolute: t }, openGraph: { ...meta.openGraph, title: t, images: [{ url: image, alt: cabinet.name }] }, twitter: { ...meta.twitter, title: t } };
+  }
   const item = await shown(slug);
   if (!item) return {};
   const t = titleOf(item);
@@ -63,6 +86,37 @@ export async function generateMetadata({ params }) {
 
 export default async function PiecePage({ params }) {
   const { slug } = await params;
+  const cabinet = shownCabinetBySlug(slug);
+  if (cabinet) {
+    const path = cabinetPath(cabinet);
+    const kind = kindOf(cabinet);
+    const { table, ...plain } = cabinet;
+    return (
+      <>
+        <JsonLd
+          data={buildProductSchema({
+            name: cabinet.name,
+            description: cabinetDescription(cabinet),
+            path,
+            images: [`/images/cabinets/${cabinet.id}.jpg`],
+            sku: cabinet.id,
+            low: cabinet.low,
+            high: highestOf(table),
+            count: Object.values(table.prices).reduce((n, s) => n + Object.values(s).reduce((m, a) => m + a.filter(Number.isFinite).length, 0), 0),
+            category: "Cabinets",
+          })}
+        />
+        <JsonLd
+          data={buildBreadcrumbSchema([
+            { name: "Home", path: "" },
+            { name: "Shop", path: SHOP_PATH },
+            { name: cabinet.name, path },
+          ])}
+        />
+        <CabinetConfigurator cabinet={plain} table={table} kind={kind} />
+      </>
+    );
+  }
   const item = await shown(slug);
   if (!item) notFound();
   const shop = await getShop();

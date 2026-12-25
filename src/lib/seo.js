@@ -81,7 +81,7 @@ export function buildServiceSchema({ name, type, description, path, area = null 
 // A piece from the shop (12-22): made to order by the business above, its
 // prices from the lowest (its smallest size, painted, flat doors) to the
 // highest.
-export function buildProductSchema({ name, description, path, images = [], sku, low, high, count }) {
+export function buildProductSchema({ name, description, path, images = [], sku, low, high, count, category = "Furniture" }) {
   return {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -90,7 +90,7 @@ export function buildProductSchema({ name, description, path, images = [], sku, 
     url: `${BASE_URL}${path}`,
     ...(images.length ? { image: images.map((src) => `${BASE_URL}${src}`) } : {}),
     ...(sku ? { sku } : {}),
-    category: "Furniture",
+    category,
     brand: { "@type": "Brand", name: BUSINESS.name },
     offers: {
       "@type": "AggregateOffer",

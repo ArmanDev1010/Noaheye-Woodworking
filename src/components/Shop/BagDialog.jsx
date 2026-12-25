@@ -12,6 +12,8 @@ import Dialog from "@/components/UI/Dialog";
 import PillButton from "@/components/UI/PillButton";
 import { useStartDialog } from "@/context/StartContext";
 import { phoneDisplay, phoneHref } from "@/data/business";
+import { cabinetPath } from "@/lib/cabinets/catalog";
+import { configFrom, priceOf as cabinetPrice, wordsOf } from "@/lib/cabinets/pricing";
 import { bagCount, emptyBag, removeFromBag, setBagQty, useBag } from "@/lib/bag";
 import { checkContact, checkZip, shapePhone } from "@/lib/fields";
 import { QTY_MAX, SHOP_PATH, cardPhotos, dimsShort, dollars, itemPath, pickOf, pickWords, priceOf, sizeOf } from "@/lib/shop/fields";
@@ -37,6 +39,11 @@ function priced(lines, items) {
   return lines.map((l) => {
     const item = items?.find((i) => i.id === l.id) ?? null;
     if (!item) return { ...l, item: null };
+    if (item.cabinet) {
+      const pick = configFrom(item, new URLSearchParams(l.query));
+      const each = cabinetPrice(item.table, pick)?.price ?? null;
+      return { ...l, item, pick, each, total: each == null ? null : each * l.qty };
+    }
     const pick = pickOf(item, new URLSearchParams(l.query));
     const each = priceOf(item, pick);
     return { ...l, item, pick, each, total: each == null ? null : each * l.qty };
@@ -109,7 +116,7 @@ export default function BagDialog() {
     }
     setSending(true);
     setProblem(null);
-    const order = list.map((l) => ({ item: l.item.id, size: l.pick.size, color: l.pick.color, choices: l.pick.choices, qty: l.qty }));
+    const order = list.map((l) => (l.item.cabinet ? { item: l.item.id, cabinet: true, query: l.query, qty: l.qty } : { item: l.item.id, size: l.pick.size, color: l.pick.color, choices: l.pick.choices, qty: l.qty }));
     try {
       const res = await fetch("/api/request", {
         method: "POST",
@@ -179,7 +186,7 @@ export default function BagDialog() {
               <Line key={l.key} line={l} still />
             ))}
           </ul>
-          <Total total={sent.total} className="mt-4" />
+          <Total total={sent.total} cabinets={sent.list.some((l) => l.item?.cabinet)} className="mt-4" />
           <div className="mt-7">
             <PillButton look="bark" onClick={closeBag}>
               Done
@@ -234,7 +241,7 @@ export default function BagDialog() {
             )}
           </div>
           <Foot>
-            <Total total={total} pieces={pieces} />
+            <Total total={total} pieces={pieces} cabinets={list.some((l) => l.item?.cabinet)} />
             <PillButton look="bark" type="submit" disabled={sending} className="mt-4 w-full justify-center">
               {sending ? "Sending…" : "Send my order"}
             </PillButton>
@@ -282,7 +289,7 @@ export default function BagDialog() {
               </ul>
               {gone.length > 0 && <p className="pointer-events-none px-5 pt-3 text-[13.5px] text-error 550:px-7">Take out what&apos;s no longer in the shop to send your order.</p>}
               <Foot>
-                <Total total={items ? total : null} pieces={pieces} />
+                <Total total={items ? total : null} pieces={pieces} cabinets={list.some((l) => l.item?.cabinet)} />
                 <PillButton look="bark" shine onClick={() => setView("details")} disabled={!ready} className="mt-4 w-full justify-center">
                   Send my order
                 </PillButton>
@@ -310,7 +317,9 @@ function Foot({ children }) {
   return <div className="sticky bottom-0 mt-auto border-t border-line bg-paper px-5 pb-[calc(16px+env(safe-area-inset-bottom))] pt-4 550:px-7 550:pb-6">{children}</div>;
 }
 
-function Total({ total, pieces = 0, className = "" }) {
+// `cabinets`: a cabinet is priced without its delivery and installation, which
+// we quote when we call (12-25): then it doesn't say they're included
+function Total({ total, pieces = 0, cabinets = false, className = "" }) {
   return (
     <div className={`pointer-events-none ${className}`}>
       <div className="flex items-baseline justify-between gap-3">
@@ -319,7 +328,7 @@ function Total({ total, pieces = 0, className = "" }) {
         </p>
         <p className="font-display text-[22px] font-semibold tracking-[-0.01em] tabular-nums text-ink">{total == null ? "…" : dollars(total)}</p>
       </div>
-      <p className="mt-0.5 text-[13px] text-muted">Delivered and set in place, included</p>
+      <p className="mt-0.5 text-[13px] text-muted">{cabinets ? "Delivery and installation quoted when we call" : "Delivered and set in place, included"}</p>
     </div>
   );
 }
@@ -339,10 +348,11 @@ function Line({ line, loading = false, failed = false, onClose, fresh = false, s
       </li>
     );
   }
-  const size = sizeOf(item, pick);
-  const { cover } = cardPhotos(item, pick.color);
-  const href = `${itemPath(item)}?${line.query}${qty > 1 ? `&qty=${qty}` : ""}`;
-  const words = [...pickWords(item, pick), size ? dimsShort(size) : null].filter(Boolean);
+  const cabinet = Boolean(item.cabinet);
+  const size = cabinet ? null : sizeOf(item, pick);
+  const { cover } = cabinet ? { cover: { src: `/images/cabinets/${item.id}.jpg` } } : cardPhotos(item, pick.color);
+  const href = `${cabinet ? cabinetPath(item) : itemPath(item)}?${line.query}${qty > 1 ? `&qty=${qty}` : ""}`;
+  const words = cabinet ? wordsOf(pick) : [...pickWords(item, pick), size ? dimsShort(size) : null].filter(Boolean);
   return (
     <li className={`flex gap-4 py-4 ${fresh ? "bag-fresh" : ""}`}>
       <Link href={href} onClick={onClose} tabIndex={-1} aria-hidden="true" className="relative h-[84px] w-[84px] shrink-0 overflow-hidden rounded-[4px] bg-studio 550:h-[96px] 550:w-[96px]">

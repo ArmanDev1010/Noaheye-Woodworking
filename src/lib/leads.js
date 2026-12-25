@@ -83,7 +83,7 @@ export function leadText(lead, design, files = [], { link = null, attaching = 0 
             ...(o.picks ?? []).map((p) => line(p.label, p.value)),
             line("Price shown", o.qty > 1 ? `${usd(o.each)} each, ${usd(o.total)} in all` : usd(o.total)),
           ]),
-          line("Order total", `${usd(orderTotal(lead.order))}, delivery included`),
+          line("Order total", `${usd(orderTotal(lead.order))}${orderLines(lead.order).some((o) => o.cabinet) ? ", before delivery and installation (to quote)" : ", delivery included"}`),
         ]
       : []),
     ...(lead.custom

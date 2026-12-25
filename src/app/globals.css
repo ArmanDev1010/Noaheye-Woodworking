@@ -752,6 +752,15 @@ body {
     }
   }
 }
+/* a cabinet's page (Cabinets/CabinetConfigurator; 12-25, the user: "give the
+   right part a bit more space… the modal/image is taking a bit too much
+   space and the right side with the content feels cramped"): the choices
+   take a wider column than a piece's, the 3D what's left */
+@media (min-width: 1080px) {
+  .pdp.pdp-cab {
+    --det: clamp(440px, 36vw, 640px);
+  }
+}
 @media (min-width: 1280px) {
   .pdp {
     --gap: 56px;
@@ -765,6 +774,69 @@ body {
 @media (min-width: 1600px) {
   .pdp {
     --gap: 96px;
+  }
+}
+
+/* a cabinet's 3D view left behind on a phone (12-25, the user: "figure out a
+   way so I could see the model always… a little screen top left… when people
+   make changes it updates"): once the big one has scrolled away the very same
+   canvas is a small window at the top left, kept below the navbar and moving up
+   with it (html[data-nav-up], as .pdp-stick does); a tap takes you back to it.
+   One WebGL context, only its box changes. */
+@media (width < 1080px) {
+  .cab-mini {
+    position: fixed;
+    left: 12px;
+    top: 84px;
+    z-index: 30;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--color-studio);
+    box-shadow: 0 14px 30px -14px rgb(42 33 27 / 0.55), 0 0 0 1px rgb(42 33 27 / 0.1);
+    transition: top 0.5s var(--ease-out-soft);
+    animation: cab-mini-in 0.32s var(--ease-out-soft) both;
+    transform-origin: top left;
+  }
+  html[data-nav-up] .cab-mini {
+    top: max(12px, env(safe-area-inset-top));
+  }
+}
+@media (width >= 550px) and (width < 1080px) {
+  .cab-mini {
+    left: 20px;
+  }
+}
+@keyframes cab-mini-in {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+/* going out as it came in (the user, 12-25: "when it disappears there is not
+   transition so it just snaps away"): the same shrink toward its corner and
+   fade, a little quicker; the view then fades back into its place */
+@media (width < 1080px) {
+  .cab-mini[data-out] {
+    pointer-events: none;
+    animation: cab-mini-out 0.22s var(--ease-out-soft) both;
+  }
+}
+@keyframes cab-mini-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+.cab-return {
+  animation: cab-return 0.3s var(--ease-out-soft) both;
+}
+@keyframes cab-return {
+  from {
+    opacity: 0;
   }
 }
 

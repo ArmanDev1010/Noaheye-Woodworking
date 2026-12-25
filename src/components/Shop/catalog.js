@@ -9,7 +9,8 @@ export function loadShop() {
   if (!catalog) {
     catalog = fetch("/api/shop")
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((d) => d.items ?? [])
+      // the cabinets come with the pieces, marked: the bag and the wish list price each its own way
+      .then((d) => [...(d.items ?? []), ...(d.cabinets ?? []).map((c) => ({ ...c, cabinet: true }))])
       .catch((e) => {
         catalog = null;
         throw e;

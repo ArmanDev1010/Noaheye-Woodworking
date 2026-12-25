@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "import-planner": "node scripts/import-planner.mjs",
-    "import-shop-photos": "node --disable-warning=ExperimentalWarning scripts/import-shop-photos.mjs"
+    "import-shop-photos": "node --disable-warning=ExperimentalWarning scripts/import-shop-photos.mjs",
+    "import-panels": "node scripts/import-panels.mjs"
   },
   "dependencies": {
     "next": "^15.5.29",
@@ -17,7 +18,8 @@
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-icons": "^5.5.0",
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.5",
+    "three": "^0.180.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

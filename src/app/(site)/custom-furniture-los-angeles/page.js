@@ -1,3 +1,4 @@
+import CabinetCards from "@/components/Cabinets/CabinetCards";
 import CustomBanner from "@/components/Shop/CustomBanner";
 import ShopBrowser from "@/components/Shop/ShopBrowser";
 import ShopHero from "@/components/Shop/ShopHero";
@@ -6,6 +7,8 @@ import ShopRooms from "@/components/Shop/ShopRooms";
 import ShopProjects from "@/components/Shop/ShopProjects";
 import { EDGE, WRAP } from "@/components/UI/wrap";
 import { SHOP_HERO, SHOP_PROJECTS, piecesLine } from "@/data/shop";
+import { KINDS } from "@/lib/cabinets/catalog";
+import { shownCabinets } from "@/lib/cabinets/server";
 import { getProjects } from "@/lib/projects";
 import { getShop } from "@/lib/shop";
 import { SHOP_PATH, itemPath, shownItems } from "@/lib/shop/fields";
@@ -69,6 +72,8 @@ async function shopProjects() {
 export default async function ShopPage() {
   const shop = await getShop();
   const items = shownItems(shop);
+  // the cabinets (12-25), sent without their price tables: a card needs only "from"
+  const cabinets = shownCabinets().map(({ table, ...c }) => c);
   const rooms = shop.categories.map((c) => ({ ...c, list: items.filter((i) => i.category === c.id) })).filter((c) => c.list.length).map((c) => ({ id: c.id, name: c.name, count: c.list.length, item: c.list[0] }));
   return (
     <>
@@ -82,6 +87,19 @@ export default async function ShopPage() {
 
       <ShopHero pieces={piecesLine(items, 4)} />
       <ShopPerks />
+
+      {cabinets.length > 0 && (
+        <section id="cabinets" className={`${EDGE} scroll-mt-[76px] bg-paper pt-14 700:scroll-mt-[84px] 700:pt-16 1080:scroll-mt-[92px] 1080:pt-20`} aria-labelledby="cabinets-title">
+          <div className={WRAP}>
+            <h2 id="cabinets-title" className="pointer-events-none font-title text-[30px] font-[450] leading-[1.1] tracking-[-0.012em] text-ink 700:text-[38px] 1440:text-[44px]">
+              Cabinets
+            </h2>
+            <div className="mt-6 700:mt-8">
+              <CabinetCards cabinets={cabinets} kinds={KINDS} />
+            </div>
+          </div>
+        </section>
+      )}
 
       {rooms.length > 1 && (
         <section className={`${EDGE} bg-paper pt-14 700:pt-16 1080:pt-20`} aria-labelledby="rooms-title">
